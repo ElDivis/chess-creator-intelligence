@@ -529,8 +529,8 @@
         8,
         3
       ],
-      "v7": 86206,
-      "v30": 189997,
+      "v7": 74030,
+      "v30": 192496,
       "country": "ES",
       "category": "Entretenimiento",
       "style": "Sin clasificar",
@@ -547,7 +547,10 @@
       "issues": [
         "Febrero: caída del contador de vistas y número de vídeos; probable ajuste de catálogo"
       ],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 1000,
+      "subs7": 1000,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Luisón",
@@ -595,8 +598,8 @@
         25,
         3
       ],
-      "v7": 99969,
-      "v30": 533146,
+      "v7": 93442,
+      "v30": 534259,
       "country": "ES",
       "category": "Formación",
       "style": "Mixto",
@@ -611,7 +614,10 @@
       "monthOverMonth": 39.8,
       "url": "https://www.youtube.com/channel/UCja7EBIlv6EVTZ8olt_IR8A",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 0,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Tactiquero",
@@ -659,8 +665,8 @@
         8,
         0
       ],
-      "v7": 262180,
-      "v30": 1082078,
+      "v7": 242941,
+      "v30": 1064211,
       "country": "ES",
       "category": "Formación",
       "style": "Shorts",
@@ -675,7 +681,10 @@
       "monthOverMonth": 472.6,
       "url": "https://www.youtube.com/channel/UCo7pXPl1sy_mT_JqYmWVgCw",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 730,
+      "subs7": 150,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "GM José Gascón",
@@ -723,8 +732,8 @@
         4,
         0
       ],
-      "v7": 35406,
-      "v30": 238182,
+      "v7": 30472,
+      "v30": 234762,
       "country": "ES",
       "category": "Formación",
       "style": "Mixto",
@@ -741,7 +750,10 @@
       "issues": [
         "Mayo (-23,3 M) y junio (+23,4 M): saltos anómalos; no interpretar como audiencia"
       ],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 1000,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Partidas Inmortales",
@@ -789,8 +801,8 @@
         20,
         7
       ],
-      "v7": 243616,
-      "v30": 828683,
+      "v7": 323851,
+      "v30": 931411,
       "country": "—",
       "category": "Actualidad y análisis",
       "style": "Vídeo largo",
@@ -805,7 +817,10 @@
       "monthOverMonth": -18.2,
       "url": "https://www.youtube.com/channel/UCKGR-mRvc0U3lS27SC9pemQ",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 1000,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "The Zugzwang Blog",
@@ -853,8 +868,8 @@
         8,
         2
       ],
-      "v7": 64416,
-      "v30": 217948,
+      "v7": 83748,
+      "v30": 232195,
       "country": "ES",
       "category": "Formación",
       "style": "Vídeo largo",
@@ -869,7 +884,10 @@
       "monthOverMonth": -46.8,
       "url": "https://www.youtube.com/channel/UCktQczxtZXKdnwxqi4Lorwg",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 0,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Sissa Chess",
@@ -917,8 +935,8 @@
         104,
         17
       ],
-      "v7": 122352,
-      "v30": 621902,
+      "v7": 116391,
+      "v30": 612573,
       "country": "PE",
       "category": "Actualidad y análisis",
       "style": "Vídeo largo",
@@ -933,7 +951,10 @@
       "monthOverMonth": -33.8,
       "url": "https://www.youtube.com/channel/UChYUSBLmIMhRpujm4rsvN9g",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 200,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Ajedrez de Primera",

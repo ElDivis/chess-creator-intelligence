@@ -62,11 +62,11 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      # Publicación DESACTIVADA hasta verificar Cloudflare Access en producción.
-      # No basta con activar la protección de Preview: el dominio principal
-      # y cualquier dominio personalizado deben tener una política Allow cerrada.
+      # Publicación en el sitio temporalmente público autorizada por el propietario.
+      # Para detener futuras publicaciones: eliminar CLOUDFLARE_PAGES_PROJECT.
+      # Activar Cloudflare Access para que sólo acceda el equipo autorizado.
       - name: Preparar carpeta web para Cloudflare
-        if: ${{ vars.CLOUDFLARE_ACCESS_VERIFIED == 'true' }}
+        if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' }}
         shell: bash
         run: |
           mkdir -p site
@@ -78,8 +78,8 @@ jobs:
             Referrer-Policy: no-referrer
             X-Content-Type-Options: nosniff
           HEADERS
-      - name: Publicar en Cloudflare Pages solo tras verificar acceso
-        if: ${{ vars.CLOUDFLARE_ACCESS_VERIFIED == 'true' }}
+      - name: Publicar en Cloudflare Pages (sitio actualmente público)
+        if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' }}
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

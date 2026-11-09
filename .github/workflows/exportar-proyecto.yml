@@ -1,0 +1,67 @@
+name: Exportar proyecto ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/exportar-proyecto.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  preparar-zip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v4
+      - name: Preparar carpeta del ZIP sin credenciales
+        shell: bash
+        run: |
+          mkdir -p /tmp/cci-export/chess-creator-intelligence
+          rsync -a --exclude='.git' --exclude='.env' --exclude='.env.*' --exclude='*.key' --exclude='*credentials*.json' --exclude='*.zip' ./ /tmp/cci-export/chess-creator-intelligence/
+          cat > /tmp/cci-export/LEEME_PRIMERO.txt <<'TXT'
+          CHESS CREATOR INTELLIGENCE - COPIA DE SEGURIDAD Y TRASPASO
+
+          1. El directorio chess-creator-intelligence contiene el codigo
+             y datos versionados del repositorio principal de GitHub.
+          2. Lee chess-creator-intelligence/GUIA_CONTINUIDAD.md para conocer
+             las fuentes de datos, el sistema de actualizacion y despliegue.
+          3. La carpeta captura_diaria_mas_reciente (si existe) contiene
+             el panel generado y las capturas de la ultima accion diaria
+             completada correctamente.
+          4. Las claves API, tokens y secretos no se exportan.
+          5. El sitio de Cloudflare actualmente no tiene acceso restringido
+             de forma efectiva; no publiques datos confidenciales.
+          TXT
+      - name: Adjuntar ultima captura diaria verificada
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          latest=$(gh run list --workflow actualizacion-diaria.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [[ -n "$latest" ]]; then
+            mkdir -p /tmp/cci-export/captura_diaria_mas_reciente
+            gh run download "$latest" --name chess-creator-intelligence-actualizado --dir /tmp/cci-export/captura_diaria_mas_reciente || {
+              rm -rf /tmp/cci-export/captura_diaria_mas_reciente
+              echo "No se pudo adjuntar la captura diaria; codigo y datos versionados incluidos."
+            }
+          fi
+      - name: Comprimir todos los archivos de traspaso
+        shell: bash
+        run: |
+          cd /tmp/cci-export
+          zip -q -r /tmp/chess-creator-intelligence-backup.zip .
+          unzip -t /tmp/chess-creator-intelligence-backup.zip | tail -1
+          ls -lh /tmp/chess-creator-intelligence-backup.zip
+      - name: Guardar ZIP descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-creator-intelligence-backup-completo
+          path: /tmp/chess-creator-intelligence-backup.zip
+          retention-days: 30
+          if-no-files-found: error

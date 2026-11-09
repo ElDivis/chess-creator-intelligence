@@ -6,11 +6,14 @@ template = (P / "dashboard_template.html").read_text(encoding="utf-8")
 data = json.loads((P / "datos_dashboard.json").read_text(encoding="utf-8"))
 file = P / "data" / "api_rolling.json"
 api = json.loads(file.read_text(encoding="utf-8")) if file.exists() else []
-if "/*__DATA__*/" not in template or "/*__API_ROLLING__*/" not in template:
+long_file = P / "data" / "api_longform.json"
+longform = json.loads(long_file.read_text(encoding="utf-8")) if long_file.exists() else None
+if any(marker not in template for marker in ("/*__DATA__*/", "/*__API_ROLLING__*/", "/*__API_LONGFORM__*/")):
     raise SystemExit("La plantilla no contiene los marcadores de datos.")
 def encode(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 template = template.replace("/*__DATA__*/", encode(data))
 template = template.replace("/*__API_ROLLING__*/", encode(api))
+template = template.replace("/*__API_LONGFORM__*/", encode(longform))
 (P / "index.html").write_text(template, encoding="utf-8")
-print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas.")
+print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

@@ -58,8 +58,8 @@
         8,
         2
       ],
-      "v7": 1152325,
-      "v30": 3697879,
+      "v7": 1221516,
+      "v30": 3925148,
       "country": "ES",
       "category": "Entretenimiento",
       "style": "Mixto",
@@ -74,7 +74,10 @@
       "monthOverMonth": 38.1,
       "url": "https://www.youtube.com/channel/UCyXPeJgcUAnyvqHhXClVu5g",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 10000,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Reydama",
@@ -122,8 +125,8 @@
         32,
         5
       ],
-      "v7": 546191,
-      "v30": 2229317,
+      "v7": 609800,
+      "v30": 2332836,
       "country": "ES",
       "category": "Actualidad y análisis",
       "style": "Vídeo largo",
@@ -138,7 +141,10 @@
       "monthOverMonth": 6.6,
       "url": "https://www.youtube.com/channel/UC9XbAzqINqIMyQ41xujKnaQ",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 1000,
+      "subs7": 1000,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Pepe Cuenca",
@@ -186,8 +192,8 @@
         7,
         6
       ],
-      "v7": 294993,
-      "v30": 805938,
+      "v7": 221883,
+      "v30": 855176,
       "country": "ES",
       "category": "Entretenimiento",
       "style": "Mixto",
@@ -202,7 +208,10 @@
       "monthOverMonth": 10.1,
       "url": "https://www.youtube.com/channel/UC__DpjEd5qt7fBIpKEmVR-A",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 1000,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "DivisTV",
@@ -250,8 +259,8 @@
         45,
         20
       ],
-      "v7": 175184,
-      "v30": 750639,
+      "v7": 309130,
+      "v30": 899630,
       "country": "ES",
       "category": "Actualidad y análisis",
       "style": "Shorts",
@@ -266,7 +275,10 @@
       "monthOverMonth": 6,
       "url": "https://www.youtube.com/channel/UCzG72cyWI8X4C5vHqr7QESw",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 200,
+      "subs7": 100,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Alba de Lomas",
@@ -314,8 +326,8 @@
         15,
         2
       ],
-      "v7": 204507,
-      "v30": 2040816,
+      "v7": 121981,
+      "v30": 2090963,
       "country": "ES",
       "category": "Entretenimiento",
       "style": "Shorts",
@@ -332,7 +344,10 @@
       "issues": [
         "Sin captura de base a 31/12/2025: enero no comparable; YTD incompleto"
       ],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 2000,
+      "subs7": 200,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Sergio Chero",
@@ -380,8 +395,8 @@
         5,
         1
       ],
-      "v7": 484668,
-      "v30": 947695,
+      "v7": 610630,
+      "v30": 1196273,
       "country": "ES",
       "category": "Formación",
       "style": "Shorts",
@@ -396,7 +411,10 @@
       "monthOverMonth": -21.1,
       "url": "https://www.youtube.com/channel/UCG1Z82DZ1FITb_Oyg3cAZ1A",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 400,
+      "subs7": 200,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Ajedrez con Miguelito",
@@ -444,8 +462,8 @@
         13,
         2
       ],
-      "v7": 133749,
-      "v30": 532236,
+      "v7": 113409,
+      "v30": 553230,
       "country": "ES",
       "category": "Formación",
       "style": "Mixto",
@@ -460,7 +478,10 @@
       "monthOverMonth": 15.2,
       "url": "https://www.youtube.com/channel/UCSXyKzNEIDVXnvWRcrwTBTg",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 400,
+      "subs7": 100,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Spider Ibarra",

@@ -516,7 +516,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 400,
       "subs7": 200,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 4,
+          "views": 1891,
+          "partial": false
+        },
+        "live": {
+          "uploads": 2,
+          "views": 1614,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Ajedrez con Miguelito",
@@ -583,7 +603,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 400,
       "subs7": 100,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 9,
+          "views": 211669,
+          "partial": false
+        },
+        "long": {
+          "uploads": 5,
+          "views": 139197,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Spider Ibarra",
@@ -652,7 +692,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 1000,
       "subs7": 1000,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 6,
+          "views": 60595,
+          "partial": false
+        },
+        "long": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "live": {
+          "uploads": 3,
+          "views": 46035,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Luisón",
@@ -719,7 +779,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 0,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 4,
+          "views": 220926,
+          "partial": false
+        },
+        "long": {
+          "uploads": 20,
+          "views": 154180,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Tactiquero",
@@ -786,7 +866,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 730,
       "subs7": 150,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 5,
+          "views": 122515,
+          "partial": false
+        },
+        "long": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "GM José Gascón",

@@ -61,3 +61,27 @@ jobs:
             data/api_rolling.json
           retention-days: 30
           if-no-files-found: error
+
+      # Publicación DESACTIVADA hasta verificar Cloudflare Access en producción.
+      # No basta con activar la protección de Preview: el dominio principal
+      # y cualquier dominio personalizado deben tener una política Allow cerrada.
+      - name: Preparar carpeta web para Cloudflare
+        if: ${{ vars.CLOUDFLARE_ACCESS_VERIFIED == 'true' }}
+        shell: bash
+        run: |
+          mkdir -p site
+          cp index.html site/index.html
+          cat > site/_headers <<'HEADERS'
+          /*
+            X-Robots-Tag: noindex, nofollow, noarchive
+            Cache-Control: private, no-store
+            Referrer-Policy: no-referrer
+            X-Content-Type-Options: nosniff
+          HEADERS
+      - name: Publicar en Cloudflare Pages solo tras verificar acceso
+        if: ${{ vars.CLOUDFLARE_ACCESS_VERIFIED == 'true' }}
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main

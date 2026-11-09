@@ -79,7 +79,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 10000,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas actuales de vídeos publicados desde 10/10/2026; no equivalen a vistas generadas en 30 días.",
+        "short": {
+          "uploads": 5,
+          "views": 395089,
+          "partial": false
+        },
+        "long": {
+          "uploads": 5,
+          "views": 248375,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Reydama",
@@ -146,7 +166,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 1000,
       "subs7": 1000,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas actuales de vídeos publicados desde 10/10/2026; no equivalen a vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 30,
+          "views": 1678904,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Pepe Cuenca",
@@ -213,7 +253,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 1000,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas actuales de vídeos publicados desde 10/10/2026; no equivalen a vistas generadas en 30 días.",
+        "short": {
+          "uploads": 1,
+          "views": 82008,
+          "partial": false
+        },
+        "long": {
+          "uploads": 5,
+          "views": 307242,
+          "partial": false
+        },
+        "live": {
+          "uploads": 9,
+          "views": 189578,
+          "partial": false
+        }
+      }
     },
     {
       "name": "DivisTV",
@@ -280,7 +340,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 200,
       "subs7": 100,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas actuales de vídeos publicados desde 10/10/2026; no equivalen a vistas generadas en 30 días.",
+        "short": {
+          "uploads": 50,
+          "views": 611036,
+          "partial": true
+        },
+        "long": {
+          "uploads": 2,
+          "views": 11945,
+          "partial": false
+        },
+        "live": {
+          "uploads": 1,
+          "views": 3903,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Alba de Lomas",
@@ -349,7 +429,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 2000,
       "subs7": 200,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas actuales de vídeos publicados desde 10/10/2026; no equivalen a vistas generadas en 30 días.",
+        "short": {
+          "uploads": 5,
+          "views": 1804545,
+          "partial": false
+        },
+        "long": {
+          "uploads": 8,
+          "views": 117879,
+          "partial": false
+        },
+        "live": {
+          "uploads": 1,
+          "views": 8816,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Sergio Chero",

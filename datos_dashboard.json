@@ -1002,8 +1002,8 @@
         31,
         6
       ],
-      "v7": 155023,
-      "v30": 939985,
+      "v7": 149294,
+      "v30": 776066,
       "country": "AR",
       "category": "Actualidad y análisis",
       "style": "Mixto",
@@ -1018,7 +1018,10 @@
       "monthOverMonth": 3.5,
       "url": "https://www.youtube.com/channel/UCUQS8uORbAjj3QJIhg-7Zsw",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 400,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Resourchess ES",
@@ -1066,8 +1069,8 @@
         0,
         -1
       ],
-      "v7": 34300,
-      "v30": 135030,
+      "v7": 42188,
+      "v30": 135464,
       "country": "ES",
       "category": "Formación",
       "style": "Mixto",
@@ -1084,7 +1087,10 @@
       "issues": [
         "Variaciones negativas del número de vídeos: ajustes/eliminaciones de catálogo"
       ],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 1000,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Ajedrez con Germán",
@@ -1132,8 +1138,8 @@
         11,
         3
       ],
-      "v7": 479523,
-      "v30": 2265555,
+      "v7": 457880,
+      "v30": 2406329,
       "country": "AR",
       "category": "Actualidad y análisis",
       "style": "Sin clasificar",
@@ -1150,7 +1156,10 @@
       "issues": [
         "Mayo: 66 vídeos menos y descenso de vistas; ajuste del catálogo"
       ],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 2000,
+      "subs7": 1000,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Chess Teacher Digital",
@@ -1198,8 +1207,8 @@
         30,
         6
       ],
-      "v7": 283862,
-      "v30": 1649283,
+      "v7": 286757,
+      "v30": 1640440,
       "country": "ES",
       "category": "Formación",
       "style": "Vídeo largo",
@@ -1214,7 +1223,10 @@
       "monthOverMonth": 4.9,
       "url": "https://www.youtube.com/channel/UCLi0e5z6AvatTcGNGvKdEog",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 3300,
+      "subs7": 500,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Ajedrez Estelar",
@@ -1262,8 +1274,8 @@
         33,
         8
       ],
-      "v7": 52021,
-      "v30": 216288,
+      "v7": 41663,
+      "v30": 200260,
       "country": "BR",
       "category": "Actualidad y análisis",
       "style": "Mixto",
@@ -1278,7 +1290,10 @@
       "monthOverMonth": 103.9,
       "url": "https://www.youtube.com/channel/UC3BtUL1AeQEpJGOmY-E84xQ",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 700,
+      "subs7": 100,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Ajedrez Guerrero",
@@ -1326,8 +1341,8 @@
         0,
         0
       ],
-      "v7": 24541,
-      "v30": 109021,
+      "v7": 23530,
+      "v30": 106977,
       "country": "ES",
       "category": "Formación",
       "style": "Vídeo largo",
@@ -1342,7 +1357,10 @@
       "monthOverMonth": -15.8,
       "url": "https://www.youtube.com/channel/UCPzGFCKM4ow6na5JbFb3YKg",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 0,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Dama Roja 150",
@@ -1390,8 +1408,8 @@
         16,
         0
       ],
-      "v7": 96349,
-      "v30": 429882,
+      "v7": 98635,
+      "v30": 438915,
       "country": "ES",
       "category": "Formación",
       "style": "Shorts",
@@ -1406,7 +1424,10 @@
       "monthOverMonth": -2.5,
       "url": "https://www.youtube.com/channel/UCfh-FDK-8BFfVok5nfxZuSQ",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 6000,
+      "subs7": 2000,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "NeedHelpChess",

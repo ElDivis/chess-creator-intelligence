@@ -1392,7 +1392,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 1000,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 1,
+          "views": 2467,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Ajedrez con Germán",
@@ -1461,7 +1481,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 2000,
       "subs7": 1000,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 14,
+          "views": 20492,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Chess Teacher Digital",
@@ -1528,7 +1568,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 3300,
       "subs7": 500,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 30,
+          "views": 899960,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Ajedrez Estelar",
@@ -1595,7 +1655,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 700,
       "subs7": 100,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 2,
+          "views": 15204,
+          "partial": false
+        },
+        "live": {
+          "uploads": 28,
+          "views": 129564,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Ajedrez Guerrero",
@@ -1662,7 +1742,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 0,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Dama Roja 150",

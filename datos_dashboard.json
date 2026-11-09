@@ -5044,5 +5044,203 @@
       "source": "vidIQ outliers",
       "capturedAt": "2026-11-09"
     }
-  ]
+  ],
+  "topicResearch": {
+    "asOf": "2026-11-09",
+    "provider": "vidIQ keyword_research + outliers + trending_videos",
+    "notes": "Las búsquedas mensuales son estimaciones globales por palabra clave (no de España). ES mensual sólo cuando countryVolume está disponible. Outliers de la muestra monitorizada, no frecuencias del ecosistema; un vídeo puede pertenecer a varias categorías. VPH son instantáneas y no significan visitas nuevas del día.",
+    "topics": [
+      {
+        "id": "aperturas",
+        "label": "Aperturas y gambitos",
+        "keyword": "aperturas de ajedrez",
+        "volumeScore": 64,
+        "competition": 41,
+        "overall": 62,
+        "monthlySearches": 18239,
+        "searchGrowthPct": 78.2,
+        "esSearches": null,
+        "keywords": [
+          "apertura",
+          "aperturas",
+          "gambito",
+          "defensa",
+          "siciliana",
+          "italiana",
+          "española",
+          "londres",
+          "repertorio",
+          "blancas",
+          "negras"
+        ]
+      },
+      {
+        "id": "trampas",
+        "label": "Trampas y trucos",
+        "keyword": "trampas de ajedrez",
+        "volumeScore": 55,
+        "competition": 33,
+        "overall": 60,
+        "monthlySearches": 4675,
+        "searchGrowthPct": null,
+        "esSearches": null,
+        "keywords": [
+          "trampa",
+          "trampas",
+          "truco",
+          "trucos",
+          "engañ",
+          "castiga",
+          "error común",
+          "errores"
+        ]
+      },
+      {
+        "id": "magnus",
+        "label": "Magnus Carlsen",
+        "keyword": "magnus carlsen",
+        "volumeScore": 85,
+        "competition": 61,
+        "overall": 67,
+        "monthlySearches": 507375,
+        "searchGrowthPct": null,
+        "esSearches": 13909,
+        "keywords": [
+          "magnus",
+          "carlsen"
+        ]
+      },
+      {
+        "id": "faustino",
+        "label": "Faustino Oro",
+        "keyword": "faustino oro",
+        "volumeScore": 66,
+        "competition": 70,
+        "overall": 52,
+        "monthlySearches": 26260,
+        "searchGrowthPct": null,
+        "esSearches": null,
+        "keywords": [
+          "faustino",
+          "oro",
+          "fausti"
+        ]
+      },
+      {
+        "id": "tactica",
+        "label": "Táctica y posiciones",
+        "keyword": "tácticas de ajedrez",
+        "volumeScore": 0,
+        "competition": 33,
+        "overall": 27,
+        "monthlySearches": null,
+        "searchGrowthPct": null,
+        "esSearches": null,
+        "keywords": [
+          "mate",
+          "mates",
+          "táctica",
+          "tactica",
+          "sacrific",
+          "jugada",
+          "final",
+          "tablas",
+          "problema",
+          "combinaci",
+          "alfil",
+          "caballo",
+          "torre",
+          "peón"
+        ]
+      },
+      {
+        "id": "retos",
+        "label": "Retos y desafíos",
+        "keyword": "retos de ajedrez",
+        "volumeScore": 0,
+        "competition": 18,
+        "overall": 33,
+        "monthlySearches": null,
+        "searchGrowthPct": null,
+        "esSearches": null,
+        "keywords": [
+          "reto",
+          "retos",
+          "desafío",
+          "desafio",
+          "intento",
+          "ganar sin",
+          "imposible",
+          "8 veces"
+        ]
+      },
+      {
+        "id": "historias",
+        "label": "Historias, polémicas y humor",
+        "keyword": null,
+        "volumeScore": null,
+        "competition": null,
+        "overall": null,
+        "monthlySearches": null,
+        "searchGrowthPct": null,
+        "esSearches": null,
+        "keywords": [
+          "historia",
+          "entrevista",
+          "polémica",
+          "polemica",
+          "increíble",
+          "increible",
+          "trolear",
+          "trole",
+          "merecido",
+          "humor",
+          "llorón",
+          "lloron",
+          "pesadilla",
+          "reacciona",
+          "se calentó",
+          "se calento"
+        ]
+      }
+    ],
+    "trendingExamples": [
+      {
+        "theme": "trampas",
+        "id": "FcMqr8zGq8I",
+        "title": "Rankeando las mejores trampas creativas!",
+        "format": "Short",
+        "views": 497781,
+        "vph": 14202,
+        "date": "2026-11-07"
+      },
+      {
+        "theme": "aperturas",
+        "id": "S9DS5tNZixI",
+        "title": "La trampa de ajedrez que gana en 7 jugadas",
+        "format": "Short",
+        "views": 16147,
+        "vph": 485,
+        "date": "2026-11-07"
+      },
+      {
+        "theme": "faustino",
+        "id": "6K8A1KyUTRU",
+        "title": "Un malentendido con Faustino Oro",
+        "format": "Short",
+        "views": 45264,
+        "vph": 2237,
+        "date": "2026-11-08"
+      },
+      {
+        "theme": "aperturas",
+        "id": "MyBO4DYok34",
+        "title": "El Gambito Budapest",
+        "format": "Short",
+        "views": 10032,
+        "vph": 829,
+        "date": "2026-11-08"
+      }
+    ]
+  }
 }

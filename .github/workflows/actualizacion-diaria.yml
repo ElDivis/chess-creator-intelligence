@@ -1,0 +1,63 @@
+name: Actualización diaria de YouTube
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/actualizacion-diaria.yml'
+      - 'actualizar_api.py'
+      - 'construir_panel.py'
+      - 'datos_dashboard.json'
+      - 'dashboard_template.html'
+  schedule:
+    - cron: '17 8 * * *'
+      timezone: 'Europe/Madrid'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: creator-intelligence-daily
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el proyecto privado
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restaurar las capturas del último informe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          previous=$(gh run list --workflow actualizacion-diaria.yml --status success --limit 10 --json databaseId --jq '.[0].databaseId')
+          if [[ -n "$previous" ]]; then
+            echo "Última ejecución correcta: $previous"
+            gh run download "$previous" --name chess-creator-intelligence-actualizado --dir . || echo "No hay capturas reutilizables; comenzando nueva serie."
+          else
+            echo "Primera ejecución: sin capturas anteriores."
+          fi
+      - name: Consultar YouTube Data API
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python actualizar_api.py
+      - name: Reconstruir panel
+        run: python construir_panel.py
+      - name: Guardar panel privado y capturas (30 días)
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-creator-intelligence-actualizado
+          path: |
+            index.html
+            data/api_rolling.json
+          retention-days: 30
+          if-no-files-found: error

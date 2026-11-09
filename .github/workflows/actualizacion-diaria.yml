@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/actualizacion-diaria.yml'
       - 'actualizar_api.py'
+      - 'actualizar_largos.py'
       - 'construir_panel.py'
       - 'datos_dashboard.json'
       - 'dashboard_template.html'
@@ -50,6 +51,10 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python actualizar_api.py
+      - name: Actualizar ranking diario de vídeos largos
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python actualizar_largos.py
       - name: Reconstruir panel
         run: python construir_panel.py
       - name: Guardar panel privado y capturas (30 días)
@@ -59,6 +64,7 @@ jobs:
           path: |
             index.html
             data/api_rolling.json
+            data/api_longform.json
           retention-days: 30
           if-no-files-found: error
 

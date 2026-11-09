@@ -40,10 +40,21 @@ jobs:
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
-          previous=$(gh run list --workflow actualizacion-diaria.yml --status success --limit 10 --json databaseId --jq '.[0].databaseId')
+          previous=$(gh run list --workflow actualizacion-diaria.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           if [[ -n "$previous" ]]; then
             echo "Última ejecución correcta: $previous"
-            gh run download "$previous" --name chess-creator-intelligence-actualizado --dir . || echo "No hay capturas reutilizables; comenzando nueva serie."
+            restore_dir=$(mktemp -d)
+            trap 'rm -rf -- "$restore_dir"' EXIT
+            if ! gh run download "$previous" --name chess-creator-intelligence-actualizado --dir "$restore_dir"; then
+              echo "::error::No se pudo descargar el artefacto $previous. Se detiene la actualización para conservar la serie existente."
+              exit 1
+            fi
+            snapshots="$restore_dir/data/api_rolling.json"
+            if ! jq -e 'type == "array" and length > 0 and all(.[]; (.date | type == "string") and (.channels | type == "array" and length > 0))' "$snapshots" >/dev/null; then
+              echo "::error::El artefacto $previous no contiene una serie de capturas válida."
+              exit 1
+            fi
+            cp -- "$snapshots" data/api_rolling.json
           else
             echo "Primera ejecución: sin capturas anteriores."
           fi
@@ -68,11 +79,9 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      # Publicación en el sitio temporalmente público autorizada por el propietario.
-      # Para detener futuras publicaciones: eliminar CLOUDFLARE_PAGES_PROJECT.
-      # Activar Cloudflare Access para que sólo acceda el equipo autorizado.
+      # Activar la variable de verificación tras comprobar Cloudflare Access.
       - name: Preparar carpeta web para Cloudflare
-        if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' }}
+        if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' && vars.CLOUDFLARE_ACCESS_VERIFIED == 'true' }}
         shell: bash
         run: |
           mkdir -p site
@@ -84,8 +93,8 @@ jobs:
             Referrer-Policy: no-referrer
             X-Content-Type-Options: nosniff
           HEADERS
-      - name: Publicar en Cloudflare Pages (sitio actualmente público)
-        if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' }}
+      - name: Publicar en Cloudflare Pages solo tras verificar acceso
+        if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' && vars.CLOUDFLARE_ACCESS_VERIFIED == 'true' }}
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

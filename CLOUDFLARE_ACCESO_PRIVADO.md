@@ -1,6 +1,6 @@
 # Publicación privada en Cloudflare Pages + Access
 
-**Estado inicial: despliegue BLOQUEADO por seguridad.** GitHub Actions sigue recopilando YouTube y ofreciendo el HTML como artefacto privado. La web no se publica mientras la variable de repositorio `CLOUDFLARE_ACCESS_VERIFIED` sea distinta de `true`.
+GitHub Actions recopila los datos de YouTube y guarda el HTML como artefacto privado. Los nuevos despliegues requieren que `CLOUDFLARE_ACCESS_VERIFIED` sea `true` y que `CLOUDFLARE_PAGES_PROJECT` tenga un valor. Para un proyecto ya publicado, aplicar Cloudflare Access a los dominios existentes antes de compartir el enlace.
 
 ## 1. Crear cuenta y proyecto
 
@@ -8,7 +8,7 @@
 2. En **Workers & Pages** crear un proyecto **Pages**, preferiblemente con **Direct Upload**. No subir aún `index.html`, ni conectar GitHub para publicación automática: el panel es interno y el endpoint `*.pages.dev` es público hasta protegerlo.
 3. Anotar el nombre exacto del proyecto, por ejemplo `chess-creators-privado`, y su dominio de producción `nombre.pages.dev`. **No enviar aquí tokens ni contraseñas.**
 
-## 2. Proteger TODO el acceso *antes* del primer despliegue
+## 2. Proteger la URL principal y las de cada despliegue
 
 1. Configurar **Cloudflare Zero Trust → Access → Applications**.
 2. Crear una aplicación **Self-hosted** que cubra expresamente el dominio de PRODUCCIÓN `nombre.pages.dev` (sin comodín delante). Configurar una política **Allow** limitada a direcciones concretas de personas autorizadas. Para compañeros de Chess.com, añadir sus direcciones una por una; no permitir automáticamente todo el dominio si no está autorizado.

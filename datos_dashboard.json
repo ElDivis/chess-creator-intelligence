@@ -11,7 +11,9 @@
     "outliersAsOf": "2026-11-09",
     "outliersSource": "vidIQ Outliers · instantánea del 09/11/2026 · últimos tres meses, muestra no exhaustiva; score = rendimiento respecto a la media habitual de ese canal",
     "growthAsOf": "2026-11-09",
-    "growthMethod": "vidIQ: 09/11 vs 02/11 (7 días), y 09/11 vs 10/10 (30 días). Comparar vistas y suscriptores públicos; subs pueden estar redondeados."
+    "growthMethod": "vidIQ: 09/11 vs 02/11 (7 días), y 09/11 vs 10/10 (30 días). Comparar vistas y suscriptores públicos; subs pueden estar redondeados.",
+    "formatFreshAsOf": "2026-11-09",
+    "formatFreshNote": "Shorts, largos y directos separados mediante vidIQ channel_videos. Sólo vídeos publicados del 10/10 al 09/11; vistas acumuladas a fecha de consulta, no vistas de 30 días. El inventario tiene un máximo de 50 por formato y canal; canales con más se marcan como parciales."
   },
   "creators": [
     {
@@ -2779,7 +2781,27 @@
       "dataEnd": "2026-11-09",
       "subs30": 20,
       "subs7": 10,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Círculo de Ajedrez José Raúl Capablanca",
@@ -2848,7 +2870,27 @@
       "dataEnd": "2026-11-09",
       "subs30": 0,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 3,
+          "views": 10725,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Chess Teacher",
@@ -2917,7 +2959,27 @@
       "dataEnd": "2026-11-09",
       "subs30": 8000,
       "subs7": 2000,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 21,
+          "views": 929116,
+          "partial": false
+        },
+        "long": {
+          "uploads": 32,
+          "views": 518819,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Ajedrez a la Carta",
@@ -2986,7 +3048,27 @@
       "dataEnd": "2026-11-09",
       "subs30": 100,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 1,
+          "views": 2453,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "JaqueMati",
@@ -3055,7 +3137,27 @@
       "dataEnd": "2026-11-09",
       "subs30": 14000,
       "subs7": 3000,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Aprende con Rey",
@@ -3124,7 +3226,27 @@
       "dataEnd": "2026-11-09",
       "subs30": 400,
       "subs7": 100,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 3,
+          "views": 10228,
+          "partial": false
+        },
+        "long": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     }
   ],
   "videos": [

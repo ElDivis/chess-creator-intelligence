@@ -2036,7 +2036,10 @@
       "issues": [
         "Estadísticas consultadas a 09/11/2026; distribución Shorts/largos no verificada para esta incorporación."
       ],
-      "dataEnd": "2026-11-09"
+      "dataEnd": "2026-11-09",
+      "subs30": 0,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "BigValentinaChess",
@@ -2102,7 +2105,10 @@
       "issues": [
         "Estadísticas consultadas a 09/11/2026; distribución Shorts/largos no verificada para esta incorporación."
       ],
-      "dataEnd": "2026-11-09"
+      "dataEnd": "2026-11-09",
+      "subs30": 110,
+      "subs7": 30,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Chess Excelsior",
@@ -2168,7 +2174,10 @@
       "issues": [
         "Estadísticas consultadas a 09/11/2026; distribución Shorts/largos no verificada para esta incorporación."
       ],
-      "dataEnd": "2026-11-09"
+      "dataEnd": "2026-11-09",
+      "subs30": 20,
+      "subs7": 10,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Círculo de Ajedrez José Raúl Capablanca",
@@ -2234,7 +2243,10 @@
       "issues": [
         "Datos históricos de vidIQ consultados el 09/11/2026; Shorts/largos recientes no desglosados en esta incorporación."
       ],
-      "dataEnd": "2026-11-09"
+      "dataEnd": "2026-11-09",
+      "subs30": 0,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Chess Teacher",
@@ -2300,7 +2312,10 @@
       "issues": [
         "Datos históricos de vidIQ consultados el 09/11/2026; Shorts/largos recientes no desglosados en esta incorporación."
       ],
-      "dataEnd": "2026-11-09"
+      "dataEnd": "2026-11-09",
+      "subs30": 8000,
+      "subs7": 2000,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Ajedrez a la Carta",
@@ -2366,7 +2381,10 @@
       "issues": [
         "Datos históricos de vidIQ consultados el 09/11/2026; Shorts/largos recientes no desglosados en esta incorporación."
       ],
-      "dataEnd": "2026-11-09"
+      "dataEnd": "2026-11-09",
+      "subs30": 100,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "JaqueMati",
@@ -2432,7 +2450,10 @@
       "issues": [
         "Datos históricos de vidIQ consultados el 09/11/2026; Shorts/largos recientes no desglosados en esta incorporación."
       ],
-      "dataEnd": "2026-11-09"
+      "dataEnd": "2026-11-09",
+      "subs30": 14000,
+      "subs7": 3000,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Aprende con Rey",

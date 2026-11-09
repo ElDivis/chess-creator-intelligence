@@ -9,7 +9,9 @@
     "about": "Uso interno de Partnerships. 36 canales de creadores de ajedrez en español; algunos son de Latinoamérica. Chess.com ES es referencia corporativa separada.",
     "addedChannel": "El 09/11/2026 se incorporaron Círculo de Ajedrez José Raúl Capablanca, Chess Teacher, Ajedrez a la Carta, JaqueMati y Aprende con Rey. Ajedrez Guerrero, Partidas Inmortales, Manuel Morsa y Sissa Chess ya estaban incluidos.",
     "outliersAsOf": "2026-11-09",
-    "outliersSource": "vidIQ Outliers · instantánea del 09/11/2026 · últimos tres meses, muestra no exhaustiva; score = rendimiento respecto a la media habitual de ese canal"
+    "outliersSource": "vidIQ Outliers · instantánea del 09/11/2026 · últimos tres meses, muestra no exhaustiva; score = rendimiento respecto a la media habitual de ese canal",
+    "growthAsOf": "2026-11-09",
+    "growthMethod": "vidIQ: 09/11 vs 02/11 (7 días), y 09/11 vs 10/10 (30 días). Comparar vistas y suscriptores públicos; subs pueden estar redondeados."
   },
   "creators": [
     {
@@ -2519,7 +2521,10 @@
       "issues": [
         "Datos históricos de vidIQ consultados el 09/11/2026; Shorts/largos recientes no desglosados en esta incorporación."
       ],
-      "dataEnd": "2026-11-09"
+      "dataEnd": "2026-11-09",
+      "subs30": 400,
+      "subs7": 100,
+      "growthAsOf": "2026-11-09"
     }
   ],
   "videos": [

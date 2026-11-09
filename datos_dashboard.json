@@ -1475,8 +1475,8 @@
         1,
         1
       ],
-      "v7": 1614067,
-      "v30": 7472372,
+      "v7": 1431873,
+      "v30": 7248038,
       "country": "ES",
       "category": "Entretenimiento",
       "style": "Shorts",
@@ -1491,7 +1491,10 @@
       "monthOverMonth": 36.5,
       "url": "https://www.youtube.com/channel/UC9gorsVhSRMvFlHGcTndcTQ",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 4000,
+      "subs7": 1000,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Manuel Morsa",
@@ -1539,8 +1542,8 @@
         6,
         1
       ],
-      "v7": 92899,
-      "v30": 395964,
+      "v7": 71875,
+      "v30": 328779,
       "country": "MX",
       "category": "Formación",
       "style": "Mixto",
@@ -1555,7 +1558,10 @@
       "monthOverMonth": 52.8,
       "url": "https://www.youtube.com/channel/UCWn_6CsjxM-VVAUHzKfKtGw",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 0,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Ajedrez Total 2",
@@ -1603,8 +1609,8 @@
         40,
         6
       ],
-      "v7": 616033,
-      "v30": 2496424,
+      "v7": 712284,
+      "v30": 2755265,
       "country": "AR",
       "category": "Actualidad y análisis",
       "style": "Vídeo largo",
@@ -1619,7 +1625,10 @@
       "monthOverMonth": 204.4,
       "url": "https://www.youtube.com/channel/UCRzWVLHLdhVlju8_uRhBvLA",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 1100,
+      "subs7": 300,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "PupiloChess",
@@ -1667,8 +1676,8 @@
         156,
         20
       ],
-      "v7": 100476,
-      "v30": 450256,
+      "v7": 80975,
+      "v30": 438825,
       "country": "CO",
       "category": "Formación",
       "style": "Mixto",
@@ -1683,7 +1692,10 @@
       "monthOverMonth": 23.7,
       "url": "https://www.youtube.com/channel/UCzN9slRAADcQuc6eXE9GFOw",
       "issues": [],
-      "dataEnd": "2026-11-06"
+      "dataEnd": "2026-11-06",
+      "subs30": 400,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Chess.com ES",
@@ -1815,7 +1827,10 @@
         "Primera captura de vidIQ: 23/01/2026; enero y año completo no comparables.",
         "Datos actuales y noviembre hasta 09/11/2026; los demás canales de vidIQ hasta 06/11/2026."
       ],
-      "dataEnd": "2026-11-09"
+      "dataEnd": "2026-11-09",
+      "subs30": 520,
+      "subs7": 140,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Casi Mate",
@@ -1883,7 +1898,10 @@
         "Primera captura 27/02/2026; la cifra de marzo usa esa base y puede incluir unos días de febrero.",
         "Estadísticas consultadas a 09/11/2026; distribución Shorts/largos no verificada para esta incorporación."
       ],
-      "dataEnd": "2026-11-09"
+      "dataEnd": "2026-11-09",
+      "subs30": 70,
+      "subs7": 10,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Faustino Oro",
@@ -1949,7 +1967,10 @@
       "issues": [
         "Estadísticas consultadas a 09/11/2026; distribución Shorts/largos no verificada para esta incorporación."
       ],
-      "dataEnd": "2026-11-09"
+      "dataEnd": "2026-11-09",
+      "subs30": 200,
+      "subs7": 0,
+      "growthAsOf": "2026-11-09"
     },
     {
       "name": "Nau64 Chess Club",

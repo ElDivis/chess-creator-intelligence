@@ -955,7 +955,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 1000,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 1,
+          "views": 21179,
+          "partial": false
+        },
+        "live": {
+          "uploads": 4,
+          "views": 62805,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Partidas Inmortales",
@@ -1022,7 +1042,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 1000,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 3,
+          "views": 47548,
+          "partial": false
+        },
+        "long": {
+          "uploads": 20,
+          "views": 452752,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "The Zugzwang Blog",
@@ -1089,7 +1129,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 0,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 8,
+          "views": 128704,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Sissa Chess",
@@ -1156,7 +1216,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 200,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 17,
+          "views": 50324,
+          "partial": false
+        },
+        "long": {
+          "uploads": 50,
+          "views": 309578,
+          "partial": true
+        },
+        "live": {
+          "uploads": 20,
+          "views": 90126,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Ajedrez de Primera",
@@ -1223,7 +1303,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 400,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 1,
+          "views": 95399,
+          "partial": false
+        },
+        "long": {
+          "uploads": 6,
+          "views": 42814,
+          "partial": false
+        },
+        "live": {
+          "uploads": 22,
+          "views": 220035,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Resourchess ES",

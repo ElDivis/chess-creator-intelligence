@@ -2332,7 +2332,27 @@
       "dataEnd": "2026-11-09",
       "subs30": 520,
       "subs7": 140,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 32,
+          "views": 454758,
+          "partial": false
+        },
+        "long": {
+          "uploads": 4,
+          "views": 6461,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Casi Mate",
@@ -2403,7 +2423,27 @@
       "dataEnd": "2026-11-09",
       "subs30": 70,
       "subs7": 10,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "live": {
+          "uploads": 6,
+          "views": 7434,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Faustino Oro",
@@ -2472,7 +2512,27 @@
       "dataEnd": "2026-11-09",
       "subs30": 200,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Nau64 Chess Club",
@@ -2541,7 +2601,27 @@
       "dataEnd": "2026-11-09",
       "subs30": 0,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 14,
+          "views": 1058,
+          "partial": false
+        },
+        "live": {
+          "uploads": 20,
+          "views": 15000,
+          "partial": false
+        }
+      }
     },
     {
       "name": "BigValentinaChess",
@@ -2610,7 +2690,27 @@
       "dataEnd": "2026-11-09",
       "subs30": 110,
       "subs7": 30,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 3,
+          "views": 123773,
+          "partial": false
+        },
+        "long": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "live": {
+          "uploads": 16,
+          "views": 13005,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Chess Excelsior",

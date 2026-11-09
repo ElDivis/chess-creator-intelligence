@@ -1829,7 +1829,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 6000,
       "subs7": 2000,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 10,
+          "views": 43101,
+          "partial": false
+        },
+        "long": {
+          "uploads": 4,
+          "views": 3290,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "NeedHelpChess",
@@ -1896,7 +1916,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 4000,
       "subs7": 1000,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 3,
+          "views": 166550,
+          "partial": false
+        },
+        "long": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Manuel Morsa",
@@ -1963,7 +2003,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 0,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        },
+        "long": {
+          "uploads": 5,
+          "views": 85754,
+          "partial": false
+        },
+        "live": {
+          "uploads": 0,
+          "views": 0,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Ajedrez Total 2",
@@ -2030,7 +2090,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 1100,
       "subs7": 300,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 3,
+          "views": 3878,
+          "partial": false
+        },
+        "long": {
+          "uploads": 40,
+          "views": 935913,
+          "partial": false
+        },
+        "live": {
+          "uploads": 1,
+          "views": 4095,
+          "partial": false
+        }
+      }
     },
     {
       "name": "PupiloChess",
@@ -2097,7 +2177,27 @@
       "dataEnd": "2026-11-06",
       "subs30": 400,
       "subs7": 0,
-      "growthAsOf": "2026-11-09"
+      "growthAsOf": "2026-11-09",
+      "formatFresh": {
+        "capturedAt": "2026-11-09",
+        "windowStart": "2026-10-10",
+        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
+        "short": {
+          "uploads": 50,
+          "views": 109764,
+          "partial": true
+        },
+        "long": {
+          "uploads": 31,
+          "views": 64111,
+          "partial": false
+        },
+        "live": {
+          "uploads": 3,
+          "views": 15525,
+          "partial": false
+        }
+      }
     },
     {
       "name": "Chess.com ES",

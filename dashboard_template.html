@@ -487,7 +487,7 @@ function instagramSample(){
  const d=instagramEffective()||{profiles:[],reels:[]};
  const cutoff=new Date((d.capturedAt||'2026-11-10')+'T00:00:00Z');
  cutoff.setUTCDate(cutoff.getUTCDate()-Number(instagramState.period==='all'?36500:instagramState.period));
- return (d.reels||[]).filter(r=>(instagramState.creator==='all'||r.handle===instagramState.creator)&&(instagramState.period!=='30'||r.date>=cutoff.toISOString().slice(0,10))).sort((a,b)=>instagramState.order==='date'?b.date.localeCompare(a.date):instagramState.order==='engagement'?((b.likes??0)+(b.comments??0))/(b.views||1)-((a.likes??0)+(a.comments??0))/(a.views||1):(b.views||0)-(a.views||0));
+ return (d.reels||[]).filter(r=>(instagramState.creator==='all'||r.handle===instagramState.creator)&&(instagramState.period==='all'||r.date>=cutoff.toISOString().slice(0,10))).sort((a,b)=>instagramState.order==='date'?b.date.localeCompare(a.date):instagramState.order==='engagement'?((b.likes??0)+(b.comments??0))/(b.views||1)-((a.likes??0)+(a.comments??0))/(a.views||1):(b.views||0)-(a.views||0));
 }
 function renderInstagram(){
  const d=instagramEffective()||{profiles:[],reels:[]},sample=instagramSample();

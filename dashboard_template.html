@@ -79,6 +79,7 @@ const mnames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov*'
 const $=id=>document.getElementById(id),num=x=>x===null||x===undefined||Number.isNaN(x)?'—':new Intl.NumberFormat('es-ES',{maximumFractionDigits:0}).format(x),short=x=>x===null||x===undefined||Number.isNaN(x)?'—':Math.abs(x)>=1e6?(x/1e6).toLocaleString('es-ES',{maximumFractionDigits:2})+' M':Math.abs(x)>=1000?(x/1000).toLocaleString('es-ES',{maximumFractionDigits:1})+' mil':num(x),pct=x=>x===null||x===undefined?'—':(x>0?'+':'')+x.toLocaleString('es-ES',{maximumFractionDigits:1})+'%', money=x=>num(x);
 function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function text(s){return esc(s)}
+let uiLanguage='es';
 let state={period:'ytd',geo:'all',cat:'all',search:'',profile:'Rey Enigma',video:'Todos'};
 function getVal(c,p=state.period){if(p==='ytd')return c.ytd;if(p==='30d')return c.v30;if(p==='7d')return c.v7;return c.months[+p]}
 function valid(c,m){if(c.name==='GM José Gascón'&&(m===4||m===5))return false;return c.months[m]!==null}
@@ -423,7 +424,6 @@ Object.assign(UI_EN,{"INSTAGRAM · PILOTO PÚBLICO · VIDIQ":"INSTAGRAM · PUBLI
 Object.assign(UI_EN,{"Últimos 7 días":"Last 7 days","Últimos 30 días":"Last 30 days","Últimos 90 días":"Last 90 days","Sin acceso actual":"Currently unavailable","muestra parcial":"partial sample","captura diaria":"daily snapshot","captura manual":"manual snapshot","publicados en los últimos 30 días":"published in the past 30 days","último dato disponible":"last available snapshot","muestra parcial":"partial sample","Fuente: Meta Graph API v27.0 · última captura ":"Source: Meta Graph API v27.0 · latest snapshot "});
 Object.assign(UI_EN,{"Radar de oportunidades":"Opportunity radar","Período seleccionado":"Selected period","Creadores":"Creators","Contenido":"Content","Oportunidades":"Opportunities"});
 const UI_EN_RULES=[["^(\\d+) de (\\d+) canales con dato$","$1 of $2 channels with data"],["^(\\d+) creadores · 1 benchmark separado$","$1 creators · 1 separate benchmark"],["^(\\d+) canales con el mínimo seleccionado","$1 channels meeting the minimum"],["^(\\d+) vídeos · corte ","$1 videos · snapshot "],["^(\\d+) temas · datos investigados el ","$1 topics · researched "],["^(\\d+) vídeos contrastados con vidIQ","$1 videos checked with vidIQ"],["^Fuente: ","Source: "],["^Vistas por ","Views per "],["^Octubre: ","October: "],["^Septiembre: ","September: "],["^Variación: ","Change: "],["^Noviembre parcial: ","Partial November: "],["^Sin captura","No snapshot"],["^Primera captura","First snapshot"],["^Datos históricos","Historical data"]];
-let uiLanguage='es';
 const uiOriginal=new WeakMap(),uiPlaceholders=new WeakMap();
 function skipUiTranslation(node){
  const p=node.parentElement;

@@ -10,6 +10,7 @@ on:
       - 'actualizar_largos.py'
       - 'construir_panel.py'
       - 'datos_dashboard.json'
+      - 'data/instagram_snapshot.json'
       - 'dashboard_template.html'
   schedule:
     - cron: '17 8 * * *'

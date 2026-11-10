@@ -1,4 +1,4 @@
-name: Actualización diaria de YouTube
+name: Actualización diaria de YouTube e Instagram
 
 on:
   workflow_dispatch:
@@ -8,9 +8,11 @@ on:
       - '.github/workflows/actualizacion-diaria.yml'
       - 'actualizar_api.py'
       - 'actualizar_largos.py'
+      - 'actualizar_instagram.py'
       - 'construir_panel.py'
       - 'datos_dashboard.json'
       - 'data/instagram_snapshot.json'
+      - 'data/instagram_official.json'
       - 'dashboard_template.html'
   schedule:
     - cron: '17 8 * * *'
@@ -56,6 +58,10 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python actualizar_largos.py
+      - name: Consultar Instagram Graph API (Meta)
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+        run: python actualizar_instagram.py
       - name: Reconstruir panel
         run: python construir_panel.py
       - name: Guardar panel privado y capturas (30 días)
@@ -66,6 +72,7 @@ jobs:
             index.html
             data/api_rolling.json
             data/api_longform.json
+            data/instagram_official.json
           retention-days: 30
           if-no-files-found: error
 

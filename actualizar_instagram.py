@@ -18,7 +18,8 @@ SOURCE = json.loads((ROOT / "data" / "instagram_snapshot.json").read_text(encodi
 PROFILES = SOURCE["profiles"]
 MEDIA_FIELDS = "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,view_count"
 NOW = datetime.now(timezone.utc)
-CUTOFF = NOW - timedelta(days=30)
+WINDOW_DAYS = 90
+CUTOFF = NOW - timedelta(days=WINDOW_DAYS)
 
 
 def get(path, params):
@@ -87,7 +88,7 @@ def discovery(profile):
     # un cursor para la continuación; se recuperan páginas adicionales si procede.
     after = (business.get("media", {}).get("paging", {}).get("cursors") or {}).get("after")
     pages = 1
-    while after and len(items) < 180:
+    while after and len(items) < 540:
         oldest = min((i.get("timestamp", "9999") for i in items), default="9999")
         if oldest < CUTOFF.isoformat()[:10]:
             break
@@ -102,13 +103,13 @@ def discovery(profile):
         items.extend(new)
         after = (extra.get("paging", {}).get("cursors") or {}).get("after")
         pages += 1
-        if pages >= 6:
+        if pages >= 18:
             break
     return {
         "followers": business.get("followers_count"),
         "media_count": business.get("media_count"),
         "items": items,
-        "complete30d": not after or any(i.get("timestamp", "9999") < CUTOFF.isoformat()[:10] for i in items),
+        "completeWindow": not after or any(i.get("timestamp", "9999") < CUTOFF.isoformat()[:10] for i in items),
         "pages": pages,
     }
 
@@ -118,7 +119,7 @@ def own_account(profile):
     rows = []
     after = None
     pages = 0
-    while pages < 6:
+    while pages < 18:
         params = {"fields": MEDIA_FIELDS, "limit": 100}
         if after:
             params["after"] = after
@@ -133,7 +134,7 @@ def own_account(profile):
         "followers": info.get("followers_count"),
         "media_count": info.get("media_count"),
         "items": rows,
-        "complete30d": not after or any(i.get("timestamp", "9999") < CUTOFF.isoformat()[:10] for i in rows),
+        "completeWindow": not after or any(i.get("timestamp", "9999") < CUTOFF.isoformat()[:10] for i in rows),
         "pages": pages,
     }
 
@@ -163,30 +164,36 @@ def main():
                 "followersApprox": result["followers"] or oldp.get("followers") or p["followersApprox"],
                 "mediaCount": result["media_count"],
                 "observedReels": len(unique),
-                "complete30d": result["complete30d"],
+                "completeWindow": result["completeWindow"],
+                "windowDays": WINDOW_DAYS,
                 "stale": False,
             })
             profiles.append(profile)
             reels.extend(unique.values())
             successes += 1
-            print(f"Instagram @{p['handle']}: {len(unique)} reels en 30d; {result['pages']} páginas.")
+            print(f"Instagram @{p['handle']}: {len(unique)} reels en {WINDOW_DAYS}d; {result['pages']} páginas.")
         except Exception as exc:
             # Limitar a códigos internos: no imprimir URL ni mensajes de Meta.
             print(f"Instagram @{p['handle']}: consulta no disponible ({str(exc)[:80]}).")
-            if p["handle"] in previous_by_handle:
-                old = dict(previous_by_handle[p["handle"]])
-                old["stale"] = True
-                profiles.append(old)
-                reels.extend(previous_reels.get(p["handle"], []))
+            old = dict(previous_by_handle.get(p["handle"]) or p)
+            old["stale"] = True
+            old["completeWindow"] = False
+            old["windowDays"] = WINDOW_DAYS
+            old["observedReels"] = len(previous_reels.get(p["handle"], []))
+            profiles.append(old)
+            reels.extend(r for r in previous_reels.get(p["handle"], []) if r.get("date", "") >= CUTOFF.date().isoformat())
     if successes == 0:
         print("Instagram: sin consultas válidas. No se reemplaza el archivo de datos.")
-        return 1 if not previous else 0
+        return 1
     out = {
         "capturedAt": NOW.date().isoformat(),
         "capturedAtUTC": NOW.isoformat(),
         "source": "Meta Graph API v27.0 (Business Discovery y cuenta propia)",
         "refresh": "daily",
-        "methodology": "Reels publicados en los últimos 30 días por cuentas profesionales accesibles vía Meta. Reproducciones acumuladas hasta la captura, no reproducciones conseguidas durante los últimos 30 días. Algunos creadores pueden tener muestra incompleta; consulte complete30d y stale. No mezclar con vidIQ.",
+        "windowDays": WINDOW_DAYS,
+        "successfulProfiles": successes,
+        "failedProfiles": len(PROFILES) - successes,
+        "methodology": f"Reels publicados en los últimos {WINDOW_DAYS} días por cuentas profesionales accesibles vía Meta. Reproducciones acumuladas hasta la captura, no reproducciones conseguidas en el período. Algunos creadores pueden tener muestra incompleta; consulte completeWindow y stale. No mezclar con vidIQ.",
         "profiles": profiles,
         "reels": reels,
     }

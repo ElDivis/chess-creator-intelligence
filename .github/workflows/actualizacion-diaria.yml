@@ -10,11 +10,15 @@ on:
       - 'actualizar_largos.py'
       - 'actualizar_instagram.py'
       - 'registrar_instagram_historico.py'
+      - 'registrar_youtube_historico.py'
+      - 'comprobar_fuentes.py'
       - 'construir_panel.py'
       - 'datos_dashboard.json'
       - 'data/instagram_snapshot.json'
       - 'data/instagram_official.json'
       - 'data/instagram_trends.json'
+      - 'data/youtube_trends.json'
+      - 'data/data_health.json'
       - 'dashboard_template.html'
   schedule:
     - cron: '17 8 * * *'
@@ -56,6 +60,8 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python actualizar_api.py
+      - name: Guardar histórico permanente de YouTube
+        run: python registrar_youtube_historico.py
       - name: Actualizar ranking diario de vídeos largos
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -65,43 +71,20 @@ jobs:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
         shell: bash
         run: |
+          mkdir -p data
           if [[ -z "$META_ACCESS_TOKEN" ]]; then
-            echo "Meta: secreto no disponible; se usa la última captura válida."
+            echo '{"outcome":"missing_token"}' > data/meta_run_status.json
+            echo "::warning title=Instagram sin token::Configura META_ACCESS_TOKEN en los secretos de GitHub."
+          elif python actualizar_instagram.py; then
+            echo '{"outcome":"success"}' > data/meta_run_status.json
           else
-            python actualizar_instagram.py || echo "::warning title=Instagram sin actualizar::Meta ha rechazado la autenticación o la consulta. Revisa META_ACCESS_TOKEN en los secretos de GitHub. El histórico no se actualizó."
+            echo '{"outcome":"error"}' > data/meta_run_status.json
+            echo "::warning title=Instagram sin actualizar::Meta ha rechazado la consulta; consulta el código en los logs. No se añade ninguna captura histórica nueva."
           fi
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          p = Path("data/instagram_official.json")
-          if p.exists():
-              d = json.loads(p.read_text(encoding="utf-8"))
-              live = sum(not x.get("stale",False) for x in d.get("profiles",[]))
-              print("Instagram: {} cuentas con datos de la última captura; {} Reels; corte {}".format(live,len(d.get("reels",[])),d.get("capturedAt","—")))
-          else:
-              print("Instagram: sin captura oficial; visualización de respaldo vidIQ.")
-          PY
       - name: Guardar histórico oficial de Instagram y calcular evolución
         run: python registrar_instagram_historico.py
-      - name: Resumen verificable de Instagram
-        shell: bash
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          doc = Path("data/instagram_official.json")
-          trend = Path("data/instagram_trends.json")
-          if doc.exists() and trend.exists():
-              a = json.loads(doc.read_text(encoding="utf-8"))
-              b = json.loads(trend.read_text(encoding="utf-8"))
-              status = ("Captura oficial: {} | Perfiles: {} | Reels: {} | Días históricos: {}"
-                        .format(a.get("capturedAt"), a.get("successfulProfiles"), len(a.get("reels", [])), b.get("availableDays", 0)))
-          else:
-              status = "Meta no proporcionó una captura oficial válida. Histórico no actualizado."
-          print(status)
-          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
-              out.write("### Histórico Instagram\\n" + status + "\\n")
-          PY
+      - name: Comprobar cobertura y vigencia de datos
+        run: python comprobar_fuentes.py
       - name: Reconstruir panel
         run: python construir_panel.py
       - name: Guardar panel privado y capturas (30 días)
@@ -114,26 +97,26 @@ jobs:
             data/api_longform.json
             data/instagram_official.json
             data/instagram_trends.json
+            data/youtube_trends.json
+            data/data_health.json
           retention-days: 30
           if-no-files-found: error
 
-      - name: Persistir histórico de Instagram en GitHub
+      - name: Persistir históricos de YouTube e Instagram en GitHub
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          if [[ ! -d data/instagram_history ]] || [[ -z "$(find data/instagram_history -name '*.json' -print -quit)" ]]; then
-            echo "Sin histórico para guardar."
-            exit 0
-          fi
           git config user.name "chess-creator-intelligence[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/instagram_history/ data/instagram_trends.json
+          for file in data/youtube_history data/youtube_trends.json data/instagram_history data/instagram_trends.json; do
+            if [[ -e "$file" ]]; then git add "$file"; fi
+          done
           if git diff --cached --quiet; then
-            echo "Histórico sin cambios."
+            echo "Sin capturas históricas nuevas que conservar."
           else
-            git commit -m "Datos: histórico diario de Instagram [skip ci]"
-            git push origin HEAD:main || { echo "::error::No se pudo persistir el histórico en GitHub"; exit 1; }
+            git commit -m "Datos: capturas históricas diarias [skip ci]"
+            git push origin HEAD:main || { echo "::error::No se pudo persistir el histórico en GitHub."; exit 1; }
           fi
 
       # Publicación en el sitio temporalmente público autorizada por el propietario.

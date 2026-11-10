@@ -57,6 +57,7 @@
 <section class="section" id="instagram">
 <div class="section-head"><div><div class="eyebrow">INSTAGRAM · PILOTO PÚBLICO · VIDIQ</div><h2>Instagram · Reels y creadores</h2><div class="sub">Fotografía de seis perfiles y sus Reels accesibles públicamente. Un benchmark corporativo se identifica por separado.</div></div><button class="btn" id="exportInstagram">↓ Exportar Reels CSV</button></div>
 <div class="stats" id="instagramStats"></div>
+<div class="panel" style="margin-bottom:16px"><div class="panel-title"><h3>Histórico verificable de Instagram</h3><span class="chip" id="instagramHistoryCut">Capturas oficiales</span></div><div id="instagramHistoryInfo" class="muted small"></div><div id="instagramHistoryRows" class="ranking-side" style="margin-top:10px"></div><p class="note">Crecimiento calculado entre capturas oficiales de fechas distintas. Las reproducciones ganadas solo incluyen Reels presentes en ambas capturas; no incluyen reproducciones anteriores al primer registro.</p></div>
 <div class="panel">
 <div class="panel-title"><h3>Comparativa de cuentas · muestra de Reels</h3><span class="muted small" id="instagramCut"></span></div>
 <div class="table-wrap"><table><thead><tr><th>Cuenta</th><th>Seguidores aprox.</th><th>Reels observados</th><th>Reproducciones de la muestra</th><th>Media por Reel</th><th>Mayor Reel</th></tr></thead><tbody id="instagramProfiles"></tbody></table></div>
@@ -77,6 +78,7 @@ const apiRolling=/*__API_ROLLING__*/;
 const apiLongform=/*__API_LONGFORM__*/;
 const instagramData=/*__INSTAGRAM__*/;
 const instagramOfficial=/*__INSTAGRAM_OFFICIAL__*/;
+const instagramTrends=/*__INSTAGRAM_TRENDS__*/;
 function instagramEffective(){return instagramOfficial&&instagramOfficial.profiles?.length?instagramOfficial:instagramData}
 const all=D.creators.filter(x=>!x.benchmark),benchmark=D.creators.find(x=>x.benchmark),videos=D.videos;
 const mnames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov*'];
@@ -248,7 +250,13 @@ function instagramBriefingData(rows){
   bestRelative?briefEntry(es('Sorpresa relativa','Relative standout'),'@'+bestRelative.p.handle+': '+(bestRelative.rate*100).toLocaleString('es-ES',{maximumFractionDigits:1})+es('% de sus seguidores en reproducciones medias por Reel.','% of followers in average views per Reel.'),es('Cociente descriptivo; una reproducción no equivale a un seguidor único.','Descriptive ratio; a view is not a unique follower.'),bestRelative.p.url,true,source):empty(es('Sorpresa relativa','Relative standout')),
   byCount?briefEntry(es('Mayor actividad','Most active'),'@'+byCount.p.handle+': '+byCount.reels.length+es(' Reels publicados en la ventana.',' Reels published in the window.'),es('Solo Reels recuperados; una muestra parcial puede infracontar.','Retrieved Reels only; a partial sample may undercount.'),byCount.p.url,true,source):empty(es('Mayor actividad','Most active')),
   standout?briefEntry(es('Creador con Reel sorprendente','Creator with standout Reel'),'@'+standout.r.handle+': '+standout.ratio.toLocaleString('es-ES',{maximumFractionDigits:1})+es('× frente a la mediana de sus otros Reels anteriores.','× versus the median of their earlier Reels.'),es('La mediana exige al menos 3 Reels previos; comparaciones con edades distintas.','Median requires at least 3 earlier Reels; posts have differing ages.'),link(standout.r),true,source):empty(es('Reel sorprendente','Standout Reel')),
-  briefEntry(es('Crecimiento de seguidores','Follower growth'),notHistorical,es('Se necesitan capturas sucesivas comparables para calcular diferencias y tendencias.','Repeated comparable snapshots are needed to calculate changes and trends.'),null,false,source)
+  (()=>{
+   const span=state.period==='7d'?7:state.period==='30d'?30:null;
+   const rankedG=span&&instagramTrends&&instagramTrends.capturedAt===d.capturedAt?
+     Object.entries(instagramTrends.profiles||{}).filter(([handle,p])=>permitted.has(handle)&&p.deltas?.[String(span)]).map(([handle,p])=>({handle,delta:p.deltas[String(span)].value})).sort((a,b)=>b.delta-a.delta):[];
+   const winner=rankedG[0];
+   return winner?briefEntry(es('Mayor crecimiento de seguidores','Largest follower growth'),'@'+winner.handle+': '+(winner.delta>=0?'+':'')+num(winner.delta)+es(' seguidores frente a la captura anterior comparable.',' followers versus a comparable earlier snapshot.'),es('Diferencia entre capturas oficiales, no estimación por visualizaciones.','Difference between official snapshots, not inferred from views.'),'https://www.instagram.com/'+winner.handle+'/',true,'Meta · histórico'):briefEntry(es('Crecimiento de seguidores','Follower growth'),notHistorical,es('Las primeras comparaciones reales estarán disponibles tras reunir capturas del período.','Real comparisons will appear after collecting snapshots over the period.'),null,false,source);
+  })()
  ];
  const content=[
   top?briefEntry(es('Reel más visto','Most-viewed Reel'),('@'+top.handle)+': '+short(top.views)+es(' reproducciones · ',' views · ')+subject(top),caution,link(top),true,source):empty(es('Reel más visto','Most-viewed Reel')),
@@ -269,7 +277,11 @@ function instagramBriefingData(rows){
   overlap?briefEntry(es('Presencia en ambas plataformas','Presence on both platforms'),overlap.yt.name+es(' tiene canal YouTube y ',' has a YouTube channel and ')+overlap.ig.reels.length+es(' Reels publicados en Instagram durante la ventana.',' Instagram Reels published in the window.'),es('Presencia verificada en la muestra; aún no podemos demostrar una oportunidad por brecha de rendimiento entre plataformas.','Verified presence in the sample; no performance gap can yet be inferred.'),overlap.ig.p.url,true,source):empty(es('Presencia multiplataforma','Cross-platform presence')),
   suggestion?briefEntry(es('Cuenta para Partnerships','Partnerships account'),'@'+suggestion.p.handle+': '+short(suggestion.avg)+es(' reproducciones medias por Reel observado.',' average views per observed Reel.'),es('Candidatura cuantitativa; revisar contenido, marca y relación existente.','Quantitative candidate; assess content, brand fit and existing relationship.'),suggestion.p.url,true,source):empty(es('Cuenta para Partnerships','Partnerships account')),
   second?briefEntry(es('Idea para colaboración','Collaboration idea'),'@'+second.handle+': '+subject(second),es('Sugerencia editorial derivada de un Reel visible; no presupone interés en colaborar.','Editorial idea based on a visible Reel; no assumption of collaboration interest.'),link(second),true,source):empty(es('Idea de colaboración','Collaboration idea')),
-  briefEntry(es('Medir evolución diaria','Track daily changes'),notHistorical,es('La siguiente fase exige almacenar capturas diarias conservadas entre ejecuciones y comparar el mismo Reel en fechas sucesivas.','The next phase needs daily snapshots persisted between runs and comparisons of the same Reel across dates.'),null,false,source)
+  (()=>{
+    const span=state.period==='7d'?7:state.period==='30d'?30:null;
+    const winner=span&&instagramTrends?.capturedAt===d.capturedAt?(instagramTrends.topReels?.[String(span)]||[]).find(x=>permitted.has(x.handle)):null;
+    return winner?briefEntry(es('Reel que más está creciendo','Fastest-growing Reel'),'@'+winner.handle+': +'+num(winner.viewsGained)+es(' reproducciones entre capturas.',' views between snapshots.'),es('Incremento real del mismo Reel en dos fechas; excluye Reels sin cifra base.','Measured growth of the same Reel across two dates; excludes Reels lacking a baseline.'),'https://www.instagram.com/reel/'+winner.id+'/',true,'Meta · histórico'):briefEntry(es('Histórico diario en marcha','Daily history is running'),es('Se guardan seguidores y reproducciones cada día; aún faltan fechas para comparar este período.','Followers and plays are saved each day; more dates are needed for this period.'),es('Histórico mensual versionado en GitHub.','Monthly versioned history in GitHub.'),null,false,'Meta · histórico');
+   })()
  ];
  const periodTitle=validPeriod?(state.period==='7d'||state.period==='30d'?es('Instagram · ','Instagram · ')+days+es(' días',' days'):es('Instagram · período parcial disponible','Instagram · available partial period')):es('Instagram · sin cobertura temporal','Instagram · no period coverage');
  const reliable=es('Instagram: Reels publicados en la ventana, con reproducciones acumuladas. ','Instagram: Reels published in the window with lifetime plays. ')+(partial?es('Cobertura parcial. ','Partial coverage. '):'')+(d.refresh==='daily'?es('Meta oficial.','Official Meta data.'):es('Muestra vidIQ.','vidIQ sample.'));
@@ -489,7 +501,23 @@ function instagramSample(){
  cutoff.setUTCDate(cutoff.getUTCDate()-Number(instagramState.period==='all'?36500:instagramState.period));
  return (d.reels||[]).filter(r=>(instagramState.creator==='all'||r.handle===instagramState.creator)&&(instagramState.period==='all'||r.date>=cutoff.toISOString().slice(0,10))).sort((a,b)=>instagramState.order==='date'?b.date.localeCompare(a.date):instagramState.order==='engagement'?((b.likes??0)+(b.comments??0))/(b.views||1)-((a.likes??0)+(a.comments??0))/(a.views||1):(b.views||0)-(a.views||0));
 }
+function renderInstagramHistory(){
+ const d=instagramTrends;
+ const info=$('instagramHistoryInfo'), rows=$('instagramHistoryRows'),cut=$('instagramHistoryCut');
+ if(!d||!d.capturedAt){cut.textContent='En preparación';info.textContent='El histórico comienza con la primera captura oficial guardada. Todavía no hay fechas suficientes para medir variaciones reales.';rows.innerHTML='';return}
+ cut.textContent='Desde '+d.firstCapturedAt+' · '+d.availableDays+' día(s)';
+ info.textContent='Última captura '+d.capturedAt+'. Diferencias reales de 7, 30 y 90 días cuando se disponga de dos fechas comparables (tolerancia de hasta dos días).';
+ const parts=[];
+ for(const days of [7,30,90]){
+  const a=Object.entries(d.profiles||{}).filter(([handle,p])=>p.deltas?.[String(days)]!==null&&p.deltas?.[String(days)]!==undefined).map(([handle,p])=>({handle,...p.deltas[String(days)]})).sort((a,b)=>b.value-a.value);
+  const reels=d.topReels?.[String(days)]||[];
+  const leader=a[0],best=reels[0];
+  parts.push('<div class="insight"><div class="insight-number">'+days+'d</div><div><strong>'+ (leader?'@'+esc(leader.handle)+' · '+(leader.value>=0?'+':'')+num(leader.value)+' seguidores':'Seguidores: esperando comparación') +'</strong><p>'+(best?'Reel con mayor aumento: @'+esc(best.handle)+' · +'+num(best.viewsGained)+' reproducciones comprobadas':'Reproducciones: aún no hay dos capturas comparables')+'</p>'+(best?'<a class="brief-link" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/reel/'+encodeURIComponent(best.id)+'/">Abrir Reel ↗</a>':'')+'</div></div>');
+ }
+ rows.innerHTML=parts.join('');
+}
 function renderInstagram(){
+ renderInstagramHistory();
  const d=instagramEffective()||{profiles:[],reels:[]},sample=instagramSample();
  const independent=(d.profiles||[]).filter(p=>!p.benchmark);
  const reelCount=(d.reels||[]).length;

@@ -22,6 +22,10 @@ WINDOW_DAYS = 90
 CUTOFF = NOW - timedelta(days=WINDOW_DAYS)
 
 
+class MetaRateLimited(Exception):
+    """Meta quota reached; stop requests for the current run."""
+
+
 def get(path, params):
     values = dict(params)
     values["access_token"] = TOKEN
@@ -42,6 +46,8 @@ def get(path, params):
                 subcode = graph.get("error_subcode")
             except (ValueError, TypeError, AttributeError):
                 code = subcode = None
+            if code in (4, 17, 32, 613, 80002):
+                raise MetaRateLimited(f"Meta quota: Graph code={code}; subcode={subcode}") from None
             raise RuntimeError(f"Meta HTTP {exc.code}; Graph code={code}; subcode={subcode}") from None
         except (URLError, TimeoutError):
             if attempt < 2:
@@ -163,6 +169,7 @@ def main():
     profiles = []
     reels = []
     successes = 0
+    rate_limited = False
     for p in PROFILES:
         try:
             result = own_account(p) if p["handle"] == "eldivis" else discovery(p)
@@ -184,6 +191,10 @@ def main():
             reels.extend(unique.values())
             successes += 1
             print(f"Instagram @{p['handle']}: {len(unique)} reels en {WINDOW_DAYS}d; {result['pages']} páginas.")
+        except MetaRateLimited as exc:
+            print(f"Instagram: límite de Meta alcanzado ({exc}). Parando consultas.")
+            rate_limited = True
+            break
         except Exception as exc:
             # Limitar a códigos internos: no imprimir URL ni mensajes de Meta.
             print(f"Instagram @{p['handle']}: consulta no disponible ({str(exc)[:80]}).")
@@ -194,6 +205,9 @@ def main():
             old["observedReels"] = len(previous_reels.get(p["handle"], []))
             profiles.append(old)
             reels.extend(r for r in previous_reels.get(p["handle"], []) if r.get("date", "") >= CUTOFF.date().isoformat())
+    if rate_limited:
+        print("Instagram: cuota agotada. No se sustituye la captura oficial con resultados parciales.")
+        return 1
     if successes == 0:
         print("Instagram: sin consultas válidas. No se reemplaza el archivo de datos.")
         return 1

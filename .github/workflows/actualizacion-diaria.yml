@@ -9,17 +9,19 @@ on:
       - 'actualizar_api.py'
       - 'actualizar_largos.py'
       - 'actualizar_instagram.py'
+      - 'registrar_instagram_historico.py'
       - 'construir_panel.py'
       - 'datos_dashboard.json'
       - 'data/instagram_snapshot.json'
       - 'data/instagram_official.json'
+      - 'data/instagram_trends.json'
       - 'dashboard_template.html'
   schedule:
     - cron: '17 8 * * *'
       timezone: 'Europe/Madrid'
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 concurrency:
@@ -79,6 +81,8 @@ jobs:
           else:
               print("Instagram: sin captura oficial; visualización de respaldo vidIQ.")
           PY
+      - name: Guardar histórico oficial de Instagram y calcular evolución
+        run: python registrar_instagram_historico.py
       - name: Reconstruir panel
         run: python construir_panel.py
       - name: Guardar panel privado y capturas (30 días)
@@ -90,8 +94,28 @@ jobs:
             data/api_rolling.json
             data/api_longform.json
             data/instagram_official.json
+            data/instagram_trends.json
           retention-days: 30
           if-no-files-found: error
+
+      - name: Persistir histórico de Instagram en GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if [[ ! -d data/instagram_history ]] || [[ -z "$(find data/instagram_history -name '*.json' -print -quit)" ]]; then
+            echo "Sin histórico para guardar."
+            exit 0
+          fi
+          git config user.name "chess-creator-intelligence[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/instagram_history/ data/instagram_trends.json
+          if git diff --cached --quiet; then
+            echo "Histórico sin cambios."
+          else
+            git commit -m "Datos: histórico diario de Instagram [skip ci]"
+            git push origin HEAD:main || { echo "::error::No se pudo persistir el histórico en GitHub"; exit 1; }
+          fi
 
       # Publicación en el sitio temporalmente público autorizada por el propietario.
       # Para detener futuras publicaciones: eliminar CLOUDFLARE_PAGES_PROJECT.

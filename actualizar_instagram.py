@@ -35,7 +35,14 @@ def get(path, params):
             if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
                 time.sleep(2 * (attempt + 1))
                 continue
-            raise RuntimeError(f"Meta HTTP {exc.code}") from None
+            # Never print tokens, request URLs, or raw Meta messages.
+            try:
+                graph = json.load(exc).get("error", {})
+                code = graph.get("code")
+                subcode = graph.get("error_subcode")
+            except (ValueError, TypeError, AttributeError):
+                code = subcode = None
+            raise RuntimeError(f"Meta HTTP {exc.code}; Graph code={code}; subcode={subcode}") from None
         except (URLError, TimeoutError):
             if attempt < 2:
                 time.sleep(2 * (attempt + 1))
@@ -143,6 +150,11 @@ def main():
     if not TOKEN:
         print("Instagram: META_ACCESS_TOKEN ausente. Conservando captura anterior, si existe.")
         return 0
+    try:
+        get(IG_USER_ID, {"fields": "id,username"})
+    except Exception as exc:
+        print(f"Instagram: token precheck failed ({exc}).")
+        return 1
     previous = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else None
     previous_by_handle = {p["handle"]: p for p in (previous or {}).get("profiles", [])}
     previous_reels = {}

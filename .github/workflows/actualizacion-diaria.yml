@@ -83,6 +83,25 @@ jobs:
           PY
       - name: Guardar histórico oficial de Instagram y calcular evolución
         run: python registrar_instagram_historico.py
+      - name: Resumen verificable de Instagram
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          doc = Path("data/instagram_official.json")
+          trend = Path("data/instagram_trends.json")
+          if doc.exists() and trend.exists():
+              a = json.loads(doc.read_text(encoding="utf-8"))
+              b = json.loads(trend.read_text(encoding="utf-8"))
+              status = ("Captura oficial: {} | Perfiles: {} | Reels: {} | Días históricos: {}"
+                        .format(a.get("capturedAt"), a.get("successfulProfiles"), len(a.get("reels", [])), b.get("availableDays", 0)))
+          else:
+              status = "Meta no proporcionó una captura oficial válida. Histórico no actualizado."
+          print(status)
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("### Histórico Instagram\\n" + status + "\\n")
+          PY
       - name: Reconstruir panel
         run: python construir_panel.py
       - name: Guardar panel privado y capturas (30 días)

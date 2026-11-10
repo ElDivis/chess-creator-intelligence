@@ -68,7 +68,7 @@ jobs:
           if [[ -z "$META_ACCESS_TOKEN" ]]; then
             echo "Meta: secreto no disponible; se usa la última captura válida."
           else
-            python actualizar_instagram.py || echo "Meta: consulta parcial o no disponible; se mantiene la última captura válida."
+            python actualizar_instagram.py || echo "::warning title=Instagram sin actualizar::Meta ha rechazado la autenticación o la consulta. Revisa META_ACCESS_TOKEN en los secretos de GitHub. El histórico no se actualizó."
           fi
           python - <<'PY'
           import json

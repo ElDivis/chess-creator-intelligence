@@ -8,12 +8,15 @@ file = P / "data" / "api_rolling.json"
 api = json.loads(file.read_text(encoding="utf-8")) if file.exists() else []
 long_file = P / "data" / "api_longform.json"
 longform = json.loads(long_file.read_text(encoding="utf-8")) if long_file.exists() else None
-if any(marker not in template for marker in ("/*__DATA__*/", "/*__API_ROLLING__*/", "/*__API_LONGFORM__*/")):
+instagram_file = P / "data" / "instagram_snapshot.json"
+instagram = json.loads(instagram_file.read_text(encoding="utf-8")) if instagram_file.exists() else None
+if any(marker not in template for marker in ("/*__DATA__*/", "/*__API_ROLLING__*/", "/*__API_LONGFORM__*/", "/*__INSTAGRAM__*/")):
     raise SystemExit("La plantilla no contiene los marcadores de datos.")
 def encode(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 template = template.replace("/*__DATA__*/", encode(data))
 template = template.replace("/*__API_ROLLING__*/", encode(api))
 template = template.replace("/*__API_LONGFORM__*/", encode(longform))
+template = template.replace("/*__INSTAGRAM__*/", encode(instagram))
 (P / "index.html").write_text(template, encoding="utf-8")
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

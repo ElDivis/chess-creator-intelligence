@@ -12,7 +12,9 @@ instagram_file = P / "data" / "instagram_snapshot.json"
 instagram = json.loads(instagram_file.read_text(encoding="utf-8")) if instagram_file.exists() else None
 official_file = P / "data" / "instagram_official.json"
 instagram_official = json.loads(official_file.read_text(encoding="utf-8")) if official_file.exists() else None
-if any(marker not in template for marker in ("/*__DATA__*/", "/*__API_ROLLING__*/", "/*__API_LONGFORM__*/", "/*__INSTAGRAM__*/", "/*__INSTAGRAM_OFFICIAL__*/")):
+instagram_trends_file = P / "data" / "instagram_trends.json"
+instagram_trends = json.loads(instagram_trends_file.read_text(encoding="utf-8")) if instagram_trends_file.exists() else None
+if any(marker not in template for marker in ("/*__DATA__*/", "/*__API_ROLLING__*/", "/*__API_LONGFORM__*/", "/*__INSTAGRAM__*/", "/*__INSTAGRAM_OFFICIAL__*/", "/*__INSTAGRAM_TRENDS__*/")):
     raise SystemExit("La plantilla no contiene los marcadores de datos.")
 def encode(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -21,5 +23,6 @@ template = template.replace("/*__API_ROLLING__*/", encode(api))
 template = template.replace("/*__API_LONGFORM__*/", encode(longform))
 template = template.replace("/*__INSTAGRAM__*/", encode(instagram))
 template = template.replace("/*__INSTAGRAM_OFFICIAL__*/", encode(instagram_official))
+template = template.replace("/*__INSTAGRAM_TRENDS__*/", encode(instagram_trends))
 (P / "index.html").write_text(template, encoding="utf-8")
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

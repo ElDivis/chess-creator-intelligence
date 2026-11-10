@@ -61,7 +61,25 @@ jobs:
       - name: Consultar Instagram Graph API (Meta)
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
-        run: python actualizar_instagram.py
+        shell: bash
+        run: |
+          if [[ -z "$META_ACCESS_TOKEN" ]]; then
+            echo "META_ACCESS_TOKEN no está disponible en esta ejecución."
+            exit 1
+          fi
+          python actualizar_instagram.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("data/instagram_official.json")
+          if not p.exists():
+              raise SystemExit("Falta captura de Meta")
+          d = json.loads(p.read_text(encoding="utf-8"))
+          if not d.get("profiles") or not d.get("reels"):
+              raise SystemExit("Captura de Meta vacía")
+          live = sum(not x.get("stale", False) for x in d["profiles"])
+          print("Instagram oficial: {} perfiles; {} Reels; corte {}".format(live, len(d["reels"]), d["capturedAt"]))
+          PY
       - name: Reconstruir panel
         run: python construir_panel.py
       - name: Guardar panel privado y capturas (30 días)

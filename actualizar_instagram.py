@@ -1,0 +1,202 @@
+"""Captura pública diaria de Instagram Graph API. Nunca imprime ni persiste credenciales."""
+import json
+import os
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "data" / "instagram_official.json"
+GRAPH = "https://graph.facebook.com/v27.0"
+IG_USER_ID = "17841400501150826"  # @eldivis, cuenta propia autorizada
+TOKEN = os.getenv("META_ACCESS_TOKEN", "")
+SOURCE = json.loads((ROOT / "data" / "instagram_snapshot.json").read_text(encoding="utf-8"))
+PROFILES = SOURCE["profiles"]
+MEDIA_FIELDS = "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,view_count"
+NOW = datetime.now(timezone.utc)
+CUTOFF = NOW - timedelta(days=30)
+
+
+def get(path, params):
+    values = dict(params)
+    values["access_token"] = TOKEN
+    url = f"{GRAPH}/{path}?{urlencode(values)}"
+    for attempt in range(3):
+        try:
+            with urlopen(Request(url, headers={"User-Agent": "ChessCreatorIntelligence/1.0"}), timeout=35) as response:
+                return json.load(response)
+        except HTTPError as exc:
+            # Never print request URLs, query strings or raw Graph errors: they can contain tokens.
+            if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(2 * (attempt + 1))
+                continue
+            raise RuntimeError(f"Meta HTTP {exc.code}") from None
+        except (URLError, TimeoutError):
+            if attempt < 2:
+                time.sleep(2 * (attempt + 1))
+                continue
+            raise RuntimeError("No se pudo conectar con Meta") from None
+
+
+def normalize(item, profile):
+    if item.get("media_product_type") != "REELS":
+        return None
+    url = item.get("permalink", "")
+    timestamp = item.get("timestamp", "")
+    if not url.startswith("https://www.instagram.com/") or not timestamp:
+        return None
+    shortcode = url.split("/reel/")[-1].split("/")[0]
+    if not shortcode or "/reel/" not in url:
+        return None
+    return {
+        "id": shortcode,
+        "mediaId": str(item.get("id", "")),
+        "handle": profile["handle"],
+        "name": profile["name"],
+        "url": url,
+        "date": timestamp[:10],
+        "timestamp": timestamp,
+        "views": item.get("view_count"),
+        "likes": item.get("like_count"),
+        "comments": item.get("comments_count"),
+        "durationSec": None,
+        "caption": str(item.get("caption") or "")[:500],
+        "pinned": False,
+        "benchmark": profile["benchmark"],
+        "source": "Meta Graph API",
+    }
+
+
+def discovery(profile):
+    handle = profile["handle"]
+    fields = (
+        f"business_discovery.username({handle})"
+        "{username,followers_count,media_count,"
+        "media.limit(30){"+MEDIA_FIELDS+"}}"
+    )
+    payload = get(IG_USER_ID, {"fields": fields})
+    business = payload.get("business_discovery") or {}
+    if not business.get("username"):
+        raise RuntimeError("Business Discovery no ha devuelto la cuenta")
+    items = business.get("media", {}).get("data", [])
+    # No se asume que 30 publicaciones cubran siempre 30 días. La API devuelve
+    # un cursor para la continuación; se recuperan páginas adicionales si procede.
+    after = (business.get("media", {}).get("paging", {}).get("cursors") or {}).get("after")
+    pages = 1
+    while after and len(items) < 180:
+        oldest = min((i.get("timestamp", "9999") for i in items), default="9999")
+        if oldest < CUTOFF.isoformat()[:10]:
+            break
+        paged_fields = (
+            f"business_discovery.username({handle})"
+            "{username,media.limit(30).after("+after+"){"+MEDIA_FIELDS+"}}"
+        )
+        extra = get(IG_USER_ID, {"fields": paged_fields}).get("business_discovery", {}).get("media", {})
+        new = extra.get("data", [])
+        if not new:
+            break
+        items.extend(new)
+        after = (extra.get("paging", {}).get("cursors") or {}).get("after")
+        pages += 1
+        if pages >= 6:
+            break
+    return {
+        "followers": business.get("followers_count"),
+        "media_count": business.get("media_count"),
+        "items": items,
+        "complete30d": not after or any(i.get("timestamp", "9999") < CUTOFF.isoformat()[:10] for i in items),
+        "pages": pages,
+    }
+
+
+def own_account(profile):
+    info = get(IG_USER_ID, {"fields": "username,followers_count,media_count"})
+    rows = []
+    after = None
+    pages = 0
+    while pages < 6:
+        params = {"fields": MEDIA_FIELDS, "limit": 100}
+        if after:
+            params["after"] = after
+        res = get(f"{IG_USER_ID}/media", params)
+        chunk = res.get("data", [])
+        rows.extend(chunk)
+        pages += 1
+        after = (res.get("paging", {}).get("cursors") or {}).get("after")
+        if not after or not chunk or any(i.get("timestamp", "9999") < CUTOFF.isoformat()[:10] for i in chunk):
+            break
+    return {
+        "followers": info.get("followers_count"),
+        "media_count": info.get("media_count"),
+        "items": rows,
+        "complete30d": not after or any(i.get("timestamp", "9999") < CUTOFF.isoformat()[:10] for i in rows),
+        "pages": pages,
+    }
+
+
+def main():
+    if not TOKEN:
+        print("Instagram: META_ACCESS_TOKEN ausente. Conservando captura anterior, si existe.")
+        return 0
+    previous = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else None
+    previous_by_handle = {p["handle"]: p for p in (previous or {}).get("profiles", [])}
+    previous_reels = {}
+    for r in (previous or {}).get("reels", []):
+        previous_reels.setdefault(r.get("handle"), []).append(r)
+    profiles = []
+    reels = []
+    successes = 0
+    for p in PROFILES:
+        try:
+            result = own_account(p) if p["handle"] == "eldivis" else discovery(p)
+            records = [normalize(i, p) for i in result["items"]]
+            records = [r for r in records if r and r["date"] >= CUTOFF.date().isoformat()]
+            unique = {r["id"]: r for r in records}
+            oldp = previous_by_handle.get(p["handle"]) or {}
+            profile = dict(p)
+            profile.update({
+                "followers": result["followers"],
+                "followersApprox": result["followers"] or oldp.get("followers") or p["followersApprox"],
+                "mediaCount": result["media_count"],
+                "observedReels": len(unique),
+                "complete30d": result["complete30d"],
+                "stale": False,
+            })
+            profiles.append(profile)
+            reels.extend(unique.values())
+            successes += 1
+            print(f"Instagram @{p['handle']}: {len(unique)} reels en 30d; {result['pages']} páginas.")
+        except Exception as exc:
+            # Limitar a códigos internos: no imprimir URL ni mensajes de Meta.
+            print(f"Instagram @{p['handle']}: consulta no disponible ({str(exc)[:80]}).")
+            if p["handle"] in previous_by_handle:
+                old = dict(previous_by_handle[p["handle"]])
+                old["stale"] = True
+                profiles.append(old)
+                reels.extend(previous_reels.get(p["handle"], []))
+    if successes == 0:
+        print("Instagram: sin consultas válidas. No se reemplaza el archivo de datos.")
+        return 1 if not previous else 0
+    out = {
+        "capturedAt": NOW.date().isoformat(),
+        "capturedAtUTC": NOW.isoformat(),
+        "source": "Meta Graph API v27.0 (Business Discovery y cuenta propia)",
+        "refresh": "daily",
+        "methodology": "Reels publicados en los últimos 30 días por cuentas profesionales accesibles vía Meta. Reproducciones acumuladas hasta la captura, no reproducciones conseguidas durante los últimos 30 días. Algunos creadores pueden tener muestra incompleta; consulte complete30d y stale. No mezclar con vidIQ.",
+        "profiles": profiles,
+        "reels": reels,
+    }
+    OUT.parent.mkdir(exist_ok=True, parents=True)
+    tmp = OUT.with_suffix(".tmp")
+    tmp.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(OUT)
+    print(f"Instagram Meta: {successes}/{len(PROFILES)} cuentas verificadas, {len(reels)} Reels; sin credenciales en archivos.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

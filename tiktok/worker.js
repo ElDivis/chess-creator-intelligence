@@ -307,7 +307,7 @@ export default {
         if(!requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
         diagnosticStage="collection";
         const result=await captureTikTok(env);
-        return jsonResponse(result,result.status||200);
+        return jsonResponse(result,Number.isInteger(result.status) ? result.status : 200);
       }
       if(request.method==="POST" && url.pathname==="/api/tiktok/disconnect") {
         if(!requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);

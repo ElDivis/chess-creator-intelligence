@@ -10,7 +10,7 @@ const meta=REPORT_DATA?.meta||{};
 const instagramHandle={
  "El Divis":"eldivis","Pepe Cuenca":"pepe_cuenca","Rey Enigma":"rey.enigma",
  "Ajedrez con Miguelito":"miguelsantosrz","Tactiquero":"tactiquero",
- "Alba of Lomas":"albadelomass","Sergio Chero":"ajedrezsergiochero",
+ "Alba de Lomas":"albadelomass","Sergio Chero":"ajedrezsergiochero",
  "Spider Ibarra":"gmspideribarra","Faustino Oro":"faustioro",
  "Carton Master":"cartonmaster64","Chess.com ES":"chesscom_es",
  "Reydama":"reydamaoficial","ReyDama":"reydamaoficial"
@@ -243,7 +243,7 @@ function init(){
  $("creatorWrap").classList.toggle("hidden",$("mode").value!=="creator");
  $("mode").addEventListener("change",()=>{$("creatorWrap").classList.toggle("hidden",$("mode").value!=="creator");});
  $("generate").addEventListener("click",generate);
- $("print").addEventListener("click",()=>{if(!$("report").querySelector(".report-head"))return;$("status").textContent="Over el diálogo of impresión, selecciona «Guardar como PDF». El archivo se guarda en tu equipo.";window.print();});
+ $("print").addEventListener("click",()=>{if(!$("report").querySelector(".report-head"))return;$("status").textContent="In the print dialog, choose Save as PDF. The file will be saved to your device.";window.print();});
  $("copy").addEventListener("click",async()=>{if(!lastSummary)return;try{await navigator.clipboard.writeText(lastSummary);$("status").textContent="Executive summary copied.";}catch{$("status").textContent="Unable to copy automatically; select the report text manually.";}});
  generate();
 }

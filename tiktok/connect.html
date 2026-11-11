@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Conectar TikTok · Chess Creator Intelligence</title>
+<style>body{font:16px system-ui,sans-serif;max-width:680px;margin:7vh auto;padding:20px;color:#18202b}input,button{font:inherit;padding:12px;box-sizing:border-box}input{width:100%;margin:12px 0}button{border:0;border-radius:8px;background:#0a69d8;color:white;cursor:pointer}pre{white-space:pre-wrap;word-break:break-word;background:#f5f6f8;padding:16px;border-radius:8px;max-height:380px;overflow:auto}.note{color:#586678}</style></head><body>
+<h1>TikTok · conexión de prueba</h1><p>Sandbox para <strong>el_divis</strong>. Solo personal autorizado.</p>
+<p class="note">Introduce la clave de administración configurada en Cloudflare. No es el Client Secret de TikTok. La clave se utiliza únicamente en esta petición y no se guarda en el navegador.</p>
+<label for="admin">Clave de administración</label><input id="admin" type="password" autocomplete="off" placeholder="TIKTOK_ADMIN_KEY">
+<button id="connect">Conectar TikTok</button> <button id="preview">Comprobar vídeos</button>
+<p id="feedback" role="status"></p><pre id="result" hidden></pre>
+<script>
+const input=document.querySelector("#admin"),feedback=document.querySelector("#feedback"),output=document.querySelector("#result");
+if(new URLSearchParams(location.search).get("connected")==="1") feedback.textContent="Cuenta autorizada. Introduce la clave de administración y pulsa «Comprobar vídeos».";
+async function call(path,method){
+  feedback.textContent="Consultando el servidor…";output.hidden=true;
+  try {
+    const res=await fetch(path,{method,headers:{"Authorization":"Bearer "+input.value}});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error||"Error HTTP "+res.status);
+    if(data.authorize_url) { location.assign(data.authorize_url);return; }
+    output.textContent=JSON.stringify(data,null,2);output.hidden=false;
+    feedback.textContent="Respuesta recibida.";
+  } catch(e) {feedback.textContent="Error: "+e.message;}
+}
+document.querySelector("#connect").onclick=()=>call("/api/tiktok/start","POST");
+document.querySelector("#preview").onclick=()=>call("/api/tiktok/preview","GET");
+</script></body></html>

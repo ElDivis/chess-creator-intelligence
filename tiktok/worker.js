@@ -94,7 +94,7 @@ async function getVideos(token) {
 }
 
 const SNAP_PREFIX = "sandbox:snapshot:";
-const MAX_PAGES = 12; // At most 240 videos per daily collection.
+const MAX_PAGES = 25; // At most 500 videos per daily collection; retains partial coverage flag.
 const PAGE_SIZE = 20;
 const WINDOWS = [7,30,90];
 const nonNegative = v => typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.trunc(v) : null;
@@ -242,8 +242,8 @@ function buildTikTokAnalytics(records) {
     status:current.status,issues:current.issues,historyDays:records.length,hasMore:current.hasMore,
     pages:current.pages,coverageLimit:current.coverageLimit,profile:latest,profileGrowth,
     baselines,medianViews,videoCount:entries.length,recent30Count:recent.length,
-    recent30:recent.sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,100),
-    topAll:entries.sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,100),
+    recent30:recent.sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,500),
+    topAll:entries.sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,500),
     timeline:records.slice(-90).map(r=>({date:r.date,followers:r.profile?.followers??null,
       videos:r.videos.length,status:r.status})),
     methodology:"Contadores acumulados de TikTok. Crecimiento 7/30/90 días solo entre dos capturas reales del mismo vídeo; baseline con tolerancia de 2 días. Sin baseline: null. Outlier = vistas acumuladas / mediana de vistas de vídeos capturados; muestra limitada a paginación y cobertura autorizada."};

@@ -10,6 +10,12 @@ const data=JSON.parse(readFileSync("datos_dashboard.json","utf8"));
 const youtubeTrends=JSON.parse(readFileSync("data/youtube_trends.json","utf8"));
 const instagramTrends=JSON.parse(readFileSync("data/instagram_trends.json","utf8"));
 const manualTikTok=JSON.parse(readFileSync("data/tiktok_reydama_manual.json","utf8"));
+const manualInstagram=JSON.parse(readFileSync("data/instagram_reydama_manual_2026.json","utf8"));
+const instagramValues=manualInstagram.pages.flatMap(page=>page.views);
+assert.equal(instagramValues.length,124,"Expect 124 visible Instagram Reel counters across 16 screenshots");
+assert.equal(instagramValues.reduce((sum,n)=>sum+n,0),manualInstagram.counts.totalViewsApprox);
+assert.equal(manualInstagram.counts.medianViews,4211);
+assert.equal(manualInstagram.verifiedPublicationDates,false,"Never invent a chronological Instagram trend");
 const manualValues=manualTikTok.pages.flatMap(page=>page.views);
 assert.equal(manualValues.length,120,"Seven screenshots must contain 120 transcribed videos");
 const excluded=manualTikTok.excludedVideos||[];
@@ -26,7 +32,7 @@ const instagramRoster=JSON.parse(readFileSync("data/instagram_snapshot.json","ut
 assert.ok(instagramRoster.profiles.some(p=>p.handle==="reydamaoficial"&&p.url==="https://www.instagram.com/reydamaoficial/"&&p.followersApprox===null),"ReyDama monitored without invented statistics");
 assert.ok(js.includes('"Reydama":"reydamaoficial"'),"ReyDama identity mapped to creator reports");
 
-for(const marker of ["DATA","YOUTUBE_TRENDS","INSTAGRAM_TRENDS","INSTAGRAM_OFFICIAL","TWITCH_OFFICIAL","DATA_HEALTH","TIKTOK_REYDAMA_MANUAL"]){
+for(const marker of ["DATA","YOUTUBE_TRENDS","INSTAGRAM_TRENDS","INSTAGRAM_OFFICIAL","TWITCH_OFFICIAL","DATA_HEALTH","TIKTOK_REYDAMA_MANUAL","INSTAGRAM_REYDAMA_MANUAL"]){
  assert.ok(html.includes("/*__"+marker+"__*/"),"Missing report placeholder "+marker);
  assert.ok(builder.includes("/*__"+marker+"__*/"),"Builder must inject "+marker);
 }
@@ -60,7 +66,7 @@ const ctx=vm.createContext({document,window:{print(){prints++;}},
  navigator:{clipboard:{async writeText(){}}},fetch:async()=>({ok:false,status:401}),
  Intl,Date,Math,JSON,console,
  REPORT_DATA:data,YOUTUBE_TRENDS:youtubeTrends,INSTAGRAM_TRENDS:instagramTrends,
- INSTAGRAM_OFFICIAL:null,TWITCH_OFFICIAL:null,DATA_HEALTH:null,TIKTOK_REYDAMA_MANUAL:manualTikTok});
+ INSTAGRAM_OFFICIAL:null,TWITCH_OFFICIAL:null,DATA_HEALTH:null,TIKTOK_REYDAMA_MANUAL:manualTikTok,INSTAGRAM_REYDAMA_MANUAL:manualInstagram});
 new vm.Script(js,{filename:"reports/report.js"}).runInContext(ctx);
 await new Promise(resolve=>setImmediate(resolve));
 assert.ok(mock.creator.options.length>=20,"All creators should populate selector");
@@ -91,6 +97,10 @@ assert.ok(mock.report.innerHTML.includes("Estimación manual · TikTok"),"ReyDam
 assert.ok(mock.report.innerHTML.includes("283.903"),"Show aggregate excluding pinned 2020 video");
 assert.ok(mock.report.innerHTML.includes("119"),"Report must clearly scope 119 eligible posts");
 assert.ok(mock.report.innerHTML.includes("fijado de 2020"),"Explain the old viral exclusion");
+assert.ok(mock.report.innerHTML.includes("Estimación manual · Instagram"),"Instagram screenshot metrics should be labeled as manually observed");
+assert.ok(mock.report.innerHTML.includes("1.572.275"),"ReyDama report should display estimated observed Instagram total");
+assert.ok(mock.report.innerHTML.includes("124"),"Show Reel sample size without claiming official completeness");
+assert.ok(mock.report.innerHTML.includes("no representan vistas ganadas durante 2026"),"Accumulated counts cannot be described as period growth");
 assert.ok(mock.report.innerHTML.includes("no equivalen a visualizaciones obtenidas durante 2025"),"Avoid assigning aggregate views to a calendar year");
 mock.mode.value="market";mock.generate.listeners.click();
 await new Promise(resolve=>setImmediate(resolve));

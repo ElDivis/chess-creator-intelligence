@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>TikTok Intelligence · Chess Creator Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#08111c;--card:#122333;--edge:#2a4050;--ink:#edf8fc;--muted:#90a8b7;--accent:#62dec9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1300px;margin:auto;padding:28px 22px 70px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:24px}
+a{color:var(--accent)}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px;margin:10px 0 4px}p{line-height:1.55}.muted{color:var(--muted)}.eyebrow{color:var(--accent);font-weight:750;letter-spacing:2px;text-transform:uppercase;font-size:11px}
+button,select,input{font:inherit;padding:10px 13px;border:1px solid var(--edge);border-radius:9px;color:var(--ink);background:var(--card)}button{cursor:pointer}button.primary{background:var(--accent);color:#052925;border:0;font-weight:750}button:disabled{opacity:.5;cursor:default}
+input[type=password]{min-width:245px}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:22px 0}.metric,.panel{border:1px solid var(--edge);border-radius:15px;background:var(--card);padding:20px}.metric strong{font-size:clamp(25px,3vw,33px);display:block;margin-top:12px}.metric span{color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:16px;margin-top:16px}h2{font-size:18px;margin:0 0 12px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--edge)}th{color:var(--muted);font-size:11px}td:nth-child(n+3){font-variant-numeric:tabular-nums}td a{text-decoration:none;font-weight:700}td a:hover{text-decoration:underline}
+.bar{margin:10px 0}.barhead{display:flex;justify-content:space-between;gap:8px;font-size:12px}.track{height:8px;background:#263d4b;border-radius:9px;margin-top:5px}.fill{height:100%;background:var(--accent);border-radius:9px}
+.tag{font-size:11px;color:var(--accent);font-weight:750}.notice{padding:13px;background:#1c2b39;border-radius:10px;margin:14px 0}.error{color:#ffbdb5}.ok{color:var(--accent)}footer{color:var(--muted);font-size:12px;margin-top:28px}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:450px){.stats{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header><div><div class="eyebrow">Chess Creator Intelligence / Sandbox</div><h1>TikTok Intelligence</h1><p class="muted">Datos oficiales de creadores autorizados · historial real · tendencias</p></div><a href="/">← Panel principal</a></header>
+<div class="notice"><strong>Acceso restringido por API.</strong> Esta vista de prueba no publica métricas sin introducir la clave de administración. El Sandbox está conectado únicamente con <strong>@el_divis</strong>. La URL del sitio principal sigue siendo pública.</div>
+<div class="controls"><label for="admin">Clave de administración:</label><input id="admin" type="password" autocomplete="off" placeholder="TIKTOK_ADMIN_KEY"><button id="load" class="primary">Cargar análisis</button><button id="collect">Actualizar captura ahora</button><span id="message" role="status" class="muted">Conecta la cuenta desde <a href="/tiktok-connect.html">TikTok Login Kit</a> si es necesario.</span></div>
+<div id="dashboard" hidden>
+<div id="status" class="muted"></div>
+<div class="stats"><div class="metric"><span>Seguidores</span><strong id="followers">—</strong><span id="growth">Sin histórico</span></div><div class="metric"><span>Vídeos recuperados</span><strong id="videos">—</strong><span id="coverage">Cobertura</span></div><div class="metric"><span>Mediana de visualizaciones</span><strong id="median">—</strong><span>Base del Outlier Score</span></div><div class="metric"><span>Vídeos publicados en 30 días</span><strong id="recent">—</strong><span>De la captura disponible</span></div></div>
+<div class="layout"><section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px"><h2>Ranking de vídeos</h2><div><select id="filter"><option value="all">Todos los recuperados</option><option value="30">Publicados en 30 días</option></select><select id="sort"><option value="views">Más vistos</option><option value="outlierScore">Mayor outlier</option><option value="engagementRate">Mayor engagement</option><option value="gained7">Crecimiento 7 días</option><option value="gained30">Crecimiento 30 días</option><option value="createdAt">Más recientes</option></select></div></div><div class="tablewrap"><table><thead><tr><th>Vídeo</th><th>Publicado</th><th>Vistas totales</th><th>ER</th><th>Outlier</th><th>Δ7d</th><th>Δ30d</th></tr></thead><tbody id="rows"></tbody></table></div><p id="tableNote" class="muted"></p></section>
+<section class="panel"><h2>Rendimiento destacado</h2><div id="bars"></div><hr style="border:0;border-top:1px solid var(--edge);margin:24px 0"><h2>Fiabilidad del histórico</h2><div id="history"></div><p class="muted" style="font-size:12px">Las vistas totales no son vistas ganadas en 30 días. Los incrementos aparecen únicamente cuando existen dos capturas comparables del mismo vídeo.</p></section></div>
+</div><footer>Sandbox de TikTok · Los permisos del creador son revocables. No se publican ni modifican vídeos. Datos de la API oficial, sin estimaciones sintéticas.</footer></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let model=null;
+const fmt=n=>typeof n==="number"?new Intl.NumberFormat("es-ES").format(n):"—";
+const delta=n=>typeof n==="number"?(n>0?"+":"")+fmt(n):"—";
+const date=n=>n?new Date(n*1000).toLocaleDateString("es-ES"):"—";
+const number=n=>typeof n==="number"&&Number.isFinite(n)?n:-Infinity;
+const message=(s,fail=false)=>{$("message").textContent=s;$("message").className=fail?"error":"muted";};
+function cell(tr,content){const td=document.createElement("td");td.textContent=String(content);tr.append(td);return td;}
+function renderTable() {
+ if(!model)return;
+ const entries=($("filter").value==="30"?model.recent30:model.topAll).slice();
+ const key=$("sort").value;
+ const v=e=>key==="gained7"?e.gained?.["7"]:key==="gained30"?e.gained?.["30"]:e[key];
+ entries.sort((a,b)=>number(v(b))-number(v(a)));
+ const body=$("rows");body.replaceChildren();
+ for(const item of entries.slice(0,100)) {
+  const tr=document.createElement("tr"),name=document.createElement("td"),anchor=document.createElement("a");
+  anchor.href=item.url;anchor.target="_blank";anchor.rel="noopener noreferrer";anchor.textContent=item.title||"Ver vídeo";
+  name.append(anchor);tr.append(name);
+  cell(tr,date(item.createdAt));cell(tr,fmt(item.views));cell(tr,item.engagementRate===null?"—":item.engagementRate+"%");
+  cell(tr,item.outlierScore===null?"—":item.outlierScore+"×");
+  cell(tr,delta(item.gained?.["7"]));cell(tr,delta(item.gained?.["30"]));body.append(tr);
+ }
+ $("tableNote").textContent=entries.length+" vídeos en esta selección. Datos acumulados hasta "+model.date+".";
+}
+function render(data) {
+ model=data;
+ if(!data.connected){message("No hay capturas. Pulsa «Actualizar captura ahora».",true);$("dashboard").hidden=true;return;}
+ $("dashboard").hidden=false;
+ $("followers").textContent=fmt(data.profile?.followers);
+ $("growth").textContent="Δ7d "+delta(data.profileGrowth?.["7"])+" · Δ30d "+delta(data.profileGrowth?.["30"]);
+ $("videos").textContent=fmt(data.videoCount);$("coverage").textContent=data.hasMore?"Cobertura parcial: hay más vídeos":"Paginación completada";
+ $("median").textContent=fmt(data.medianViews);$("recent").textContent=fmt(data.recent30Count);
+ $("status").textContent="Última captura: "+new Date(data.capturedAt).toLocaleString("es-ES")+" · "+data.historyDays+" días capturados · Estado: "+data.status;
+ const ranked=(data.topAll||[]).slice(0,7),max=Math.max(1,...ranked.map(x=>x.views||0));
+ const bars=$("bars");bars.replaceChildren();
+ for(const video of ranked) {
+  const el=document.createElement("div");el.className="bar";
+  const line=document.createElement("div");line.className="barhead";
+  const label=document.createElement("span");label.textContent=(video.title||"Vídeo").slice(0,38);
+  const value=document.createElement("strong");value.textContent=fmt(video.views);
+  line.append(label,value);
+  const track=document.createElement("div");track.className="track",fill=document.createElement("div");fill.className="fill";fill.style.width=(100*(video.views||0)/max)+"%";track.append(fill);el.append(line,track);bars.append(el);
+ }
+ const base=data.baselines||{},history=$("history");history.replaceChildren();
+ const lines=["Días de captura: "+data.historyDays,
+  "Baseline 7 días: "+(base["7"]||"Todavía no disponible"),
+  "Baseline 30 días: "+(base["30"]||"Todavía no disponible"),
+  "Cobertura: "+data.videoCount+" vídeos en "+data.pages+" páginas",
+  "Estado: "+data.status+(data.issues?.length?" ("+data.issues.join(", ")+")":"")];
+ for(const line of lines){const p=document.createElement("p");p.textContent=line;history.append(p);}
+ renderTable();
+ message("Datos cargados.");
+}
+async function request(path,method="GET") {
+ const secret=$("admin").value;
+ if(!secret)throw Error("Introduce primero la clave de administración.");
+ const res=await fetch(path,{method,cache:"no-store",headers:{"Authorization":"Bearer "+secret}});
+ const data=await res.json();
+ if(!res.ok)throw Error(data.error||("HTTP "+res.status));
+ return data;
+}
+async function load(){message("Cargando análisis…");try{render(await request("/api/tiktok/analytics"));}catch(err){message("Error: "+err.message,true);}}
+$("load").onclick=load;
+$("collect").onclick=async()=>{message("Recuperando páginas de TikTok y guardando captura…");$("collect").disabled=true;try{const data=await request("/api/tiktok/collect","POST");message("Captura "+data.status+": "+data.videos+" vídeos; páginas "+data.pages);await load();}catch(err){message("Error: "+err.message,true);}finally{$("collect").disabled=false;}};
+$("filter").onchange=renderTable;$("sort").onchange=renderTable;
+</script></body></html>

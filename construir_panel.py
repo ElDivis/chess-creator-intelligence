@@ -16,9 +16,11 @@ instagram_trends_file = P / "data" / "instagram_trends.json"
 instagram_trends = json.loads(instagram_trends_file.read_text(encoding="utf-8")) if instagram_trends_file.exists() else None
 youtube_trends_file = P / "data" / "youtube_trends.json"
 youtube_trends = json.loads(youtube_trends_file.read_text(encoding="utf-8")) if youtube_trends_file.exists() else None
+twitch_file = P / "data" / "twitch_official.json"
+twitch_official = json.loads(twitch_file.read_text(encoding="utf-8")) if twitch_file.exists() else None
 data_health_file = P / "data" / "data_health.json"
 data_health = json.loads(data_health_file.read_text(encoding="utf-8")) if data_health_file.exists() else None
-if any(marker not in template for marker in ("/*__DATA__*/", "/*__API_ROLLING__*/", "/*__API_LONGFORM__*/", "/*__INSTAGRAM__*/", "/*__INSTAGRAM_OFFICIAL__*/", "/*__INSTAGRAM_TRENDS__*/", "/*__YOUTUBE_TRENDS__*/", "/*__DATA_HEALTH__*/")):
+if any(marker not in template for marker in ("/*__DATA__*/", "/*__API_ROLLING__*/", "/*__API_LONGFORM__*/", "/*__INSTAGRAM__*/", "/*__INSTAGRAM_OFFICIAL__*/", "/*__INSTAGRAM_TRENDS__*/", "/*__YOUTUBE_TRENDS__*/", "/*__DATA_HEALTH__*/", "/*__TWITCH_OFFICIAL__*/")):
     raise SystemExit("La plantilla no contiene los marcadores de datos.")
 def encode(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -30,5 +32,6 @@ template = template.replace("/*__INSTAGRAM_OFFICIAL__*/", encode(instagram_offic
 template = template.replace("/*__INSTAGRAM_TRENDS__*/", encode(instagram_trends))
 template = template.replace("/*__YOUTUBE_TRENDS__*/", encode(youtube_trends))
 template = template.replace("/*__DATA_HEALTH__*/", encode(data_health))
+template = template.replace("/*__TWITCH_OFFICIAL__*/", encode(twitch_official))
 (P / "index.html").write_text(template, encoding="utf-8")
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

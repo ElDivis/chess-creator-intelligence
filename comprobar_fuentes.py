@@ -42,7 +42,10 @@ def main():
                      insta.get("successfulProfiles", 0),
                      len(insta.get("profiles", [])) or None,
                      meta_result.get("outcome", "unknown"))
-    if meta_result.get("outcome") != "success":
+    if meta_result.get("outcome") == "partial":
+        ig_info["status"] = "partial"
+        ig_info["note"] = "rate_limit; las cuentas sin lectura nueva están marcadas stale"
+    elif meta_result.get("outcome") != "success":
         ig_info["status"] = "error" if meta_result.get("outcome") == "error" else "missing"
     health = {"generatedAt": datetime.now(timezone.utc).isoformat(),
               "sources": {"youtube": yt_info, "instagram": ig_info},

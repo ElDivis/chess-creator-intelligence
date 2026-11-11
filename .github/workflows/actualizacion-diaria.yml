@@ -78,12 +78,21 @@ jobs:
           if [[ -z "$META_ACCESS_TOKEN" ]]; then
             echo '{"outcome":"missing_token"}' > data/meta_run_status.json
             echo "::warning title=Instagram sin token::Configura META_ACCESS_TOKEN en los secretos de GitHub."
-          elif python actualizar_instagram.py; then
-            echo '{"outcome":"success"}' > data/meta_run_status.json
-            echo "Meta: consulta autenticada con cuentas recuperadas; se verificará el histórico guardado."
           else
-            echo '{"outcome":"error"}' > data/meta_run_status.json
-            echo "::warning title=Instagram sin actualizar::Meta ha rechazado la consulta; consulta el código en los logs. No se añade ninguna captura histórica nueva."
+            set +e
+            python actualizar_instagram.py
+            result=$?
+            set -e
+            if [[ "$result" == "0" ]]; then
+              echo '{"outcome":"success"}' > data/meta_run_status.json
+              echo "Meta: captura completa o con errores individuales; revisar cobertura."
+            elif [[ "$result" == "2" ]]; then
+              echo '{"outcome":"partial","reason":"rate_limit"}' > data/meta_run_status.json
+              echo "::warning title=Meta: cuota agotada::Se conservan las cuentas recuperadas y se marcan las pendientes como stale."
+            else
+              echo '{"outcome":"error"}' > data/meta_run_status.json
+              echo "::warning title=Instagram sin actualizar::Meta ha rechazado la consulta; se conserva la captura previa."
+            fi
           fi
       - name: Guardar histórico oficial de Instagram y calcular evolución
         run: python registrar_instagram_historico.py

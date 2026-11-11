@@ -39,23 +39,24 @@ table{width:100%;border-collapse:collapse;font-size:11.5px;margin:10px 0}th{text
 @media(max-width:520px){.frame{padding:13px}.controls{grid-template-columns:1fr}.report-head{display:block}.report-head h2{font-size:27px}.report-meta{text-align:left;margin-top:10px}.kpis{grid-template-columns:1fr 1fr}}
 @page{size:A4;margin:15mm 12mm}
 @media print{body{background:white;color:#142534;-webkit-print-color-adjust:exact;print-color-adjust:exact}.frame{padding:0;max-width:none}.workspace,.back{display:none!important}.report{padding:0;box-shadow:none;border:0;border-radius:0;min-height:0}.report-section,.kpi,.tile,table tr,.bars{break-inside:avoid}.report-head{padding-top:2mm}.report-footer{margin-top:12mm}a{color:#087a69;text-decoration:none}}
-</style></head><body><div class="frame">
-<a class="back" href="/">← Volver a Chess Creator Intelligence</a>
+.report-language{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin:-5px 0 16px}.report-language label{margin:0}.report-language select{width:150px;padding:7px 10px}</style></head><body><div class="frame">
+<a class="back" href="/" data-en="← Back to Chess Creator Intelligence">← Volver a Chess Creator Intelligence</a>
 <section class="workspace"><div class="eyebrow">Partnerships · Decision intelligence</div>
-<h1>Executive Intelligence Reports</h1><p>Informes de nivel ejecutivo basados en las fuentes reales disponibles. Comparaciones verificables, decisiones accionables y límites de datos visibles. La generación se realiza en tu navegador.</p>
+<h1>Executive Intelligence Reports</h1><p data-en="Executive-grade reports grounded in available source data. Verifiable comparisons, actionable recommendations and transparent data limitations. Reports are generated in your browser.">Informes de nivel ejecutivo basados en las fuentes reales disponibles. Comparaciones verificables, decisiones accionables y límites de datos visibles. La generación se realiza en tu navegador.</p>
+<div class="report-language"><label for="language" data-en="Report language">Idioma del informe</label><select id="language" aria-label="Report language"><option value="es">Español</option><option value="en">English</option></select></div>
 <div class="controls">
-<div><label for="mode">Tipo de informe</label><select id="mode"><option value="creator">Perfil de creador</option><option value="market">Panorama del mercado</option></select></div>
-<div id="creatorWrap"><label for="creator">Creador</label><select id="creator"></select></div>
-<div><label for="period">Horizonte de análisis</label><select id="period"><option value="30">30 días</option><option value="7">7 días</option><option value="ytd">2026 acumulado</option></select></div>
-<div><button class="btn" id="generate" type="button">Generar informe</button></div>
+<div><label for="mode" data-en="Report type">Tipo de informe</label><select id="mode"><option value="creator" data-en="Creator profile">Perfil de creador</option><option value="market" data-en="Market overview">Panorama del mercado</option></select></div>
+<div id="creatorWrap"><label for="creator" data-en="Creator">Creador</label><select id="creator"></select></div>
+<div><label for="period" data-en="Reporting period">Horizonte de análisis</label><select id="period"><option value="30" data-en="30 days">30 días</option><option value="7" data-en="7 days">7 días</option><option value="ytd" data-en="2026 year to date">2026 acumulado</option></select></div>
+<div><button class="btn" id="generate" type="button" data-en="Generate report">Generar informe</button></div>
 </div>
-<div class="manual"><label for="comment">Comentario editorial del analista (opcional, se añadirá como opinión, no como dato)</label><textarea id="comment" placeholder="Contexto de la colaboración, oportunidades, riesgos o próximos pasos..."></textarea></div>
+<div class="manual"><label for="comment" data-en="Analyst commentary (optional; clearly labeled as opinion, not a measured fact)">Comentario editorial del analista (opcional, se añadirá como opinión, no como dato)</label><textarea id="comment" data-en-placeholder="Partnership context, opportunities, risks or recommended next steps..." placeholder="Contexto de la colaboración, oportunidades, riesgos o próximos pasos..."></textarea></div>
 <div class="actions">
-<button class="btn secondary" id="print" type="button">Guardar como PDF / Imprimir</button>
-<button class="btn secondary" id="copy" type="button">Copiar resumen ejecutivo</button>
-<span class="notice" id="status">Listo para generar · No se publica ningún informe automáticamente.</span>
+<button class="btn secondary" id="print" type="button" data-en="Save as PDF / Print">Guardar como PDF / Imprimir</button>
+<button class="btn secondary" id="copy" type="button" data-en="Copy executive summary">Copiar resumen ejecutivo</button>
+<span class="notice" id="status" data-en="Ready to generate · Reports are never published automatically.">Listo para generar · No se publica ningún informe automáticamente.</span>
 </div></section>
-<article class="report" id="report" aria-live="polite"><div class="empty">Elige un tipo de informe y pulsa «Generar informe».</div></article>
+<article class="report" id="report" aria-live="polite"><div class="empty" data-en="Select a report type and click Generate report.">Elige un tipo de informe y pulsa «Generar informe».</div></article>
 </div>
 <script>
 const REPORT_DATA=/*__DATA__*/;
@@ -67,5 +68,31 @@ const DATA_HEALTH=/*__DATA_HEALTH__*/;
 const TIKTOK_REYDAMA_MANUAL=/*__TIKTOK_REYDAMA_MANUAL__*/;
 const INSTAGRAM_REYDAMA_MANUAL=/*__INSTAGRAM_REYDAMA_MANUAL__*/;
 </script>
-<script src="/reports/report.js" defer></script>
+<script>
+(function(){
+  "use strict";
+  const params=new URLSearchParams(window.location.search);
+  const lang=params.get("lang")==="en"?"en":"es";
+  document.documentElement.lang=lang;
+  const chooser=document.getElementById("language");
+  chooser.value=lang;
+  if(lang==="en"){
+    for(const el of document.querySelectorAll("[data-en]"))el.textContent=el.getAttribute("data-en");
+    for(const el of document.querySelectorAll("[data-en-placeholder]"))el.setAttribute("placeholder",el.getAttribute("data-en-placeholder"));
+  }
+  chooser.addEventListener("change",()=>{
+    const next=new URL(window.location.href);
+    next.searchParams.set("lang",chooser.value);
+    for(const field of ["mode","creator","period"]){
+      const value=document.getElementById(field)?.value;
+      if(value)next.searchParams.set(field,value);
+    }
+    window.location.assign(next.href);
+  });
+  const script=document.createElement("script");
+  script.src=lang==="en"?"/reports/report.en.js":"/reports/report.js";
+  script.defer=true;
+  document.body.append(script);
+})();
+</script>
 </body></html>

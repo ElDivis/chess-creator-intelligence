@@ -4,6 +4,7 @@ import vm from "node:vm";
 
 const html=readFileSync("reports/report_template.html","utf8");
 const js=readFileSync("reports/report.js","utf8");
+const englishJs=readFileSync("reports/report.en.js","utf8");
 const builder=readFileSync("construir_panel.py","utf8");
 const workflow=readFileSync(".github/workflows/actualizacion-diaria.yml","utf8");
 const data=JSON.parse(readFileSync("datos_dashboard.json","utf8"));
@@ -38,6 +39,10 @@ for(const marker of ["DATA","YOUTUBE_TRENDS","INSTAGRAM_TRENDS","INSTAGRAM_OFFIC
 }
 assert.ok(workflow.includes("cp reports.html site/reports.html"),"Reports must deploy with website");
 assert.ok(workflow.includes("cp reports/report.js site/reports/report.js"),"Reports JS must deploy");
+assert.ok(workflow.includes("cp reports/report.en.js site/reports/report.en.js"),"English report engine must be deployed");
+assert.ok(html.includes('id="language"'),"Language selector must be available");
+assert.ok(html.includes('data-en="Generate report"'),"Generator interface should have English controls");
+assert.ok(html.includes('/reports/report.en.js'),"English report engine must be selected by language");
 assert.ok(!html.includes("TIKTOK_ADMIN_KEY"),"Never embed admin secrets in report");
 assert.ok(!js.includes("localStorage"),"No private reports persisted in browser storage");
 assert.match(js,/credentials:"same-origin"/,"Private TikTok query should use existing secured cookie");
@@ -62,7 +67,7 @@ const document={
  addEventListener(){}
 };
 let prints=0;
-const ctx=vm.createContext({document,window:{print(){prints++;}},
+const ctx=vm.createContext({document,window:{print(){prints++;},location:{search:""}},URLSearchParams,
  navigator:{clipboard:{async writeText(){}}},fetch:async()=>({ok:false,status:401}),
  Intl,Date,Math,JSON,console,
  REPORT_DATA:data,YOUTUBE_TRENDS:youtubeTrends,INSTAGRAM_TRENDS:instagramTrends,
@@ -111,3 +116,53 @@ mock.print.listeners.click();
 assert.equal(prints,1,"User should be able to print / save as PDF");
 assert.ok(!mock.report.innerHTML.includes("undefined"),"No undefined values in the report output");
 console.log("Executive Reports: placeholders, rendering, analyst escaping, methodology, market view and PDF action OK");
+
+// Exercise the complete English renderer with identical source data, including manual ReyDama evidence.
+const en={};
+for(const id of ["creator","mode","period","comment","report","generate","status","creatorWrap","print","copy"]){
+  en[id]={id,value:"",textContent:"",innerHTML:"",disabled:false,options:[],
+    querySelector(selector){return selector===".report-head" && this.innerHTML.includes('class="report-head"')?{}:null;},
+    classList:{toggle(){}},listeners:{},
+    append(child){this.options.push(child);if(!this.value)this.value=child.value;},
+    addEventListener(name,cb){this.listeners[name]=cb;}};
+}
+en.mode.value="creator";en.period.value="30";
+en.comment.value="Partnership interpretation <b>must be escaped</b>.";
+const enDocument={
+  readyState:"complete",
+  getElementById:id=>en[id],
+  createElement:tag=>({tag,value:"",textContent:""}),
+  addEventListener(){}
+};
+let enPrinted=0;
+const enContext=vm.createContext({
+  document:enDocument,window:{print(){enPrinted++;},location:{search:"?lang=en&mode=creator&creator="+reydama.id+"&period=30"}},
+  URLSearchParams,Intl,Date,Math,JSON,console,
+  navigator:{clipboard:{async writeText(){}}},fetch:async()=>({ok:false,status:401}),
+  REPORT_DATA:data,YOUTUBE_TRENDS:youtubeTrends,INSTAGRAM_TRENDS:instagramTrends,
+  INSTAGRAM_OFFICIAL:null,TWITCH_OFFICIAL:null,DATA_HEALTH:null,
+  TIKTOK_REYDAMA_MANUAL:manualTikTok,INSTAGRAM_REYDAMA_MANUAL:manualInstagram
+});
+new vm.Script(englishJs,{filename:"reports/report.en.js"}).runInContext(enContext);
+await new Promise(resolve=>setImmediate(resolve));
+assert.ok(en.report.innerHTML.includes("Creator Performance &amp; Partnership Assessment"));
+assert.ok(en.report.innerHTML.includes("Reydama"),"English report must preserve creator selection");
+assert.ok(en.report.innerHTML.includes("Sources, reporting period and interpretation limits"));
+assert.ok(en.report.innerHTML.includes("Manual estimate · Instagram @reydamaoficial"));
+assert.ok(en.report.innerHTML.includes("Manual estimate · TikTok @reydamayt"));
+assert.ok(en.report.innerHTML.includes("1,572,275"),"Use en-US number formatting with same Meta screenshot counts");
+assert.ok(en.report.innerHTML.includes("283,903"),"Use identical 119-video TikTok scope excluding 2020 post");
+assert.ok(en.report.innerHTML.includes("pinned 2020 video"),"English commentary must explain excluded viral post");
+assert.ok(en.report.innerHTML.includes("NOT views gained"),"English caveats must distinguish lifetime vs period views");
+assert.ok(!en.report.innerHTML.includes("<b>must be escaped</b>"),"English analyst commentary must be escaped");
+en.mode.value="market";
+await en.generate.listeners.click();
+await new Promise(resolve=>setImmediate(resolve));
+assert.ok(en.report.innerHTML.includes("Creator landscape"));
+assert.ok(en.report.innerHTML.includes("Partnership opportunities"));
+assert.ok(en.report.innerHTML.includes("This ranking uses views recorded by vidIQ"));
+en.print.listeners.click();
+assert.equal(enPrinted,1,"English report must support Save as PDF");
+assert.ok(!en.report.innerHTML.includes("undefined"));
+console.log("Executive Reports English: source parity, translation, privacy caveats, market view and print OK");
+

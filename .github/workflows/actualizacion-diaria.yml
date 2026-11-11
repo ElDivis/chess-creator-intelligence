@@ -25,6 +25,7 @@ on:
       - 'dashboard_template.html'
       - 'reports/report_template.html'
       - 'reports/report.js'
+      - 'reports/report.en.js'
       - 'data/tiktok_reydama_manual.json'
       - 'data/instagram_reydama_manual_2026.json'
       - 'reports/tests.mjs'
@@ -182,6 +183,7 @@ jobs:
             index.html
             reports.html
             reports/report.js
+            reports/report.en.js
             data/api_rolling.json
             data/api_longform.json
             data/instagram_official.json
@@ -243,6 +245,7 @@ jobs:
           cp reports.html site/reports.html
           mkdir -p site/reports
           cp reports/report.js site/reports/report.js
+          cp reports/report.en.js site/reports/report.en.js
           if [[ "${{ vars.TIKTOK_OAUTH_ENABLED }}" == "true" ]]; then
             cp tiktok/worker.js site/_worker.js
             cp tiktok/connect.html site/tiktok-connect.html

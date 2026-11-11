@@ -1,7 +1,7 @@
 # TikTok Intelligence — Sandbox privado
 
 ## Entregado
-- `tiktok/worker.js`: OAuth/Login Kit existente; paginación de TikTok Display API (20 vídeos por página, hasta 12 páginas = 240 vídeos por captura); estadísticas de perfil; tokens cifrados AES-GCM; renovación; snapshots de fecha UTC en Workers KV `TIKTOK_STORE`.
+- `tiktok/worker.js`: OAuth/Login Kit existente; paginación de TikTok Display API (20 vídeos por página, hasta 25 páginas = 500 vídeos por captura); estadísticas de perfil; tokens cifrados AES-GCM; renovación; snapshots de fecha UTC en Workers KV `TIKTOK_STORE`.
 - `tiktok/analytics.html`: interfaz de análisis de acceso por clave de administrador, estado de captura, audiencia, ranking por vistas/engagement/outlier, filtros por antigüedad y crecimiento medido.
 - `tiktok/tests.mjs`: prueba offline de OAuth, almacenamiento cifrado, paginación, captura y analítica sin datos de TikTok reales.
 - `/.github/workflows/actualizacion-diaria.yml`: comprobación de sintaxis y pruebas Node antes de desplegar; intento de captura diaria de TikTok independiente de YouTube/Instagram; despliegue del panel privado.
@@ -20,7 +20,7 @@
 - Crecimiento de seguidores puede ser negativo; crecimiento de vistas negativo se muestra como **no comparable** porque podría deberse a correcciones de la plataforma.
 - Engagement Rate = (likes + comentarios + compartidos)/vistas × 100, con tres métricas disponibles.
 - Outlier Score = vistas totales del vídeo / mediana de vistas totales de los vídeos recuperados en la captura actual. La edad del vídeo puede sesgar el resultado; no comparar este outlier con plataformas diferentes.
-- La paginación comienza en los vídeos más recientes y sigue el cursor de TikTok hasta su final o 12 páginas (240 vídeos); si quedan vídeos, el estado se marca `partial`. `has_more` no garantiza completitud del histórico. La API solo devuelve los vídeos de la cuenta autorizada.
+- La paginación comienza en los vídeos más recientes y sigue el cursor de TikTok hasta su final o 25 páginas (500 vídeos); si quedan vídeos, el estado se marca `partial`. `has_more` no garantiza completitud del histórico. La API solo devuelve los vídeos de la cuenta autorizada.
 - Una captura parcial con menos vídeos que una captura anterior más completa *del mismo día* no reemplaza esa captura previa.
 - TikTok Sandbox: solo cuenta `el_divis`; la conexión de otras cuentas requiere su autorización explícita y desarrollo multiusuario adicional. No utilizar datos de este Sandbox para rankings competitivos públicos ni afirmar que se ha obtenido acceso a creadores sin consentimiento.
 - Las capturas y los datos autorizados se guardan en **Cloudflare KV**, no se incrustan en `index.html`, GitHub ni los artefactos públicos. La página HTML es visible en internet, pero `GET /api/tiktok/analytics` y `POST /api/tiktok/collect` responden 401 sin `TIKTOK_ADMIN_KEY`. El sitio principal sigue siendo público y conviene ponerlo bajo Cloudflare Access antes de compartirlo con empleados.

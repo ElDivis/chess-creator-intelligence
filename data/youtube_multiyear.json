@@ -5156,13 +5156,173 @@
         },
         {
           "year": 2024,
-          "quality": "failed",
-          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough "
+          "quality": "complete",
+          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough ",
+          "views": -3465579,
+          "subscribers": 3200,
+          "uploads": -384,
+          "startDate": "2024-01-01",
+          "endDate": "2024-12-31",
+          "days": 365,
+          "monthly": [
+            {
+              "month": "2024-01",
+              "viewsObservedDelta": 280015,
+              "subscribersObservedDelta": 800,
+              "days": 31
+            },
+            {
+              "month": "2024-02",
+              "viewsObservedDelta": 76247,
+              "subscribersObservedDelta": 100,
+              "days": 29
+            },
+            {
+              "month": "2024-03",
+              "viewsObservedDelta": 75971,
+              "subscribersObservedDelta": 200,
+              "days": 30
+            },
+            {
+              "month": "2024-04",
+              "viewsObservedDelta": 148510,
+              "subscribersObservedDelta": 400,
+              "days": 30
+            },
+            {
+              "month": "2024-05",
+              "viewsObservedDelta": -4688120,
+              "subscribersObservedDelta": 300,
+              "days": 31
+            },
+            {
+              "month": "2024-06",
+              "viewsObservedDelta": 83256,
+              "subscribersObservedDelta": 300,
+              "days": 30
+            },
+            {
+              "month": "2024-07",
+              "viewsObservedDelta": 71320,
+              "subscribersObservedDelta": 100,
+              "days": 31
+            },
+            {
+              "month": "2024-08",
+              "viewsObservedDelta": 84287,
+              "subscribersObservedDelta": 0,
+              "days": 31
+            },
+            {
+              "month": "2024-09",
+              "viewsObservedDelta": 58210,
+              "subscribersObservedDelta": 100,
+              "days": 30
+            },
+            {
+              "month": "2024-10",
+              "viewsObservedDelta": 106326,
+              "subscribersObservedDelta": 0,
+              "days": 31
+            },
+            {
+              "month": "2024-11",
+              "viewsObservedDelta": 31871,
+              "subscribersObservedDelta": 0,
+              "days": 30
+            },
+            {
+              "month": "2024-12",
+              "viewsObservedDelta": 184098,
+              "subscribersObservedDelta": 800,
+              "days": 31
+            }
+          ]
         },
         {
           "year": 2025,
-          "quality": "failed",
-          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough "
+          "quality": "complete",
+          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough ",
+          "views": 17610311,
+          "subscribers": 28700,
+          "uploads": 341,
+          "startDate": "2025-01-01",
+          "endDate": "2025-12-31",
+          "days": 365,
+          "monthly": [
+            {
+              "month": "2025-01",
+              "viewsObservedDelta": 155022,
+              "subscribersObservedDelta": 500,
+              "days": 31
+            },
+            {
+              "month": "2025-02",
+              "viewsObservedDelta": 258897,
+              "subscribersObservedDelta": 500,
+              "days": 28
+            },
+            {
+              "month": "2025-03",
+              "viewsObservedDelta": 182610,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2025-04",
+              "viewsObservedDelta": 224142,
+              "subscribersObservedDelta": 900,
+              "days": 30
+            },
+            {
+              "month": "2025-05",
+              "viewsObservedDelta": 77184,
+              "subscribersObservedDelta": 200,
+              "days": 31
+            },
+            {
+              "month": "2025-06",
+              "viewsObservedDelta": 92172,
+              "subscribersObservedDelta": 200,
+              "days": 30
+            },
+            {
+              "month": "2025-07",
+              "viewsObservedDelta": 178032,
+              "subscribersObservedDelta": 200,
+              "days": 31
+            },
+            {
+              "month": "2025-08",
+              "viewsObservedDelta": 2726103,
+              "subscribersObservedDelta": 800,
+              "days": 31
+            },
+            {
+              "month": "2025-09",
+              "viewsObservedDelta": 2032211,
+              "subscribersObservedDelta": 4900,
+              "days": 30
+            },
+            {
+              "month": "2025-10",
+              "viewsObservedDelta": 6331665,
+              "subscribersObservedDelta": 11000,
+              "days": 31
+            },
+            {
+              "month": "2025-11",
+              "viewsObservedDelta": 3309564,
+              "subscribersObservedDelta": 5300,
+              "days": 30
+            },
+            {
+              "month": "2025-12",
+              "viewsObservedDelta": 1683219,
+              "subscribersObservedDelta": 2800,
+              "days": 31
+            }
+          ]
         }
       ]
     },
@@ -5172,23 +5332,131 @@
       "years": [
         {
           "year": 2022,
-          "quality": "failed",
-          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough "
+          "quality": "unavailable",
+          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough ",
+          "views": null,
+          "subscribers": null,
+          "uploads": null,
+          "startDate": null,
+          "endDate": null,
+          "days": 0,
+          "monthly": []
         },
         {
           "year": 2023,
-          "quality": "failed",
-          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough "
+          "quality": "unavailable",
+          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough ",
+          "views": null,
+          "subscribers": null,
+          "uploads": null,
+          "startDate": null,
+          "endDate": null,
+          "days": 0,
+          "monthly": []
         },
         {
           "year": 2024,
-          "quality": "failed",
-          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough "
+          "quality": "partial",
+          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough ",
+          "views": 54133,
+          "subscribers": 590,
+          "uploads": 7,
+          "startDate": "2024-12-24",
+          "endDate": "2024-12-31",
+          "days": 8,
+          "monthly": [
+            {
+              "month": "2024-12",
+              "viewsObservedDelta": 54133,
+              "subscribersObservedDelta": 590,
+              "days": 8
+            }
+          ]
         },
         {
           "year": 2025,
-          "quality": "failed",
-          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough "
+          "quality": "complete",
+          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough ",
+          "views": 8186528,
+          "subscribers": 41880,
+          "uploads": 427,
+          "startDate": "2025-01-01",
+          "endDate": "2025-12-31",
+          "days": 365,
+          "monthly": [
+            {
+              "month": "2025-01",
+              "viewsObservedDelta": 379505,
+              "subscribersObservedDelta": 2540,
+              "days": 31
+            },
+            {
+              "month": "2025-02",
+              "viewsObservedDelta": 431160,
+              "subscribersObservedDelta": 2560,
+              "days": 28
+            },
+            {
+              "month": "2025-03",
+              "viewsObservedDelta": 404628,
+              "subscribersObservedDelta": 3800,
+              "days": 31
+            },
+            {
+              "month": "2025-04",
+              "viewsObservedDelta": 2826676,
+              "subscribersObservedDelta": 3900,
+              "days": 30
+            },
+            {
+              "month": "2025-05",
+              "viewsObservedDelta": 640482,
+              "subscribersObservedDelta": 2200,
+              "days": 31
+            },
+            {
+              "month": "2025-06",
+              "viewsObservedDelta": 306858,
+              "subscribersObservedDelta": 2700,
+              "days": 30
+            },
+            {
+              "month": "2025-07",
+              "viewsObservedDelta": 562732,
+              "subscribersObservedDelta": 5300,
+              "days": 31
+            },
+            {
+              "month": "2025-08",
+              "viewsObservedDelta": 526619,
+              "subscribersObservedDelta": 4400,
+              "days": 31
+            },
+            {
+              "month": "2025-09",
+              "viewsObservedDelta": 603339,
+              "subscribersObservedDelta": 4600,
+              "days": 30
+            },
+            {
+              "month": "2025-10",
+              "viewsObservedDelta": 606121,
+              "subscribersObservedDelta": 4500,
+              "days": 31
+            },
+            {
+              "month": "2025-11",
+              "viewsObservedDelta": 358808,
+              "subscribersObservedDelta": 2200,
+              "days": 30
+            },
+            {
+              "month": "2025-12",
+              "viewsObservedDelta": 368721,
+              "subscribersObservedDelta": 2000,
+              "days": 31
+            }
+          ]
         }
       ]
     },
@@ -5198,23 +5466,343 @@
       "years": [
         {
           "year": 2022,
-          "quality": "failed",
-          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough "
+          "quality": "complete",
+          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough ",
+          "views": 34809,
+          "subscribers": 540,
+          "uploads": 100,
+          "startDate": "2022-01-01",
+          "endDate": "2022-12-31",
+          "days": 365,
+          "monthly": [
+            {
+              "month": "2022-01",
+              "viewsObservedDelta": 1238,
+              "subscribersObservedDelta": 20,
+              "days": 31
+            },
+            {
+              "month": "2022-02",
+              "viewsObservedDelta": 898,
+              "subscribersObservedDelta": 20,
+              "days": 28
+            },
+            {
+              "month": "2022-03",
+              "viewsObservedDelta": 956,
+              "subscribersObservedDelta": 10,
+              "days": 31
+            },
+            {
+              "month": "2022-04",
+              "viewsObservedDelta": 959,
+              "subscribersObservedDelta": 20,
+              "days": 30
+            },
+            {
+              "month": "2022-05",
+              "viewsObservedDelta": 818,
+              "subscribersObservedDelta": 10,
+              "days": 31
+            },
+            {
+              "month": "2022-06",
+              "viewsObservedDelta": 838,
+              "subscribersObservedDelta": 10,
+              "days": 30
+            },
+            {
+              "month": "2022-07",
+              "viewsObservedDelta": 915,
+              "subscribersObservedDelta": 10,
+              "days": 31
+            },
+            {
+              "month": "2022-08",
+              "viewsObservedDelta": -7361,
+              "subscribersObservedDelta": 40,
+              "days": 31
+            },
+            {
+              "month": "2022-09",
+              "viewsObservedDelta": 9872,
+              "subscribersObservedDelta": 140,
+              "days": 30
+            },
+            {
+              "month": "2022-10",
+              "viewsObservedDelta": 13304,
+              "subscribersObservedDelta": 100,
+              "days": 31
+            },
+            {
+              "month": "2022-11",
+              "viewsObservedDelta": 5206,
+              "subscribersObservedDelta": 70,
+              "days": 30
+            },
+            {
+              "month": "2022-12",
+              "viewsObservedDelta": 5900,
+              "subscribersObservedDelta": 60,
+              "days": 31
+            }
+          ]
         },
         {
           "year": 2023,
-          "quality": "failed",
-          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough "
+          "quality": "complete",
+          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough ",
+          "views": 50992,
+          "subscribers": 640,
+          "uploads": 16,
+          "startDate": "2023-01-01",
+          "endDate": "2023-12-31",
+          "days": 365,
+          "monthly": [
+            {
+              "month": "2023-01",
+              "viewsObservedDelta": 6257,
+              "subscribersObservedDelta": 80,
+              "days": 31
+            },
+            {
+              "month": "2023-02",
+              "viewsObservedDelta": 6530,
+              "subscribersObservedDelta": 50,
+              "days": 28
+            },
+            {
+              "month": "2023-03",
+              "viewsObservedDelta": 5149,
+              "subscribersObservedDelta": 60,
+              "days": 31
+            },
+            {
+              "month": "2023-04",
+              "viewsObservedDelta": 3838,
+              "subscribersObservedDelta": 30,
+              "days": 30
+            },
+            {
+              "month": "2023-05",
+              "viewsObservedDelta": 3471,
+              "subscribersObservedDelta": 60,
+              "days": 31
+            },
+            {
+              "month": "2023-06",
+              "viewsObservedDelta": 3183,
+              "subscribersObservedDelta": 40,
+              "days": 30
+            },
+            {
+              "month": "2023-07",
+              "viewsObservedDelta": 3019,
+              "subscribersObservedDelta": 50,
+              "days": 31
+            },
+            {
+              "month": "2023-08",
+              "viewsObservedDelta": 3677,
+              "subscribersObservedDelta": 50,
+              "days": 31
+            },
+            {
+              "month": "2023-09",
+              "viewsObservedDelta": 4131,
+              "subscribersObservedDelta": 50,
+              "days": 30
+            },
+            {
+              "month": "2023-10",
+              "viewsObservedDelta": 3820,
+              "subscribersObservedDelta": 60,
+              "days": 31
+            },
+            {
+              "month": "2023-11",
+              "viewsObservedDelta": 2895,
+              "subscribersObservedDelta": 40,
+              "days": 30
+            },
+            {
+              "month": "2023-12",
+              "viewsObservedDelta": 3650,
+              "subscribersObservedDelta": 70,
+              "days": 31
+            }
+          ]
         },
         {
           "year": 2024,
-          "quality": "failed",
-          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough "
+          "quality": "complete",
+          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough ",
+          "views": 1826474,
+          "subscribers": 10080,
+          "uploads": 101,
+          "startDate": "2024-01-01",
+          "endDate": "2024-12-31",
+          "days": 366,
+          "monthly": [
+            {
+              "month": "2024-01",
+              "viewsObservedDelta": 301397,
+              "subscribersObservedDelta": 1440,
+              "days": 31
+            },
+            {
+              "month": "2024-02",
+              "viewsObservedDelta": 472724,
+              "subscribersObservedDelta": 2450,
+              "days": 29
+            },
+            {
+              "month": "2024-03",
+              "viewsObservedDelta": 363295,
+              "subscribersObservedDelta": 2390,
+              "days": 31
+            },
+            {
+              "month": "2024-04",
+              "viewsObservedDelta": 184713,
+              "subscribersObservedDelta": 1150,
+              "days": 30
+            },
+            {
+              "month": "2024-05",
+              "viewsObservedDelta": 135678,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2024-06",
+              "viewsObservedDelta": 49243,
+              "subscribersObservedDelta": 200,
+              "days": 30
+            },
+            {
+              "month": "2024-07",
+              "viewsObservedDelta": 49156,
+              "subscribersObservedDelta": 200,
+              "days": 31
+            },
+            {
+              "month": "2024-08",
+              "viewsObservedDelta": 69209,
+              "subscribersObservedDelta": 200,
+              "days": 31
+            },
+            {
+              "month": "2024-09",
+              "viewsObservedDelta": 31609,
+              "subscribersObservedDelta": 100,
+              "days": 30
+            },
+            {
+              "month": "2024-10",
+              "viewsObservedDelta": 82813,
+              "subscribersObservedDelta": 700,
+              "days": 31
+            },
+            {
+              "month": "2024-11",
+              "viewsObservedDelta": 37099,
+              "subscribersObservedDelta": 100,
+              "days": 30
+            },
+            {
+              "month": "2024-12",
+              "viewsObservedDelta": 28346,
+              "subscribersObservedDelta": 200,
+              "days": 31
+            }
+          ]
         },
         {
           "year": 2025,
-          "quality": "failed",
-          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough "
+          "quality": "complete",
+          "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Not enough ",
+          "views": 621249,
+          "subscribers": 1800,
+          "uploads": 61,
+          "startDate": "2025-01-01",
+          "endDate": "2025-12-31",
+          "days": 365,
+          "monthly": [
+            {
+              "month": "2025-01",
+              "viewsObservedDelta": 29296,
+              "subscribersObservedDelta": 100,
+              "days": 31
+            },
+            {
+              "month": "2025-02",
+              "viewsObservedDelta": 24606,
+              "subscribersObservedDelta": 100,
+              "days": 28
+            },
+            {
+              "month": "2025-03",
+              "viewsObservedDelta": 53917,
+              "subscribersObservedDelta": 200,
+              "days": 31
+            },
+            {
+              "month": "2025-04",
+              "viewsObservedDelta": 37971,
+              "subscribersObservedDelta": 200,
+              "days": 30
+            },
+            {
+              "month": "2025-05",
+              "viewsObservedDelta": 53650,
+              "subscribersObservedDelta": 200,
+              "days": 31
+            },
+            {
+              "month": "2025-06",
+              "viewsObservedDelta": 51420,
+              "subscribersObservedDelta": 200,
+              "days": 30
+            },
+            {
+              "month": "2025-07",
+              "viewsObservedDelta": 97298,
+              "subscribersObservedDelta": 200,
+              "days": 31
+            },
+            {
+              "month": "2025-08",
+              "viewsObservedDelta": 80479,
+              "subscribersObservedDelta": 200,
+              "days": 31
+            },
+            {
+              "month": "2025-09",
+              "viewsObservedDelta": 58598,
+              "subscribersObservedDelta": 200,
+              "days": 30
+            },
+            {
+              "month": "2025-10",
+              "viewsObservedDelta": 38490,
+              "subscribersObservedDelta": 100,
+              "days": 31
+            },
+            {
+              "month": "2025-11",
+              "viewsObservedDelta": 31778,
+              "subscribersObservedDelta": 0,
+              "days": 30
+            },
+            {
+              "month": "2025-12",
+              "viewsObservedDelta": 39982,
+              "subscribersObservedDelta": 100,
+              "days": 31
+            }
+          ]
         }
       ]
     },

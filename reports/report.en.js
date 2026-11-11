@@ -149,7 +149,7 @@ function buildCreator(c,p,tiktok){
  const caveats=[
  "YouTube: vidIQ historical series, latest date "+(meta.through||"unavailable")+". vidIQ 7/30-day change captured on "+(c.growthAsOf||meta.growthAsOf||"date unavailable")+".",
  "Current YouTube API counters and vidIQ historical figures may have different cutoff dates. They are not added together or presented as a single comparable series.",
- "Instagram: "+(ig.rec?"Meta snapshot "+(INSTAGRAM_TRENDS?.capturedAt||"unavailable")+", handle "+ig.handle:"sin Meta snapshot verificable")+(c.name==="Reydama"&&INSTAGRAM_REYDAMA_MANUAL?.status==="provisional_manual"?"; a separate manual sample of 124 Reels from 2026 (per the user) with lifetime views observed on 11 Nov 2026; individual dates and Reel IDs have not been verified":"")+". Valid 7/30-day trends require observed baseline snapshots.",
+ "Instagram: "+(ig.rec?"Meta snapshot "+(INSTAGRAM_TRENDS?.capturedAt||"unavailable")+", handle "+ig.handle:"no verified Meta snapshot")+(c.name==="Reydama"&&INSTAGRAM_REYDAMA_MANUAL?.status==="provisional_manual"?"; a separate manual sample of 124 Reels from 2026 (per the user) with lifetime views observed on 11 Nov 2026; individual dates and Reel IDs have not been verified":"")+". Valid 7/30-day trends require observed baseline snapshots.",
  "Recent upload sample: "+(fmtFresh?.capturedAt||"unavailable")+", with capped coverage by format; lifetime views, not views gained.",
  "TikTok: "+(c.name==="Reydama"&&TIKTOK_REYDAMA_MANUAL?.status==="provisional_manual"?"manual estimate from seven screenshots covering 119 user-identified videos from 2025–2026, excluding a pinned 2020 post (1.4M); dates not verified individually; no official API":c.name==="El Divis"&&tiktok?.connected?"authorized API for @el_divis; tracking started on "+(tiktok.date||"date unavailable"):"not included because reliable coverage is unavailable")+"."
  ];
@@ -175,41 +175,41 @@ function buildMarket(p){
  kpi("Aggregate period views",fmt(total),"Only channels with available metrics; not unique reach")+
  kpi("Period leader",leader?.name||"Not available","Ranked by vidIQ views")+'</div>';
  const growthRows=fast.map(c=>'<tr><td>'+esc(c.name)+'</td><td class="num">'+percent(c.monthOverMonth)+'</td><td>'+esc("Change between complete months; does not establish causality")+'</td></tr>');
- const trendTable=table(["Canal","Latest monthly change","Interpretation"],growthRows);
+ const trendTable=table(["Channel","Latest monthly change","Interpretation"],growthRows);
  const insight=[
    "This ranking uses views recorded by vidIQ over "+labelPeriod(p)+", not lifetime subscribers or lifetime views on recently published videos.",
-   "Our daily YouTube tracking allows a 7-day delta for "+has7+" of "+creators.length+" channels and a 30-day delta for "+has30+". Estas ventanas se mostrarán conforme existan capturas of base.",
-   "La comparación entre plataformas is descriptiva: una vista of YouTube, un Reel and un vídeo of TikTok no representan la misma unidad of alcance ni están necesariamente medidos en las mismas fechas."
+   "Our daily YouTube tracking allows a 7-day delta for "+has7+" of "+creators.length+" channels and a 30-day delta for "+has30+". These changes will be reported as soon as valid historical baselines are available.",
+   "Cross-platform comparison is descriptive only: a YouTube view, an Instagram Reel and a TikTok video are different engagement units and may be measured on different dates."
  ];
  const action=[
- "Evaluar oportunidades en creadores con crecimiento mensual verificable, contrastando su tamaño, formato and cadencia antes of priorizar inversión.",
+ "Prioritize creators with verified monthly momentum, taking audience size, content format and upload frequency into account before allocating budget.",
  "Select 3–5 recent outlier posts and examine whether their topic, hook or format can be replicated.",
- "Esperar a baselines of 7/30 days para rankings propios of crecimiento; no extrapolar desde una sola captura.",
- "Para una evaluación of campaña, registrar entregables, enlaces and fecha of publicación antes of medir resultados."
+ "Wait for valid 7/30-day baselines before publishing proprietary growth rankings; never extrapolate from one snapshot.",
+ "Before measuring campaign outcomes, document deliverables, source URLs and publication dates."
  ];
  const instagramProfiles=Object.entries(INSTAGRAM_TRENDS?.profiles||{}).filter(([handle,rec])=>int(rec?.followers)).sort((a,b)=>b[1].followers-a[1].followers);
  const instagramTable=instagramProfiles.length?'<h4 style="margin:18px 0 5px">Instagram · observed audiences (Meta)</h4>'+
  table(["Account","Public followers","Cutoff date"],instagramProfiles.slice(0,8).map(([handle,rec])=>row("@"+handle,fmt(rec.followers),"Meta Graph API · "+(INSTAGRAM_TRENDS.capturedAt||"date unavailable")))):
- '<div class="empty">No existen capturas verificadas of Instagram disponibles.</div>';
+ '<div class="empty">No verified Instagram snapshots are available.</div>';
  const twitchCount=Array.isArray(TWITCH_OFFICIAL?.streams)?TWITCH_OFFICIAL.streams.length:null;
  const twitchClips=Array.isArray(TWITCH_OFFICIAL?.clips)?TWITCH_OFFICIAL.clips.length:null;
  const twitchBlock=twitchCount===null?'<div class="empty">No Twitch snapshot is available; audience size is not inferred.</div>':
- '<div class="grid2">'+callout("Live streams of ajedrez en español",fmt(twitchCount)+" streams found in the point-in-time snapshot on "+(TWITCH_OFFICIAL?.capturedAt||"date unavailable")+". This is not average viewership.")+
- callout("Clips retrieved",fmt(twitchClips)+" clips en muestra consultada of los últimos 30 days. No son todos los clips of Twitch.")+'</div>';
- const coverage='<div class="grid2">'+callout("YouTube","Ranking of vistas, meses históricos, formato and variaciones proceden of vidIQ; el histórico diario of YouTube is una fuente independiente.")+callout("Cross-platform integrity","Instagram, Twitch and TikTok no se suman a las vistas of YouTube. Cada bloque utiliza su ventana and unidad original, sin alcance unificado ficticio.")+'</div>'+
+ '<div class="grid2">'+callout("Spanish-language chess live streams",fmt(twitchCount)+" streams found in the point-in-time snapshot on "+(TWITCH_OFFICIAL?.capturedAt||"date unavailable")+". This is not average viewership.")+
+ callout("Clips retrieved",fmt(twitchClips)+" clips in the sampled last-30-day window. This is not a comprehensive inventory of Twitch clips.")+'</div>';
+ const coverage='<div class="grid2">'+callout("YouTube","View rankings, monthly history, formats and growth estimates come from vidIQ; YouTube's independently captured daily series is reported separately.")+callout("Cross-platform integrity","Instagram, Twitch and TikTok metrics are never added to YouTube views. Each source retains its own metrics and reporting window rather than implying a unified reach measure.")+'</div>'+
  '<div style="margin-top:18px">'+instagramTable+'<h4 style="margin:20px 0 10px">Twitch · Helix snapshots</h4>'+twitchBlock+
- '<h4 style="margin:20px 0 10px">TikTok</h4><div class="empty">Cobertura oficial actualmente limitada a la cuenta autorizada @el_divis (Sandbox); sin clasificación competitiva of cuentas of terceros.</div></div>';
- return reportHeader("Panorama of creadores","Market Landscape · Chess Creators in Spanish",p)+
- '<p class="lead">'+esc(leader?"Over "+labelPeriod(p)+", "+leader.name+" encabeza la muestra por visualizaciones of YouTube registradas, entre "+counts.valid+" channels with available data.":"Coverage for the selected period does not yet support the identification of a verifiable leader.")+'</p>'+
+ '<h4 style="margin:20px 0 10px">TikTok</h4><div class="empty">Official TikTok API coverage is limited to the authorized @el_divis Sandbox account, so there is no comparable third-party ranking.</div></div>';
+ return reportHeader("Creator landscape","Market Landscape · Chess Creators in Spanish",p)+
+ '<p class="lead">'+esc(leader?"Over "+labelPeriod(p)+", "+leader.name+" leads the sample by recorded YouTube views, among "+counts.valid+" channels with available data.":"Coverage for the selected period does not yet support the identification of a verifiable leader.")+'</p>'+
  section("01 / LANDSCAPE","Market landscape",kpis+coverage)+
- section("02 / LEADERBOARD","Top creators by views",board+'<p class="notice">Ranking limitado a canales con métrica disponible. Las audiencias of distintos canales pueden solaparse.</p>')+
- section("03 / MOMENTUM","Señales of evolución",trendTable+'<div class="analysis">'+esc(insight.join(" "))+'</div>')+
+ section("02 / LEADERBOARD","Top creators by views",board+'<p class="notice">This ranking includes only channels with available metrics; their audiences may overlap.</p>')+
+ section("03 / MOMENTUM","Momentum signals",trendTable+'<div class="analysis">'+esc(insight.join(" "))+'</div>')+
  section("04 / RECOMMENDATIONS","Partnership opportunities",textBullet(action))+
  analystNote()+methodology(["Creator universe: "+creators.length+" channels; vidIQ historical data cutoff "+(meta.through||"date unavailable")+".",
  "The monthly-change column compares fully recorded months and does not necessarily match the chosen reporting horizon.",
- "Instagram: "+(INSTAGRAM_TRENDS?.availableDays??0)+" días of capturas acumuladas hasta "+(INSTAGRAM_TRENDS?.capturedAt||"date unavailable")+".",
+ "Instagram: "+(INSTAGRAM_TRENDS?.availableDays??0)+" daily snapshots accumulated through "+(INSTAGRAM_TRENDS?.capturedAt||"date unavailable")+".",
  "YouTube API: "+(YOUTUBE_TRENDS?.availableDays??0)+" daily snapshots through "+(YOUTUBE_TRENDS?.capturedAt||"date unavailable")+".",
- "Datos of TikTok con autorización no se incorporan a rankings of mercado por carecer of cobertura of terceros. Twitch tampoco se mezcla con vistas of YouTube."])+footer();
+ "Authorized TikTok data are excluded from market rankings because third-party coverage is unavailable. Twitch statistics are not combined with YouTube views."])+footer();
 }
 async function fetchPrivateTikTok(c){
  if(c?.name!=="El Divis")return null;

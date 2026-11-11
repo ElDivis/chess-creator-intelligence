@@ -9,11 +9,16 @@ const workflow=readFileSync(".github/workflows/actualizacion-diaria.yml","utf8")
 const data=JSON.parse(readFileSync("datos_dashboard.json","utf8"));
 const youtubeTrends=JSON.parse(readFileSync("data/youtube_trends.json","utf8"));
 const instagramTrends=JSON.parse(readFileSync("data/instagram_trends.json","utf8"));
+const manualTikTok=JSON.parse(readFileSync("data/tiktok_reydama_manual.json","utf8"));
+const manualValues=manualTikTok.pages.flatMap(page=>page.views);
+assert.equal(manualValues.length,120,"Seven screenshots must contain 120 transcribed videos");
+assert.equal(manualValues.reduce((total,n)=>total+n,0),manualTikTok.counts.totalViewsApprox);
+assert.equal(manualTikTok.verifiedPublicationDates,false,"Do not fabricate a chronological TikTok history");
 const instagramRoster=JSON.parse(readFileSync("data/instagram_snapshot.json","utf8"));
 assert.ok(instagramRoster.profiles.some(p=>p.handle==="reydamaoficial"&&p.url==="https://www.instagram.com/reydamaoficial/"&&p.followersApprox===null),"ReyDama monitored without invented statistics");
 assert.ok(js.includes('"Reydama":"reydamaoficial"'),"ReyDama identity mapped to creator reports");
 
-for(const marker of ["DATA","YOUTUBE_TRENDS","INSTAGRAM_TRENDS","INSTAGRAM_OFFICIAL","TWITCH_OFFICIAL","DATA_HEALTH"]){
+for(const marker of ["DATA","YOUTUBE_TRENDS","INSTAGRAM_TRENDS","INSTAGRAM_OFFICIAL","TWITCH_OFFICIAL","DATA_HEALTH","TIKTOK_REYDAMA_MANUAL"]){
  assert.ok(html.includes("/*__"+marker+"__*/"),"Missing report placeholder "+marker);
  assert.ok(builder.includes("/*__"+marker+"__*/"),"Builder must inject "+marker);
 }
@@ -47,7 +52,7 @@ const ctx=vm.createContext({document,window:{print(){prints++;}},
  navigator:{clipboard:{async writeText(){}}},fetch:async()=>({ok:false,status:401}),
  Intl,Date,Math,JSON,console,
  REPORT_DATA:data,YOUTUBE_TRENDS:youtubeTrends,INSTAGRAM_TRENDS:instagramTrends,
- INSTAGRAM_OFFICIAL:null,TWITCH_OFFICIAL:null,DATA_HEALTH:null});
+ INSTAGRAM_OFFICIAL:null,TWITCH_OFFICIAL:null,DATA_HEALTH:null,TIKTOK_REYDAMA_MANUAL:manualTikTok});
 new vm.Script(js,{filename:"reports/report.js"}).runInContext(ctx);
 await new Promise(resolve=>setImmediate(resolve));
 assert.ok(mock.creator.options.length>=20,"All creators should populate selector");
@@ -69,6 +74,14 @@ mock.generate.listeners.click();
 await new Promise(resolve=>setImmediate(resolve));
 assert.ok(mock.report.innerHTML.includes("+100"),"Use YouTube delta.subs from observed-baseline structure");
 assert.ok(mock.report.innerHTML.includes("+9"),"Use Instagram delta.value from observed-baseline structure");
+const reydama=data.creators.find(c=>c.name==="Reydama");
+assert.ok(reydama,"Reydama must exist in the YouTube creator catalog");
+mock.creator.value=reydama.id;
+await mock.generate.listeners.click();
+await new Promise(resolve=>setImmediate(resolve));
+assert.ok(mock.report.innerHTML.includes("Estimación manual · TikTok"),"ReyDama provisional TikTok metrics must be labeled");
+assert.ok(mock.report.innerHTML.includes("1.683.903"),"Show approximate aggregate of screenshot counters");
+assert.ok(mock.report.innerHTML.includes("no equivalen a visualizaciones obtenidas durante 2025"),"Avoid assigning aggregate views to a calendar year");
 mock.mode.value="market";mock.generate.listeners.click();
 await new Promise(resolve=>setImmediate(resolve));
 assert.ok(mock.report.innerHTML.includes("Panorama de creadores"));

@@ -33,14 +33,14 @@ const url=x=>/^https:\/\/(www\.)?(youtube\.com|youtu\.be|tiktok\.com|instagram\.
 function creatorById(id){return creators.find(c=>c.id===id)||null;}
 function ytTrend(c,p) {
  const rec=YOUTUBE_TRENDS?.channels?.[c.id];
- const value=rec?.deltas?.[p];
+ const value=rec?.deltas?.[p]?.subs;
  return int(value)?value:null;
 }
 function igTrend(c,p) {
  const name=instagramHandle[String(c.name||"").trim()]||instagramHandle[String(c.name||"").trim().replace(/\bDe\b/g,"de")];
  if(!name)return {handle:null,rec:null,delta:null};
  const rec=INSTAGRAM_TRENDS?.profiles?.[name]||null;
- const x=rec?.deltas?.[p];
+ const x=rec?.deltas?.[p]?.value;
  return {handle:name,rec,delta:int(x)?x:null};
 }
 function monthlyBars(c){
@@ -154,7 +154,18 @@ function buildMarket(p){
  "Esperar a baselines de 7/30 días para rankings propios de crecimiento; no extrapolar desde una sola captura.",
  "Para una evaluación de campaña, registrar entregables, enlaces y fecha de publicación antes de medir resultados."
  ];
- const coverage='<div class="grid2">'+callout("YouTube","Ranking de vistas, meses históricos, formato y variaciones proceden de vidIQ; el histórico diario de YouTube es una fuente independiente.")+callout("Instagram, Twitch y TikTok","El panorama actual no suma seguidores entre plataformas ni asigna cifras a perfiles sin una identidad verificada y mediciones comparables. TikTok autorizado se mantiene privado.")+'</div>';
+ const instagramProfiles=Object.entries(INSTAGRAM_TRENDS?.profiles||{}).filter(([handle,rec])=>int(rec?.followers)).sort((a,b)=>b[1].followers-a[1].followers);
+ const instagramTable=instagramProfiles.length?'<h4 style="margin:18px 0 5px">Instagram · audiencias observadas (Meta)</h4>'+
+ table(["Cuenta","Seguidores públicos","Corte"],instagramProfiles.slice(0,8).map(([handle,rec])=>row("@"+handle,fmt(rec.followers),"Meta Graph API · "+(INSTAGRAM_TRENDS.capturedAt||"sin fecha")))):
+ '<div class="empty">No existen capturas verificadas de Instagram disponibles.</div>';
+ const twitchCount=Array.isArray(TWITCH_OFFICIAL?.streams)?TWITCH_OFFICIAL.streams.length:null;
+ const twitchClips=Array.isArray(TWITCH_OFFICIAL?.clips)?TWITCH_OFFICIAL.clips.length:null;
+ const twitchBlock=twitchCount===null?'<div class="empty">Sin captura Twitch disponible; no se infiere audiencia.</div>':
+ '<div class="grid2">'+callout("Directos de ajedrez en español",fmt(twitchCount)+" emisiones encontradas en la captura puntual "+(TWITCH_OFFICIAL?.capturedAt||"sin fecha")+". No equivale a audiencia media.")+
+ callout("Clips recuperados",fmt(twitchClips)+" clips en muestra consultada de los últimos 30 días. No son todos los clips de Twitch.")+'</div>';
+ const coverage='<div class="grid2">'+callout("YouTube","Ranking de vistas, meses históricos, formato y variaciones proceden de vidIQ; el histórico diario de YouTube es una fuente independiente.")+callout("Integridad multiplataforma","Instagram, Twitch y TikTok no se suman a las vistas de YouTube. Cada bloque utiliza su ventana y unidad original, sin alcance unificado ficticio.")+'</div>'+
+ '<div style="margin-top:18px">'+instagramTable+'<h4 style="margin:20px 0 10px">Twitch · capturas Helix</h4>'+twitchBlock+
+ '<h4 style="margin:20px 0 10px">TikTok</h4><div class="empty">Cobertura oficial actualmente limitada a la cuenta autorizada @el_divis (Sandbox); sin clasificación competitiva de cuentas de terceros.</div></div>';
  return reportHeader("Panorama de creadores","Market Landscape · Chess Creators in Spanish",p)+
  '<p class="lead">'+esc(leader?"En "+labelPeriod(p)+", "+leader.name+" encabeza la muestra por visualizaciones de YouTube registradas, entre "+counts.valid+" canales con datos disponibles.":"La cobertura del período seleccionado todavía no permite identificar un líder verificable.")+'</p>'+
  section("01 / LANDSCAPE","Mapa del mercado",kpis+coverage)+

@@ -296,7 +296,9 @@ export default {
         diagnosticStage = "token_exchange";
         const token=await tokenPost({client_key:env.TIKTOK_CLIENT_KEY,client_secret:env.TIKTOK_CLIENT_SECRET,
           code,grant_type:"authorization_code",redirect_uri:redirectUri(url.origin)});
-        // The sandbox stores a single authorized test account; never log tokens or codes.
+        // Prevent accidental mixing of data if another test user authorizes the app.
+        const existing=await readTokens(env);
+        if(existing?.open_id && existing.open_id!==token.open_id) return jsonResponse({error:"Different account; disconnect the previous Sandbox user before connecting another."},409);
         diagnosticStage = "token_storage";
         await saveTokens(token,env);
         return new Response(null,{status:303,headers:{"Location":"/tiktok-connect.html?connected=1","Set-Cookie":COOKIE_NAME+"="+clearCookie,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
@@ -306,6 +308,29 @@ export default {
         diagnosticStage="collection";
         const result=await captureTikTok(env);
         return jsonResponse(result,result.status||200);
+      }
+      if(request.method==="POST" && url.pathname==="/api/tiktok/disconnect") {
+        if(!requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        diagnosticStage="revocation";
+        const token=await readTokens(env);
+        if(token?.access_token) {
+          const response=await fetch("https://open.tiktokapis.com/v2/oauth/revoke/",{
+            method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+            body:new URLSearchParams({client_key:env.TIKTOK_CLIENT_KEY,client_secret:env.TIKTOK_CLIENT_SECRET,token:token.access_token})
+          });
+          if(!response.ok) return jsonResponse({error:"TikTok revocation failed. No local data deleted; retry or revoke access in TikTok settings."},502);
+        }
+        await env.TIKTOK_STORE.delete(TOKEN_KEY);
+        // Consent withdrawal removes the Sandbox account's entire local history.
+        let more=true,cursor=undefined,deleted=0;
+        while(more) {
+          const listing=await env.TIKTOK_STORE.list({prefix:SNAP_PREFIX,limit:1000,...(cursor?{cursor}:{})});
+          await Promise.all((listing.keys||[]).map(k=>env.TIKTOK_STORE.delete(k.name)));
+          deleted+=(listing.keys||[]).length;
+          more=!listing.list_complete;
+          cursor=listing.cursor;
+        }
+        return jsonResponse({disconnected:true,deletedSnapshots:deleted});
       }
       if(request.method==="GET" && url.pathname==="/api/tiktok/analytics") {
         if(!requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);

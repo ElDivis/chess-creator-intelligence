@@ -16,7 +16,15 @@ const multiyear=JSON.parse(readFileSync("data/youtube_multiyear.json","utf8"));
 assert.equal(multiyear.channels.length,37,"Must cover all 37 roster entries, including missing history");
 const sourceRoster=new Set(data.creators.map(c=>c.id));
 assert.ok(multiyear.channels.every(c=>sourceRoster.has(c.id)),"History must join by exact channel IDs");
-assert.ok(multiyear.channels.some(c=>c.years.some(y=>y.quality==="pending_credits")),"Outstanding vidIQ calls should remain explicitly pending");
+const allHistoricalYears=multiyear.channels.flatMap(c=>c.years);
+assert.equal(allHistoricalYears.length,148,"37 channels across four requested years");
+assert.equal(allHistoricalYears.filter(y=>y.quality==="complete").length,112,"Validate recovered annual full-year coverage");
+assert.equal(allHistoricalYears.filter(y=>y.quality==="partial").length,11,"Preserve genuinely incomplete years");
+assert.equal(allHistoricalYears.filter(y=>y.quality==="unavailable").length,25,"Unobserved years must not be represented as zero");
+assert.ok(allHistoricalYears.every(y=>!["pending_credits","failed"].includes(y.quality)),"All 37 channels must have completed historical API requests");
+assert.ok(allHistoricalYears.filter(y=>y.quality==="unavailable").every(y=>y.views===null),"Missing data must remain null");
+assert.ok(allHistoricalYears.filter(y=>y.quality==="complete").every(y=>Number.isInteger(y.views)),"Every complete year needs a numeric, unmodified observed delta");
+assert.equal(new Set(multiyear.channels.map(c=>c.id)).size,37,"No duplicated channel IDs");
 assert.ok(multiyear.channels.some(c=>c.years.some(y=>y.quality==="partial")),"Incomplete historical years should retain a coverage flag");
 assert.equal(multiyear.channels.find(c=>c.name==="Reydama").years.find(y=>y.year===2024).views,14377235);
 

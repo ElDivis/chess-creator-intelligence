@@ -75,14 +75,22 @@ El constructor sirve **un único conjunto de datos** para ambas versiones de inf
 
 ## Histórico plurianual de YouTube (2022–2025)
 
-El archivo `data/youtube_multiyear.json` conserva datos históricos de `vidIQ channel_stats`, consultados por canal y año civil. Se une al catálogo por **YouTube channel ID**, nunca por similitud de nombres. El generador de informes en español e inglés presenta un gráfico y tabla por creador, y compara 2024 frente a 2025 únicamente para canales con dos años completos.
+**Recuperación terminada el 12/11/2026 para los 37 canales.** El archivo `data/youtube_multiyear.json` contiene las 148 combinaciones de canal y año solicitadas. Se consultaron todos los IDs mediante vidIQ `channel_stats`, sin completar silenciosamente los años donde el proveedor no dispone de registros.
 
-**Cobertura de la primera recuperación (12/11/2026):** 37 canales registrados; 19 canales con consultas iniciadas; 18 sin consultar al agotarse el saldo de créditos vidIQ. De las 148 combinaciones canal-año solicitadas, se registraron **55 años completos**, **6 parciales**, **5 sin datos**, **10 consultas fallidas por falta de créditos** y **72 pendientes de consulta**. Estas categorías son explícitas y nunca se transforman en ceros ni se extrapolan.
+| Cobertura histórica | Anualidades |
+|---|---:|
+| Año completo | **112** |
+| Parcial (canal más reciente o comienzo tardío del histórico) | **11** |
+| Sin observaciones históricas | **25** |
+| Pendientes o consultas rechazadas | **0** |
+| **Total** | **148** |
 
-- `views`, `subscribers` y `uploads` son las **variaciones de los contadores públicos** que devuelve vidIQ para el año solicitado, no el rendimiento de vídeos subidos durante ese año. Las revisiones y eliminaciones pueden producir deltas negativos; conservarlos y señalarlos, no truncarlos a cero.
-- `monthly[].viewsObservedDelta` se calcula como el último contador disponible menos el primero de cada mes. El primer día del mes queda fuera de la diferencia; **estos valores no deben sumarse para reconstruir el total anual ni presentarse como estadísticas mensuales exactas**. Su uso está reservado a exploración provisional hasta mejorar el cálculo usando el cierre del mes anterior.
-- Un año es `complete` si la serie consultada contiene al menos 360 días; `partial` si tiene menos; `unavailable` si la API no devuelve observaciones; `failed` para consultas rechazadas y `pending_credits` para años aún no consultados. Un resultado vacío no implica cero audiencia.
-- Los datos de 2026 continúan procediendo del archivo vidIQ del panel con cierre en noviembre parcial. **No comparar 2026 parcial con 2025 completo en tasas de crecimiento interanual**. Para una comparación YoY correcta habrá que alinear los mismos días de ambos años con una base fechada y verificable.
-- El ranking histórico de mercado solo incluye canales con datos comparables de 2024 y 2025. Los canales ausentes no se clasifican como perdedores.
+- La relación entre fuentes y canales se realiza por **YouTube channel ID**. El histórico conserva la cobertura `complete`, `partial` o `unavailable` por año.
+- `views`, `subscribers` y `uploads` representan el **cambio observado en el contador público del canal** entre el primer día y el último día de la serie anual, no la suma de vistas de vídeos publicados en ese año. Los contadores pueden descender por correcciones, eliminaciones o cambios de visibilidad. **No truncar los cambios negativos a cero.**
+- Los períodos sin observaciones tienen valor `null`, nunca cero. Un año es `complete` si dispone de al menos 360 observaciones diarias, `partial` si existen menos y `unavailable` si no existe registro anual. El detalle de fechas inicial y final está incluido.
+- Los valores `monthly[].viewsObservedDelta` se calculan entre el primero y el último contador de cada mes, por lo que **excluyen el incremento del primer día** y no suman exactamente al total anual. Son una serie de apoyo exploratorio, no una medición mensual precisa.
+- El informe del creador y el panorama del mercado presentan cuatro años históricos, gráfico de barras por año y comparación interanual de 2025 frente a 2024 **únicamente cuando los dos años están completos**. Los 37 canales están consultados, pero no todos poseen cuatro años históricos; no extrapolar ni clasificar los años sin datos.
+- El año **2026 continúa parcial** en los datos de vidIQ del dashboard. No comparar sus cifras con un año entero de 2025 como si fuera una tasa YoY. La futura comparación enero–octubre 2025 vs enero–octubre 2026 requiere alinear períodos y reconciliar los contadores diarios de vidIQ.
+- Los primeros cinco lotes de recuperación permanecen en `data/youtube_history_batch_01.json` a `05.json` para conservar trazabilidad. Los canales restantes se actualizaron directamente en el consolidado. Los cambios de fuente deben indicar nueva fecha de corte y no sobrescribir datos históricos silenciosamente.
 
-**Para continuar:** consultar exclusivamente entradas `pending_credits` y `failed` cuando se repongan los créditos vidIQ, por lotes pequeños, actualizar las observaciones en `data/youtube_multiyear.json`, validar las coberturas y reconstruir el informe mediante el workflow habitual. Las consultas ya registradas se conservan para evitar consumir créditos de nuevo. Los cinco archivos `data/youtube_history_batch_01.json` a `05.json` documentan las primeras tandas. No hay una automatización que pueda consultar vidIQ sin nuevos créditos/autorización.
+**Pruebas:** `node reports/tests.mjs` comprueba 37 identificadores, 148 combinaciones, 112 años completos, 11 parciales y 25 no disponibles, y verifica que no quedan consultas pendientes ni métricas inventadas.

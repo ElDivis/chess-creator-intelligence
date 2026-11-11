@@ -52,6 +52,15 @@ assert.ok(mock.report.innerHTML.includes("Rey Enigma"),"First creator report sho
 assert.ok(!mock.report.innerHTML.includes('<script>alert("x")</script>'),"Analyst comment must be escaped");
 assert.ok(mock.report.innerHTML.includes("Fuentes, período y límites"),"Methodology should appear");
 assert.ok(mock.report.innerHTML.includes("no equivalen a vistas ganadas")||mock.report.innerHTML.includes("no vistas ganadas"),"Must distinguish accumulated video views from period views");
+// Counterfactual fixtures test real schema of observed 30-day baselines, not guessed numeric deltas.
+const first=data.creators[0];
+assert.equal(first.name,"Rey Enigma","Fixture assumes the current first creator; update if roster order changes");
+youtubeTrends.channels[first.id].deltas["30"]={baseDate:"2026-10-11",latestDate:"2026-11-10",views:5000,subs:100,videos:1};
+instagramTrends.profiles["rey.enigma"].deltas["30"]={value:9,baseDate:"2026-10-11",latestDate:"2026-11-10"};
+mock.generate.listeners.click();
+await new Promise(resolve=>setImmediate(resolve));
+assert.ok(mock.report.innerHTML.includes("+100"),"Use YouTube delta.subs from observed-baseline structure");
+assert.ok(mock.report.innerHTML.includes("+9"),"Use Instagram delta.value from observed-baseline structure");
 mock.mode.value="market";mock.generate.listeners.click();
 await new Promise(resolve=>setImmediate(resolve));
 assert.ok(mock.report.innerHTML.includes("Panorama de creadores"));

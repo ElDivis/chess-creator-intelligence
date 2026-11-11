@@ -49,6 +49,7 @@ response=await req("/api/tiktok/collect","POST",auth);
 assert.equal(response.status,200,"Collector response: "+JSON.stringify(await response.clone().json()));
 const collection=await response.json();
 assert.equal(collection.videos,2);assert.equal(collection.status,"fresh");assert.equal(collection.pages,2);
+assert.equal(kv.store.get("sandbox:snapshot:"+new Date().toISOString().slice(0,10)) !== undefined,true,"Expected daily snapshot in KV");
 response=await req("/api/tiktok/analytics","GET",auth);
 assert.equal(response.status,200);
 const data=await response.json();

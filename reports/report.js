@@ -37,7 +37,7 @@ function ytTrend(c,p) {
  return int(value)?value:null;
 }
 function igTrend(c,p) {
- const name=instagramHandle[c.name];
+ const name=instagramHandle[String(c.name||"").trim()]||instagramHandle[String(c.name||"").trim().replace(/\bDe\b/g,"de")];
  if(!name)return {handle:null,rec:null,delta:null};
  const rec=INSTAGRAM_TRENDS?.profiles?.[name]||null;
  const x=rec?.deltas?.[p];

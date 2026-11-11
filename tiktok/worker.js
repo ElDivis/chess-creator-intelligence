@@ -105,13 +105,16 @@ export default {
         // Reveal only non-sensitive diagnostics. Never expose a client secret or token.
         const clientKey=env.TIKTOK_CLIENT_KEY;
         const clientSecret=env.TIKTOK_CLIENT_SECRET;
+        const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(clientSecret));
+        const fingerprint=Array.from(new Uint8Array(hash)).slice(0,12).map(x=>x.toString(16).padStart(2,"0")).join("");
         return jsonResponse({
           client_key_last_6: clientKey.slice(-6),
           client_key_length: clientKey.length,
           client_secret_length: clientSecret.length,
+          client_secret_sha256_first_12_bytes: fingerprint,
           client_key_outer_whitespace: clientKey!==clientKey.trim(),
           client_secret_outer_whitespace: clientSecret!==clientSecret.trim(),
-          note:"Compare Client Key suffix with TikTok Sandbox. Do not share secrets or client credentials."
+          note:"Use Compare Secret in the test page; it hashes the Sandbox Secret locally in your browser, without sending it to Cloudflare."
         });
       }
       if(request.method==="POST" && url.pathname==="/api/tiktok/start") {

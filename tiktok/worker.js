@@ -100,6 +100,20 @@ export default {
     if(!configOk(env)) return jsonResponse({error:"Cloudflare TikTok secrets or KV binding not configured"},503);
     let diagnosticStage = "routing";
     try {
+      if(request.method==="GET" && url.pathname==="/api/tiktok/client-check") {
+        if(!requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
+        // Reveal only non-sensitive diagnostics. Never expose a client secret or token.
+        const clientKey=env.TIKTOK_CLIENT_KEY;
+        const clientSecret=env.TIKTOK_CLIENT_SECRET;
+        return jsonResponse({
+          client_key_last_6: clientKey.slice(-6),
+          client_key_length: clientKey.length,
+          client_secret_length: clientSecret.length,
+          client_key_outer_whitespace: clientKey!==clientKey.trim(),
+          client_secret_outer_whitespace: clientSecret!==clientSecret.trim(),
+          note:"Compare Client Key suffix with TikTok Sandbox. Do not share secrets or client credentials."
+        });
+      }
       if(request.method==="POST" && url.pathname==="/api/tiktok/start") {
         if(!requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
         const state=randomString();

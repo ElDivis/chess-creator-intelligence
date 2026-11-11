@@ -56,6 +56,38 @@ const footer=()=>'<div class="report-footer"><span>CHESS CREATOR INTELLIGENCE ·
 const analystNote=()=>{const note=$("comment").value.trim();return note?section("ANALYST PERSPECTIVE","Analyst commentary",'<div class="analysis"><strong>Analyst interpretation · not a measured metric</strong><br>'+esc(note).replace(/\n/g,"<br>")+'</div>'):"";};
 let lastSummary="";
 
+const yoyIndex=new Map((YOUTUBE_YOY?.channels||[]).map(c=>[c.id,c]));
+function yoyFor(c){
+ const d=yoyIndex.get(c.id),a=d?.months2025||[],b=d?.months2026||[];
+ const ok=a.length===10&&b.length===10&&a.every(x=>Number.isFinite(x.views))&&b.every(x=>Number.isFinite(x.views));
+ if(!ok)return{complete:false,source:d};
+ const x=a.reduce((n,v)=>n+v.views,0),y=b.reduce((n,v)=>n+v.views,0);
+ return {complete:true,source:d,x,y,delta:y-x,change:x>0?(y-x)/x*100:null};
+}
+function yoyCreatorSection(c){
+ const q=yoyFor(c),d=q.source;
+ if(!q.complete)return section("01C / YOY","Year-over-year · same calendar months",'<div class="empty">This creator lacks ten complete months in both years. Missing observations are never treated as zero or extrapolated into growth.</div><p class="notice"><a href="/youtube-comparison.html?scope=creator&creator='+encodeURIComponent(c.id)+'">Open interactive comparison</a></p>');
+ const peaks=d.months2025.map((m,i)=>({i,prev:m.views,next:d.months2026[i].views}));const max=Math.max(1,...peaks.flatMap(x=>[x.prev,x.next]).filter(v=>Number.isFinite(v)&&v>0));
+ const bars='<div class="bars" style="gap:10px">'+peaks.map(v=>'<div class="bar-wrap"><div style="display:flex;align-items:end;gap:2px;height:95px;background:#edf4f5;border-radius:4px 4px 0 0;padding:2px"><div title="2025: '+fmt(v.prev)+'" style="width:50%;height:'+(v.prev>0?Math.max(2,100*v.prev/max):0)+'%;background:#5a79b4;border-radius:3px 3px 0 0"></div><div title="2026: '+fmt(v.next)+'" style="width:50%;height:'+(v.next>0?Math.max(2,100*v.next/max):0)+'%;background:#148a79;border-radius:3px 3px 0 0"></div></div><div class="bar-label">'+monthNames[v.i]+'</div></div>').join("")+'</div>';
+ const note=q.change!==null?'Change across the same ten months: '+percent(q.change)+'.':'The 2025 baseline is not positive, so a percentage growth rate cannot be interpreted.';
+ return section("01C / YOY","January–October comparison · 2025 vs 2026",
+ '<div class="kpis">'+kpi("2025 · ene–oct",fmt(q.x),"Views gained · vidIQ")+kpi("2026 · ene–oct",fmt(q.y),"Views gained · vidIQ")+kpi("YoY",q.change!==null?percent(q.change):"—","Matched calendar periods")+kpi("Δ "+(q.delta>=0?"+":"−"),fmt(Math.abs(q.delta)),"Absolute change")+'</div>'+
+ '<div class="analysis">'+esc(note)+'</div><p class="notice">2025 uses recomputed month-end snapshots; 2026 uses the dashboard’s vidIQ month-end history. These are public counter changes, not views of videos published that year.</p>'+
+ '<div style="font-size:10px;color:#516271">2025 <span style="display:inline-block;width:9px;height:9px;background:#5a79b4"></span>　2026 <span style="display:inline-block;width:9px;height:9px;background:#148a79"></span></div>'+bars+
+ '<p class="notice"><a href="/youtube-comparison.html?scope=creator&creator='+encodeURIComponent(c.id)+'">View full monthly comparison and rankings</a></p>');
+}
+function yoyMarketSection(){
+ const d=YOUTUBE_YOY,valid=(d?.channels||[]).filter(c=>c.comparability==="complete"),total=d?.aggregate;
+ const ordered=valid.filter(c=>Number.isFinite(c.viewsYoY)).sort((a,b)=>b.viewsYoY-a.viewsYoY);
+ const top=ordered.slice(0,7).map(c=>'<tr><td>'+esc(c.name)+'</td><td class="num">'+fmt(c.views2025)+'</td><td class="num">'+fmt(c.views2026)+'</td><td class="num">'+percent(c.viewsYoY)+'</td></tr>').join("");
+ return section("01C / YOY","January–October · 2025 vs 2026",
+ '<div class="kpis">'+kpi("Comparable channels",fmt(valid.length)+"/"+fmt(d.rosterCount),"Same cohort across both years")+kpi("2025 · ene–oct",fmt(total.views2025),"Cohort views")+kpi("2026 · ene–oct",fmt(total.views2026),"Cohort views")+kpi("YoY",percent(total.viewsYoY),"Same-cohort aggregate")+'</div>'+
+ '<div class="analysis">Matched-month comparison for channels with ten valid months in both years. The six creators without complete series are excluded, not extrapolated.</div>'+
+ '<h4>Leading verified year-over-year growth</h4><table><thead><tr><th>Channel</th><th class="num">2025</th><th class="num">2026</th><th class="num">YoY</th></tr></thead><tbody>'+top+'</tbody></table>'+
+ '<p class="notice">Negative counter revisions must not be equated to lost audience demand. Percentage rankings require a positive 2025 baseline. <a href="/youtube-comparison.html">Explore all 37 channels and interactive charts</a></p>');
+}
+
+
 const historyIndex=new Map((YOUTUBE_MULTIYEAR?.channels||[]).map(c=>[c.id,c]));
 const historicStatus=y=>y?.quality==="complete"&&int(y.views)?"complete":y?.quality||"pending_credits";
 const historicValue=y=>historicStatus(y)==="complete"?fmt(y.views):"—";
@@ -193,7 +225,7 @@ function buildCreator(c,p,tiktok){
  ];
  return reportHeader(c.name,"Creator Performance & Partnership Assessment",p)+
  '<p class="lead">'+esc(int(periodMetric)?c.name+" recorded "+fmt(periodMetric)+" views over "+labelPeriod(p)+" according to vidIQ, with "+fmt(c.subs)+" lifetime subscribers.":"A creator profile is available, but a verified view-count metric for the selected period is not.")+'</p>'+
- monthly+longHistory+sources+channels+conclusion+analystNote()+methodology(caveats)+footer();
+ monthly+longHistory+yoyCreatorSection(c)+sources+channels+conclusion+analystNote()+methodology(caveats)+footer();
 }
 function buildMarket(p){
  const prop=p==="7"?"v7":p==="30"?"v30":"ytd";
@@ -241,6 +273,7 @@ function buildMarket(p){
  '<p class="lead">'+esc(leader?"Over "+labelPeriod(p)+", "+leader.name+" leads the sample by recorded YouTube views, among "+counts.valid+" channels with available data.":"Coverage for the selected period does not yet support the identification of a verifiable leader.")+'</p>'+
  section("01 / LANDSCAPE","Market landscape",kpis+coverage)+
  section("01B / HISTORY","Historical comparison · 2024–2025",marketHistoric())+
+ yoyMarketSection()+
  section("02 / LEADERBOARD","Top creators by views",board+'<p class="notice">This ranking includes only channels with available metrics; their audiences may overlap.</p>')+
  section("03 / MOMENTUM","Momentum signals",trendTable+'<div class="analysis">'+esc(insight.join(" "))+'</div>')+
  section("04 / RECOMMENDATIONS","Partnership opportunities",textBullet(action))+

@@ -26,7 +26,7 @@ const SESSION_SECONDS=14*86400;
 const SESSION_MAX_AGE=SESSION_SECONDS;
 const encoder=new TextEncoder();
 function b64url(bytes) {
-  return btoa(String.fromCharCode(...bytes)).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
 function b64decode(value) {
   const s=value.replace(/-/g,"+").replace(/_/g,"/");

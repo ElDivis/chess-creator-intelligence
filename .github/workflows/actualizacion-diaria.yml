@@ -23,6 +23,8 @@ on:
       - 'data/youtube_trends.json'
       - 'data/data_health.json'
       - 'dashboard_template.html'
+      - 'tiktok/worker.js'
+      - 'tiktok/connect.html'
       - 'legal/terms.html'
       - 'legal/privacy.html'
       - 'verification/tiktokD8x2yfYJcOjU2JS7F6DenwBYy4VneH5b.txt'
@@ -172,6 +174,10 @@ jobs:
         run: |
           mkdir -p site
           cp index.html site/index.html
+          if [[ "${{ vars.TIKTOK_OAUTH_ENABLED }}" == "true" ]]; then
+            cp tiktok/worker.js site/_worker.js
+            cp tiktok/connect.html site/tiktok-connect.html
+          fi
           cp legal/terms.html site/terms.html
           cp legal/privacy.html site/privacy.html
           cp verification/tiktokD8x2yfYJcOjU2JS7F6DenwBYy4VneH5b.txt site/tiktokD8x2yfYJcOjU2JS7F6DenwBYy4VneH5b.txt

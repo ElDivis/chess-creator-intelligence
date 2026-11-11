@@ -18,7 +18,7 @@ SOURCE = json.loads((ROOT / "data" / "instagram_snapshot.json").read_text(encodi
 PROFILES = SOURCE["profiles"]
 MEDIA_FIELDS = "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,view_count"
 NOW = datetime.now(timezone.utc)
-WINDOW_DAYS = 90
+WINDOW_DAYS = min(90, max(7, int(os.getenv('INSTAGRAM_WINDOW_DAYS', '30'))))
 CUTOFF = NOW - timedelta(days=WINDOW_DAYS)
 
 
@@ -170,7 +170,9 @@ def main():
     reels = []
     successes = 0
     rate_limited = False
-    for p in PROFILES:
+    # Rotar el orden a diario para no dejar siempre las mismas cuentas al final.
+    ordered_profiles = PROFILES[NOW.date().toordinal() % len(PROFILES):] + PROFILES[:NOW.date().toordinal() % len(PROFILES)]
+    for p in ordered_profiles:
         try:
             if p["handle"] == "eldivis":
                 try:

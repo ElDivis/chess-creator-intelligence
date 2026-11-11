@@ -66,14 +66,18 @@ function creatorHistoric(c){
   'vidIQ · full year':
   historicStatus(y)==="partial"?'Partial coverage; not comparable':
   historicStatus(y)==="unavailable"?'No historical observations':
+  historicStatus(y)==="failed"?'Query rejected (insufficient credits)':
   'Pending (vidIQ credits exhausted)'));
  const y24=history.years.find(x=>x.year===2024),y25=history.years.find(x=>x.year===2025);
  const change=historicStatus(y24)==="complete"&&historicStatus(y25)==="complete"&&y24.views>0?
    (y25.views/y24.views-1)*100:null;
+ const years=history.years||[];
+ const highest=Math.max(1,...years.filter(y=>historicStatus(y)==="complete"&&y.views>0).map(y=>y.views));
+ const annualChart='<div class="bars" aria-label="Annual historical view counts">'+years.map(y=>'<div class="bar-wrap" title="'+esc(String(y.year)+": "+(historicStatus(y)==="complete"?fmt(y.views):"No comparable data"))+'"><div class="bar-base"><div class="bar-fill" style="height:'+(historicStatus(y)==="complete"&&y.views>0?Math.max(2,Math.round(y.views/highest*100)):0)+'%"></div></div><div class="bar-label">'+esc(y.year)+'</div></div>').join("")+'</div>';
  const sectionIntro=change!==null?
   '2025 vs 2024: '+percent(change)+'. Observed public counter change; does not imply causality.':
   'Insufficient consecutive complete years for a reliable year-over-year comparison.';
- return '<div class="analysis">'+esc(sectionIntro)+'</div>'+
+ return '<div class="analysis">'+esc(sectionIntro)+'</div>'+annualChart+
  table(["Year","Views gained","Coverage"],rows)+
  '<p class="notice">2026 is partial and is not compared with complete years. Revisions and deletions can produce negative deltas. Incomplete years are not treated as zero.</p>';
 }

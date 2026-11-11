@@ -56,6 +56,38 @@ const footer=()=>'<div class="report-footer"><span>CHESS CREATOR INTELLIGENCE ·
 const analystNote=()=>{const note=$("comment").value.trim();return note?section("PERSPECTIVA DEL ANALISTA","Comentario editorial",'<div class="analysis"><strong>Interpretación del analista · no es una métrica</strong><br>'+esc(note).replace(/\n/g,"<br>")+'</div>'):"";};
 let lastSummary="";
 
+const yoyIndex=new Map((YOUTUBE_YOY?.channels||[]).map(c=>[c.id,c]));
+function yoyFor(c){
+ const d=yoyIndex.get(c.id),a=d?.months2025||[],b=d?.months2026||[];
+ const ok=a.length===10&&b.length===10&&a.every(x=>Number.isFinite(x.views))&&b.every(x=>Number.isFinite(x.views));
+ if(!ok)return{complete:false,source:d};
+ const x=a.reduce((n,v)=>n+v.views,0),y=b.reduce((n,v)=>n+v.views,0);
+ return {complete:true,source:d,x,y,delta:y-x,change:x>0?(y-x)/x*100:null};
+}
+function yoyCreatorSection(c){
+ const q=yoyFor(c),d=q.source;
+ if(!q.complete)return section("01C / YOY","Comparación interanual · mismos meses",'<div class="empty">El canal no dispone de los diez meses completos en ambos años. No se infiere crecimiento ni se considera cero el período ausente.</div><p class="notice"><a href="/youtube-comparison.html?scope=creator&creator='+encodeURIComponent(c.id)+'">Abrir comparador interactivo</a></p>');
+ const peaks=d.months2025.map((m,i)=>({i,prev:m.views,next:d.months2026[i].views}));const max=Math.max(1,...peaks.flatMap(x=>[x.prev,x.next]).filter(v=>Number.isFinite(v)&&v>0));
+ const bars='<div class="bars" style="gap:10px">'+peaks.map(v=>'<div class="bar-wrap"><div style="display:flex;align-items:end;gap:2px;height:95px;background:#edf4f5;border-radius:4px 4px 0 0;padding:2px"><div title="2025: '+fmt(v.prev)+'" style="width:50%;height:'+(v.prev>0?Math.max(2,100*v.prev/max):0)+'%;background:#5a79b4;border-radius:3px 3px 0 0"></div><div title="2026: '+fmt(v.next)+'" style="width:50%;height:'+(v.next>0?Math.max(2,100*v.next/max):0)+'%;background:#148a79;border-radius:3px 3px 0 0"></div></div><div class="bar-label">'+monthNames[v.i]+'</div></div>').join("")+'</div>';
+ const note=q.change!==null?'Variación interanual de los mismos diez meses: '+percent(q.change)+'.':'La base 2025 no es positiva; la variación porcentual no es interpretable.';
+ return section("01C / YOY","Comparación enero–octubre · 2025 vs 2026",
+ '<div class="kpis">'+kpi("2025 · ene–oct",fmt(q.x),"Vistas ganadas · vidIQ")+kpi("2026 · ene–oct",fmt(q.y),"Vistas ganadas · vidIQ")+kpi("YoY",q.change!==null?percent(q.change):"—","Mismo período de calendario")+kpi("Δ "+(q.delta>=0?"+":"−"),fmt(Math.abs(q.delta)),"Variación absoluta")+'</div>'+
+ '<div class="analysis">'+esc(note)+'</div><p class="notice">2025 utiliza cierres mensuales recalculados; 2026, los cierres vidIQ del panel. Cambios del contador público, no vistas de vídeos estrenados.</p>'+
+ '<div style="font-size:10px;color:#516271">2025 <span style="display:inline-block;width:9px;height:9px;background:#5a79b4"></span>　2026 <span style="display:inline-block;width:9px;height:9px;background:#148a79"></span></div>'+bars+
+ '<p class="notice"><a href="/youtube-comparison.html?scope=creator&creator='+encodeURIComponent(c.id)+'">Ver gráfico mensual ampliado y rankings</a></p>');
+}
+function yoyMarketSection(){
+ const d=YOUTUBE_YOY,valid=(d?.channels||[]).filter(c=>c.comparability==="complete"),total=d?.aggregate;
+ const ordered=valid.filter(c=>Number.isFinite(c.viewsYoY)).sort((a,b)=>b.viewsYoY-a.viewsYoY);
+ const top=ordered.slice(0,7).map(c=>'<tr><td>'+esc(c.name)+'</td><td class="num">'+fmt(c.views2025)+'</td><td class="num">'+fmt(c.views2026)+'</td><td class="num">'+percent(c.viewsYoY)+'</td></tr>').join("");
+ return section("01C / YOY","Enero–octubre · 2025 frente a 2026",
+ '<div class="kpis">'+kpi("Canales comparables",fmt(valid.length)+"/"+fmt(d.rosterCount),"Misma cohorte en ambos años")+kpi("2025 · ene–oct",fmt(total.views2025),"Vistas de la cohorte")+kpi("2026 · ene–oct",fmt(total.views2026),"Vistas de la cohorte")+kpi("YoY",percent(total.viewsYoY),"Suma sobre la misma cohorte")+'</div>'+
+ '<div class="analysis">Comparación de períodos idénticos para los canales con diez meses válidos en ambos años. No extrapolamos los seis canales que carecen de serie completa.</div>'+
+ '<h4>Creadores con mejor variación relativa verificable</h4><table><thead><tr><th>Canal</th><th class="num">2025</th><th class="num">2026</th><th class="num">YoY</th></tr></thead><tbody>'+top+'</tbody></table>'+
+ '<p class="notice">Las revisiones negativas de contadores no se interpretan como pérdida de interés. La clasificación solo incluye bases 2025 positivas. <a href="/youtube-comparison.html">Explorar los 37 canales y sus gráficos</a></p>');
+}
+
+
 const historyIndex=new Map((YOUTUBE_MULTIYEAR?.channels||[]).map(c=>[c.id,c]));
 const historicStatus=y=>y?.quality==="complete"&&int(y.views)?"complete":y?.quality||"pending_credits";
 const historicValue=y=>historicStatus(y)==="complete"?fmt(y.views):"—";
@@ -193,7 +225,7 @@ function buildCreator(c,p,tiktok){
  ];
  return reportHeader(c.name,"Creator Performance & Partnership Assessment",p)+
  '<p class="lead">'+esc(int(periodMetric)?c.name+" registra "+fmt(periodMetric)+" vistas en "+labelPeriod(p)+" según la serie vidIQ, con "+fmt(c.subs)+" suscriptores acumulados.":"Se dispone de un perfil del creador, pero el indicador de vistas correspondiente al período no está disponible.")+'</p>'+
- monthly+longHistory+sources+channels+conclusion+analystNote()+methodology(caveats)+footer();
+ monthly+longHistory+yoyCreatorSection(c)+sources+channels+conclusion+analystNote()+methodology(caveats)+footer();
 }
 function buildMarket(p){
  const prop=p==="7"?"v7":p==="30"?"v30":"ytd";
@@ -241,6 +273,7 @@ function buildMarket(p){
  '<p class="lead">'+esc(leader?"En "+labelPeriod(p)+", "+leader.name+" encabeza la muestra por visualizaciones de YouTube registradas, entre "+counts.valid+" canales con datos disponibles.":"La cobertura del período seleccionado todavía no permite identificar un líder verificable.")+'</p>'+
  section("01 / LANDSCAPE","Mapa del mercado",kpis+coverage)+
  section("01B / HISTORY","Comparativa histórica 2024–2025",marketHistoric())+
+ yoyMarketSection()+
  section("02 / LEADERBOARD","Creadores destacados por vistas",board+'<p class="notice">Ranking limitado a canales con métrica disponible. Las audiencias de distintos canales pueden solaparse.</p>')+
  section("03 / MOMENTUM","Señales de evolución",trendTable+'<div class="analysis">'+esc(insight.join(" "))+'</div>')+
  section("04 / RECOMMENDATIONS","Oportunidades para Partnerships",textBullet(action))+

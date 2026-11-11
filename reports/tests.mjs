@@ -9,6 +9,9 @@ const workflow=readFileSync(".github/workflows/actualizacion-diaria.yml","utf8")
 const data=JSON.parse(readFileSync("datos_dashboard.json","utf8"));
 const youtubeTrends=JSON.parse(readFileSync("data/youtube_trends.json","utf8"));
 const instagramTrends=JSON.parse(readFileSync("data/instagram_trends.json","utf8"));
+const instagramRoster=JSON.parse(readFileSync("data/instagram_snapshot.json","utf8"));
+assert.ok(instagramRoster.profiles.some(p=>p.handle==="reydamaoficial"&&p.url==="https://www.instagram.com/reydamaoficial/"&&p.followersApprox===null),"ReyDama monitored without invented statistics");
+assert.ok(js.includes('"Reydama":"reydamaoficial"'),"ReyDama identity mapped to creator reports");
 
 for(const marker of ["DATA","YOUTUBE_TRENDS","INSTAGRAM_TRENDS","INSTAGRAM_OFFICIAL","TWITCH_OFFICIAL","DATA_HEALTH"]){
  assert.ok(html.includes("/*__"+marker+"__*/"),"Missing report placeholder "+marker);

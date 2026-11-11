@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Executive Intelligence Reports · Chess Creator Intelligence</title>
+<meta name="robots" content="noindex,nofollow"><style>
+:root{--ink:#142534;--slate:#516271;--accent:#087a69;--line:#dce6e7;--soft:#f3f8f7;--dark:#0b1d2a}
+*{box-sizing:border-box}body{margin:0;background:#e9eff0;color:var(--ink);font-family:Inter,Arial,sans-serif;font-size:14px;line-height:1.5}
+button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:var(--accent)}.frame{max-width:1140px;margin:0 auto;padding:28px 24px 70px}
+.back{color:var(--slate);text-decoration:none;font-size:12px;font-weight:700}
+.workspace{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin:22px 0;box-shadow:0 8px 24px #172c3610}
+.workspace h1{margin:8px 0 3px;font-size:27px;letter-spacing:-.7px}.workspace p{color:var(--slate);margin:2px 0 16px;max-width:790px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:900;text-transform:uppercase}
+.controls{display:grid;grid-template-columns:170px minmax(200px,1fr) 155px 145px;gap:12px;align-items:end}
+label{display:block;font-size:11px;color:var(--slate);font-weight:750;margin-bottom:5px}
+select,input,textarea{border:1px solid #c7d7dc;border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink);width:100%}
+textarea{resize:vertical;min-height:70px}.btn{padding:11px 16px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:800;white-space:nowrap}
+.btn.secondary{background:#eaf1f3;color:var(--ink)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px;align-items:center}.notice{font-size:12px;color:var(--slate)}.notice strong{color:#a35120}
+.report{background:#fff;border:1px solid var(--line);box-shadow:0 8px 30px #122c3a11;border-radius:14px;padding:42px 49px;min-height:850px}
+.report-head{display:flex;justify-content:space-between;align-items:start;gap:18px;border-bottom:2px solid var(--ink);padding-bottom:23px}
+.report-brand{font-size:12px;font-weight:900;letter-spacing:.8px}.report-head h2{font-size:35px;line-height:1.1;letter-spacing:-1.5px;margin:15px 0 9px}
+.report-meta{font-size:11px;color:var(--slate);text-align:right}.scope{font-size:12px;color:var(--slate)}
+.report-section{padding-top:26px;margin-top:0;break-inside:avoid}.report-section h3{font-size:17px;letter-spacing:-.4px;margin:0 0 12px}
+.section-index{color:var(--accent);font-size:10px;font-weight:900;letter-spacing:1.4px;margin-bottom:8px}
+.lead{font-size:17px;line-height:1.5;font-weight:610;margin:20px 0 12px;max-width:860px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.kpi{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.kpi small{display:block;color:var(--slate);font-size:10px}.kpi strong{display:block;font-size:23px;letter-spacing:-.9px;margin:5px 0}.kpi em{font-size:10px;font-style:normal;color:var(--slate)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.tile{background:var(--soft);border-radius:10px;padding:17px}.tile h4{margin:0 0 8px;font-size:12px}.tile p{font-size:12px;color:#364a58;margin:0}
+.analysis{border-left:3px solid var(--accent);padding:10px 0 10px 15px;background:linear-gradient(90deg,#ecf7f3,transparent);margin:14px 0;font-size:13px;line-height:1.65}
+table{width:100%;border-collapse:collapse;font-size:11.5px;margin:10px 0}th{text-align:left;color:var(--slate);background:#f5f8f9}td,th{padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--slate);font-size:12px;padding:15px;background:#f6f8f9;border-radius:8px}
+.bars{display:flex;align-items:end;gap:8px;min-height:120px;margin:14px 0}.bar-wrap{flex:1;min-width:0}.bar-base{background:#e9f3f0;border-radius:5px 5px 0 0;height:100px;display:flex;align-items:end;overflow:hidden}.bar-fill{background:#208c79;width:100%;min-height:2px;border-radius:5px 5px 0 0}.bar-label{font-size:9px;color:var(--slate);text-align:center;margin-top:5px}
+.bullet{padding:0 0 0 17px;margin:8px 0;font-size:12.5px}.bullet li{margin:8px 0}.pill{color:var(--accent);font-size:10px;font-weight:800;background:#e1f4ee;padding:4px 8px;border-radius:99px}
+.method{font-size:10.5px;color:var(--slate);line-height:1.6;border-top:1px solid var(--line);margin-top:28px;padding-top:14px}.method p{margin:5px 0}
+.report-footer{display:flex;justify-content:space-between;color:var(--slate);font-size:10px;margin-top:20px}
+.manual{margin:12px 0 0}.manual label{margin:7px 0}
+.hidden{display:none!important}
+@media(max-width:850px){.controls{grid-template-columns:1fr 1fr}.report{padding:25px}.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media(max-width:520px){.frame{padding:13px}.controls{grid-template-columns:1fr}.report-head{display:block}.report-head h2{font-size:27px}.report-meta{text-align:left;margin-top:10px}.kpis{grid-template-columns:1fr 1fr}}
+@page{size:A4;margin:15mm 12mm}
+@media print{body{background:white;color:#142534;-webkit-print-color-adjust:exact;print-color-adjust:exact}.frame{padding:0;max-width:none}.workspace,.back{display:none!important}.report{padding:0;box-shadow:none;border:0;border-radius:0;min-height:0}.report-section,.kpi,.tile,table tr,.bars{break-inside:avoid}.report-head{padding-top:2mm}.report-footer{margin-top:12mm}a{color:#087a69;text-decoration:none}}
+</style></head><body><div class="frame">
+<a class="back" href="/">← Volver a Chess Creator Intelligence</a>
+<section class="workspace"><div class="eyebrow">Partnerships · Decision intelligence</div>
+<h1>Executive Intelligence Reports</h1><p>Informes de nivel ejecutivo basados en las fuentes reales disponibles. Comparaciones verificables, decisiones accionables y límites de datos visibles. La generación se realiza en tu navegador.</p>
+<div class="controls">
+<div><label for="mode">Tipo de informe</label><select id="mode"><option value="creator">Perfil de creador</option><option value="market">Panorama del mercado</option></select></div>
+<div id="creatorWrap"><label for="creator">Creador</label><select id="creator"></select></div>
+<div><label for="period">Horizonte de análisis</label><select id="period"><option value="30">30 días</option><option value="7">7 días</option><option value="ytd">2026 acumulado</option></select></div>
+<div><button class="btn" id="generate" type="button">Generar informe</button></div>
+</div>
+<div class="manual"><label for="comment">Comentario editorial del analista (opcional, se añadirá como opinión, no como dato)</label><textarea id="comment" placeholder="Contexto de la colaboración, oportunidades, riesgos o próximos pasos..."></textarea></div>
+<div class="actions">
+<button class="btn secondary" id="print" type="button">Guardar como PDF / Imprimir</button>
+<button class="btn secondary" id="copy" type="button">Copiar resumen ejecutivo</button>
+<span class="notice" id="status">Listo para generar · No se publica ningún informe automáticamente.</span>
+</div></section>
+<article class="report" id="report" aria-live="polite"><div class="empty">Elige un tipo de informe y pulsa «Generar informe».</div></article>
+</div>
+<script>
+const REPORT_DATA=/*__DATA__*/;
+const YOUTUBE_TRENDS=/*__YOUTUBE_TRENDS__*/;
+const INSTAGRAM_TRENDS=/*__INSTAGRAM_TRENDS__*/;
+const INSTAGRAM_OFFICIAL=/*__INSTAGRAM_OFFICIAL__*/;
+const TWITCH_OFFICIAL=/*__TWITCH_OFFICIAL__*/;
+const DATA_HEALTH=/*__DATA_HEALTH__*/;
+</script>
+<script src="/reports/report.js" defer></script>
+</body></html>

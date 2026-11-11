@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+
+const html=readFileSync("reports/report_template.html","utf8");
+const js=readFileSync("reports/report.js","utf8");
+const builder=readFileSync("construir_panel.py","utf8");
+const workflow=readFileSync(".github/workflows/actualizacion-diaria.yml","utf8");
+const data=JSON.parse(readFileSync("datos_dashboard.json","utf8"));
+const youtubeTrends=JSON.parse(readFileSync("data/youtube_trends.json","utf8"));
+const instagramTrends=JSON.parse(readFileSync("data/instagram_trends.json","utf8"));
+
+for(const marker of ["DATA","YOUTUBE_TRENDS","INSTAGRAM_TRENDS","INSTAGRAM_OFFICIAL","TWITCH_OFFICIAL","DATA_HEALTH"]){
+ assert.ok(html.includes("/*__"+marker+"__*/"),"Missing report placeholder "+marker);
+ assert.ok(builder.includes("/*__"+marker+"__*/"),"Builder must inject "+marker);
+}
+assert.ok(workflow.includes("cp reports.html site/reports.html"),"Reports must deploy with website");
+assert.ok(workflow.includes("cp reports/report.js site/reports/report.js"),"Reports JS must deploy");
+assert.ok(!html.includes("TIKTOK_ADMIN_KEY"),"Never embed admin secrets in report");
+assert.ok(!js.includes("localStorage"),"No private reports persisted in browser storage");
+assert.match(js,/credentials:"same-origin"/,"Private TikTok query should use existing secured cookie");
+
+const mock = {};
+function element(id){
+ const e={id,value:"",textContent:"",innerHTML:"",disabled:false,options:[],
+  classList:{toggle(){}},listeners:{},
+  append(child){this.options.push(child);if(!this.value)this.value=child.value;},
+  addEventListener(name,cb){this.listeners[name]=cb;}};
+ mock[id]=e;return e;
+}
+for(const id of ["creator","mode","period","comment","report","generate","status","creatorWrap","print","copy"])
+ element(id);
+mock.mode.value="creator";mock.period.value="30";
+mock.comment.value='Análisis <script>alert("x")</script> & cierre';
+const document={
+ readyState:"complete",
+ getElementById:id=>mock[id],
+ createElement:tag=>({tag,value:"",textContent:""}),
+ addEventListener(){}
+};
+let prints=0;
+const ctx=vm.createContext({document,window:{print(){prints++;}},
+ navigator:{clipboard:{async writeText(){}}},fetch:async()=>({ok:false,status:401}),
+ Intl,Date,Math,JSON,console,
+ REPORT_DATA:data,YOUTUBE_TRENDS:youtubeTrends,INSTAGRAM_TRENDS:instagramTrends,
+ INSTAGRAM_OFFICIAL:null,TWITCH_OFFICIAL:null,DATA_HEALTH:null});
+new vm.Script(js,{filename:"reports/report.js"}).runInContext(ctx);
+await new Promise(resolve=>setImmediate(resolve));
+assert.ok(mock.creator.options.length>=20,"All creators should populate selector");
+assert.match(mock.report.innerHTML,/Creator Performance &amp; Partnership Assessment/);
+assert.ok(mock.report.innerHTML.includes("Rey Enigma"),"First creator report should have real data");
+assert.ok(!mock.report.innerHTML.includes('<script>alert("x")</script>'),"Analyst comment must be escaped");
+assert.ok(mock.report.innerHTML.includes("Fuentes, período y límites"),"Methodology should appear");
+assert.ok(mock.report.innerHTML.includes("no equivalen a vistas ganadas")||mock.report.innerHTML.includes("no vistas ganadas"),"Must distinguish accumulated video views from period views");
+// Counterfactual fixtures test real schema of observed 30-day baselines, not guessed numeric deltas.
+const first=data.creators[0];
+assert.equal(first.name,"Rey Enigma","Fixture assumes the current first creator; update if roster order changes");
+youtubeTrends.channels[first.id].deltas["30"]={baseDate:"2026-10-11",latestDate:"2026-11-10",views:5000,subs:100,videos:1};
+instagramTrends.profiles["rey.enigma"].deltas["30"]={value:9,baseDate:"2026-10-11",latestDate:"2026-11-10"};
+mock.generate.listeners.click();
+await new Promise(resolve=>setImmediate(resolve));
+assert.ok(mock.report.innerHTML.includes("+100"),"Use YouTube delta.subs from observed-baseline structure");
+assert.ok(mock.report.innerHTML.includes("+9"),"Use Instagram delta.value from observed-baseline structure");
+mock.mode.value="market";mock.generate.listeners.click();
+await new Promise(resolve=>setImmediate(resolve));
+assert.ok(mock.report.innerHTML.includes("Panorama de creadores"));
+assert.ok(mock.report.innerHTML.includes("Oportunidades para Partnerships"));
+assert.ok(mock.report.innerHTML.includes("La clasificación utiliza vistas"));
+mock.print.listeners.click();
+assert.equal(prints,1,"User should be able to print / save as PDF");
+assert.ok(!mock.report.innerHTML.includes("undefined"),"No undefined values in the report output");
+console.log("Executive Reports: placeholders, rendering, analyst escaping, methodology, market view and PDF action OK");

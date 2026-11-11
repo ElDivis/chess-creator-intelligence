@@ -1,4 +1,4 @@
-name: Actualización diaria de YouTube e Instagram
+name: Actualización diaria de YouTube, Instagram y Twitch
 
 on:
   workflow_dispatch:
@@ -9,6 +9,8 @@ on:
       - 'actualizar_api.py'
       - 'actualizar_largos.py'
       - 'actualizar_instagram.py'
+      - 'actualizar_twitch.py'
+      - 'data/twitch_creators.json'
       - 'registrar_instagram_historico.py'
       - 'exportar_instagram_30d.py'
       - 'registrar_youtube_historico.py'
@@ -87,6 +89,17 @@ jobs:
         run: python registrar_instagram_historico.py
       - name: Exportar los Reels de Instagram publicados en 30 días
         run: python exportar_instagram_30d.py
+      - name: Consultar Twitch Helix API
+        env:
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+        shell: bash
+        run: |
+          if python actualizar_twitch.py; then
+            echo 'Twitch: consulta realizada.'
+          else
+            echo '::warning title=Twitch sin actualizar::Revisa las credenciales y el recolector; se conserva la última captura válida, si existe.'
+          fi
       - name: Comprobar cobertura y vigencia de datos
         run: python comprobar_fuentes.py
       - name: Avisar si alguna API no entregó datos actuales
@@ -114,6 +127,7 @@ jobs:
             data/instagram_official.json
             data/instagram_trends.json
             data/instagram_30d/
+            data/twitch_official.json
             data/youtube_trends.json
             data/data_health.json
           retention-days: 30

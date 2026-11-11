@@ -59,3 +59,4 @@ assert.equal(data.topAll[0].views,3000);assert.equal(data.topAll[0].gained["7"],
 assert.equal(data.baselines["7"],null);
 assert.equal(kv.store.size,2,"Only ciphertext tokens and a dated snapshot should be stored");
 console.log("TikTok OAuth, encryption, pagination, snapshot and private analytics: OK");
+\n// Regression check: chart rendering must declare fill separately (no reference to an undeclared variable).\nconst analyticsHtml=await readFile("tiktok/analytics.html","utf8");\nassert.match(analyticsHtml,/const fill=document\\.createElement\\("div"\\)/);\nassert.doesNotMatch(analyticsHtml,/track\\.className="track",fill=document/);\n

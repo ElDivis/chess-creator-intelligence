@@ -92,6 +92,163 @@ async function getVideos(token) {
   if(!response.ok || data.error?.code && data.error.code!=="ok") throw new Error("TikTok video.list request unsuccessful");
   return data.data || {};
 }
+
+const SNAP_PREFIX = "sandbox:snapshot:";
+const MAX_PAGES = 12; // At most 240 videos per daily collection.
+const PAGE_SIZE = 20;
+const WINDOWS = [7,30,90];
+const nonNegative = v => typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.trunc(v) : null;
+const numericDelta = (a,b) => Number.isInteger(a) && Number.isInteger(b) && a >= b ? a-b : null;
+const signedDelta = (a,b) => Number.isInteger(a) && Number.isInteger(b) ? a-b : null;
+const utcDay = value => new Date(value).toISOString().slice(0,10);
+function median(values) {
+  const sorted=values.filter(v=>Number.isFinite(v)).sort((a,b)=>a-b);
+  if(!sorted.length) return null;
+  const n=sorted.length, mid=Math.floor(n/2);
+  return n%2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
+}
+async function fetchPage(accessToken, cursor) {
+  const body={max_count:PAGE_SIZE};
+  if(cursor!==null) body.cursor=cursor;
+  const response=await fetch("https://open.tiktokapis.com/v2/video/list/?fields=id,create_time,title,video_description,share_url,view_count,like_count,comment_count,share_count,duration",{
+    method:"POST",headers:{"Authorization":"Bearer "+accessToken,"Content-Type":"application/json"},
+    body:JSON.stringify(body)
+  });
+  const data=await response.json();
+  if(!response.ok || (data.error?.code && data.error.code!=="ok")) {
+    const err=new Error("TikTok video page failed");
+    err.stage="video_pagination";
+    throw err;
+  }
+  return data.data||{};
+}
+async function fetchProfile(accessToken) {
+  const response=await fetch("https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name,avatar_url,follower_count,following_count,likes_count,video_count",{
+    headers:{"Authorization":"Bearer "+accessToken}
+  });
+  const data=await response.json();
+  if(!response.ok || (data.error?.code && data.error.code!=="ok")) throw new Error("TikTok profile lookup failed");
+  const user=data.data?.user||{};
+  return {displayName:String(user.display_name||"el_divis").slice(0,160),
+    followers:nonNegative(user.follower_count),following:nonNegative(user.following_count),
+    likes:nonNegative(user.likes_count),videoCount:nonNegative(user.video_count)};
+}
+function cleanVideo(v) {
+  const id=String(v.id||"");
+  if(!/^\d{8,25}$/.test(id))return null;
+  const url=String(v.share_url||"");
+  const link=/^https:\/\/www\.tiktok\.com\//.test(url) ? url.split("?")[0] : "https://www.tiktok.com/@el_divis/video/"+id;
+  return {id,title:String(v.title||v.video_description||"Sin título").slice(0,260),
+    createdAt:nonNegative(v.create_time),duration:nonNegative(v.duration),url:link,
+    views:nonNegative(v.view_count),likes:nonNegative(v.like_count),
+    comments:nonNegative(v.comment_count),shares:nonNegative(v.share_count)};
+}
+async function captureTikTok(env) {
+  const credentials=await currentTokens(env);
+  if(!credentials) return {error:"not_connected",status:409};
+  const seen=new Map();
+  let cursor=null,partial=false,failures=[],pages=0,hasMore=true;
+  for(let i=0;i<MAX_PAGES && hasMore;i++) {
+    try {
+      const page=await fetchPage(credentials.access_token,cursor);
+      pages++;
+      for(const video of page.videos||[]) {
+        const clean=cleanVideo(video);
+        if(clean)seen.set(clean.id,clean);
+      }
+      hasMore=!!page.has_more;
+      const next=page.cursor;
+      if(hasMore && (next===undefined || next===null || String(next)===String(cursor))) {
+        partial=true;failures.push("cursor_missing_or_repeated");break;
+      }
+      cursor=next;
+    }catch(err) {
+      partial=true;failures.push("video_page_"+(i+1));break;
+    }
+  }
+  if(hasMore)partial=true;
+  if(!pages) return {error:"video_collection_unavailable",status:502};
+  let profile=null;
+  try {profile=await fetchProfile(credentials.access_token);}
+  catch(_err) {partial=true;failures.push("profile_unavailable");}
+  const now=new Date().toISOString(),day=now.slice(0,10);
+  const record={schemaVersion:1,date:day,capturedAt:now,account:"el_divis",openId:credentials.open_id,
+    profile,videos:[...seen.values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)),
+    status:partial?"partial":"fresh",pages,hasMore,issues:failures,coverageLimit:MAX_PAGES*PAGE_SIZE};
+  // Safety: never replace a previously more-complete same-day snapshot with a worse partial capture.
+  const previous=await env.TIKTOK_STORE.get(SNAP_PREFIX+day,"json");
+  if(previous && previous.videos?.length>record.videos.length && record.status==="partial") {
+    return {date:day,status:"partial",preservedPrevious:true,
+      videos:previous.videos.length,issues:failures};
+  }
+  await env.TIKTOK_STORE.put(SNAP_PREFIX+day,JSON.stringify(record));
+  return {date:day,status:record.status,videos:record.videos.length,pages,hasMore,issues:failures};
+}
+async function dailyRecords(env,limit=100) {
+  const snapshots=[];
+  let cursor=undefined;
+  do {
+    const result=await env.TIKTOK_STORE.list({prefix:SNAP_PREFIX,limit:1000,...(cursor?{cursor}:{})});
+    for(const key of result.keys||[]) {
+      const date=key.name.slice(SNAP_PREFIX.length);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(date)) snapshots.push({date,key:key.name});
+    }
+    cursor=result.list_complete ? undefined : result.cursor;
+  }while(cursor && snapshots.length<500);
+  snapshots.sort((a,b)=>b.date.localeCompare(a.date));
+  const selected=snapshots.slice(0,limit);
+  const records=await Promise.all(selected.map(x=>env.TIKTOK_STORE.get(x.key,"json")));
+  return records.filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function baselineFor(records,target) {
+  const targetMs=Date.parse(target+"T00:00:00Z");
+  const candidates=records.filter(r=> {
+    const diff=(targetMs-Date.parse(r.date+"T00:00:00Z"))/86400000;
+    return diff>=0 && diff<=2;
+  });
+  return candidates[candidates.length-1]||null;
+}
+function buildTikTokAnalytics(records) {
+  const current=records[records.length-1];
+  if(!current)return {connected:false,status:"missing",historyDays:0,videos:[]};
+  const views=current.videos.map(v=>v.views).filter(Number.isFinite);
+  const medianViews=median(views);
+  const entries=current.videos.map(video=>({
+    ...video,
+    engagementRate:video.views>0 && Number.isFinite(video.likes) && Number.isFinite(video.comments) && Number.isFinite(video.shares)
+      ? Math.round((video.likes+video.comments+video.shares)/video.views*10000)/100 : null,
+    outlierScore:medianViews>0 && video.views!==null ? Math.round(video.views/medianViews*100)/100:null,
+    gained:{}
+  }));
+  const baselines={};
+  for(const days of WINDOWS) {
+    const target=utcDay(Date.parse(current.date+"T00:00:00Z")-days*86400000);
+    const base=baselineFor(records,target);
+    baselines[String(days)]=base?.date||null;
+    const previous=new Map((base?.videos||[]).map(v=>[v.id,v]));
+    for(const video of entries){
+      const prior=previous.get(video.id);
+      video.gained[String(days)]=prior?numericDelta(video.views,prior.views):null;
+    }
+  }
+  const latest=current.profile||{},profileGrowth={};
+  for(const days of WINDOWS) {
+    const b=records.find(r=>r.date===baselines[String(days)]);
+    profileGrowth[String(days)]=b?.profile ? signedDelta(latest.followers,b.profile.followers) : null;
+  }
+  const monthStart=Date.parse(current.date+"T00:00:00Z")-30*86400000;
+  const recent=entries.filter(v=>v.createdAt && v.createdAt*1000>=monthStart);
+  return {connected:true,account:"el_divis",date:current.date,capturedAt:current.capturedAt,
+    status:current.status,issues:current.issues,historyDays:records.length,hasMore:current.hasMore,
+    pages:current.pages,coverageLimit:current.coverageLimit,profile:latest,profileGrowth,
+    baselines,medianViews,videoCount:entries.length,recent30Count:recent.length,
+    recent30:recent.sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,100),
+    topAll:entries.sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,100),
+    timeline:records.slice(-90).map(r=>({date:r.date,followers:r.profile?.followers??null,
+      videos:r.videos.length,status:r.status})),
+    methodology:"Contadores acumulados de TikTok. Crecimiento 7/30/90 días solo entre dos capturas reales del mismo vídeo; baseline con tolerancia de 2 días. Sin baseline: null. Outlier = vistas acumuladas / mediana de vistas de vídeos capturados; muestra limitada a paginación y cobertura autorizada."};
+}
+
 export default {
   async fetch(request,env) {
     const url=new URL(request.url);
@@ -139,10 +296,47 @@ export default {
         diagnosticStage = "token_exchange";
         const token=await tokenPost({client_key:env.TIKTOK_CLIENT_KEY,client_secret:env.TIKTOK_CLIENT_SECRET,
           code,grant_type:"authorization_code",redirect_uri:redirectUri(url.origin)});
-        // The sandbox stores a single authorized test account; never log tokens or codes.
+        // Prevent accidental mixing of data if another test user authorizes the app.
+        const existing=await readTokens(env);
+        if(existing?.open_id && existing.open_id!==token.open_id) return jsonResponse({error:"Different account; disconnect the previous Sandbox user before connecting another."},409);
         diagnosticStage = "token_storage";
         await saveTokens(token,env);
         return new Response(null,{status:303,headers:{"Location":"/tiktok-connect.html?connected=1","Set-Cookie":COOKIE_NAME+"="+clearCookie,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
+      }
+      if(request.method==="POST" && url.pathname==="/api/tiktok/collect") {
+        if(!requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        diagnosticStage="collection";
+        const result=await captureTikTok(env);
+        return jsonResponse(result,result.status||200);
+      }
+      if(request.method==="POST" && url.pathname==="/api/tiktok/disconnect") {
+        if(!requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        diagnosticStage="revocation";
+        const token=await readTokens(env);
+        if(token?.access_token) {
+          const response=await fetch("https://open.tiktokapis.com/v2/oauth/revoke/",{
+            method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+            body:new URLSearchParams({client_key:env.TIKTOK_CLIENT_KEY,client_secret:env.TIKTOK_CLIENT_SECRET,token:token.access_token})
+          });
+          if(!response.ok) return jsonResponse({error:"TikTok revocation failed. No local data deleted; retry or revoke access in TikTok settings."},502);
+        }
+        await env.TIKTOK_STORE.delete(TOKEN_KEY);
+        // Consent withdrawal removes the Sandbox account's entire local history.
+        let more=true,cursor=undefined,deleted=0;
+        while(more) {
+          const listing=await env.TIKTOK_STORE.list({prefix:SNAP_PREFIX,limit:1000,...(cursor?{cursor}:{})});
+          await Promise.all((listing.keys||[]).map(k=>env.TIKTOK_STORE.delete(k.name)));
+          deleted+=(listing.keys||[]).length;
+          more=!listing.list_complete;
+          cursor=listing.cursor;
+        }
+        return jsonResponse({disconnected:true,deletedSnapshots:deleted});
+      }
+      if(request.method==="GET" && url.pathname==="/api/tiktok/analytics") {
+        if(!requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        diagnosticStage="analytics";
+        const records=await dailyRecords(env);
+        return jsonResponse(buildTikTokAnalytics(records));
       }
       if(request.method==="GET" && url.pathname==="/api/tiktok/preview") {
         if(!requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);

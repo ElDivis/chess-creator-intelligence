@@ -12,7 +12,8 @@ const instagramHandle={
  "Ajedrez con Miguelito":"miguelsantosrz","Tactiquero":"tactiquero",
  "Alba de Lomas":"albadelomass","Sergio Chero":"ajedrezsergiochero",
  "Spider Ibarra":"gmspideribarra","Faustino Oro":"faustioro",
- "Carton Master":"cartonmaster64","Chess.com ES":"chesscom_es"
+ "Carton Master":"cartonmaster64","Chess.com ES":"chesscom_es",
+ "Reydama":"reydamaoficial","ReyDama":"reydamaoficial"
 };
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const int=x=>typeof x==="number"&&Number.isFinite(x);

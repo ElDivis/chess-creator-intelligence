@@ -23,6 +23,9 @@ on:
       - 'data/youtube_trends.json'
       - 'data/data_health.json'
       - 'dashboard_template.html'
+      - 'reports/report_template.html'
+      - 'reports/report.js'
+      - 'reports/tests.mjs'
       - 'tiktok/worker.js'
       - 'tiktok/connect.html'
       - 'tiktok/analytics.html'
@@ -167,12 +170,16 @@ jobs:
           PY
       - name: Reconstruir panel
         run: python construir_panel.py
+      - name: Comprobar informes ejecutivos
+        run: node reports/tests.mjs
       - name: Guardar panel privado y capturas (30 días)
         uses: actions/upload-artifact@v4
         with:
           name: chess-creator-intelligence-actualizado
           path: |
             index.html
+            reports.html
+            reports/report.js
             data/api_rolling.json
             data/api_longform.json
             data/instagram_official.json
@@ -231,6 +238,9 @@ jobs:
         run: |
           mkdir -p site
           cp index.html site/index.html
+          cp reports.html site/reports.html
+          mkdir -p site/reports
+          cp reports/report.js site/reports/report.js
           if [[ "${{ vars.TIKTOK_OAUTH_ENABLED }}" == "true" ]]; then
             cp tiktok/worker.js site/_worker.js
             cp tiktok/connect.html site/tiktok-connect.html

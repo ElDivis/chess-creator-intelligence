@@ -47,3 +47,12 @@ En `tiktok-analytics.html`, **Desconectar y borrar datos** solicita confirmació
 - `GET /api/tiktok/analytics` con Authorization Bearer del administrador devuelve analytics y snapshots sintéticos **solo si existen capturas reales**.
 - `POST /api/tiktok/collect` con autorización extrae y guarda la captura actual; limita peticiones mediante MAX_PAGES.
 - El resumen del workflow avisa si falta `TIKTOK_ADMIN_KEY` en GitHub o falla la API, sin detener las otras fuentes.
+
+## Integración en página principal y sesiones persistentes
+- La sección TikTok de dashboard_template.html muestra las métricas oficiales de Sandbox tras autenticación y un directorio público de creadores. Ni las capturas ni los tokens se incrustan en el HTML público.
+- POST /api/tiktok/session admite la clave administrativa una vez y establece una cookie HMAC firmada, HttpOnly, Secure, SameSite=Strict, Path=/api/tiktok y con caducidad de 14 días. Cambiar TIKTOK_ADMIN_KEY invalida la sesión.
+- GET /api/tiktok/session consulta el estado; POST /api/tiktok/logout borra la cookie. Los endpoints privados también aceptan la cookie firmada; la actualización de GitHub sigue utilizando Bearer.
+- Las operaciones POST con cookie exigen Origin idéntico al del sitio para impedir solicitudes cross-site.
+- Los enlaces a @el_divis, @rey.enigma y @davidestiubarte son perfiles identificados; los demás son candidatos con enlaces de búsqueda y estado explícito por verificar, sin datos inventados.
+- TikTok solo dispone de los datos autorizados por el_divis. No existe acceso a estadísticas de terceros sin autorización, ni se ha completado app review para producción.
+- La web principal sigue siendo pública: para un equipo corporativo se recomienda configurar Cloudflare Access y sustituir la clave compartida por inicio de sesión individual.

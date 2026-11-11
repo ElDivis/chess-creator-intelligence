@@ -55,6 +55,43 @@ const methodology=(items)=>'<div class="method"><strong>Fuentes, período y lím
 const footer=()=>'<div class="report-footer"><span>CHESS CREATOR INTELLIGENCE · PARTNERSHIPS</span><span>Confidencial para distribución interna autorizada</span></div>';
 const analystNote=()=>{const note=$("comment").value.trim();return note?section("PERSPECTIVA DEL ANALISTA","Comentario editorial",'<div class="analysis"><strong>Interpretación del analista · no es una métrica</strong><br>'+esc(note).replace(/\n/g,"<br>")+'</div>'):"";};
 let lastSummary="";
+
+const historyIndex=new Map((YOUTUBE_MULTIYEAR?.channels||[]).map(c=>[c.id,c]));
+const historicStatus=y=>y?.quality==="complete"&&int(y.views)?"complete":y?.quality||"pending_credits";
+const historicValue=y=>historicStatus(y)==="complete"?fmt(y.views):"—";
+function creatorHistoric(c){
+ const history=historyIndex.get(c.id);
+ if(!history)return '<div class="empty">Sin histórico plurianual recuperado.</div>';
+ const rows=(history.years||[]).map(y=>row(String(y.year),historicValue(y),historicStatus(y)==="complete"?
+  'vidIQ · año completo':
+  historicStatus(y)==="partial"?'Cobertura parcial; no comparable':
+  historicStatus(y)==="unavailable"?'Sin datos históricos':
+  historicStatus(y)==="failed"?'Consulta rechazada (sin créditos)':
+  'Pendiente (créditos vidIQ agotados)'));
+ const y24=history.years.find(x=>x.year===2024),y25=history.years.find(x=>x.year===2025);
+ const change=historicStatus(y24)==="complete"&&historicStatus(y25)==="complete"&&y24.views>0?
+   (y25.views/y24.views-1)*100:null;
+ const years=history.years||[];
+ const highest=Math.max(1,...years.filter(y=>historicStatus(y)==="complete"&&y.views>0).map(y=>y.views));
+ const annualChart='<div class="bars" aria-label="Histórico anual de visualizaciones">'+years.map(y=>'<div class="bar-wrap" title="'+esc(String(y.year)+": "+(historicStatus(y)==="complete"?fmt(y.views):"Sin datos comparables"))+'"><div class="bar-base"><div class="bar-fill" style="height:'+(historicStatus(y)==="complete"&&y.views>0?Math.max(2,Math.round(y.views/highest*100)):0)+'%"></div></div><div class="bar-label">'+esc(y.year)+'</div></div>').join("")+'</div>';
+ const sectionIntro=change!==null?
+  'Comparación 2025 frente a 2024: '+percent(change)+'. Cambio interanual observado en el contador público; no implica causalidad.':
+  'No hay dos años completos consecutivos suficientes para calcular variación interanual fiable.';
+ return '<div class="analysis">'+esc(sectionIntro)+'</div>'+annualChart+
+ table(["Año","Vistas ganadas","Cobertura"],rows)+
+ '<p class="notice">2026 no se compara aún con años completos; las cifras 2026 del panel son parciales. Las revisiones y eliminaciones pueden producir deltas negativos. Los años incompletos no se consideran cero.</p>';
+}
+function marketHistoric(){
+ const all=(YOUTUBE_MULTIYEAR?.channels||[]).map(c=>({c,y24:c.years?.find(y=>y.year===2024),y25:c.years?.find(y=>y.year===2025)}));
+ const ready=all.filter(x=>historicStatus(x.y24)==="complete"&&historicStatus(x.y25)==="complete"&&x.y24.views>0).sort((a,b)=>b.y25.views-a.y25.views);
+ const rowItems=ready.slice(0,18).map(x=>'<tr><td>'+esc(x.c.name)+'</td><td class="num">'+fmt(x.y24.views)+'</td><td class="num">'+fmt(x.y25.views)+'</td><td class="num">'+percent((x.y25.views/x.y24.views-1)*100)+'</td></tr>');
+ const headers='<table><thead><tr><th>Canal</th><th class="num">2024</th><th class="num">2025</th><th class="num">YoY</th></tr></thead><tbody>'+rowItems.join("")+'</tbody></table>';
+ const missing=all.length-ready.length;
+ return '<div class="analysis">'+esc(ready.length+' canales con 2024 y 2025 completos y comparables de los 37 monitorizados. '+missing+' carecen al menos de una anualidad válida.')+'</div>'+
+ (ready.length?headers:'<div class="empty">Todavía no hay pares históricos verificables.</div>')+
+ '<p class="notice">Clasificación solo de los canales con ambos años completos; excluye años parciales, ausentes o fallidos. La cuota de vidIQ se agotó durante la recuperación; los demás canales están pendientes.</p>';
+}
+
 function buildCreator(c,p,tiktok){
  const trendYT=ytTrend(c,p);
  const ig=igTrend(c,p);
@@ -93,6 +130,7 @@ function buildCreator(c,p,tiktok){
  formatHtml=table(["Formato","Publicaciones","Rendimiento de publicaciones recientes"],typeRows)+
  '<p class="notice">Vídeos publicados entre '+esc(fmtFresh.windowStart||"fecha no disponible")+' y '+esc(fmtFresh.capturedAt||"fecha no disponible")+'. Las vistas mostradas son acumuladas a la captura, no vistas ganadas en 30 días.</p>';
  }
+ const longHistory=section("01B / HISTÓRICO","Evolución histórica · 2022–2025",creatorHistoric(c));
  const sources=section("02 / CONTENIDO","Mix de formatos y publicaciones",formatHtml);
  let igCards=ig.rec?'<div class="kpis">'+kpi("Seguidores Instagram",fmt(ig.rec.followers),"Captura "+(INSTAGRAM_TRENDS?.capturedAt||"sin fecha"))+kpi("Variación Instagram · "+labelPeriod(p),p==="ytd"?"No disponible":signed(ig.delta),"Solo si existe captura base válida")+'</div>':'<div class="empty">No hay un perfil de Instagram asociado de forma verificable en la tabla de correspondencias. No se realiza una vinculación automática por nombre.</div>';
  if(c.name==="Reydama" && INSTAGRAM_REYDAMA_MANUAL?.status==="provisional_manual"){
@@ -155,7 +193,7 @@ function buildCreator(c,p,tiktok){
  ];
  return reportHeader(c.name,"Creator Performance & Partnership Assessment",p)+
  '<p class="lead">'+esc(int(periodMetric)?c.name+" registra "+fmt(periodMetric)+" vistas en "+labelPeriod(p)+" según la serie vidIQ, con "+fmt(c.subs)+" suscriptores acumulados.":"Se dispone de un perfil del creador, pero el indicador de vistas correspondiente al período no está disponible.")+'</p>'+
- monthly+sources+channels+conclusion+analystNote()+methodology(caveats)+footer();
+ monthly+longHistory+sources+channels+conclusion+analystNote()+methodology(caveats)+footer();
 }
 function buildMarket(p){
  const prop=p==="7"?"v7":p==="30"?"v30":"ytd";
@@ -202,6 +240,7 @@ function buildMarket(p){
  return reportHeader("Panorama de creadores","Market Landscape · Chess Creators in Spanish",p)+
  '<p class="lead">'+esc(leader?"En "+labelPeriod(p)+", "+leader.name+" encabeza la muestra por visualizaciones de YouTube registradas, entre "+counts.valid+" canales con datos disponibles.":"La cobertura del período seleccionado todavía no permite identificar un líder verificable.")+'</p>'+
  section("01 / LANDSCAPE","Mapa del mercado",kpis+coverage)+
+ section("01B / HISTORY","Comparativa histórica 2024–2025",marketHistoric())+
  section("02 / LEADERBOARD","Creadores destacados por vistas",board+'<p class="notice">Ranking limitado a canales con métrica disponible. Las audiencias de distintos canales pueden solaparse.</p>')+
  section("03 / MOMENTUM","Señales de evolución",trendTable+'<div class="analysis">'+esc(insight.join(" "))+'</div>')+
  section("04 / RECOMMENDATIONS","Oportunidades para Partnerships",textBullet(action))+

@@ -26,6 +26,7 @@ on:
       - 'reports/report_template.html'
       - 'reports/report.js'
       - 'reports/report.en.js'
+      - 'data/youtube_multiyear.json'
       - 'data/tiktok_reydama_manual.json'
       - 'data/instagram_reydama_manual_2026.json'
       - 'reports/tests.mjs'

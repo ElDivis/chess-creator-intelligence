@@ -66,14 +66,18 @@ function creatorHistoric(c){
   'vidIQ · año completo':
   historicStatus(y)==="partial"?'Cobertura parcial; no comparable':
   historicStatus(y)==="unavailable"?'Sin datos históricos':
+  historicStatus(y)==="failed"?'Consulta rechazada (sin créditos)':
   'Pendiente (créditos vidIQ agotados)'));
  const y24=history.years.find(x=>x.year===2024),y25=history.years.find(x=>x.year===2025);
  const change=historicStatus(y24)==="complete"&&historicStatus(y25)==="complete"&&y24.views>0?
    (y25.views/y24.views-1)*100:null;
+ const years=history.years||[];
+ const highest=Math.max(1,...years.filter(y=>historicStatus(y)==="complete"&&y.views>0).map(y=>y.views));
+ const annualChart='<div class="bars" aria-label="Histórico anual de visualizaciones">'+years.map(y=>'<div class="bar-wrap" title="'+esc(String(y.year)+": "+(historicStatus(y)==="complete"?fmt(y.views):"Sin datos comparables"))+'"><div class="bar-base"><div class="bar-fill" style="height:'+(historicStatus(y)==="complete"&&y.views>0?Math.max(2,Math.round(y.views/highest*100)):0)+'%"></div></div><div class="bar-label">'+esc(y.year)+'</div></div>').join("")+'</div>';
  const sectionIntro=change!==null?
   'Comparación 2025 frente a 2024: '+percent(change)+'. Cambio interanual observado en el contador público; no implica causalidad.':
   'No hay dos años completos consecutivos suficientes para calcular variación interanual fiable.';
- return '<div class="analysis">'+esc(sectionIntro)+'</div>'+
+ return '<div class="analysis">'+esc(sectionIntro)+'</div>'+annualChart+
  table(["Año","Vistas ganadas","Cobertura"],rows)+
  '<p class="notice">2026 no se compara aún con años completos; las cifras 2026 del panel son parciales. Las revisiones y eliminaciones pueden producir deltas negativos. Los años incompletos no se consideran cero.</p>';
 }

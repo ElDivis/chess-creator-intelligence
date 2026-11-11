@@ -29,7 +29,7 @@
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><div class="brand-square">♟</div><div><h3>CHESS CREATOR INTELLIGENCE</h3><span>PARTNERSHIPS · HISPANOHABLANTE</span></div></div><nav class="nav"><a href="#panorama">Panorama</a><a href="#ranking">Rankings</a><a href="#ranking-largos">Solo largos</a><a href="#crecimiento">Crecimiento</a><a href="#evolucion">Evolución</a><a href="#formatos">Formatos</a><a href="#inventario">Formatos</a><a href="#temas">Temas</a><a href="#radar">Radar</a><a href="#instagram">Instagram</a><a href="#ficha">Fichas</a></nav><div class="header-actions"><div class="lang-switch" id="languageSwitch" role="group" aria-label="Language / Idioma"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><span class="internal">DATOS PÚBLICOS · ANÁLISIS</span></div></header>
+<header class="top"><div class="brand"><div class="brand-square">♟</div><div><h3>CHESS CREATOR INTELLIGENCE</h3><span>PARTNERSHIPS · HISPANOHABLANTE</span></div></div><nav class="nav"><a href="#panorama">Panorama</a><a href="#ranking">Rankings</a><a href="#ranking-largos">Solo largos</a><a href="#crecimiento">Crecimiento</a><a href="#evolucion">Evolución</a><a href="#formatos">Formatos</a><a href="#inventario">Formatos</a><a href="#temas">Temas</a><a href="#radar">Radar</a><a href="#instagram">Instagram</a><a href="#twitch">Twitch</a><a href="#ficha">Fichas</a></nav><div class="header-actions"><div class="lang-switch" id="languageSwitch" role="group" aria-label="Language / Idioma"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><span class="internal">DATOS PÚBLICOS · ANÁLISIS</span></div></header>
 <section class="hero"><div><div class="eyebrow">INTELLIGENCE REPORT · EDICIÓN 2026</div><h1>El ajedrez en redes,<br><span class="teal">en cifras.</span></h1><p>Quién lidera, quién crece y qué contenidos funcionan en YouTube e Instagram. Rankings, tendencias y evolución de los principales creadores de ajedrez en español.</p></div><div class="hero-aside"><span id="heroCaptureLabel">ÚLTIMA CAPTURA YOUTUBE</span><strong id="heroCaptureDate">Sin captura</strong><span id="heroDataStatus">Histórico vidIQ y capturas oficiales identificados por separado</span></div></section>
 <div class="toolbar" id="filters"><div class="field"><label for="period">VENTANA</label><select class="control" id="period"><option value="ytd">2026 · Ene-Oct</option><option value="30d">Últimos 30 días</option><option value="7d">Últimos 7 días</option><option value="9">Octubre</option><option value="8">Septiembre</option><option value="7">Agosto</option><option value="6">Julio</option><option value="5">Junio</option><option value="4">Mayo</option><option value="3">Abril</option><option value="2">Marzo</option><option value="1">Febrero</option><option value="0">Enero</option><option value="10">Noviembre (1-6)</option></select></div><div class="field"><label for="geo">ORIGEN</label><select class="control" id="geo"><option value="all">Todo el mundo hispano</option><option value="ES">España</option><option value="LATAM">América Latina</option></select></div><div class="field"><label for="category">CONTENIDO</label><select class="control" id="category"><option value="all">Todas las categorías</option><option value="Formación">Formación</option><option value="Actualidad y análisis">Actualidad y análisis</option><option value="Entretenimiento">Entretenimiento</option></select></div><div class="field search"><label for="search">CREADOR</label><input class="control" id="search" placeholder="Buscar canal…" autocomplete="off"></div><div class="tool-spacer"></div><button class="btn btn-primary" id="export">↓ Exportar ranking CSV</button></div>
 <section id="panorama"><div class="stats" id="stats"></div><div class="panel" id="reliabilityPanel" style="margin:0 0 18px" aria-live="polite"></div><p class="note" id="mainDataSourceNote" style="margin:-11px 0 18px;color:var(--muted);font-size:11px;line-height:1.5">Ranking y tendencias históricos de vidIQ; consulta la fecha de cada fuente.</p><div class="split"><div class="panel"><div class="panel-title"><div><div class="eyebrow">LÍDERES DE AUDIENCIA</div><h2>Los canales con más visualizaciones</h2></div><span class="chip" id="periodChip">2026 · Ene-Oct</span></div><div id="topchart" class="chart-canvas"></div><p class="note">Diferencias de los contadores totales del canal según registros históricos vidIQ. Incluyen vídeos antiguos y nuevos.</p></div><div class="panel"><div class="panel-title"><h2>Radar de oportunidades</h2><span class="chip" id="briefPeriod">Período seleccionado</span></div><div class="brief-tabs" role="tablist" aria-label="Categoría del radar"><button type="button" class="brief-tab" data-brief="creators" role="tab" aria-selected="true">Creadores</button><button type="button" class="brief-tab" data-brief="content" role="tab" aria-selected="false">Contenido</button><button type="button" class="brief-tab" data-brief="opps" role="tab" aria-selected="false">Oportunidades</button></div><div class="brief-platforms" role="group" aria-label="Plataforma del radar"><button type="button" class="brief-platform" data-brief-platform="all" aria-pressed="true">Todas</button><button type="button" class="brief-platform" data-brief-platform="youtube" aria-pressed="false">YouTube</button><button type="button" class="brief-platform" data-brief-platform="instagram" aria-pressed="false">Instagram</button></div><div id="briefMethod" class="brief-meta"></div><div id="insights" class="ranking-side" role="tabpanel" aria-live="polite"></div></div></div></section>
@@ -54,6 +54,18 @@
 </section><section class="section" id="radar"><div class="section-head"><div><div class="eyebrow">RADAR DE VÍDEOS VIRALES · VIDIQ</div><h2>Shorts y vídeos que superan lo habitual</h2><div class="sub" id="radarCaption">Vídeos detectados por rendimiento relativo frente a la media de su propio canal.</div></div><button class="btn" id="exportVideos">↓ Exportar radar CSV</button></div><div class="video-tools"><label for="radarFormat" class="small muted">FORMATO</label><select class="control" id="radarFormat"><option value="Todos">Todos</option><option value="Short">Shorts</option><option value="Largo">Vídeos largos</option></select><label for="radarSort" class="small muted">ORDEN</label><select class="control" id="radarSort"><option value="breakout">Mayor Outlier Score</option><option value="date">Más recientes</option><option value="views">Más visualizaciones</option><option value="vph">Más vistas por hora</option></select><label for="radarMin" class="small muted">MULTIPLICADOR</label><select class="control" id="radarMin"><option value="0">Todos</option><option value="3">3× o más</option><option value="5">5× o más</option><option value="10">10× o más</option></select><span id="radarCount" class="muted small"></span></div><div id="viralVideos" class="video-grid"></div><p class="note">Outlier Score: multiplicador de vistas de vidIQ frente al rendimiento habitual del canal, no frente a otros canales. Instantánea consultada el 09/11/2026; no equivale a un rastreo automático de nuevos vídeos. La búsqueda es una muestra de los últimos tres meses, no un censo exhaustivo.</p><div class="section-head" style="margin-top:28px"><div><h3>Selección editorial anterior</h3><div class="sub">Vídeos de interés destacados manualmente.</div></div></div><div class="video-tools" id="videoButtons"><button class="pill active" data-kind="Todos">Todos</button><button class="pill" data-kind="Short">Shorts</button><button class="pill" data-kind="Largo">Vídeos largos</button><button class="pill" data-kind="Faustino Oro">Faustino Oro</button><button class="pill" data-kind="Aperturas">Aperturas</button></div><div id="videos" class="video-grid"></div></section>
 <section class="section" id="ficha"><div class="section-head"><div><div class="eyebrow">DOSSIER POR CREADOR</div><h2>Ficha individual</h2><div class="sub">Datos, tendencia, dependencia del formato y observaciones de calidad.</div></div><select class="control" id="profileSelect"></select></div><div class="panel"><div id="profile" class="profile"></div></div></section>
 <section class="section" id="diario"><div class="section-head"><div><div class="eyebrow">MONITORIZACIÓN DIARIA</div><h2>Capturas de la API oficial de YouTube</h2><div class="sub">Módulo separado de la información histórica de vidIQ para no confundir fuentes.</div></div></div><div class="panel" id="apiPanel"></div></section>
+<section class="section" id="twitch">
+  <div class="section-head"><div><div class="eyebrow">TWITCH · HELIX API</div>
+  <h2>Directos y clips de ajedrez</h2>
+  <div class="sub">Emisiones en español en la categoría Chess. Los espectadores son una captura puntual, no una media mensual.</div></div>
+  <span class="chip" id="twitchCaptureDate">Sin captura</span></div>
+  <div class="stats" id="twitchStats"></div>
+  <div class="split">
+    <div class="panel"><div class="panel-title"><h3>Canales en directo</h3><span class="chip">Audiencia observada</span></div><div id="twitchLive"></div></div>
+    <div class="panel"><div class="panel-title"><h3>Clips destacados · 30 días</h3><span class="chip">Reproducciones acumuladas</span></div><div id="twitchClips"></div></div>
+  </div>
+  <p class="note" id="twitchMethodology">Twitch Helix: muestras instantáneas de espectadores y clips creados en los últimos 30 días. No inferir horas vistas, audiencia media ni crecimiento sin capturas históricas.</p>
+</section>
 <section class="section" id="instagram">
 <div class="section-head"><div><div class="eyebrow">INSTAGRAM · PILOTO PÚBLICO · VIDIQ</div><h2>Instagram · Reels y creadores</h2><div class="sub">Fotografía de seis perfiles y sus Reels accesibles públicamente. Un benchmark corporativo se identifica por separado.</div></div><button class="btn" id="exportInstagram">↓ Exportar Reels CSV</button></div>
 <div class="stats" id="instagramStats"></div>
@@ -670,6 +682,40 @@ function setupDashboardLanguage(){
 }
 setupDashboardLanguage();
 initInstagram();
+</script>
+<script>
+const twitchOfficial=/*__TWITCH_OFFICIAL__*/;
+(function(){
+ function node(id){return document.getElementById(id);}
+ function escT(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function numT(v){return new Intl.NumberFormat('es-ES').format(v||0);}
+ function renderTwitch(){
+  const d=twitchOfficial;
+  if(!d||!d.capturedAt){
+    node('twitchStats').innerHTML='<div class="stat"><span class="tag">SIN DATOS</span><div class="desc">Aún no hay captura verificada de Twitch.</div></div>';
+    node('twitchLive').innerHTML='<p class="muted">La integración se activará cuando el workflow consulte Helix correctamente.</p>';
+    node('twitchClips').innerHTML='<p class="muted">Todavía no hay clips recuperados.</p>';
+    return;
+  }
+  const ageHours=(Date.now()-Date.parse(d.capturedAt))/3600000;
+  const old=!Number.isFinite(ageHours)||ageHours>2;
+  const streams=Array.isArray(d.streams)?d.streams:[];
+  const clips=Array.isArray(d.clips)?d.clips:[];
+  node('twitchCaptureDate').textContent=d.capturedAt.slice(0,16).replace('T',' ')+' UTC'+(old?' · antigua':'');
+  const observed=streams.reduce((sum,x)=>sum+(Number(x.viewers)||0),0);
+  const metrics=[['Canales en directo',streams.length],['Espectadores observados',observed],['Clips recuperados',clips.length],['Canales de clips',d.clipChannelsQueried||0]];
+  node('twitchStats').innerHTML=metrics.map(([k,v])=>'<div class="stat"><span class="tag">TWITCH</span><div class="number">'+numT(v)+'</div><div class="desc">'+escT(k)+'</div></div>').join('');
+  node('twitchLive').innerHTML=(old?'<p class="note" style="color:var(--danger)">Captura antigua: estos canales pueden no seguir en directo.</p>':'')+
+   (streams.length?'<div class="table-wrap"><table><thead><tr><th>Canal</th><th>Espectadores</th></tr></thead><tbody>'+
+   [...streams].sort((a,b)=>b.viewers-a.viewers).slice(0,30).map(x=>'<tr><td><a href="'+escT(x.url)+'" target="_blank" rel="noopener noreferrer">'+escT(x.name||x.login)+'</a><span class="table-handle">'+escT(x.title||'')+'</span></td><td>'+numT(x.viewers)+'</td></tr>').join('')+
+   '</tbody></table></div>':'<p class="muted">Ninguna emisión de Chess en español detectada en esta captura.</p>');
+  node('twitchClips').innerHTML=clips.length?'<div class="table-wrap"><table><thead><tr><th>Clip</th><th>Vistas</th></tr></thead><tbody>'+
+   clips.slice(0,30).map(c=>'<tr><td><a href="'+escT(c.url)+'" target="_blank" rel="noopener noreferrer">'+escT(c.title||'Ver clip')+'</a><span class="table-handle">'+escT(c.broadcaster||'')+' · '+escT((c.createdAt||'').slice(0,10))+'</span></td><td>'+numT(c.views)+'</td></tr>').join('')+
+   '</tbody></table></div>':'<p class="muted">Sin clips en la muestra de esta captura.</p>';
+  node('twitchMethodology').textContent='Fuente: '+(d.source||'Twitch Helix')+'. '+(d.streamCoverage||'')+'. '+(d.clipCoverage||'')+'. Captura: '+d.capturedAt+'. No representa el total mensual de audiencia.';
+ }
+ renderTwitch();
+})();
 </script>
 </body>
 </html>

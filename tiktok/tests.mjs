@@ -65,3 +65,34 @@ const analyticsHtml = await readFile("tiktok/analytics.html", "utf8");
 assert.ok(analyticsHtml.includes('const fill=document.createElement("div")'));
 assert.ok(!analyticsHtml.includes('track.className="track",fill=document'));
 
+
+// Session regression: login once, HttpOnly cookie, 14-day expiration, logout and CSRF enforcement.
+const noOriginLogin=await req("/api/tiktok/session","POST",{"Content-Type":"application/json"});
+assert.equal(noOriginLogin.status,403,"Cross-site session creation must be denied");
+const browserLogin=await worker.fetch(new Request(base+"/api/tiktok/session",{
+ method:"POST",headers:{"Content-Type":"application/json","Origin":base},
+ body:JSON.stringify({admin_key:"private-test-key"})
+}),env);
+assert.equal(browserLogin.status,200,"Valid same-origin admin login should succeed");
+const sessionCookie=browserLogin.headers.get("set-cookie");
+assert.match(sessionCookie,/HttpOnly/);assert.match(sessionCookie,/SameSite=Strict/);
+assert.match(sessionCookie,/Secure/);assert.match(sessionCookie,/Max-Age=1209600/);
+const clientCookie=sessionCookie.split(";")[0];
+let sessionResponse=await req("/api/tiktok/session","GET",{Cookie:clientCookie});
+assert.equal((await sessionResponse.json()).authenticated,true);
+sessionResponse=await req("/api/tiktok/analytics","GET",{Cookie:clientCookie});
+assert.equal(sessionResponse.status,200,"Cookie should authorize protected analytics without retyping key");
+sessionResponse=await worker.fetch(new Request(base+"/api/tiktok/collect",{
+ method:"POST",headers:{Cookie:clientCookie,Origin:"https://malicious.example"}
+}),env);
+assert.equal(sessionResponse.status,403,"Cookie-only cross-site POST must be blocked");
+sessionResponse=await worker.fetch(new Request(base+"/api/tiktok/logout",{
+ method:"POST",headers:{Cookie:clientCookie,Origin:base}
+}),env);
+assert.equal(sessionResponse.status,200);
+assert.match(sessionResponse.headers.get("set-cookie"),/Max-Age=0/);
+const dashboardHtml=await readFile("dashboard_template.html","utf8");
+assert.ok(dashboardHtml.includes('id="tiktok"'),"Main dashboard should have TikTok section");
+assert.ok(dashboardHtml.includes('"/api/tiktok/session"'),"Main dashboard should use a server session");
+assert.ok(!dashboardHtml.includes("TIKTOK_CLIENT_SECRET"),"Never embed a TikTok secret in HTML");
+

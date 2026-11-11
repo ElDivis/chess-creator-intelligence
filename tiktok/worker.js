@@ -356,6 +356,8 @@ export default {
       const result = {error:"TikTok operation failed",stage:diagnosticStage};
       if (error?.safeReason) result.reason = error.safeReason;
       if (error?.safeLogId) result.log_id = error.safeLogId;
+      // Offline tests may inspect exceptions. Never enable this field in Cloudflare.
+      if (env.__OFFLINE_TEST_ONLY === true) result.testError = String(error?.stack || error?.message).slice(0,400);
       return jsonResponse(result,502);
     }
   }

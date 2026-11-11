@@ -14,7 +14,7 @@ class FakeKV {
 }
 const kv=new FakeKV();
 const env={TIKTOK_CLIENT_KEY:"sandbox-key",TIKTOK_CLIENT_SECRET:"sandbox-secret",TIKTOK_ADMIN_KEY:"private-test-key",
-  TIKTOK_ENCRYPTION_KEY:Buffer.alloc(32,7).toString("base64"),TIKTOK_STORE:kv,ASSETS:{fetch:async()=>new Response("asset",{status:200})}};
+  TIKTOK_ENCRYPTION_KEY:Buffer.alloc(32,7).toString("base64"),__OFFLINE_TEST_ONLY:true,TIKTOK_STORE:kv,ASSETS:{fetch:async()=>new Response("asset",{status:200})}};
 let videoPage=0;
 const newer=Math.floor(Date.now()/1000)-5000;
 const earlier=newer-86400*60;
@@ -46,7 +46,7 @@ assert.equal(response.status,303);
 assert.equal(kv.store.has("sandbox:el_divis"),true);
 assert.equal(kv.store.get("sandbox:el_divis").includes("fake-access"),false,"Token must be encrypted in KV");
 response=await req("/api/tiktok/collect","POST",auth);
-assert.equal(response.status,200);
+assert.equal(response.status,200,"Collector response: "+JSON.stringify(await response.clone().json()));
 const collection=await response.json();
 assert.equal(collection.videos,2);assert.equal(collection.status,"fresh");assert.equal(collection.pages,2);
 response=await req("/api/tiktok/analytics","GET",auth);

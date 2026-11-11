@@ -10,6 +10,7 @@ on:
       - 'actualizar_largos.py'
       - 'actualizar_instagram.py'
       - 'registrar_instagram_historico.py'
+      - 'exportar_instagram_30d.py'
       - 'registrar_youtube_historico.py'
       - 'comprobar_fuentes.py'
       - 'construir_panel.py'
@@ -84,6 +85,8 @@ jobs:
           fi
       - name: Guardar histórico oficial de Instagram y calcular evolución
         run: python registrar_instagram_historico.py
+      - name: Exportar los Reels de Instagram publicados en 30 días
+        run: python exportar_instagram_30d.py
       - name: Comprobar cobertura y vigencia de datos
         run: python comprobar_fuentes.py
       - name: Avisar si alguna API no entregó datos actuales
@@ -110,6 +113,7 @@ jobs:
             data/api_longform.json
             data/instagram_official.json
             data/instagram_trends.json
+            data/instagram_30d/
             data/youtube_trends.json
             data/data_health.json
           retention-days: 30

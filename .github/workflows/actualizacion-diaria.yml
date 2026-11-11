@@ -23,6 +23,8 @@ on:
       - 'data/youtube_trends.json'
       - 'data/data_health.json'
       - 'dashboard_template.html'
+      - 'legal/terms.html'
+      - 'legal/privacy.html'
   schedule:
     - cron: '17 8 * * *'
       timezone: 'Europe/Madrid'
@@ -168,6 +170,8 @@ jobs:
         run: |
           mkdir -p site
           cp index.html site/index.html
+          cp legal/terms.html site/terms.html
+          cp legal/privacy.html site/privacy.html
           cat > site/_headers <<'HEADERS'
           /*
             X-Robots-Tag: noindex, nofollow, noarchive

@@ -4,7 +4,7 @@
 <h1>TikTok · conexión de prueba</h1><p>Sandbox para <strong>el_divis</strong>. Solo personal autorizado.</p>
 <p class="note">Introduce la clave de administración configurada en Cloudflare. No es el Client Secret de TikTok. La clave se utiliza únicamente en esta petición y no se guarda en el navegador.</p>
 <label for="admin">Clave de administración</label><input id="admin" type="password" autocomplete="off" placeholder="TIKTOK_ADMIN_KEY">
-<button id="connect">Conectar TikTok</button> <button id="preview">Comprobar vídeos</button>
+<button id="connect">Conectar TikTok</button> <button id="preview">Comprobar vídeos</button> <button id="client-check">Diagnóstico de credenciales</button>
 <p id="feedback" role="status"></p><pre id="result" hidden></pre>
 <script>
 const input=document.querySelector("#admin"),feedback=document.querySelector("#feedback"),output=document.querySelector("#result");
@@ -22,4 +22,5 @@ async function call(path,method){
 }
 document.querySelector("#connect").onclick=()=>call("/api/tiktok/start","POST");
 document.querySelector("#preview").onclick=()=>call("/api/tiktok/preview","GET");
+document.querySelector("#client-check").onclick=()=>call("/api/tiktok/client-check","GET");
 </script></body></html>

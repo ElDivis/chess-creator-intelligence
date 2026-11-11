@@ -25,6 +25,7 @@ on:
       - 'dashboard_template.html'
       - 'reports/report_template.html'
       - 'reports/report.js'
+      - 'data/tiktok_reydama_manual.json'
       - 'reports/tests.mjs'
       - 'tiktok/worker.js'
       - 'tiktok/connect.html'

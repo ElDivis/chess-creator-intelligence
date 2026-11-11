@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "creator": "Reydama",
+  "handle": "reydamayt",
+  "platform": "TikTok",
+  "source": "Capturas del perfil público facilitadas por el usuario; transcripción manual de contadores visibles",
+  "observedOn": "2026-11-11",
+  "claimedPublicationYears": [
+    2025,
+    2026
+  ],
+  "verifiedPublicationDates": false,
+  "coverage": "120 tarjetas visibles en siete capturas, de fechas no distinguibles; tres publicaciones fijadas visibles al comienzo. No hay API ni vistas ganadas en ventana.",
+  "status": "provisional_manual",
+  "notProviderVerified": true,
+  "unit": "lifetime_video_views_observed",
+  "sourceScreenshots": [
+    "image(20261111-220903).png",
+    "image(20261111-220937).png",
+    "image(20261111-220958).png",
+    "image(20261111-221022).png",
+    "image(20261111-221039).png",
+    "image(20261111-221055).png",
+    "image(20261111-221131).png"
+  ],
+  "rounding": "Los contadores K/M se interpretan como aproximaciones redondeadas (1.4M=1.400.000, 78.6K=78.600, 69.5K=69.500, 25.1K=25.100, 12.4K=12.400); el total no es exacto.",
+  "pinnedSlotsFirstScreenshot": [
+    1,
+    2,
+    3
+  ],
+  "counts": {
+    "videos": 120,
+    "totalViewsApprox": 1683903,
+    "medianViews": 592.5,
+    "meanViewsApprox": 14032.525,
+    "below1000": 88,
+    "above10000": 5,
+    "top1ShareApprox": 0.8314018087740208,
+    "top3ShareApprox": 0.9193522429736155,
+    "top5ViewsApprox": [
+      1400000,
+      78600,
+      69500,
+      25100,
+      12400
+    ]
+  },
+  "note": "La galería es una fotografía de contadores a la fecha de captura, NO un histórico de visualizaciones ganadas durante 2025 o 2026. No se debe repartir por año, inferir pendiente temporal ni comparar con las vistas nuevas de otros proveedores.",
+  "pages": [
+    {
+      "screenshot": "image(20261111-220903).png",
+      "views": [
+        814,
+        623,
+        1400000,
+        102,
+        206,
+        359,
+        258,
+        1199,
+        280,
+        281,
+        201,
+        468,
+        76,
+        158,
+        364,
+        251,
+        325,
+        375
+      ],
+      "firstCardPinned": true
+    },
+    {
+      "screenshot": "image(20261111-220937).png",
+      "views": [
+        351,
+        240,
+        380,
+        1001,
+        250,
+        294,
+        404,
+        284,
+        267,
+        342,
+        344,
+        387,
+        279,
+        490,
+        352,
+        622,
+        773,
+        395
+      ],
+      "firstCardPinned": false
+    },
+    {
+      "screenshot": "image(20261111-220958).png",
+      "views": [
+        321,
+        644,
+        584,
+        518,
+        268,
+        264,
+        299,
+        311,
+        566,
+        260,
+        252,
+        992,
+        418,
+        363,
+        865,
+        868,
+        475,
+        741
+      ],
+      "firstCardPinned": false
+    },
+    {
+      "screenshot": "image(20261111-221022).png",
+      "views": [
+        702,
+        349,
+        407,
+        339,
+        452,
+        335,
+        335,
+        1082,
+        377,
+        852,
+        439,
+        636,
+        738,
+        300,
+        538,
+        601,
+        550,
+        677
+      ],
+      "firstCardPinned": false
+    },
+    {
+      "screenshot": "image(20261111-221039).png",
+      "views": [
+        248,
+        399,
+        478,
+        120,
+        473,
+        665,
+        638,
+        656,
+        1376,
+        25100,
+        411,
+        704,
+        493,
+        3103,
+        2350,
+        782,
+        834,
+        623
+      ],
+      "firstCardPinned": false
+    },
+    {
+      "screenshot": "image(20261111-221055).png",
+      "views": [
+        2250,
+        1302,
+        12400,
+        3011,
+        668,
+        1163,
+        2029,
+        3439,
+        8476,
+        2035,
+        1412,
+        3240,
+        1444,
+        78600,
+        1374,
+        1462,
+        2896,
+        2236
+      ],
+      "firstCardPinned": false
+    },
+    {
+      "screenshot": "image(20261111-221131).png",
+      "views": [
+        2013,
+        1075,
+        827,
+        1604,
+        857,
+        937,
+        739,
+        1079,
+        729,
+        1613,
+        1527,
+        69500
+      ],
+      "firstCardPinned": false
+    }
+  ]
+}

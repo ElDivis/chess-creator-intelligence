@@ -105,6 +105,22 @@ function buildCreator(c,p,tiktok){
      '<p class="notice">Fuente: TikTok Display API, Sandbox, captura '+esc(tiktok.date||"sin fecha")+'. Este bloque se recupera bajo sesión autorizada y solo se incluye en el PDF que tú guardes.</p>';
    } else tikTokHtml='<div class="empty">Para incorporar TikTok de @el_divis, inicia sesión en la sección TikTok del dashboard y vuelve a generar el informe.</div>';
  }
+ if(c.name==="Reydama" && TIKTOK_REYDAMA_MANUAL?.status==="provisional_manual"){
+   const manual=TIKTOK_REYDAMA_MANUAL,m=manual.counts||{},n=m.videos||0;
+   const totalShare=int(m.top1ShareApprox)?Math.round(m.top1ShareApprox*1000)/10:null;
+   const top3Share=int(m.top3ShareApprox)?Math.round(m.top3ShareApprox*1000)/10:null;
+   tikTokHtml='<div class="analysis"><strong>Estimación manual · TikTok @reydamayt · NO API oficial</strong><br>Contadores acumulados transcritos de 7 capturas aportadas el 11/11/2026; no equivalen a visualizaciones obtenidas durante 2025, 2026 ni los últimos 30 días.</div>'+
+   '<div class="kpis">'+
+     kpi("Vídeos observados",fmt(n),"7 capturas de pantalla; no inventario certificado")+
+     kpi("Vistas acumuladas · muestra",int(m.totalViewsApprox)?"≈ "+fmt(m.totalViewsApprox):"No disponible","Suma aproximada de contadores, NO vistas del período")+
+     kpi("Mediana de vistas",fmt(m.medianViews),"Más robusta que la media ante vídeos virales")+
+     kpi("Vídeos con más de 10.000 vistas",fmt(m.above10000),"Según contadores visibles")+'</div>'+
+   '<div class="grid2">'+
+      callout("Distribución concentrada","El vídeo más visto muestra aproximadamente "+fmt(manual.pages?.[0]?.views?.[2])+" vistas y representa "+(totalShare===null?"una parte no calculable":totalShare+" %")+" de la suma aproximada. Los tres mayores suman "+(top3Share===null?"una proporción no disponible":top3Share+" %")+". El rendimiento típico es muy inferior al máximo.")+
+      callout("Precaución editorial","Las tres primeras publicaciones aparecen fijadas en el perfil. No hay fechas de publicación visibles para cada tarjeta. No se puede atribuir la viralidad a 2025 o 2026, ni afirmar aceleración, caída o crecimiento temporal.")+'</div>'+
+   '<p class="notice">Origen: fotografías del usuario y lectura manual de 120 tarjetas. Los contadores expresados en K/M están redondeados. Esta estimación es independiente de la API oficial y se excluye de los rankings competitivos automáticos.</p>';
+   insight.push("La muestra manual de TikTok presenta una mediana cercana a "+fmt(m.medianViews)+" vistas, frente a un vídeo fijado de aproximadamente "+fmt(manual.pages?.[0]?.views?.[2])+"; esto indica concentración de resultados, no una tendencia cronológica.");
+ }
  const channels=section("03 / MULTIPLATAFORMA","Cobertura y señales verificables",'<h4>Instagram</h4>'+igCards+'<h4 style="margin-top:18px">TikTok</h4>'+tikTokHtml+'<h4 style="margin-top:18px">Twitch</h4><div class="empty">La fuente Twitch no está normalizada por identidad de creador en este informe. Se omiten métricas en lugar de atribuir emisiones o espectadores a otra cuenta.</div>');
  const next=[];
  if(validMonth&&c.monthOverMonth>=10)next.push("Explorar los contenidos y formatos asociados al repunte, identificando piezas replicables antes de ampliar inversión.");
@@ -119,7 +135,7 @@ function buildCreator(c,p,tiktok){
  "Los contadores actuales de YouTube por API y los históricos vidIQ pueden tener distintos cortes; no se suman ni se presentan como la misma serie.",
  "Instagram: "+(ig.rec?"captura "+(INSTAGRAM_TRENDS?.capturedAt||"no disponible")+", handle "+ig.handle:"sin asociación verificada")+". Ventanas 7/30 requieren baseline observada.",
  "Datos de publicaciones recientes: "+(fmtFresh?.capturedAt||"no disponible")+", muestra limitada por formato; reproducción acumulada, no crecimiento.",
- "TikTok: "+(c.name==="El Divis"&&tiktok?.connected?"API autorizada a @el_divis; histórico iniciado en "+(tiktok.date||"sin fecha"):"no incorporado por falta de cobertura verificable")+"."
+ "TikTok: "+(c.name==="Reydama"&&TIKTOK_REYDAMA_MANUAL?.status==="provisional_manual"?"estimación manual de 7 capturas y 120 contadores acumulados, con fechas de publicación sin verificar; sin API oficial":c.name==="El Divis"&&tiktok?.connected?"API autorizada a @el_divis; histórico iniciado en "+(tiktok.date||"sin fecha"):"no incorporado por falta de cobertura verificable")+"."
  ];
  return reportHeader(c.name,"Creator Performance & Partnership Assessment",p)+
  '<p class="lead">'+esc(int(periodMetric)?c.name+" registra "+fmt(periodMetric)+" vistas en "+labelPeriod(p)+" según la serie vidIQ, con "+fmt(c.subs)+" suscriptores acumulados.":"Se dispone de un perfil del creador, pero el indicador de vistas correspondiente al período no está disponible.")+'</p>'+

@@ -38,3 +38,14 @@ V2 recomendada: comparación 2–5 creadores; seguimiento recurrente por colabor
 
 ## Dependencias
 Sin paquetes nuevos. `construir_panel.py` crea `reports.html` con las mismas fuentes y fechas que el panel; GitHub Actions lo despliega junto a `reports/report.js`.
+
+## Reydama: muestra provisional TikTok observada (11/11/2026)
+
+Se han transcrito los contadores de visualizaciones de **120 tarjetas visibles** en las **siete capturas** facilitadas del perfil público @reydamayt. Los valores se conservan por orden visual de captura en `data/tiktok_reydama_manual.json`, con referencia al nombre de imagen, sin subir las imágenes originales al repositorio. Estado: `provisional_manual` (no API, no métricas oficiales de terceros).
+
+- Visualizaciones acumuladas de la muestra: **aprox. 1.683.903** (los valores 1,4M, 78,6K, 69,5K, 25,1K y 12,4K se han convertido a números redondeados).
+- Mediana: **592,5** visualizaciones por vídeo; 88 vídeos con menos de 1.000; cinco vídeos con al menos 10.000.
+- El primer vídeo fijado muestra alrededor de **1.400.000** visualizaciones, aprox. **83,1 %** del total. Los tres mayores acumulan **91,9 %** del total de la muestra.
+- **NO son visualizaciones ganadas en 2025 o 2026**: las capturas no aportan fechas de publicación para cada tarjeta, y la cabecera incluye publicaciones fijadas. No calcular crecimiento, series anuales, audiencia única, alcance o engagement real desde estas imágenes.
+- La transcripción es una estimación editorial revisable y separada de TikTok Display API, de la API de YouTube y de las capturas de Meta. No debe incorporarse a rankings automáticos como si fueran datos comparables.
+- La muestra se incorpora únicamente al informe individual de Reydama (si el usuario solicita uno); los datos no son un historial temporal y no deben presentarse como crecimiento o proyección.

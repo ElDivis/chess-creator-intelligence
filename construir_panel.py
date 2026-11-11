@@ -39,7 +39,10 @@ template = template.replace("/*__TWITCH_OFFICIAL__*/", encode(twitch_official))
 report_path = P / "reports" / "report_template.html"
 if report_path.exists():
     report = report_path.read_text(encoding="utf-8")
+    manual_tiktok_path = P / "data" / "tiktok_reydama_manual.json"
+    manual_tiktok = json.loads(manual_tiktok_path.read_text(encoding="utf-8")) if manual_tiktok_path.exists() else None
     report_sources = {
+        "/*__TIKTOK_REYDAMA_MANUAL__*/": manual_tiktok,
         "/*__DATA__*/": data,
         "/*__YOUTUBE_TRENDS__*/": youtube_trends,
         "/*__INSTAGRAM_TRENDS__*/": instagram_trends,

@@ -89,7 +89,7 @@ function marketHistoric(){
  const missing=all.length-ready.length;
  return '<div class="analysis">'+esc(ready.length+' canales con 2024 y 2025 completos y comparables de los 37 monitorizados. '+missing+' carecen al menos de una anualidad válida.')+'</div>'+
  (ready.length?headers:'<div class="empty">Todavía no hay pares históricos verificables.</div>')+
- '<p class="notice">Clasificación solo de los canales con ambos años completos; excluye años parciales, ausentes o fallidos. La cuota de vidIQ se agotó durante la recuperación; los demás canales están pendientes.</p>';
+ '<p class="notice">Se consultaron los 37 canales (2022–2025). La clasificación exige ambos años completos y excluye años parciales o sin registros. Los períodos sin datos NO se contabilizan como cero.</p>';
 }
 
 function buildCreator(c,p,tiktok){

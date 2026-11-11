@@ -5,7 +5,7 @@
 <p class="note">Introduce la clave de administración configurada en Cloudflare. No es el Client Secret de TikTok. La clave se utiliza únicamente en esta petición y no se guarda en el navegador.</p>
 <label for="admin">Clave de administración</label><input id="admin" type="password" autocomplete="off" placeholder="TIKTOK_ADMIN_KEY">
 <button id="connect">Conectar TikTok</button> <button id="preview">Comprobar vídeos</button> <button id="client-check">Diagnóstico de credenciales</button>
-<p id="feedback" role="status"></p><pre id="result" hidden></pre>
+<section style="margin:24px 0;padding:16px;border:1px solid #cbd5e1;border-radius:8px"><strong>Comparar Client Secret (solo en este navegador)</strong><p class="note">Copia el Client Secret desde TikTok Sandbox. El navegador calcula su huella localmente; nunca se envía el secreto al servidor.</p><input id="sandbox-secret" type="password" autocomplete="off" spellcheck="false" placeholder="Client Secret del Sandbox"><button id="compare-secret">Comprobar coincidencia</button><p id="compare-result" role="status"></p></section><p id="feedback" role="status"></p><pre id="result" hidden></pre>
 <script>
 const input=document.querySelector("#admin"),feedback=document.querySelector("#feedback"),output=document.querySelector("#result");
 if(new URLSearchParams(location.search).get("connected")==="1") feedback.textContent="Cuenta autorizada. Introduce la clave de administración y pulsa «Comprobar vídeos».";
@@ -23,4 +23,21 @@ async function call(path,method){
 document.querySelector("#connect").onclick=()=>call("/api/tiktok/start","POST");
 document.querySelector("#preview").onclick=()=>call("/api/tiktok/preview","GET");
 document.querySelector("#client-check").onclick=()=>call("/api/tiktok/client-check","GET");
+document.querySelector("#compare-secret").onclick=async()=>{
+ const secretInput=document.querySelector("#sandbox-secret"),status=document.querySelector("#compare-result");
+ const supplied=secretInput.value;
+ if(!supplied || !input.value){status.textContent="Introduce Client Secret del Sandbox y la clave de administración.";return;}
+ status.textContent="Comparando localmente…";
+ try {
+  const localHash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(supplied));
+  // Drop the plaintext as early as possible. Only a truncated digest is compared.
+  secretInput.value="";
+  const localFingerprint=Array.from(new Uint8Array(localHash)).slice(0,12).map(x=>x.toString(16).padStart(2,"0")).join("");
+  const res=await fetch("/api/tiktok/client-check",{headers:{"Authorization":"Bearer "+input.value},cache:"no-store"});
+  if(!res.ok)throw Error("No se pudo consultar Cloudflare (HTTP "+res.status+").");
+  const expected=(await res.json()).client_secret_sha256_first_12_bytes;
+  if(!expected)throw Error("Diagnóstico de huella no disponible; confirma el último despliegue.");
+  status.textContent=localFingerprint===expected?"COINCIDEN: Cloudflare tiene exactamente el mismo Client Secret del Sandbox.":"NO COINCIDEN: el Client Secret de Cloudflare es distinto del Sandbox.";
+ }catch(e){status.textContent="No se pudo comparar: "+e.message;secretInput.value="";}
+};
 </script></body></html>

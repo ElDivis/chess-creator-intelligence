@@ -172,7 +172,31 @@ def main():
     rate_limited = False
     for p in PROFILES:
         try:
-            result = own_account(p) if p["handle"] == "eldivis" else discovery(p)
+            if p["handle"] == "eldivis":
+                try:
+                    result = own_account(p)
+                except RuntimeError as own_error:
+                    # Fallback público bajo el mismo token; sin inventar métricas privadas.
+                    print(f"Instagram @eldivis: ruta propia no disponible ({own_error}); probando Business Discovery.")
+                    try:
+                        result = discovery(p)
+                        result["accessMode"] = "business_discovery_fallback"
+                    except RuntimeError as discovery_error:
+                        print(f"Instagram @eldivis: Business Discovery rechazado ({discovery_error}).")
+                        for label, endpoint, params in (
+                            ("self_username", IG_USER_ID, {"fields": "username"}),
+                            ("self_followers", IG_USER_ID, {"fields": "followers_count"}),
+                            ("self_media_count", IG_USER_ID, {"fields": "media_count"}),
+                            ("self_media_edge", f"{IG_USER_ID}/media", {"fields": "id,media_type,timestamp", "limit": 1}),
+                        ):
+                            try:
+                                get(endpoint, params)
+                                print(f"Instagram @eldivis: diagnóstico {label}=OK")
+                            except RuntimeError as detail:
+                                print(f"Instagram @eldivis: diagnóstico {label}={detail}")
+                        raise own_error
+            else:
+                result = discovery(p)
             records = [normalize(i, p) for i in result["items"]]
             records = [r for r in records if r and r["date"] >= CUTOFF.date().isoformat()]
             unique = {r["id"]: r for r in records}
@@ -186,6 +210,7 @@ def main():
                 "completeWindow": result["completeWindow"],
                 "windowDays": WINDOW_DAYS,
                 "stale": False,
+                "accessMode": result.get("accessMode", "own_media" if p["handle"] == "eldivis" else "business_discovery"),
             })
             profiles.append(profile)
             reels.extend(unique.values())

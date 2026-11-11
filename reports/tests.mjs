@@ -23,6 +23,7 @@ assert.match(js,/credentials:"same-origin"/,"Private TikTok query should use exi
 const mock = {};
 function element(id){
  const e={id,value:"",textContent:"",innerHTML:"",disabled:false,options:[],
+  querySelector(selector){return selector===".report-head" && this.innerHTML.includes('class="report-head"') ? {} : null;},
   classList:{toggle(){}},listeners:{},
   append(child){this.options.push(child);if(!this.value)this.value=child.value;},
   addEventListener(name,cb){this.listeners[name]=cb;}};
@@ -48,13 +49,17 @@ new vm.Script(js,{filename:"reports/report.js"}).runInContext(ctx);
 await new Promise(resolve=>setImmediate(resolve));
 assert.ok(mock.creator.options.length>=20,"All creators should populate selector");
 assert.match(mock.report.innerHTML,/Creator Performance &amp; Partnership Assessment/);
-assert.ok(mock.report.innerHTML.includes("Rey Enigma"),"First creator report should have real data");
+const selected=data.creators.find(c=>c.name==="Rey Enigma");
+assert.ok(selected,"Expected Rey Enigma in the fixture");
+mock.creator.value=selected.id;
+await mock.generate.listeners.click();
+await new Promise(resolve=>setImmediate(resolve));
+assert.ok(mock.report.innerHTML.includes("Rey Enigma"),"Explicitly selected creator report should have real data");
 assert.ok(!mock.report.innerHTML.includes('<script>alert("x")</script>'),"Analyst comment must be escaped");
 assert.ok(mock.report.innerHTML.includes("Fuentes, período y límites"),"Methodology should appear");
 assert.ok(mock.report.innerHTML.includes("no equivalen a vistas ganadas")||mock.report.innerHTML.includes("no vistas ganadas"),"Must distinguish accumulated video views from period views");
 // Counterfactual fixtures test real schema of observed 30-day baselines, not guessed numeric deltas.
-const first=data.creators[0];
-assert.equal(first.name,"Rey Enigma","Fixture assumes the current first creator; update if roster order changes");
+const first=selected;
 youtubeTrends.channels[first.id].deltas["30"]={baseDate:"2026-10-11",latestDate:"2026-11-10",views:5000,subs:100,videos:1};
 instagramTrends.profiles["rey.enigma"].deltas["30"]={value:9,baseDate:"2026-10-11",latestDate:"2026-11-10"};
 mock.generate.listeners.click();

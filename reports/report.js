@@ -126,7 +126,7 @@ function buildCreator(c,p,tiktok){
  formatHtml=table(["Formato","Publicaciones","Rendimiento de publicaciones recientes"],typeRows)+
  '<p class="notice">Vídeos publicados entre '+esc(fmtFresh.windowStart||"fecha no disponible")+' y '+esc(fmtFresh.capturedAt||"fecha no disponible")+'. Las vistas mostradas son acumuladas a la captura, no vistas ganadas en 30 días.</p>';
  }
- const longHistory=section("${es?"01B / HISTÓRICO":"01B / HISTORY"}","${es?"Evolución histórica · 2022–2025":"Historical performance · 2022–2025"}",creatorHistoric(c));
+ const longHistory=section("01B / HISTÓRICO","Evolución histórica · 2022–2025",creatorHistoric(c));
  const sources=section("02 / CONTENIDO","Mix de formatos y publicaciones",formatHtml);
  let igCards=ig.rec?'<div class="kpis">'+kpi("Seguidores Instagram",fmt(ig.rec.followers),"Captura "+(INSTAGRAM_TRENDS?.capturedAt||"sin fecha"))+kpi("Variación Instagram · "+labelPeriod(p),p==="ytd"?"No disponible":signed(ig.delta),"Solo si existe captura base válida")+'</div>':'<div class="empty">No hay un perfil de Instagram asociado de forma verificable en la tabla de correspondencias. No se realiza una vinculación automática por nombre.</div>';
  if(c.name==="Reydama" && INSTAGRAM_REYDAMA_MANUAL?.status==="provisional_manual"){
@@ -236,7 +236,7 @@ function buildMarket(p){
  return reportHeader("Panorama de creadores","Market Landscape · Chess Creators in Spanish",p)+
  '<p class="lead">'+esc(leader?"En "+labelPeriod(p)+", "+leader.name+" encabeza la muestra por visualizaciones de YouTube registradas, entre "+counts.valid+" canales con datos disponibles.":"La cobertura del período seleccionado todavía no permite identificar un líder verificable.")+'</p>'+
  section("01 / LANDSCAPE","Mapa del mercado",kpis+coverage)+
- section("01B / HISTORY","${es?"Comparativa histórica 2024–2025":"Historical comparison · 2024–2025"}",marketHistoric())+
+ section("01B / HISTORY","Comparativa histórica 2024–2025",marketHistoric())+
  section("02 / LEADERBOARD","Creadores destacados por vistas",board+'<p class="notice">Ranking limitado a canales con métrica disponible. Las audiencias de distintos canales pueden solaparse.</p>')+
  section("03 / MOMENTUM","Señales de evolución",trendTable+'<div class="analysis">'+esc(insight.join(" "))+'</div>')+
  section("04 / RECOMMENDATIONS","Oportunidades para Partnerships",textBullet(action))+

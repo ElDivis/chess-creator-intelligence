@@ -30,7 +30,7 @@ let model=null;
 const fmt=n=>typeof n==="number"?new Intl.NumberFormat("es-ES").format(n):"—";
 const delta=n=>typeof n==="number"?(n>0?"+":"")+fmt(n):"—";
 const date=n=>n?new Date(n*1000).toLocaleDateString("es-ES"):"—";
-const number=n=>typeof n==="number"&&Number.isFinite(n)?n:-Infinity;
+const number=n=>typeof n==="number"&&Number.isFinite(n)?n:-1e15;
 const message=(s,fail=false)=>{$("message").textContent=s;$("message").className=fail?"error":"muted";};
 function cell(tr,content){const td=document.createElement("td");td.textContent=String(content);tr.append(td);return td;}
 function renderTable() {
@@ -67,7 +67,12 @@ function render(data) {
   const label=document.createElement("span");label.textContent=(video.title||"Vídeo").slice(0,38);
   const value=document.createElement("strong");value.textContent=fmt(video.views);
   line.append(label,value);
-  const track=document.createElement("div");track.className="track",fill=document.createElement("div");fill.className="fill";fill.style.width=(100*(video.views||0)/max)+"%";track.append(fill);el.append(line,track);bars.append(el);
+  const track=document.createElement("div");
+  const fill=document.createElement("div");
+  track.className="track";
+  fill.className="fill";
+  fill.style.width=(100*(video.views||0)/max)+"%";
+  track.append(fill);el.append(line,track);bars.append(el);
  }
  const base=data.baselines||{},history=$("history");history.replaceChildren();
  const lines=["Días de captura: "+data.historyDays,

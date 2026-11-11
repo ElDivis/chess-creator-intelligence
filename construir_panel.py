@@ -34,4 +34,23 @@ template = template.replace("/*__YOUTUBE_TRENDS__*/", encode(youtube_trends))
 template = template.replace("/*__DATA_HEALTH__*/", encode(data_health))
 template = template.replace("/*__TWITCH_OFFICIAL__*/", encode(twitch_official))
 (P / "index.html").write_text(template, encoding="utf-8")
+# Executive reports use the same normalized data already present in the dashboard.
+# TikTok authorized analytics are NOT serialized into the static report.
+report_path = P / "reports" / "report_template.html"
+if report_path.exists():
+    report = report_path.read_text(encoding="utf-8")
+    report_sources = {
+        "/*__DATA__*/": data,
+        "/*__YOUTUBE_TRENDS__*/": youtube_trends,
+        "/*__INSTAGRAM_TRENDS__*/": instagram_trends,
+        "/*__INSTAGRAM_OFFICIAL__*/": instagram_official,
+        "/*__TWITCH_OFFICIAL__*/": twitch_official,
+        "/*__DATA_HEALTH__*/": data_health,
+    }
+    for marker, value in report_sources.items():
+        if marker not in report:
+            raise SystemExit(f"Reports template missing marker: {marker}")
+        report = report.replace(marker, encode(value))
+    (P / "reports.html").write_text(report, encoding="utf-8")
+    print("Executive Intelligence Reports construido con las mismas fuentes del panel.")
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

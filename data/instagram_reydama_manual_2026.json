@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "creator": "Reydama",
+  "platform": "Instagram",
+  "handle": "reydamaoficial",
+  "profileUrl": "https://www.instagram.com/reydamaoficial/",
+  "observedOn": "2026-11-11",
+  "status": "provisional_manual",
+  "source": "16 capturas de la pestaña Reels pública facilitadas por el usuario",
+  "userReportedPublicationYear": 2026,
+  "verifiedPublicationDates": false,
+  "sourceType": "screenshots_not_meta_api",
+  "coverage": "124 tarjetas visibles (15 capturas de 8 y una de 4), sin comprobación de IDs de Reel o fechas individuales; se trata como muestra observada, no un inventario certificado.",
+  "unit": "lifetime_reel_views_observed",
+  "rounding": "Los valores abreviados K se transcriben como aproximaciones: 354K=354.000, 174K=174.000, 113K=113.000, 78.6K=78.600, etc. Las cifras exactas pueden variar por redondeo y tiempo.",
+  "methodology": "Los contadores mostrados bajo cada portada se suman como vistas acumuladas de Reels a la fecha observada. No equivalen a vistas ganadas durante 2026 ni a alcance o audiencia únicos. No hay fecha individual verificable para construir crecimiento cronológico o comparaciones de rendimiento controladas por antigüedad. Los datos oficiales de Meta pueden diferir.",
+  "pages": [
+    {
+      "screenshot": "image(20261111-222516).png",
+      "views": [
+        2326,
+        1728,
+        876,
+        2758,
+        3806,
+        3922,
+        3036,
+        292
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222529).png",
+      "views": [
+        2474,
+        4470,
+        10400,
+        3523,
+        2152,
+        2717,
+        4981,
+        1101
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222542).png",
+      "views": [
+        4715,
+        20000,
+        2955,
+        7456,
+        3158,
+        3198,
+        4062,
+        1734
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222556).png",
+      "views": [
+        1731,
+        3525,
+        1613,
+        3576,
+        4241,
+        449,
+        12900,
+        478
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222607).png",
+      "views": [
+        9897,
+        4689,
+        393,
+        441,
+        2693,
+        6568,
+        3173,
+        4324
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222622).png",
+      "views": [
+        4181,
+        9247,
+        8509,
+        6110,
+        5021,
+        734,
+        4443,
+        5148
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222634).png",
+      "views": [
+        1827,
+        628,
+        6151,
+        2294,
+        71000,
+        5708,
+        10300,
+        16400
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222644).png",
+      "views": [
+        6632,
+        19100,
+        3877,
+        3471,
+        28400,
+        6522,
+        5155,
+        6326
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222700).png",
+      "views": [
+        6544,
+        6397,
+        3395,
+        4443,
+        2926,
+        11000,
+        71600,
+        2747
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222721).png",
+      "views": [
+        5730,
+        3645,
+        4471,
+        354000,
+        5101,
+        51200,
+        7393,
+        7575
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222730).png",
+      "views": [
+        3675,
+        33200,
+        6367,
+        5224,
+        2569,
+        5183,
+        2171,
+        5300
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222744).png",
+      "views": [
+        3906,
+        4036,
+        9470,
+        4990,
+        23000,
+        11700,
+        3262,
+        5207
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222802).png",
+      "views": [
+        13800,
+        174000,
+        4104,
+        2372,
+        2734,
+        2444,
+        454,
+        1059
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222811).png",
+      "views": [
+        1436,
+        360,
+        399,
+        2003,
+        2558,
+        321,
+        2950,
+        444
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222821).png",
+      "views": [
+        2442,
+        10000,
+        3101,
+        11800,
+        9057,
+        5758,
+        64900,
+        2005
+      ]
+    },
+    {
+      "screenshot": "image(20261111-222843).png",
+      "views": [
+        20500,
+        113000,
+        4732,
+        40400
+      ]
+    }
+  ],
+  "counts": {
+    "videos": 124,
+    "totalViewsApprox": 1572275,
+    "meanViewsApprox": 12679.637096774193,
+    "medianViews": 4211,
+    "below1000": 13,
+    "below3000": 41,
+    "atLeast10000": 23,
+    "atLeast50000": 7,
+    "top5ViewsApprox": [
+      354000,
+      174000,
+      113000,
+      71600,
+      71000
+    ],
+    "top1ShareApprox": 0.2251514525130782,
+    "top3ShareApprox": 0.4076894945222687
+  }
+}

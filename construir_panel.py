@@ -43,6 +43,7 @@ if report_path.exists():
     manual_tiktok = json.loads(manual_tiktok_path.read_text(encoding="utf-8")) if manual_tiktok_path.exists() else None
     report_sources = {
         "/*__TIKTOK_REYDAMA_MANUAL__*/": manual_tiktok,
+        "/*__INSTAGRAM_REYDAMA_MANUAL__*/": json.loads((P / "data" / "instagram_reydama_manual_2026.json").read_text(encoding="utf-8")),
         "/*__DATA__*/": data,
         "/*__YOUTUBE_TRENDS__*/": youtube_trends,
         "/*__INSTAGRAM_TRENDS__*/": instagram_trends,

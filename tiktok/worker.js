@@ -322,7 +322,9 @@ export default {
         headers:{...JSON_HEADERS,"Set-Cookie":sessionCookie("",0)}
       });
     }
-    if(request.method==="POST" && !validPostOrigin(request))
+    const bearer=request.headers.get("Authorization")||"";
+    const adminBearer=!!env.TIKTOK_ADMIN_KEY && safeEqual(bearer,"Bearer "+env.TIKTOK_ADMIN_KEY);
+    if(request.method==="POST" && !validPostOrigin(request) && !adminBearer)
       return jsonResponse({error:"Invalid origin"},403);
     let diagnosticStage = "routing";
     try {

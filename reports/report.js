@@ -233,9 +233,14 @@ async function generate(){
 }
 function init(){
  const selector=$("creator");
+ const params=new URLSearchParams(window.location.search);
+ if(["creator","market"].includes(params.get("mode")))$("mode").value=params.get("mode");
+ if(["7","30","ytd"].includes(params.get("period")))$("period").value=params.get("period");
  for(const c of [...creators].sort((a,b)=>a.name.localeCompare(b.name,"es"))){
   const option=document.createElement("option");option.value=c.id;option.textContent=c.name;selector.append(option);
  }
+ if(params.get("creator")&&creators.some(c=>c.id===params.get("creator")))selector.value=params.get("creator");
+ $("creatorWrap").classList.toggle("hidden",$("mode").value!=="creator");
  $("mode").addEventListener("change",()=>{$("creatorWrap").classList.toggle("hidden",$("mode").value!=="creator");});
  $("generate").addEventListener("click",generate);
  $("print").addEventListener("click",()=>{if(!$("report").querySelector(".report-head"))return;$("status").textContent="En el diálogo de impresión, selecciona «Guardar como PDF». El archivo se guarda en tu equipo.";window.print();});

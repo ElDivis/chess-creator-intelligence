@@ -112,7 +112,7 @@ def trends(snapshots):
 
 def main():
     state = read(ROOT / "data" / "meta_run_status.json", {})
-    if state.get("outcome") != "success":
+    if state.get("outcome") not in ("success", "partial"):
         print("Instagram histórico: consulta Meta no confirmada; sin añadir captura.")
         return
     doc = read(SOURCE, {})

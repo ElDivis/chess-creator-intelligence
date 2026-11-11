@@ -18,7 +18,7 @@ SOURCE = json.loads((ROOT / "data" / "instagram_snapshot.json").read_text(encodi
 PROFILES = SOURCE["profiles"]
 MEDIA_FIELDS = "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,view_count"
 NOW = datetime.now(timezone.utc)
-WINDOW_DAYS = 90
+WINDOW_DAYS = min(90, max(7, int(os.getenv('INSTAGRAM_WINDOW_DAYS', '30'))))
 CUTOFF = NOW - timedelta(days=WINDOW_DAYS)
 
 
@@ -155,7 +155,7 @@ def own_account(profile):
 def main():
     if not TOKEN:
         print("Instagram: META_ACCESS_TOKEN ausente. Conservando captura anterior, si existe.")
-        return 0
+        return 1
     try:
         get(IG_USER_ID, {"fields": "id,username"})
     except Exception as exc:
@@ -170,7 +170,9 @@ def main():
     reels = []
     successes = 0
     rate_limited = False
-    for p in PROFILES:
+    # Rotar el orden a diario para no dejar siempre las mismas cuentas al final.
+    ordered_profiles = PROFILES[NOW.date().toordinal() % len(PROFILES):] + PROFILES[:NOW.date().toordinal() % len(PROFILES)]
+    for p in ordered_profiles:
         try:
             if p["handle"] == "eldivis":
                 try:
@@ -231,8 +233,20 @@ def main():
             profiles.append(old)
             reels.extend(r for r in previous_reels.get(p["handle"], []) if r.get("date", "") >= CUTOFF.date().isoformat())
     if rate_limited:
-        print("Instagram: cuota agotada. No se sustituye la captura oficial con resultados parciales.")
-        return 1
+        # Recuperar la captura anterior, si existe, para las cuentas no consultadas.
+        # Nunca confundir el dato anterior con una lectura fresca.
+        included = {p["handle"] for p in profiles}
+        for p in PROFILES:
+            if p["handle"] in included:
+                continue
+            old = dict(previous_by_handle.get(p["handle"]) or p)
+            old["stale"] = True
+            old["completeWindow"] = False
+            old["windowDays"] = WINDOW_DAYS
+            old["observedReels"] = len(previous_reels.get(p["handle"], []))
+            profiles.append(old)
+            reels.extend(r for r in previous_reels.get(p["handle"], []) if r.get("date", "") >= CUTOFF.date().isoformat())
+        print(f"Instagram: cuota agotada; conservando {successes} cuentas frescas y marcando el resto como stale.")
     if successes == 0:
         print("Instagram: sin consultas válidas. No se reemplaza el archivo de datos.")
         return 1
@@ -244,6 +258,8 @@ def main():
         "windowDays": WINDOW_DAYS,
         "successfulProfiles": successes,
         "failedProfiles": len(PROFILES) - successes,
+        "rateLimited": rate_limited,
+        "captureStatus": "partial" if rate_limited or successes < len(PROFILES) else "complete",
         "methodology": f"Reels publicados en los últimos {WINDOW_DAYS} días por cuentas profesionales accesibles vía Meta. Reproducciones acumuladas hasta la captura, no reproducciones conseguidas en el período. Algunos creadores pueden tener muestra incompleta; consulte completeWindow y stale. No mezclar con vidIQ.",
         "profiles": profiles,
         "reels": reels,
@@ -253,7 +269,7 @@ def main():
     tmp.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(OUT)
     print(f"Instagram Meta: {successes}/{len(PROFILES)} cuentas verificadas, {len(reels)} Reels; sin credenciales en archivos.")
-    return 0
+    return 2 if rate_limited else 0
 
 
 if __name__ == "__main__":

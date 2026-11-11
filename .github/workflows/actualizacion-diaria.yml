@@ -77,6 +77,7 @@ jobs:
             echo "::warning title=Instagram sin token::Configura META_ACCESS_TOKEN en los secretos de GitHub."
           elif python actualizar_instagram.py; then
             echo '{"outcome":"success"}' > data/meta_run_status.json
+            echo "Meta: consulta verificada; se comprobará la conservación de la captura."
           else
             echo '{"outcome":"error"}' > data/meta_run_status.json
             echo "::warning title=Instagram sin actualizar::Meta ha rechazado la consulta; consulta el código en los logs. No se añade ninguna captura histórica nueva."

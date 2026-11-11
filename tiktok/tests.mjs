@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {webcrypto} from "node:crypto";
+import vm from "node:vm";
 globalThis.crypto ||= webcrypto;
 const source=await readFile("tiktok/worker.js","utf8");
 const {default:worker}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
@@ -95,4 +96,15 @@ const dashboardHtml=await readFile("dashboard_template.html","utf8");
 assert.ok(dashboardHtml.includes('id="tiktok"'),"Main dashboard should have TikTok section");
 assert.ok(dashboardHtml.includes('"/api/tiktok/session"'),"Main dashboard should use a server session");
 assert.ok(!dashboardHtml.includes("TIKTOK_CLIENT_SECRET"),"Never embed a TikTok secret in HTML");
+
+
+// Static script syntax: template data injection markers are replaced with valid JSON.
+for(const [name,html] of [["main dashboard",dashboardHtml],["TikTok details",analyticsHtml]]) {
+  const matches=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
+  assert.ok(matches.length>0,name+" should contain scripts");
+  for(const [index,match] of matches.entries()) {
+    const code=match[1].replace(/\/\*__[A-Z_]+__\*\//g,"null");
+    new vm.Script(code,{filename:name+":script-"+index});
+  }
+}
 

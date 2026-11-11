@@ -99,6 +99,7 @@ const PAGE_SIZE = 20;
 const WINDOWS = [7,30,90];
 const nonNegative = v => typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.trunc(v) : null;
 const numericDelta = (a,b) => Number.isInteger(a) && Number.isInteger(b) && a >= b ? a-b : null;
+const signedDelta = (a,b) => Number.isInteger(a) && Number.isInteger(b) ? a-b : null;
 const utcDay = value => new Date(value).toISOString().slice(0,10);
 function median(values) {
   const sorted=values.filter(v=>Number.isFinite(v)).sort((a,b)=>a-b);
@@ -233,7 +234,7 @@ function buildTikTokAnalytics(records) {
   const latest=current.profile||{},profileGrowth={};
   for(const days of WINDOWS) {
     const b=records.find(r=>r.date===baselines[String(days)]);
-    profileGrowth[String(days)]=b?.profile ? numericDelta(latest.followers,b.profile.followers) : null;
+    profileGrowth[String(days)]=b?.profile ? signedDelta(latest.followers,b.profile.followers) : null;
   }
   const monthStart=Date.parse(current.date+"T00:00:00Z")-30*86400000;
   const recent=entries.filter(v=>v.createdAt && v.createdAt*1000>=monthStart);

@@ -126,7 +126,7 @@ function buildCreator(c,p,tiktok){
  formatHtml=table(["Format","Uploads","Recent upload performance"],typeRows)+
  '<p class="notice">Videos published between '+esc(fmtFresh.windowStart||"date unavailable")+' and '+esc(fmtFresh.capturedAt||"date unavailable")+'. These are lifetime view counts at the snapshot date, not views gained in the past 30 days.</p>';
  }
- const longHistory=section("${es?"01B / HISTÓRICO":"01B / HISTORY"}","${es?"Evolución histórica · 2022–2025":"Historical performance · 2022–2025"}",creatorHistoric(c));
+ const longHistory=section("01B / HISTORY","Historical performance · 2022–2025",creatorHistoric(c));
  const sources=section("02 / CONTENT","Content format and publishing mix",formatHtml);
  let igCards=ig.rec?'<div class="kpis">'+kpi("Instagram followers",fmt(ig.rec.followers),"Snapshot "+(INSTAGRAM_TRENDS?.capturedAt||"date unavailable"))+kpi("Instagram change · "+labelPeriod(p),p==="ytd"?"Not available":signed(ig.delta),"Only where a valid baseline snapshot exists")+'</div>':'<div class="empty">No Instagram profile is linked through the verified identity mapping. Accounts are never automatically matched by a similar name.</div>';
  if(c.name==="Reydama" && INSTAGRAM_REYDAMA_MANUAL?.status==="provisional_manual"){
@@ -236,7 +236,7 @@ function buildMarket(p){
  return reportHeader("Creator landscape","Market Landscape · Chess Creators in Spanish",p)+
  '<p class="lead">'+esc(leader?"Over "+labelPeriod(p)+", "+leader.name+" leads the sample by recorded YouTube views, among "+counts.valid+" channels with available data.":"Coverage for the selected period does not yet support the identification of a verifiable leader.")+'</p>'+
  section("01 / LANDSCAPE","Market landscape",kpis+coverage)+
- section("01B / HISTORY","${es?"Comparativa histórica 2024–2025":"Historical comparison · 2024–2025"}",marketHistoric())+
+ section("01B / HISTORY","Historical comparison · 2024–2025",marketHistoric())+
  section("02 / LEADERBOARD","Top creators by views",board+'<p class="notice">This ranking includes only channels with available metrics; their audiences may overlap.</p>')+
  section("03 / MOMENTUM","Momentum signals",trendTable+'<div class="analysis">'+esc(insight.join(" "))+'</div>')+
  section("04 / RECOMMENDATIONS","Partnership opportunities",textBullet(action))+

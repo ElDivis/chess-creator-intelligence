@@ -162,7 +162,28 @@ jobs:
             echo "Sin capturas históricas nuevas que conservar."
           else
             git commit -m "Datos: capturas históricas diarias [skip ci]"
-            git push origin HEAD:main || { echo "::error::No se pudo persistir el histórico en GitHub."; exit 1; }
+            # Another workflow may update main while this job is collecting data.
+            # Retry non-fast-forward pushes after replaying this snapshot on top of main.
+            # Never force-push history.
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                echo "Histórico persistido en GitHub (intento $attempt)."
+                break
+              fi
+              if [[ "$attempt" == "3" ]]; then
+                echo "::error::No se pudo persistir el histórico tras 3 intentos. Comprueba los mensajes anteriores: puede ser un conflicto, permisos o una regla de protección."
+                exit 1
+              fi
+              echo "::warning title=Histórico: reintento de push::La rama main puede haber avanzado. Se sincroniza antes del reintento $((attempt + 1))."
+              git fetch origin main
+              # During a rebase 'theirs' is the local historical snapshot being replayed.
+              # Only overlapping snapshot hunks prefer the just-collected local values.
+              git rebase -X theirs origin/main || {
+                git rebase --abort || true
+                echo "::error::Conflicto al actualizar el histórico. No se ha forzado ningún push."
+                exit 1
+              }
+            done
           fi
 
       # Publicación en el sitio temporalmente público autorizada por el propietario.

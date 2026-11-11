@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "creator": "Reydama",
   "handle": "reydamayt",
   "platform": "TikTok",
@@ -10,7 +10,7 @@
     2026
   ],
   "verifiedPublicationDates": false,
-  "coverage": "120 tarjetas visibles en siete capturas, de fechas no distinguibles; tres publicaciones fijadas visibles al comienzo. No hay API ni vistas ganadas en ventana.",
+  "coverage": "120 tarjetas visibles (7 capturas), de las cuales una publicación fijada de 2020 (~1,4M) queda excluida. Estadísticas de 119 publicaciones correspondientes a 2025–2026 según el usuario. No se dispone de fecha exacta por tarjeta ni de desglose anual.",
   "status": "provisional_manual",
   "notProviderVerified": true,
   "unit": "lifetime_video_views_observed",
@@ -23,30 +23,30 @@
     "image(20261111-221055).png",
     "image(20261111-221131).png"
   ],
-  "rounding": "Los contadores K/M se interpretan como aproximaciones redondeadas (1.4M=1.400.000, 78.6K=78.600, 69.5K=69.500, 25.1K=25.100, 12.4K=12.400); el total no es exacto.",
+  "rounding": "Contadores K/M aproximados: 78.6K=78.600, 69.5K=69.500, 25.1K=25.100, 12.4K=12.400; vídeo fijado de 1.4M (2020) excluido de toda métrica.",
   "pinnedSlotsFirstScreenshot": [
     1,
     2,
     3
   ],
   "counts": {
-    "videos": 120,
-    "totalViewsApprox": 1683903,
-    "medianViews": 592.5,
-    "meanViewsApprox": 14032.525,
+    "videos": 119,
+    "totalViewsApprox": 283903,
+    "medianViews": 584,
+    "meanViewsApprox": 2385.7394957983192,
     "below1000": 88,
-    "above10000": 5,
-    "top1ShareApprox": 0.8314018087740208,
-    "top3ShareApprox": 0.9193522429736155,
+    "above10000": 4,
+    "top1ShareApprox": 0.2768551230525919,
+    "top3ShareApprox": 0.6100675230624544,
     "top5ViewsApprox": [
-      1400000,
       78600,
       69500,
       25100,
-      12400
+      12400,
+      8476
     ]
   },
-  "note": "La galería es una fotografía de contadores a la fecha de captura, NO un histórico de visualizaciones ganadas durante 2025 o 2026. No se debe repartir por año, inferir pendiente temporal ni comparar con las vistas nuevas de otros proveedores.",
+  "note": "El vídeo fijado de 2020 (1.4M) se conserva como referencia histórica, pero queda excluido de todos los cálculos del informe 2025–2026. Los 119 contadores incluidos son visualizaciones acumuladas a la fecha de captura, no vistas ganadas durante 2025 o 2026. No se dispone de fechas individuales para repartir los vídeos por año ni para calcular tendencias temporales.",
   "pages": [
     {
       "screenshot": "image(20261111-220903).png",
@@ -209,6 +209,16 @@
         69500
       ],
       "firstCardPinned": false
+    }
+  ],
+  "scope": "Publicaciones de 2025 y 2026 según la clasificación facilitada por el usuario; vídeo fijado de 2020 excluido.",
+  "excludedVideos": [
+    {
+      "screenshot": "image(20261111-220903).png",
+      "indexInScreenshot": 2,
+      "viewsApprox": 1400000,
+      "publishedYear": 2020,
+      "reason": "Vídeo fijado, publicado en 2020; fuera de la muestra 2025–2026 (información facilitada por el usuario)."
     }
   ]
 }

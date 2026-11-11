@@ -46,7 +46,19 @@ async function unseal(value,env) {
 async function tokenPost(body) {
   const response=await fetch(TOKEN_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","Cache-Control":"no-store"},body:new URLSearchParams(body)});
   const data=await response.json();
-  if(!response.ok || !data.access_token) throw new Error("TikTok token request unsuccessful");
+  if(!response.ok || !data.access_token) {
+    // TikTok documents these stable OAuth categories. Never return error_description,
+    // authorization codes, request bodies, access tokens or refresh tokens.
+    const allowed = new Set(["invalid_client","invalid_grant","invalid_request","invalid_scope",
+      "unauthorized_client","unsupported_grant_type","server_error","temporarily_unavailable"]);
+    const reason = allowed.has(data?.error) ? data.error : "provider_error";
+    const fault = new Error("TikTok token request unsuccessful");
+    fault.safeReason = reason;
+    if (typeof data?.log_id === "string" && /^[A-Za-z0-9_-]{1,100}$/.test(data.log_id)) {
+      fault.safeLogId = data.log_id;
+    }
+    throw fault;
+  }
   return data;
 }
 async function readTokens(env) {
@@ -127,9 +139,13 @@ export default {
           notice:"First page of public videos; metrics are cumulative and not 30-day gained views."});
       }
       return jsonResponse({error:"Not found"},404);
-    } catch(_error) {
-      // Never echo provider errors: callback requests can contain private authorization codes.
-      return jsonResponse({error:"TikTok operation failed",stage:diagnosticStage},502);
+    } catch(error) {
+      // Only return whitelisted OAuth category and a non-secret provider log ID.
+      // Never expose raw TikTok responses, codes or tokens.
+      const result = {error:"TikTok operation failed",stage:diagnosticStage};
+      if (error?.safeReason) result.reason = error.safeReason;
+      if (error?.safeLogId) result.log_id = error.safeLogId;
+      return jsonResponse(result,502);
     }
   }
 };

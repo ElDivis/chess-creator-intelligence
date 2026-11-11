@@ -94,7 +94,23 @@ function buildCreator(c,p,tiktok){
  '<p class="notice">Vídeos publicados entre '+esc(fmtFresh.windowStart||"fecha no disponible")+' y '+esc(fmtFresh.capturedAt||"fecha no disponible")+'. Las vistas mostradas son acumuladas a la captura, no vistas ganadas en 30 días.</p>';
  }
  const sources=section("02 / CONTENIDO","Mix de formatos y publicaciones",formatHtml);
- const igCards=ig.rec?'<div class="kpis">'+kpi("Seguidores Instagram",fmt(ig.rec.followers),"Captura "+(INSTAGRAM_TRENDS?.capturedAt||"sin fecha"))+kpi("Variación Instagram · "+labelPeriod(p),p==="ytd"?"No disponible":signed(ig.delta),"Solo si existe captura base válida")+'</div>':'<div class="empty">No hay un perfil de Instagram asociado de forma verificable en la tabla de correspondencias. No se realiza una vinculación automática por nombre.</div>';
+ let igCards=ig.rec?'<div class="kpis">'+kpi("Seguidores Instagram",fmt(ig.rec.followers),"Captura "+(INSTAGRAM_TRENDS?.capturedAt||"sin fecha"))+kpi("Variación Instagram · "+labelPeriod(p),p==="ytd"?"No disponible":signed(ig.delta),"Solo si existe captura base válida")+'</div>':'<div class="empty">No hay un perfil de Instagram asociado de forma verificable en la tabla de correspondencias. No se realiza una vinculación automática por nombre.</div>';
+ if(c.name==="Reydama" && INSTAGRAM_REYDAMA_MANUAL?.status==="provisional_manual"){
+   const manual=INSTAGRAM_REYDAMA_MANUAL,m=manual.counts||{};
+   const top1Share=int(m.top1ShareApprox)?(m.top1ShareApprox*100).toFixed(1).replace(".",","):null;
+   const top3Share=int(m.top3ShareApprox)?(m.top3ShareApprox*100).toFixed(1).replace(".",","):null;
+   igCards+='<div class="analysis"><strong>Estimación manual · Instagram @reydamaoficial · NO API oficial</strong><br>Reels identificados por el usuario como publicados en 2026. Contadores acumulados observados en 16 capturas el 11/11/2026; no representan vistas ganadas durante 2026, ni en los últimos 30 días.</div>'+
+   '<div class="kpis">'+
+   kpi("Reels observados",fmt(m.videos),"16 capturas · muestra pendiente de cotejar por ID")+
+   kpi("Vistas acumuladas · muestra",int(m.totalViewsApprox)?"≈ "+fmt(m.totalViewsApprox):"No disponible","Suma aproximada, no audiencia única")+
+   kpi("Mediana por Reel",fmt(m.medianViews),"Vistas acumuladas de cada publicación")+
+   kpi("Reels con 10.000+ vistas",fmt(m.atLeast10000),"No equivale a reproducciones nuevas")+
+   '</div><div class="grid2">'+
+   callout("Potencial viral observado","Los cinco Reels más vistos registran aproximadamente "+(m.top5ViewsApprox||[]).map(x=>fmt(x)).join(" · ")+" visualizaciones. El mayor supone "+(top1Share||"un porcentaje no calculable")+" % y los tres mayores "+(top3Share||"un porcentaje no calculable")+" % de la suma de la muestra.")+
+   callout("Lectura de consistencia","La mediana es "+fmt(m.medianViews)+" vistas frente a una media de aproximadamente "+fmt(Math.round(m.meanViewsApprox||0))+". Los vídeos destacados elevan considerablemente la media; la mediana describe mejor el resultado típico. No pueden deducirse mejoras temporales sin fechas individuales.")+'</div>'+
+   '<p class="notice">Origen: transcripción manual de 124 contadores visibles facilitados por el usuario, con valores K redondeados. Las fechas individuales no están verificadas. Estos datos no sustituyen a las métricas de Meta Graph API ni se suman a los contadores de TikTok o YouTube.</p>';
+   insight.push("En Instagram, la muestra manual de 124 Reels de 2026 (según el usuario) presenta una mediana de "+fmt(m.medianViews)+" vistas y "+fmt(m.atLeast10000)+" piezas con 10.000 o más. Los resultados son acumulados, no una curva de crecimiento.");
+ }
  let tikTokHtml='<div class="empty">TikTok: no se atribuyen cifras sin consentimiento y correspondencia de cuenta. El directorio de perfiles no equivale a cobertura analítica.</div>';
  if(c.name==="El Divis"){
    if(tiktok?.connected){const deltaTT=p==="7"?tiktok.profileGrowth?.["7"]:p==="30"?tiktok.profileGrowth?.["30"]:null;
@@ -133,7 +149,7 @@ function buildCreator(c,p,tiktok){
  const caveats=[
  "YouTube: histórico vidIQ, última fecha "+(meta.through||"no disponible")+". Variación 7/30 de vidIQ capturada "+(c.growthAsOf||meta.growthAsOf||"sin fecha")+".",
  "Los contadores actuales de YouTube por API y los históricos vidIQ pueden tener distintos cortes; no se suman ni se presentan como la misma serie.",
- "Instagram: "+(ig.rec?"captura "+(INSTAGRAM_TRENDS?.capturedAt||"no disponible")+", handle "+ig.handle:"sin asociación verificada")+". Ventanas 7/30 requieren baseline observada.",
+ "Instagram: "+(ig.rec?"captura Meta "+(INSTAGRAM_TRENDS?.capturedAt||"no disponible")+", handle "+ig.handle:"sin captura Meta verificable")+(c.name==="Reydama"&&INSTAGRAM_REYDAMA_MANUAL?.status==="provisional_manual"?"; muestra manual aparte de 124 Reels de 2026 según el usuario, visualizaciones acumuladas en capturas del 11/11/2026, sin fechas individuales ni validación de IDs":"")+". Ventanas 7/30 requieren baseline observada.",
  "Datos de publicaciones recientes: "+(fmtFresh?.capturedAt||"no disponible")+", muestra limitada por formato; reproducción acumulada, no crecimiento.",
  "TikTok: "+(c.name==="Reydama"&&TIKTOK_REYDAMA_MANUAL?.status==="provisional_manual"?"estimación manual de 7 capturas, 119 vídeos de 2025–2026 según el usuario, excluido un fijado de 2020 (1,4M); fechas individuales sin verificar; sin API oficial":c.name==="El Divis"&&tiktok?.connected?"API autorizada a @el_divis; histórico iniciado en "+(tiktok.date||"sin fecha"):"no incorporado por falta de cobertura verificable")+"."
  ];

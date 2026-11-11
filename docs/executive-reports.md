@@ -52,3 +52,15 @@ Se transcribieron **120 tarjetas visibles** de siete capturas proporcionadas por
 - Datos `provisional_manual`, no datos de TikTok Display API. Los contadores con unidades K/M son aproximados y pueden haber variado después de las capturas.
 
 El archivo `data/tiktok_reydama_manual.json` mantiene los 120 valores originales por página y la referencia del vídeo de 2020 excluido; `counts` contiene solo las 119 publicaciones elegibles. Los informes nunca deben atribuir las 1,4 millones de visualizaciones al período 2025–2026.
+
+## Reydama: muestra manual Instagram Reels 2026 (11/11/2026)
+
+El usuario ha aportado 16 capturas de la pestaña pública de Reels de @reydamaoficial e identifica las publicaciones como 2026. Se transcriben **124 contadores visibles**, 15 capturas de 8 tarjetas y una de 4. Las capturas e IDs de Reel no han sido cotejados individualmente con Meta; la serie se etiqueta `provisional_manual` y NO se presenta como API oficial.
+
+- **≈1.572.275 visualizaciones acumuladas** en las tarjetas de la muestra, con redondeos en las etiquetas abreviadas K.
+- **Mediana: 4.211** visualizaciones y **media: ≈12.680** por Reel; 23 Reels tienen al menos 10.000 vistas y 7 al menos 50.000.
+- Los cinco contadores mayores visibles: **354.000; 174.000; 113.000; 71.600; 71.000**. Los tres mayores aportan ≈40,8 % de la suma de la muestra.
+- Estas son **visualizaciones totales que mostraba la interfaz a fecha de captura**, no vistas ganadas durante 2026 ni crecimiento neto de audiencia. No se asignan fechas individuales ni se deduplica por ID ante la ausencia de URLs. La afirmación de pertenencia a 2026 procede del usuario.
+- No sumar con YouTube ni TikTok, ni comparar sus vistas como unidades equivalentes. El contenido se incluye únicamente en el informe individual, como un complemento manual provisional a los datos de la API de Meta.
+
+Valores y procedencia por captura en `data/instagram_reydama_manual_2026.json`. No se almacenan las imágenes ni se fabrican ratios de engagement, audiencia única o crecimiento cronológico.

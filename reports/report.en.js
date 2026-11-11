@@ -89,7 +89,7 @@ function marketHistoric(){
  const missing=all.length-ready.length;
  return '<div class="analysis">'+esc(ready.length+' channels have complete, comparable 2024 and 2025 data out of 37 monitored. '+missing+' are missing at least one valid annual observation.')+'</div>'+
  (ready.length?headers:'<div class="empty">No verified historical year pairs available yet.</div>')+
- '<p class="notice">Only creators with two complete years are ranked. Partial, unavailable and failed data are excluded. The vidIQ credit limit was reached during collection; the remaining channels are pending.</p>';
+ '<p class="notice">All 37 channels have been queried for 2022–2025. Rankings require two complete years and exclude partial or unavailable periods. Missing data are NEVER treated as zero.</p>';
 }
 
 function buildCreator(c,p,tiktok){

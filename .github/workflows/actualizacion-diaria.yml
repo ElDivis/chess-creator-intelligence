@@ -27,6 +27,10 @@ on:
       - 'reports/report.js'
       - 'reports/report.en.js'
       - 'data/youtube_multiyear.json'
+      - 'data/youtube_yoy_2025_2026.json'
+      - 'comparison/youtube_template.html'
+      - 'comparison/youtube.js'
+      - 'comparison/tests.mjs'
       - 'data/tiktok_reydama_manual.json'
       - 'data/instagram_reydama_manual_2026.json'
       - 'reports/tests.mjs'
@@ -174,6 +178,8 @@ jobs:
           PY
       - name: Reconstruir panel
         run: python construir_panel.py
+      - name: Comprobar comparativa histórica de YouTube
+        run: node comparison/tests.mjs
       - name: Comprobar informes ejecutivos
         run: node reports/tests.mjs
       - name: Guardar panel privado y capturas (30 días)
@@ -185,6 +191,8 @@ jobs:
             reports.html
             reports/report.js
             reports/report.en.js
+            youtube-comparison.html
+            comparison/youtube.js
             data/api_rolling.json
             data/api_longform.json
             data/instagram_official.json
@@ -244,6 +252,9 @@ jobs:
           mkdir -p site
           cp index.html site/index.html
           cp reports.html site/reports.html
+          cp youtube-comparison.html site/youtube-comparison.html
+          mkdir -p site/comparison
+          cp comparison/youtube.js site/comparison/youtube.js
           mkdir -p site/reports
           cp reports/report.js site/reports/report.js
           cp reports/report.en.js site/reports/report.en.js

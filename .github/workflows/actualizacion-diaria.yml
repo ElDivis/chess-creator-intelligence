@@ -85,6 +85,18 @@ jobs:
         run: python registrar_instagram_historico.py
       - name: Comprobar cobertura y vigencia de datos
         run: python comprobar_fuentes.py
+      - name: Avisar si alguna API no entregó datos actuales
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("data/data_health.json")
+          d = json.loads(p.read_text(encoding="utf-8"))
+          for name, info in d.get("sources", {}).items():
+              if info.get("status") != "fresh":
+                  print(f"::warning title={name} no actualizado::{info.get('status', 'missing')} · última captura: {info.get('date') or 'ninguna'}. El flujo puede publicar una web válida con datos antiguos.")
+          PY
       - name: Reconstruir panel
         run: python construir_panel.py
       - name: Guardar panel privado y capturas (30 días)

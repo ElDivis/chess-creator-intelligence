@@ -101,7 +101,7 @@ export default {
       }
       if(request.method==="GET" && url.pathname===REDIRECT_PATH) {
         const cookies=request.headers.get("Cookie")||"";
-        const matched=cookies.match(/(?:^|;\\s*)tiktok_oauth_state=([a-f0-9]{64})(?:;|$)/);
+        const matched=cookies.match(/(?:^|;\s*)tiktok_oauth_state=([a-f0-9]{64})(?:;|$)/);
         if(!matched || !safeEqual(matched[1],url.searchParams.get("state"))) return textResponse("Invalid or expired OAuth state. Start again.",403);
         if(url.searchParams.has("error")) return new Response("TikTok authorization was cancelled or rejected.",{status:400,headers:{"Set-Cookie":COOKIE_NAME+"="+clearCookie,"Cache-Control":"no-store"}});
         const code=url.searchParams.get("code");

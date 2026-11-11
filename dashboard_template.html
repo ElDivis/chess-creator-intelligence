@@ -25,11 +25,36 @@
 @media(max-width:800px){.app{padding:0 14px 40px}.top{height:66px}.hero{padding:31px 0 20px}.stats{grid-template-columns:repeat(2,1fr)}.triple,.source-grid,.profile{grid-template-columns:1fr}.profile-meta{border-right:0;border-bottom:1px solid var(--line);padding:0 0 20px}.video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:15px}.toolbar{gap:9px}.tool-spacer{display:none}.field{width:calc(50% - 5px);display:block}.field label{display:block;margin-bottom:6px}.field .control{width:100%}.toolbar .search{width:100%}.btn{flex:1}}
 @media(max-width:480px){.video-grid{grid-template-columns:1fr}.top .internal{display:none}.stats .stat{min-height:112px}.stat .number{font-size:26px}}
 @media print{body{background:white;color:black}.app{max-width:none}.top,.toolbar,.video-tools,.btn,.nav{display:none!important}.panel,.stat{background:white;color:black;border-color:#ddd;break-inside:avoid}.panel h2,.stat .number{color:#222}.muted,.sub,.note{color:#555!important}.video-grid{grid-template-columns:repeat(4,1fr)}}
-.header-actions{display:flex;align-items:center;gap:10px}.lang-switch{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #315061;border-radius:10px;background:#132b39;flex-shrink:0}.lang-switch button{font-size:11px;font-weight:800;padding:8px 11px;border:0;border-radius:7px;color:#9ebbc9;background:transparent}.lang-switch button[aria-pressed="true"]{background:var(--teal);color:#062824}@media(max-width:800px){.header-actions{gap:6px}.top .internal{display:none}}@media(max-width:480px){.brand span{display:none}.brand h3{font-size:12px}.lang-switch button{padding:7px 8px}}</style>
+.header-actions{display:flex;align-items:center;gap:10px}.lang-switch{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #315061;border-radius:10px;background:#132b39;flex-shrink:0}.lang-switch button{font-size:11px;font-weight:800;padding:8px 11px;border:0;border-radius:7px;color:#9ebbc9;background:transparent}.lang-switch button[aria-pressed="true"]{background:var(--teal);color:#062824}@media(max-width:800px){.header-actions{gap:6px}.top .internal{display:none}}@media(max-width:480px){.brand span{display:none}.brand h3{font-size:12px}.lang-switch button{padding:7px 8px}}
+/* TikTok: public creator directory + access-controlled official data */
+.tt-authbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tt-auth-form{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tt-auth-form[hidden],#ttProtected[hidden],#ttLogout[hidden]{display:none!important}
+.tt-auth-form input{width:215px}
+.tt-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:20px 0}
+.tt-stats>div{padding:16px;border-radius:13px;background:#142b39;border:1px solid #294657;min-height:115px}
+.tt-stats strong{display:block;font-size:27px;line-height:1.4;color:var(--text);font-variant-numeric:tabular-nums}
+.tt-stats small{display:block;font-size:11px;color:var(--muted)}
+.tt-table-title{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin:16px 0 10px}
+.tt-table-overflow{overflow:auto}
+.tt-table{border-collapse:collapse;width:100%;min-width:600px}
+.tt-table td,.tt-table th{padding:11px 8px;text-align:left;border-bottom:1px solid #263d4b;font-size:12px;font-variant-numeric:tabular-nums}
+.tt-table th{color:var(--muted)}
+.tt-table a{color:var(--teal);font-weight:750;text-decoration:none}
+.tt-creator-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tt-creator{background:#122232;border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:7px;min-height:110px}
+.tt-creator strong{font-size:13px}.tt-creator span{font-size:11px;color:var(--muted)}
+.tt-creator a{font-size:11px;font-weight:750;color:var(--teal);text-decoration:none;margin-top:auto}
+.tt-directory-heading{margin-top:26px}
+.tt-footnote{padding-top:12px}
+@media(max-width:1050px){.tt-creator-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tt-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.tt-creator-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tt-stats{grid-template-columns:1fr}.tt-auth-form input{width:100%}}
+
+</style>
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><div class="brand-square">♟</div><div><h3>CHESS CREATOR INTELLIGENCE</h3><span>PARTNERSHIPS · HISPANOHABLANTE</span></div></div><nav class="nav"><a href="#panorama">Panorama</a><a href="#ranking">Rankings</a><a href="#ranking-largos">Solo largos</a><a href="#crecimiento">Crecimiento</a><a href="#evolucion">Evolución</a><a href="#formatos">Formatos</a><a href="#inventario">Formatos</a><a href="#temas">Temas</a><a href="#radar">Radar</a><a href="#instagram">Instagram</a><a href="#twitch">Twitch</a><a href="/tiktok-analytics.html" title="Análisis privado de TikTok Sandbox">TikTok ↗</a><a href="#ficha">Fichas</a></nav><div class="header-actions"><div class="lang-switch" id="languageSwitch" role="group" aria-label="Language / Idioma"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><span class="internal">DATOS PÚBLICOS · ANÁLISIS</span></div></header>
+<header class="top"><div class="brand"><div class="brand-square">♟</div><div><h3>CHESS CREATOR INTELLIGENCE</h3><span>PARTNERSHIPS · HISPANOHABLANTE</span></div></div><nav class="nav"><a href="#panorama">Panorama</a><a href="#ranking">Rankings</a><a href="#ranking-largos">Solo largos</a><a href="#crecimiento">Crecimiento</a><a href="#evolucion">Evolución</a><a href="#formatos">Formatos</a><a href="#inventario">Formatos</a><a href="#temas">Temas</a><a href="#radar">Radar</a><a href="#instagram">Instagram</a><a href="#twitch">Twitch</a><a href="#tiktok">TikTok</a><a href="#ficha">Fichas</a></nav><div class="header-actions"><div class="lang-switch" id="languageSwitch" role="group" aria-label="Language / Idioma"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><span class="internal">DATOS PÚBLICOS · ANÁLISIS</span></div></header>
 <section class="hero"><div><div class="eyebrow">INTELLIGENCE REPORT · EDICIÓN 2026</div><h1>El ajedrez en redes,<br><span class="teal">en cifras.</span></h1><p>Quién lidera, quién crece y qué contenidos funcionan en YouTube e Instagram. Rankings, tendencias y evolución de los principales creadores de ajedrez en español.</p></div><div class="hero-aside"><span id="heroCaptureLabel">ÚLTIMA CAPTURA YOUTUBE</span><strong id="heroCaptureDate">Sin captura</strong><span id="heroDataStatus">Histórico vidIQ y capturas oficiales identificados por separado</span></div></section>
 <div class="toolbar" id="filters"><div class="field"><label for="period">VENTANA</label><select class="control" id="period"><option value="ytd">2026 · Ene-Oct</option><option value="30d">Últimos 30 días</option><option value="7d">Últimos 7 días</option><option value="9">Octubre</option><option value="8">Septiembre</option><option value="7">Agosto</option><option value="6">Julio</option><option value="5">Junio</option><option value="4">Mayo</option><option value="3">Abril</option><option value="2">Marzo</option><option value="1">Febrero</option><option value="0">Enero</option><option value="10">Noviembre (1-6)</option></select></div><div class="field"><label for="geo">ORIGEN</label><select class="control" id="geo"><option value="all">Todo el mundo hispano</option><option value="ES">España</option><option value="LATAM">América Latina</option></select></div><div class="field"><label for="category">CONTENIDO</label><select class="control" id="category"><option value="all">Todas las categorías</option><option value="Formación">Formación</option><option value="Actualidad y análisis">Actualidad y análisis</option><option value="Entretenimiento">Entretenimiento</option></select></div><div class="field search"><label for="search">CREADOR</label><input class="control" id="search" placeholder="Buscar canal…" autocomplete="off"></div><div class="tool-spacer"></div><button class="btn btn-primary" id="export">↓ Exportar ranking CSV</button></div>
 <section id="panorama"><div class="stats" id="stats"></div><div class="panel" id="reliabilityPanel" style="margin:0 0 18px" aria-live="polite"></div><p class="note" id="mainDataSourceNote" style="margin:-11px 0 18px;color:var(--muted);font-size:11px;line-height:1.5">Ranking y tendencias históricos de vidIQ; consulta la fecha de cada fuente.</p><div class="split"><div class="panel"><div class="panel-title"><div><div class="eyebrow">LÍDERES DE AUDIENCIA</div><h2>Los canales con más visualizaciones</h2></div><span class="chip" id="periodChip">2026 · Ene-Oct</span></div><div id="topchart" class="chart-canvas"></div><p class="note">Diferencias de los contadores totales del canal según registros históricos vidIQ. Incluyen vídeos antiguos y nuevos.</p></div><div class="panel"><div class="panel-title"><h2>Radar de oportunidades</h2><span class="chip" id="briefPeriod">Período seleccionado</span></div><div class="brief-tabs" role="tablist" aria-label="Categoría del radar"><button type="button" class="brief-tab" data-brief="creators" role="tab" aria-selected="true">Creadores</button><button type="button" class="brief-tab" data-brief="content" role="tab" aria-selected="false">Contenido</button><button type="button" class="brief-tab" data-brief="opps" role="tab" aria-selected="false">Oportunidades</button></div><div class="brief-platforms" role="group" aria-label="Plataforma del radar"><button type="button" class="brief-platform" data-brief-platform="all" aria-pressed="true">Todas</button><button type="button" class="brief-platform" data-brief-platform="youtube" aria-pressed="false">YouTube</button><button type="button" class="brief-platform" data-brief-platform="instagram" aria-pressed="false">Instagram</button></div><div id="briefMethod" class="brief-meta"></div><div id="insights" class="ranking-side" role="tabpanel" aria-live="polite"></div></div></div></section>
@@ -65,6 +90,61 @@
     <div class="panel"><div class="panel-title"><h3>Clips destacados · 30 días</h3><span class="chip">Reproducciones acumuladas</span></div><div id="twitchClips"></div></div>
   </div>
   <p class="note" id="twitchMethodology">Twitch Helix: muestras instantáneas de espectadores y clips creados en los últimos 30 días. No inferir horas vistas, audiencia media ni crecimiento sin capturas históricas.</p>
+</section>
+
+<section class="section" id="tiktok">
+  <div class="section-head"><div>
+    <div class="eyebrow">TIKTOK · DISPLAY API · SANDBOX</div>
+    <h2>TikTok Intelligence</h2>
+    <div class="sub">Vídeos y estadísticas oficiales de cuentas que autoricen el acceso. Directorio de creadores en español, sin métricas inventadas.</div>
+  </div><a class="btn" href="/tiktok-analytics.html">Abrir análisis completo ↗</a></div>
+  <div class="panel">
+    <div class="tt-authbar">
+      <span class="chip" id="ttAuthStatus">Comprobando acceso…</span>
+      <span class="small muted" id="ttFreshness">Sandbox: únicamente @el_divis</span>
+      <div class="tt-auth-form" id="ttAuthForm" hidden>
+        <label for="ttAdminKey" class="small">Clave de administración (solo una vez por 14 días)</label>
+        <input id="ttAdminKey" class="control" type="password" autocomplete="off" placeholder="TIKTOK_ADMIN_KEY">
+        <button id="ttLogin" class="btn btn-primary" type="button">Iniciar sesión</button>
+      </div>
+      <button id="ttLogout" class="btn" type="button" hidden>Cerrar sesión TikTok</button>
+    </div>
+    <p class="muted small" id="ttMessage">Los datos autorizados no están incrustados en esta página pública; se consultan al servidor únicamente tras iniciar sesión.</p>
+    <div id="ttProtected" hidden>
+      <div class="tt-stats">
+        <div><small>Seguidores</small><strong id="ttFollowers">—</strong><small id="ttFollowerGrowth">Evolución pendiente</small></div>
+        <div><small>Vídeos en la captura</small><strong id="ttVideoCount">—</strong><small id="ttCoverage">Cobertura pendiente</small></div>
+        <div><small>Mediana de vistas</small><strong id="ttMedian">—</strong><small>Outlier relativo</small></div>
+        <div><small>Vídeos publicados en 30 días</small><strong id="ttRecentCount">—</strong><small>No equivale a vistas ganadas</small></div>
+      </div>
+      <div class="tt-table-title">
+        <h3>Vídeos más destacados · @el_divis</h3>
+        <span class="muted small">Contadores acumulados · crecimiento real solo con dos capturas</span>
+      </div>
+      <div class="tt-table-overflow"><table class="tt-table">
+        <thead><tr><th>Vídeo</th><th>Vistas</th><th>Engagement</th><th>Outlier</th><th>Δ7 días</th></tr></thead>
+        <tbody id="ttVideos"></tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="section-head tt-directory-heading"><div><h3>Directorio de creadores de ajedrez en TikTok</h3><div class="sub">Listado prioritario para seguimiento. Solo aparecen como confirmados los perfiles cuya dirección hemos podido respaldar.</div></div></div>
+  <div class="tt-creator-grid" id="ttCreators">
+    <div class="tt-creator"><strong>El Divis</strong><span>@el_divis · confirmado y autorizado</span><a href="https://www.tiktok.com/@el_divis" target="_blank" rel="noopener noreferrer">Ver perfil ↗</a></div>
+    <div class="tt-creator"><strong>Rey Enigma</strong><span>@rey.enigma · perfil identificado</span><a href="https://www.tiktok.com/@rey.enigma" target="_blank" rel="noopener noreferrer">Ver perfil ↗</a></div>
+    <div class="tt-creator"><strong>David Estiú</strong><span>@davidestiubarte · perfil identificado</span><a href="https://www.tiktok.com/@davidestiubarte" target="_blank" rel="noopener noreferrer">Ver perfil ↗</a></div>
+    <div class="tt-creator"><strong>Pepe Cuenca</strong><span>Cuenta TikTok por verificar</span><a href="https://www.tiktok.com/search?q=Pepe%20Cuenca%20ajedrez" target="_blank" rel="noopener noreferrer">Buscar en TikTok ↗</a></div>
+    <div class="tt-creator"><strong>Ajedrez con Miguelito</strong><span>Cuenta TikTok por verificar</span><a href="https://www.tiktok.com/search?q=Ajedrez%20con%20Miguelito" target="_blank" rel="noopener noreferrer">Buscar en TikTok ↗</a></div>
+    <div class="tt-creator"><strong>Spider Ibarra</strong><span>Cuenta TikTok por verificar</span><a href="https://www.tiktok.com/search?q=Spider%20Ibarra%20ajedrez" target="_blank" rel="noopener noreferrer">Buscar en TikTok ↗</a></div>
+    <div class="tt-creator"><strong>Tactiquero</strong><span>Cuenta TikTok por verificar</span><a href="https://www.tiktok.com/search?q=Tactiquero%20ajedrez" target="_blank" rel="noopener noreferrer">Buscar en TikTok ↗</a></div>
+    <div class="tt-creator"><strong>Alba de Lomas</strong><span>Cuenta TikTok por verificar</span><a href="https://www.tiktok.com/search?q=Alba%20de%20Lomas%20ajedrez" target="_blank" rel="noopener noreferrer">Buscar en TikTok ↗</a></div>
+    <div class="tt-creator"><strong>Ajedrez con Sergio Chero</strong><span>Cuenta TikTok por verificar</span><a href="https://www.tiktok.com/search?q=Sergio%20Chero%20ajedrez" target="_blank" rel="noopener noreferrer">Buscar en TikTok ↗</a></div>
+    <div class="tt-creator"><strong>Luisón</strong><span>Cuenta TikTok por verificar</span><a href="https://www.tiktok.com/search?q=Luison%20ajedrez" target="_blank" rel="noopener noreferrer">Buscar en TikTok ↗</a></div>
+    <div class="tt-creator"><strong>Cartón Mojado</strong><span>Cuenta TikTok por verificar</span><a href="https://www.tiktok.com/search?q=Carton%20Mojado%20ajedrez" target="_blank" rel="noopener noreferrer">Buscar en TikTok ↗</a></div>
+    <div class="tt-creator"><strong>Reydama</strong><span>Cuenta TikTok por verificar</span><a href="https://www.tiktok.com/search?q=Reydama%20ajedrez" target="_blank" rel="noopener noreferrer">Buscar en TikTok ↗</a></div>
+    <div class="tt-creator"><strong>Gascón</strong><span>Cuenta TikTok por verificar</span><a href="https://www.tiktok.com/search?q=Gascon%20ajedrez" target="_blank" rel="noopener noreferrer">Buscar en TikTok ↗</a></div>
+    <div class="tt-creator"><strong>Faustino Oro</strong><span>Cuenta TikTok por verificar</span><a href="https://www.tiktok.com/search?q=Faustino%20Oro%20ajedrez" target="_blank" rel="noopener noreferrer">Buscar en TikTok ↗</a></div>
+  </div>
+  <p class="muted small tt-footnote">Los enlaces del directorio no conceden acceso a las estadísticas de terceros. En Sandbox solo se pueden consultar datos de una cuenta que haya autorizado la app. Para comparar a otros creadores necesitaremos sus consentimientos y la aprobación de producción.</p>
 </section>
 <section class="section" id="instagram">
 <div class="section-head"><div><div class="eyebrow">INSTAGRAM · PILOTO PÚBLICO · VIDIQ</div><h2>Instagram · Reels y creadores</h2><div class="sub">Fotografía de seis perfiles y sus Reels accesibles públicamente. Un benchmark corporativo se identifica por separado.</div></div><button class="btn" id="exportInstagram">↓ Exportar Reels CSV</button></div>
@@ -717,5 +797,87 @@ const twitchOfficial=/*__TWITCH_OFFICIAL__*/;
  renderTwitch();
 })();
 </script>
-<div class="app" style="border-top:1px solid #233748;padding-top:15px;padding-bottom:30px;color:#8ca1b3;font-size:12px"><a href="/terms.html" style="color:#53d7c0">Terms of Service</a> · <a href="/privacy.html" style="color:#53d7c0">Privacy Policy</a></div>\n</body>
+<div class="app" style="border-top:1px solid #233748;padding-top:15px;padding-bottom:30px;color:#8ca1b3;font-size:12px"><a href="/terms.html" style="color:#53d7c0">Terms of Service</a> · <a href="/privacy.html" style="color:#53d7c0">Privacy Policy</a></div>\n
+<script>
+(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const integer = value => typeof value === "number" && Number.isFinite(value);
+  const number = value => integer(value) ? new Intl.NumberFormat("es-ES").format(value) : "—";
+  const delta = value => integer(value) ? (value > 0 ? "+" : "") + number(value) : "—";
+  const status = text => { byId("ttMessage").textContent=text; };
+  const logged = yes => {
+    byId("ttAuthForm").hidden=yes;
+    byId("ttLogout").hidden=!yes;
+    byId("ttAuthStatus").textContent=yes?"Sesión protegida activa":"Acceso requerido";
+    if(!yes) byId("ttProtected").hidden=true;
+  };
+  async function json(path,options={}) {
+    const response=await fetch(path,{...options,credentials:"same-origin",cache:"no-store"});
+    const body=await response.json();
+    if(!response.ok) throw Error(body.error||("HTTP "+response.status));
+    return body;
+  }
+  function render(data) {
+    if(!data.connected) {byId("ttProtected").hidden=true;status("Sin capturas; disponible desde TikTok Intelligence.");return;}
+    byId("ttProtected").hidden=false;
+    byId("ttFollowers").textContent=number(data.profile?.followers);
+    byId("ttFollowerGrowth").textContent="Δ7d "+delta(data.profileGrowth?.["7"])+" · Δ30d "+delta(data.profileGrowth?.["30"]);
+    byId("ttVideoCount").textContent=number(data.videoCount);
+    byId("ttCoverage").textContent=data.hasMore?"Cobertura parcial: hay más vídeos":"Paginación completada";
+    byId("ttMedian").textContent=number(data.medianViews);
+    byId("ttRecentCount").textContent=number(data.recent30Count);
+    byId("ttFreshness").textContent="Última captura "+data.date+" · "+data.historyDays+" días · "+data.status;
+    const tbody=byId("ttVideos");tbody.replaceChildren();
+    for(const video of (data.topAll||[]).slice(0,12)) {
+      const tr=document.createElement("tr"),title=document.createElement("td"),link=document.createElement("a");
+      // Never render untrusted video titles as HTML.
+      const url=String(video.url||"");
+      link.href=/^https:\/\/www\.tiktok\.com\//.test(url)?url:"https://www.tiktok.com/@el_divis";
+      link.target="_blank";link.rel="noopener noreferrer";link.textContent=video.title||"Vídeo";
+      title.append(link);tr.append(title);
+      for(const value of [number(video.views),integer(video.engagementRate)?video.engagementRate+"%":"—",
+        integer(video.outlierScore)?video.outlierScore+"×":"—",delta(video.gained?.["7"])]) {
+        const td=document.createElement("td");td.textContent=value;tr.append(td);
+      }
+      tbody.append(tr);
+    }
+    status("Datos oficiales cargados desde Cloudflare. TikTok Sandbox: @el_divis.");
+  }
+  async function load() {
+    status("Consultando estadísticas…");
+    try {
+      const data=await json("/api/tiktok/analytics");
+      logged(true);render(data);
+    } catch(err) {
+      if(err.message==="Unauthorized")logged(false);
+      status("TikTok: "+err.message);
+    }
+  }
+  async function initialize() {
+    try {
+      const session=await json("/api/tiktok/session");
+      logged(session.authenticated);
+      if(session.authenticated) await load();
+      else status("Introduce la clave una vez para activar la sesión protegida de 14 días.");
+    }catch(_err){logged(false);status("El servidor de sesiones no está disponible todavía.");}
+  }
+  byId("ttLogin").onclick=async()=>{
+    const input=byId("ttAdminKey"),key=input.value;
+    if(!key){status("Introduce tu clave de administración.");return;}
+    input.value="";
+    try {
+      await json("/api/tiktok/session",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({admin_key:key})});
+      logged(true);await load();
+    } catch(err){logged(false);status("No se pudo iniciar sesión: "+err.message);}
+  };
+  byId("ttLogout").onclick=async()=>{
+    try{await json("/api/tiktok/logout",{method:"POST"});logged(false);status("Sesión TikTok cerrada.");}
+    catch(err){status("Error al cerrar sesión: "+err.message);}
+  };
+  initialize();
+})();
+</script>
+</body>
 </html>

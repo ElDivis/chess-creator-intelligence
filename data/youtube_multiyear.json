@@ -2,9 +2,9 @@
   "schema": 2,
   "asOf": "2026-11-12",
   "source": "vidIQ channel_stats, year-scoped historical counters",
-  "credits": "vidIQ credits exhausted before all 37 channels could be retrieved",
+  "credits": "2026-11-12: completed all previously pending and failed historical vidIQ channel-year requests; early/incomplete years remain explicitly unavailable or partial.",
   "metricDefinition": "Annual viewsGained are changes in reported public channel view counts; deletions and corrections may cause negative deltas.",
-  "completeness": "Do not treat missing/partial/failed as zero; 2026 is partial and from separate vidIQ dashboard snapshot.",
+  "completeness": "37 channels checked across four years; year coverage: {\"complete\":112,\"partial\":11,\"unavailable\":25}. Null or partial never implies zero views.",
   "monthlyDefinition": "Observed first-to-last calendar-month differences omit each month's first daily increment, cannot exactly sum to provider annual growth; use for visualization only.",
   "requestedYears": [
     2022,
@@ -10099,35 +10099,60 @@
       "years": [
         {
           "year": 2022,
-          "quality": "pending_credits",
+          "quality": "unavailable",
           "views": null,
           "subscribers": null,
           "uploads": null,
-          "monthly": []
+          "monthly": [],
+          "startDate": null,
+          "endDate": null,
+          "days": 0
         },
         {
           "year": 2023,
-          "quality": "pending_credits",
+          "quality": "unavailable",
           "views": null,
           "subscribers": null,
           "uploads": null,
-          "monthly": []
+          "monthly": [],
+          "startDate": null,
+          "endDate": null,
+          "days": 0
         },
         {
           "year": 2024,
-          "quality": "pending_credits",
+          "quality": "unavailable",
           "views": null,
           "subscribers": null,
           "uploads": null,
-          "monthly": []
+          "monthly": [],
+          "startDate": null,
+          "endDate": null,
+          "days": 0
         },
         {
           "year": 2025,
-          "quality": "pending_credits",
-          "views": null,
-          "subscribers": null,
-          "uploads": null,
-          "monthly": []
+          "quality": "partial",
+          "views": 20296850,
+          "subscribers": 73313,
+          "uploads": 11,
+          "monthly": [
+            {
+              "month": "2025-11",
+              "viewsObservedDelta": 3580375,
+              "subscribersObservedDelta": 24413,
+              "days": 7
+            },
+            {
+              "month": "2025-12",
+              "viewsObservedDelta": 15995326,
+              "subscribersObservedDelta": 47400,
+              "days": 31
+            }
+          ],
+          "startDate": "2025-11-24",
+          "endDate": "2025-12-31",
+          "days": 38
         }
       ]
     },
@@ -10137,35 +10162,339 @@
       "years": [
         {
           "year": 2022,
-          "quality": "pending_credits",
-          "views": null,
-          "subscribers": null,
-          "uploads": null,
-          "monthly": []
+          "quality": "complete",
+          "views": 1631721,
+          "subscribers": 7800,
+          "uploads": 0,
+          "monthly": [
+            {
+              "month": "2022-01",
+              "viewsObservedDelta": 138293,
+              "subscribersObservedDelta": 800,
+              "days": 31
+            },
+            {
+              "month": "2022-02",
+              "viewsObservedDelta": 110838,
+              "subscribersObservedDelta": 500,
+              "days": 28
+            },
+            {
+              "month": "2022-03",
+              "viewsObservedDelta": 129728,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2022-04",
+              "viewsObservedDelta": 114065,
+              "subscribersObservedDelta": 600,
+              "days": 30
+            },
+            {
+              "month": "2022-05",
+              "viewsObservedDelta": 128718,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2022-06",
+              "viewsObservedDelta": 118819,
+              "subscribersObservedDelta": 700,
+              "days": 30
+            },
+            {
+              "month": "2022-07",
+              "viewsObservedDelta": 137126,
+              "subscribersObservedDelta": 700,
+              "days": 31
+            },
+            {
+              "month": "2022-08",
+              "viewsObservedDelta": 159383,
+              "subscribersObservedDelta": 700,
+              "days": 31
+            },
+            {
+              "month": "2022-09",
+              "viewsObservedDelta": 125698,
+              "subscribersObservedDelta": 600,
+              "days": 30
+            },
+            {
+              "month": "2022-10",
+              "viewsObservedDelta": 147219,
+              "subscribersObservedDelta": 600,
+              "days": 30
+            },
+            {
+              "month": "2022-11",
+              "viewsObservedDelta": 129890,
+              "subscribersObservedDelta": 500,
+              "days": 30
+            },
+            {
+              "month": "2022-12",
+              "viewsObservedDelta": 151559,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            }
+          ],
+          "startDate": "2022-01-01",
+          "endDate": "2022-12-31",
+          "days": 364
         },
         {
           "year": 2023,
-          "quality": "pending_credits",
-          "views": null,
-          "subscribers": null,
-          "uploads": null,
-          "monthly": []
+          "quality": "complete",
+          "views": 2014574,
+          "subscribers": 7800,
+          "uploads": 0,
+          "monthly": [
+            {
+              "month": "2023-01",
+              "viewsObservedDelta": 177417,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2023-02",
+              "viewsObservedDelta": 136470,
+              "subscribersObservedDelta": 600,
+              "days": 28
+            },
+            {
+              "month": "2023-03",
+              "viewsObservedDelta": 176073,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2023-04",
+              "viewsObservedDelta": 189929,
+              "subscribersObservedDelta": 600,
+              "days": 30
+            },
+            {
+              "month": "2023-05",
+              "viewsObservedDelta": 189823,
+              "subscribersObservedDelta": 700,
+              "days": 31
+            },
+            {
+              "month": "2023-06",
+              "viewsObservedDelta": 139868,
+              "subscribersObservedDelta": 600,
+              "days": 30
+            },
+            {
+              "month": "2023-07",
+              "viewsObservedDelta": 122568,
+              "subscribersObservedDelta": 500,
+              "days": 31
+            },
+            {
+              "month": "2023-08",
+              "viewsObservedDelta": 171705,
+              "subscribersObservedDelta": 800,
+              "days": 31
+            },
+            {
+              "month": "2023-09",
+              "viewsObservedDelta": 166744,
+              "subscribersObservedDelta": 600,
+              "days": 30
+            },
+            {
+              "month": "2023-10",
+              "viewsObservedDelta": 176452,
+              "subscribersObservedDelta": 700,
+              "days": 31
+            },
+            {
+              "month": "2023-11",
+              "viewsObservedDelta": 155727,
+              "subscribersObservedDelta": 600,
+              "days": 30
+            },
+            {
+              "month": "2023-12",
+              "viewsObservedDelta": 165291,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            }
+          ],
+          "startDate": "2023-01-01",
+          "endDate": "2023-12-31",
+          "days": 365
         },
         {
           "year": 2024,
-          "quality": "pending_credits",
-          "views": null,
-          "subscribers": null,
-          "uploads": null,
-          "monthly": []
+          "quality": "complete",
+          "views": 2033175,
+          "subscribers": 7300,
+          "uploads": 0,
+          "monthly": [
+            {
+              "month": "2024-01",
+              "viewsObservedDelta": 176135,
+              "subscribersObservedDelta": 700,
+              "days": 31
+            },
+            {
+              "month": "2024-02",
+              "viewsObservedDelta": 138028,
+              "subscribersObservedDelta": 600,
+              "days": 29
+            },
+            {
+              "month": "2024-03",
+              "viewsObservedDelta": 140380,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2024-04",
+              "viewsObservedDelta": 156341,
+              "subscribersObservedDelta": 700,
+              "days": 30
+            },
+            {
+              "month": "2024-05",
+              "viewsObservedDelta": 166076,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2024-06",
+              "viewsObservedDelta": 192219,
+              "subscribersObservedDelta": 700,
+              "days": 30
+            },
+            {
+              "month": "2024-07",
+              "viewsObservedDelta": 163058,
+              "subscribersObservedDelta": 500,
+              "days": 31
+            },
+            {
+              "month": "2024-08",
+              "viewsObservedDelta": 144107,
+              "subscribersObservedDelta": 500,
+              "days": 31
+            },
+            {
+              "month": "2024-09",
+              "viewsObservedDelta": 148126,
+              "subscribersObservedDelta": 500,
+              "days": 30
+            },
+            {
+              "month": "2024-10",
+              "viewsObservedDelta": 172178,
+              "subscribersObservedDelta": 500,
+              "days": 31
+            },
+            {
+              "month": "2024-11",
+              "viewsObservedDelta": 169490,
+              "subscribersObservedDelta": 600,
+              "days": 30
+            },
+            {
+              "month": "2024-12",
+              "viewsObservedDelta": 204123,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            }
+          ],
+          "startDate": "2024-01-01",
+          "endDate": "2024-12-31",
+          "days": 366
         },
         {
           "year": 2025,
-          "quality": "pending_credits",
-          "views": null,
-          "subscribers": null,
-          "uploads": null,
-          "monthly": []
+          "quality": "complete",
+          "views": 2011285,
+          "subscribers": 6200,
+          "uploads": 7,
+          "monthly": [
+            {
+              "month": "2025-01",
+              "viewsObservedDelta": 189037,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2025-02",
+              "viewsObservedDelta": 158261,
+              "subscribersObservedDelta": 500,
+              "days": 28
+            },
+            {
+              "month": "2025-03",
+              "viewsObservedDelta": 150914,
+              "subscribersObservedDelta": 500,
+              "days": 31
+            },
+            {
+              "month": "2025-04",
+              "viewsObservedDelta": 166993,
+              "subscribersObservedDelta": 500,
+              "days": 30
+            },
+            {
+              "month": "2025-05",
+              "viewsObservedDelta": 161477,
+              "subscribersObservedDelta": 500,
+              "days": 31
+            },
+            {
+              "month": "2025-06",
+              "viewsObservedDelta": 164812,
+              "subscribersObservedDelta": 500,
+              "days": 30
+            },
+            {
+              "month": "2025-07",
+              "viewsObservedDelta": 185169,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2025-08",
+              "viewsObservedDelta": 157315,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2025-09",
+              "viewsObservedDelta": 147293,
+              "subscribersObservedDelta": 500,
+              "days": 30
+            },
+            {
+              "month": "2025-10",
+              "viewsObservedDelta": 178341,
+              "subscribersObservedDelta": 600,
+              "days": 31
+            },
+            {
+              "month": "2025-11",
+              "viewsObservedDelta": 154624,
+              "subscribersObservedDelta": 500,
+              "days": 30
+            },
+            {
+              "month": "2025-12",
+              "viewsObservedDelta": 127922,
+              "subscribersObservedDelta": 300,
+              "days": 31
+            }
+          ],
+          "startDate": "2025-01-01",
+          "endDate": "2025-12-31",
+          "days": 365
         }
       ]
     }

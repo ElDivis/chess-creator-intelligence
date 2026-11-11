@@ -26,6 +26,7 @@ on:
       - 'legal/terms.html'
       - 'legal/privacy.html'
       - 'verification/tiktokD8x2yfYJcOjU2JS7F6DenwBYy4VneH5b.txt'
+      - 'verification/tiktoknuFL0ERm4xaB0Wzgu9pk0toysapVZCaM.txt'
   schedule:
     - cron: '17 8 * * *'
       timezone: 'Europe/Madrid'
@@ -174,6 +175,7 @@ jobs:
           cp legal/terms.html site/terms.html
           cp legal/privacy.html site/privacy.html
           cp verification/tiktokD8x2yfYJcOjU2JS7F6DenwBYy4VneH5b.txt site/tiktokD8x2yfYJcOjU2JS7F6DenwBYy4VneH5b.txt
+          cp verification/tiktoknuFL0ERm4xaB0Wzgu9pk0toysapVZCaM.txt site/tiktoknuFL0ERm4xaB0Wzgu9pk0toysapVZCaM.txt
           cat > site/_headers <<'HEADERS'
           /*
             X-Robots-Tag: noindex, nofollow, noarchive

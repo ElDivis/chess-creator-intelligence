@@ -19,9 +19,52 @@ const safeEqual = (a,b) => {
   for (let i=0;i<a.length;i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 };
-function requireAdmin(request, env) {
-  const auth = request.headers.get("Authorization") || "";
-  return !!env.TIKTOK_ADMIN_KEY && safeEqual(auth, "Bearer " + env.TIKTOK_ADMIN_KEY);
+// Session cookie is scoped to /api/tiktok and never accessible to page JavaScript.
+// Bearer auth remains supported for the GitHub Actions collector.
+const SESSION_COOKIE="cci_tiktok_session";
+const SESSION_SECONDS=14*86400;
+const SESSION_MAX_AGE=SESSION_SECONDS;
+const encoder=new TextEncoder();
+function b64url(bytes) {
+  return btoa(String.fromCharCode(...bytes)).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+}
+function b64decode(value) {
+  const s=value.replace(/-/g,"+").replace(/_/g,"/");
+  return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),ch=>ch.charCodeAt(0));
+}
+async function sessionSignature(payload,secret) {
+  const key=await crypto.subtle.importKey("raw",encoder.encode("cci:tiktok:session:v1:"+secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  return b64url(new Uint8Array(await crypto.subtle.sign("HMAC",key,encoder.encode(payload))));
+}
+async function sessionCreate(env) {
+  const payload=b64url(encoder.encode(JSON.stringify({v:1,exp:Math.floor(Date.now()/1000)+SESSION_SECONDS})));
+  return payload+"."+await sessionSignature(payload,env.TIKTOK_ADMIN_KEY);
+}
+async function sessionValid(request,env) {
+  const cookies=(request.headers.get("Cookie")||"").split(";").map(x=>x.trim());
+  const entry=cookies.find(x=>x.startsWith(SESSION_COOKIE+"="));
+  if(!entry || !env.TIKTOK_ADMIN_KEY)return false;
+  const token=entry.slice(SESSION_COOKIE.length+1);
+  const parts=token.split(".");
+  if(parts.length!==2||parts[0].length>256||parts[1].length!==43)return false;
+  try {
+    const signature=await sessionSignature(parts[0],env.TIKTOK_ADMIN_KEY);
+    if(!safeEqual(signature,parts[1]))return false;
+    const data=JSON.parse(new TextDecoder().decode(b64decode(parts[0])));
+    return data.v===1 && Number.isInteger(data.exp) && data.exp>Math.floor(Date.now()/1000) && data.exp<=Math.floor(Date.now()/1000)+SESSION_SECONDS;
+  } catch{return false;}
+}
+async function requireAdmin(request,env) {
+  const auth=request.headers.get("Authorization")||"";
+  if(env.TIKTOK_ADMIN_KEY && safeEqual(auth,"Bearer "+env.TIKTOK_ADMIN_KEY))return true;
+  return sessionValid(request,env);
+}
+function sessionCookie(value,maxAge) {
+  return SESSION_COOKIE+"="+value+"; Path=/api/tiktok; HttpOnly; Secure; SameSite=Strict; Max-Age="+maxAge;
+}
+function validPostOrigin(request) {
+  const origin=request.headers.get("Origin");
+  return origin === new URL(request.url).origin;
 }
 function configOk(env) {
   return !!(env.TIKTOK_CLIENT_KEY && env.TIKTOK_CLIENT_SECRET && env.TIKTOK_ENCRYPTION_KEY && env.TIKTOK_STORE);
@@ -255,10 +298,36 @@ export default {
     if(!url.pathname.startsWith("/api/tiktok/")) return env.ASSETS.fetch(request);
     if(request.method==="GET" && url.pathname==="/api/tiktok/health") return jsonResponse({service:"tiktok-sandbox",configured:configOk(env),storage:!!env.TIKTOK_STORE});
     if(!configOk(env)) return jsonResponse({error:"Cloudflare TikTok secrets or KV binding not configured"},503);
+    // Session endpoints: login once per browser, auto-expire after 14 days.
+    // SameSite=Strict plus an exact Origin check prevents cross-site state changes.
+    if(request.method==="GET" && url.pathname==="/api/tiktok/session")
+      return jsonResponse({authenticated:await sessionValid(request,env)});
+    if(request.method==="POST" && url.pathname==="/api/tiktok/session") {
+      if(!validPostOrigin(request))return jsonResponse({error:"Invalid origin"},403);
+      if(!request.headers.get("Content-Type")?.startsWith("application/json"))return jsonResponse({error:"JSON required"},415);
+      const size=Number(request.headers.get("Content-Length")||0);
+      if(size>2048)return jsonResponse({error:"Too large"},413);
+      let body;
+      try {body=JSON.parse(await request.text());}catch{return jsonResponse({error:"Bad JSON"},400);}
+      if(!env.TIKTOK_ADMIN_KEY || !safeEqual(body?.admin_key,env.TIKTOK_ADMIN_KEY))
+        return jsonResponse({error:"Unauthorized"},401);
+      const session=await sessionCreate(env);
+      return new Response(JSON.stringify({authenticated:true,expiresInDays:14}),{
+        headers:{...JSON_HEADERS,"Set-Cookie":sessionCookie(session,SESSION_MAX_AGE)}
+      });
+    }
+    if(request.method==="POST" && url.pathname==="/api/tiktok/logout") {
+      if(!validPostOrigin(request))return jsonResponse({error:"Invalid origin"},403);
+      return new Response(JSON.stringify({authenticated:false}),{
+        headers:{...JSON_HEADERS,"Set-Cookie":sessionCookie("",0)}
+      });
+    }
+    if(request.method==="POST" && !validPostOrigin(request))
+      return jsonResponse({error:"Invalid origin"},403);
     let diagnosticStage = "routing";
     try {
       if(request.method==="GET" && url.pathname==="/api/tiktok/client-check") {
-        if(!requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
+        if(!await requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
         // Reveal only non-sensitive diagnostics. Never expose a client secret or token.
         const clientKey=env.TIKTOK_CLIENT_KEY;
         const clientSecret=env.TIKTOK_CLIENT_SECRET;
@@ -275,7 +344,7 @@ export default {
         });
       }
       if(request.method==="POST" && url.pathname==="/api/tiktok/start") {
-        if(!requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
+        if(!await requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
         const state=randomString();
         const authorize=new URL("https://www.tiktok.com/v2/auth/authorize/");
         authorize.searchParams.set("client_key",env.TIKTOK_CLIENT_KEY);
@@ -304,13 +373,13 @@ export default {
         return new Response(null,{status:303,headers:{"Location":"/tiktok-connect.html?connected=1","Set-Cookie":COOKIE_NAME+"="+clearCookie,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
       }
       if(request.method==="POST" && url.pathname==="/api/tiktok/collect") {
-        if(!requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
         diagnosticStage="collection";
         const result=await captureTikTok(env);
         return jsonResponse(result,Number.isInteger(result.status) ? result.status : 200);
       }
       if(request.method==="POST" && url.pathname==="/api/tiktok/disconnect") {
-        if(!requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
         diagnosticStage="revocation";
         const token=await readTokens(env);
         if(token?.access_token) {
@@ -333,13 +402,13 @@ export default {
         return jsonResponse({disconnected:true,deletedSnapshots:deleted});
       }
       if(request.method==="GET" && url.pathname==="/api/tiktok/analytics") {
-        if(!requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
         diagnosticStage="analytics";
         const records=await dailyRecords(env);
         return jsonResponse(buildTikTokAnalytics(records));
       }
       if(request.method==="GET" && url.pathname==="/api/tiktok/preview") {
-        if(!requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
+        if(!await requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
         diagnosticStage = "token_load_or_refresh";
         const token=await currentTokens(env);
         if(!token) return jsonResponse({connected:false});

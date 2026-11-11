@@ -2,8 +2,8 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Conectar TikTok · Chess Creator Intelligence</title>
 <style>body{font:16px system-ui,sans-serif;max-width:680px;margin:7vh auto;padding:20px;color:#18202b}input,button{font:inherit;padding:12px;box-sizing:border-box}input{width:100%;margin:12px 0}button{border:0;border-radius:8px;background:#0a69d8;color:white;cursor:pointer}pre{white-space:pre-wrap;word-break:break-word;background:#f5f6f8;padding:16px;border-radius:8px;max-height:380px;overflow:auto}.note{color:#586678}</style></head><body>
 <h1>TikTok · conexión de prueba</h1><p><a href="/tiktok-analytics.html">Abrir TikTok Intelligence →</a></p><p>Sandbox para <strong>el_divis</strong>. Solo personal autorizado.</p>
-<p class="note">Introduce la clave de administración configurada en Cloudflare. No es el Client Secret de TikTok. La clave se utiliza únicamente en esta petición y no se guarda en el navegador.</p>
-<label for="admin">Clave de administración</label><input id="admin" type="password" autocomplete="off" placeholder="TIKTOK_ADMIN_KEY">
+<p class="note">Si ya has iniciado sesión desde el panel principal, no necesitas volver a introducir la clave. Para conectar una cuenta por primera vez sin sesión, vuelve al panel principal.</p>
+<label for="admin">Clave de administración (alternativa manual)</label><input id="admin" type="password" autocomplete="off" placeholder="TIKTOK_ADMIN_KEY">
 <button id="connect">Conectar TikTok</button> <button id="preview">Comprobar vídeos</button> <button id="client-check">Diagnóstico de credenciales</button>
 <section style="margin:24px 0;padding:16px;border:1px solid #cbd5e1;border-radius:8px"><strong>Comparar Client Secret (solo en este navegador)</strong><p class="note">Copia el Client Secret desde TikTok Sandbox. El navegador calcula su huella localmente; nunca se envía el secreto al servidor.</p><input id="sandbox-secret" type="password" autocomplete="off" spellcheck="false" placeholder="Client Secret del Sandbox"><button id="compare-secret">Comprobar coincidencia</button><p id="compare-result" role="status"></p></section><p id="feedback" role="status"></p><pre id="result" hidden></pre>
 <script>
@@ -12,7 +12,8 @@ if(new URLSearchParams(location.search).get("connected")==="1") feedback.textCon
 async function call(path,method){
   feedback.textContent="Consultando el servidor…";output.hidden=true;
   try {
-    const res=await fetch(path,{method,headers:{"Authorization":"Bearer "+input.value}});
+    const headers=input.value?{"Authorization":"Bearer "+input.value}:{};
+    const res=await fetch(path,{method,headers,credentials:"same-origin"});
     const data=await res.json();
     if(!res.ok) throw new Error(data.error||"Error HTTP "+res.status);
     if(data.authorize_url) { location.assign(data.authorize_url);return; }
@@ -23,6 +24,7 @@ async function call(path,method){
 document.querySelector("#connect").onclick=()=>call("/api/tiktok/start","POST");
 document.querySelector("#preview").onclick=()=>call("/api/tiktok/preview","GET");
 document.querySelector("#client-check").onclick=()=>call("/api/tiktok/client-check","GET");
+fetch("/api/tiktok/session",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json()).then(r=>{if(r.authenticated){input.style.display="none";document.querySelector('label[for="admin"]').textContent="Sesión segura activa: no necesitas la clave";}}).catch(()=>{});
 document.querySelector("#compare-secret").onclick=async()=>{
  const secretInput=document.querySelector("#sandbox-secret"),status=document.querySelector("#compare-result");
  const supplied=secretInput.value;

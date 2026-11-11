@@ -40,7 +40,7 @@ function renderTable() {
  const v=e=>key==="gained7"?e.gained?.["7"]:key==="gained30"?e.gained?.["30"]:e[key];
  entries.sort((a,b)=>number(v(b))-number(v(a)));
  const body=$("rows");body.replaceChildren();
- for(const item of entries.slice(0,100)) {
+ for(const item of entries.slice(0,500)) {
   const tr=document.createElement("tr"),name=document.createElement("td"),anchor=document.createElement("a");
   anchor.href=item.url;anchor.target="_blank";anchor.rel="noopener noreferrer";anchor.textContent=item.title||"Ver vídeo";
   name.append(anchor);tr.append(name);

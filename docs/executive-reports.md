@@ -64,3 +64,11 @@ El usuario ha aportado 16 capturas de la pestaña pública de Reels de @reydamao
 - No sumar con YouTube ni TikTok, ni comparar sus vistas como unidades equivalentes. El contenido se incluye únicamente en el informe individual, como un complemento manual provisional a los datos de la API de Meta.
 
 Valores y procedencia por captura en `data/instagram_reydama_manual_2026.json`. No se almacenan las imágenes ni se fabrican ratios de engagement, audiencia única o crecimiento cronológico.
+
+## Interfaz bilingüe · Español / English (noviembre de 2026)
+
+El selector **Idioma del informe / Report language** de `/reports.html` permite generar la misma ficha y el mismo panorama en español o inglés, sin duplicar cifras ni alterar las fuentes. Al cambiar de idioma se conservan en la URL el tipo de informe, el creador y el período seleccionado. El comentario editorial no se guarda ni se transfiere por la URL, por privacidad: seleccionar el idioma antes de redactarlo.
+
+Se traducen íntegramente la navegación del generador, los KPI, los comentarios editoriales automáticos, las recomendaciones, las notas metodológicas, las excepciones sobre muestras manuales de ReyDama y los mensajes de exportación. En inglés se usa el formato numérico `en-US`, sin convertir las magnitudes ni asumir equivalencia entre proveedores. Los nombres propios, handles y nombres comerciales permanecen intactos.
+
+El constructor sirve **un único conjunto de datos** para ambas versiones de informe; únicamente cambian `reports/report.js` y `reports/report.en.js`, que se sirven juntos. Un informe de TikTok autorizado se sigue obteniendo bajo la misma sesión privada y nunca se serializa en el HTML público. Los PDFs heredan el idioma seleccionado.

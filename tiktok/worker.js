@@ -86,6 +86,7 @@ export default {
     if(!url.pathname.startsWith("/api/tiktok/")) return env.ASSETS.fetch(request);
     if(request.method==="GET" && url.pathname==="/api/tiktok/health") return jsonResponse({service:"tiktok-sandbox",configured:configOk(env),storage:!!env.TIKTOK_STORE});
     if(!configOk(env)) return jsonResponse({error:"Cloudflare TikTok secrets or KV binding not configured"},503);
+    let diagnosticStage = "routing";
     try {
       if(request.method==="POST" && url.pathname==="/api/tiktok/start") {
         if(!requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
@@ -106,16 +107,20 @@ export default {
         if(url.searchParams.has("error")) return new Response("TikTok authorization was cancelled or rejected.",{status:400,headers:{"Set-Cookie":COOKIE_NAME+"="+clearCookie,"Cache-Control":"no-store"}});
         const code=url.searchParams.get("code");
         if(!code) return textResponse("Missing OAuth code",400);
+        diagnosticStage = "token_exchange";
         const token=await tokenPost({client_key:env.TIKTOK_CLIENT_KEY,client_secret:env.TIKTOK_CLIENT_SECRET,
           code,grant_type:"authorization_code",redirect_uri:redirectUri(url.origin)});
         // The sandbox stores a single authorized test account; never log tokens or codes.
+        diagnosticStage = "token_storage";
         await saveTokens(token,env);
         return new Response(null,{status:303,headers:{"Location":"/tiktok-connect.html?connected=1","Set-Cookie":COOKIE_NAME+"="+clearCookie,"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
       }
       if(request.method==="GET" && url.pathname==="/api/tiktok/preview") {
         if(!requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
+        diagnosticStage = "token_load_or_refresh";
         const token=await currentTokens(env);
         if(!token) return jsonResponse({connected:false});
+        diagnosticStage = "video_list";
         const videos=await getVideos(token.access_token);
         return jsonResponse({connected:true,open_id:token.open_id,scopes:token.scope,
           updated_at:token.updated_at,videos:videos.videos||[],has_more:!!videos.has_more,
@@ -124,7 +129,7 @@ export default {
       return jsonResponse({error:"Not found"},404);
     } catch(_error) {
       // Never echo provider errors: callback requests can contain private authorization codes.
-      return jsonResponse({error:"TikTok operation failed; check worker logs without recording credentials"},502);
+      return jsonResponse({error:"TikTok operation failed",stage:diagnosticStage},502);
     }
   }
 };

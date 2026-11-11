@@ -16,7 +16,7 @@ input[type=password]{min-width:245px}.controls{display:flex;flex-wrap:wrap;gap:1
 </style></head><body><div class="wrap">
 <header><div><div class="eyebrow">Chess Creator Intelligence / Sandbox</div><h1>TikTok Intelligence</h1><p class="muted">Datos oficiales de creadores autorizados · historial real · tendencias</p></div><a href="/">← Panel principal</a></header>
 <div class="notice"><strong>Acceso restringido por API.</strong> Esta vista de prueba no publica métricas sin introducir la clave de administración. El Sandbox está conectado únicamente con <strong>@el_divis</strong>. La URL del sitio principal sigue siendo pública.</div>
-<div class="controls"><label for="admin">Clave de administración:</label><input id="admin" type="password" autocomplete="off" placeholder="TIKTOK_ADMIN_KEY"><button id="load" class="primary">Cargar análisis</button><button id="collect">Actualizar captura ahora</button><span id="message" role="status" class="muted">Conecta la cuenta desde <a href="/tiktok-connect.html">TikTok Login Kit</a> si es necesario.</span></div>
+<div class="controls"><label for="admin">Clave de administración:</label><input id="admin" type="password" autocomplete="off" placeholder="TIKTOK_ADMIN_KEY"><button id="load" class="primary">Cargar análisis</button><button id="collect">Actualizar captura ahora</button><button id="disconnect" title="Revocar autorización en TikTok y eliminar capturas almacenadas">Desconectar y borrar datos</button><span id="message" role="status" class="muted">Conecta la cuenta desde <a href="/tiktok-connect.html">TikTok Login Kit</a> si es necesario.</span></div>
 <div id="dashboard" hidden>
 <div id="status" class="muted"></div>
 <div class="stats"><div class="metric"><span>Seguidores</span><strong id="followers">—</strong><span id="growth">Sin histórico</span></div><div class="metric"><span>Vídeos recuperados</span><strong id="videos">—</strong><span id="coverage">Cobertura</span></div><div class="metric"><span>Mediana de visualizaciones</span><strong id="median">—</strong><span>Base del Outlier Score</span></div><div class="metric"><span>Vídeos publicados en 30 días</span><strong id="recent">—</strong><span>De la captura disponible</span></div></div>
@@ -90,5 +90,14 @@ async function request(path,method="GET") {
 async function load(){message("Cargando análisis…");try{render(await request("/api/tiktok/analytics"));}catch(err){message("Error: "+err.message,true);}}
 $("load").onclick=load;
 $("collect").onclick=async()=>{message("Recuperando páginas de TikTok y guardando captura…");$("collect").disabled=true;try{const data=await request("/api/tiktok/collect","POST");message("Captura "+data.status+": "+data.videos+" vídeos; páginas "+data.pages);await load();}catch(err){message("Error: "+err.message,true);}finally{$("collect").disabled=false;}};
+$("disconnect").onclick=async()=>{
+ if(!confirm("¿Revocar la autorización de TikTok y borrar todo el histórico del Sandbox? Esta acción no se puede deshacer."))return;
+ message("Revocando autorización y eliminando capturas…");
+ try {
+  const data=await request("/api/tiktok/disconnect","POST");
+  model=null;$("dashboard").hidden=true;
+  message("Autorización revocada. Capturas eliminadas: "+data.deletedSnapshots+".");
+ }catch(err){message("No se pudo desconectar: "+err.message,true);}
+};
 $("filter").onchange=renderTable;$("sort").onchange=renderTable;
 </script></body></html>

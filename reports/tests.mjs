@@ -13,6 +13,10 @@ const instagramTrends=JSON.parse(readFileSync("data/instagram_trends.json","utf8
 const manualTikTok=JSON.parse(readFileSync("data/tiktok_reydama_manual.json","utf8"));
 const manualInstagram=JSON.parse(readFileSync("data/instagram_reydama_manual_2026.json","utf8"));
 const multiyear=JSON.parse(readFileSync("data/youtube_multiyear.json","utf8"));
+const yoy=JSON.parse(readFileSync("data/youtube_yoy_2025_2026.json","utf8"));
+assert.equal(yoy.channels.length,37);
+assert.equal(yoy.completeCount,31);
+assert.equal(yoy.channels.find(c=>c.name==="Reydama").views2025,9943549);
 assert.equal(multiyear.channels.length,37,"Must cover all 37 roster entries, including missing history");
 const sourceRoster=new Set(data.creators.map(c=>c.id));
 assert.ok(multiyear.channels.every(c=>sourceRoster.has(c.id)),"History must join by exact channel IDs");
@@ -49,7 +53,7 @@ const instagramRoster=JSON.parse(readFileSync("data/instagram_snapshot.json","ut
 assert.ok(instagramRoster.profiles.some(p=>p.handle==="reydamaoficial"&&p.url==="https://www.instagram.com/reydamaoficial/"&&p.followersApprox===null),"ReyDama monitored without invented statistics");
 assert.ok(js.includes('"Reydama":"reydamaoficial"'),"ReyDama identity mapped to creator reports");
 
-for(const marker of ["DATA","YOUTUBE_TRENDS","INSTAGRAM_TRENDS","INSTAGRAM_OFFICIAL","TWITCH_OFFICIAL","DATA_HEALTH","TIKTOK_REYDAMA_MANUAL","INSTAGRAM_REYDAMA_MANUAL","YOUTUBE_MULTIYEAR"]){
+for(const marker of ["DATA","YOUTUBE_TRENDS","INSTAGRAM_TRENDS","INSTAGRAM_OFFICIAL","TWITCH_OFFICIAL","DATA_HEALTH","TIKTOK_REYDAMA_MANUAL","INSTAGRAM_REYDAMA_MANUAL","YOUTUBE_MULTIYEAR","YOUTUBE_YOY"]){
  assert.ok(html.includes("/*__"+marker+"__*/"),"Missing report placeholder "+marker);
  assert.ok(builder.includes("/*__"+marker+"__*/"),"Builder must inject "+marker);
 }
@@ -87,7 +91,7 @@ const ctx=vm.createContext({document,window:{print(){prints++;},location:{search
  navigator:{clipboard:{async writeText(){}}},fetch:async()=>({ok:false,status:401}),
  Intl,Date,Math,JSON,console,
  REPORT_DATA:data,YOUTUBE_TRENDS:youtubeTrends,INSTAGRAM_TRENDS:instagramTrends,
- INSTAGRAM_OFFICIAL:null,TWITCH_OFFICIAL:null,DATA_HEALTH:null,YOUTUBE_MULTIYEAR:multiyear,TIKTOK_REYDAMA_MANUAL:manualTikTok,INSTAGRAM_REYDAMA_MANUAL:manualInstagram});
+ INSTAGRAM_OFFICIAL:null,TWITCH_OFFICIAL:null,DATA_HEALTH:null,YOUTUBE_MULTIYEAR:multiyear,YOUTUBE_YOY:yoy,TIKTOK_REYDAMA_MANUAL:manualTikTok,INSTAGRAM_REYDAMA_MANUAL:manualInstagram});
 new vm.Script(js,{filename:"reports/report.js"}).runInContext(ctx);
 await new Promise(resolve=>setImmediate(resolve));
 assert.ok(mock.creator.options.length>=20,"All creators should populate selector");
@@ -128,6 +132,8 @@ mock.mode.value="market";mock.generate.listeners.click();
 await new Promise(resolve=>setImmediate(resolve));
 assert.ok(mock.report.innerHTML.includes("Panorama de creadores"));
 assert.ok(mock.report.innerHTML.includes("Comparativa histórica"),"Spanish market report includes multiyear comparisons");
+assert.ok(mock.report.innerHTML.includes("Enero–octubre"),"Spanish market report includes matched-month Jan–Oct comparison");
+assert.ok(mock.report.innerHTML.includes("31/37"),"Market report uses identical comparable cohort");
 assert.ok(mock.report.innerHTML.includes("Oportunidades para Partnerships"));
 assert.ok(mock.report.innerHTML.includes("La clasificación utiliza vistas"));
 mock.print.listeners.click();
@@ -158,7 +164,7 @@ const enContext=vm.createContext({
   URLSearchParams,Intl,Date,Math,JSON,console,
   navigator:{clipboard:{async writeText(){}}},fetch:async()=>({ok:false,status:401}),
   REPORT_DATA:data,YOUTUBE_TRENDS:youtubeTrends,INSTAGRAM_TRENDS:instagramTrends,
-  INSTAGRAM_OFFICIAL:null,TWITCH_OFFICIAL:null,DATA_HEALTH:null,YOUTUBE_MULTIYEAR:multiyear,
+  INSTAGRAM_OFFICIAL:null,TWITCH_OFFICIAL:null,DATA_HEALTH:null,YOUTUBE_MULTIYEAR:multiyear,YOUTUBE_YOY:yoy,
   TIKTOK_REYDAMA_MANUAL:manualTikTok,INSTAGRAM_REYDAMA_MANUAL:manualInstagram
 });
 new vm.Script(englishJs,{filename:"reports/report.en.js"}).runInContext(enContext);
@@ -169,6 +175,8 @@ assert.ok(en.report.innerHTML.includes("Historical performance"),"English creato
 assert.ok(en.report.innerHTML.includes("Sources, reporting period and interpretation limits"));
 assert.ok(en.report.innerHTML.includes("Manual estimate · Instagram @reydamaoficial"));
 assert.ok(en.report.innerHTML.includes("Manual estimate · TikTok @reydamayt"));
+assert.ok(en.report.innerHTML.includes("9,943,549"),"ReyDama exact 2025 matched-period baseline");
+assert.ok(en.report.innerHTML.includes("12,024,148"),"ReyDama 2026 Jan-Oct observed views");
 assert.ok(en.report.innerHTML.includes("1,572,275"),"Use en-US number formatting with same Meta screenshot counts");
 assert.ok(en.report.innerHTML.includes("283,903"),"Use identical 119-video TikTok scope excluding 2020 post");
 assert.ok(en.report.innerHTML.includes("pinned 2020 video"),"English commentary must explain excluded viral post");
@@ -179,6 +187,7 @@ await en.generate.listeners.click();
 await new Promise(resolve=>setImmediate(resolve));
 assert.ok(en.report.innerHTML.includes("Creator landscape"));
 assert.ok(en.report.innerHTML.includes("Historical comparison"),"English report includes multiyear comparison");
+assert.ok(en.report.innerHTML.includes("January–October"),"English market report includes matched-month analysis");
 assert.ok(en.report.innerHTML.includes("Partnership opportunities"));
 assert.ok(en.report.innerHTML.includes("This ranking uses views recorded by vidIQ"));
 en.print.listeners.click();

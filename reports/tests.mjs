@@ -61,6 +61,9 @@ assert.ok(workflow.includes("cp reports.html site/reports.html"),"Reports must d
 assert.ok(workflow.includes("cp reports/report.js site/reports/report.js"),"Reports JS must deploy");
 assert.ok(workflow.includes("cp reports/report.en.js site/reports/report.en.js"),"English report engine must be deployed");
 assert.ok(html.includes('id="language"'),"Language selector must be available");
+assert.ok(html.includes("@media screen{")&&html.includes("--bg:#08111c")&&html.includes("--accent:#53d7c0"),"Executive reports should use the dashboard dark screen palette");
+assert.ok(html.includes("@media print{")&&html.includes("color-scheme:light")&&html.includes("--ink:#142534"),"Printed reports must preserve light high-contrast palette");
+assert.ok(html.includes("@page{size:A4;margin:15mm 12mm}"),"A4 PDF print layout must remain intact");
 assert.ok(html.includes('data-en="Generate report"'),"Generator interface should have English controls");
 assert.ok(html.includes('/reports/report.en.js'),"English report engine must be selected by language");
 assert.ok(!html.includes("TIKTOK_ADMIN_KEY"),"Never embed admin secrets in report");

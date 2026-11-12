@@ -113,3 +113,9 @@ El gráfico histórico 2022–2025 no mezcla implícitamente cohortes cambiantes
 - No sumar vistas entre YouTube, Instagram y TikTok. El comparador y su información se entregan mediante el dashboard ya existente y no sustituyen a Cloudflare Access.
 
 **Pruebas:** `node comparison/tests.mjs` comprueba los 37 canales, los 31 comparables, seis con datos incompletos, cierres exactos de 2025, el tratamiento de negativos, gráficos y tres indicadores. `node reports/tests.mjs` comprueba que ambos idiomas incorporan las mismas cifras YoY. GitHub Actions ejecuta ambas pruebas antes de publicar.
+
+## Identidad visual unificada (12/11/2026)
+
+Executive Intelligence Reports utiliza en pantalla la misma paleta oscura del dashboard Chess Creator Intelligence: fondo `#08111c`, superficies `#0b1724` y `#111f2e`, bordes `#233748`, texto `#eff8fb`, subtítulos `#8ca1b3` y turquesa `#53d7c0`. Inputs, tablas, KPI, análisis y gráficos usan estas variables bajo `@media screen`, por lo que no cambia el informe ni la lógica de datos ES/EN.
+
+En `@media print` se conserva la versión **clara en A4**: papel blanco, tinta oscura y acentos verdes sobrios, legible en PDF e impresión física. No se alteran datos, traducciones, vínculos ni comportamiento del botón Guardar como PDF. El tema claro es intencionado **solo al imprimir**, no constituye una identidad de producto separada.

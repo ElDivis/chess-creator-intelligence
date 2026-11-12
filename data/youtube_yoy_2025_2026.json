@@ -1,0 +1,7715 @@
+{
+  "schema": 1,
+  "created": "2026-11-12",
+  "source": "vidIQ channel_stats public counter snapshots for 2025, same channel vidIQ 2026 monthly history from datos_dashboard.json",
+  "period": "January 1 through October 31 of each year",
+  "period2025": "2024-12-31 through 2025-10-31 UTC snapshots",
+  "period2026": "2025-12-31 through 2026-10-31 from stored vidIQ dashboard history",
+  "cutoff2026": "2026-11-06",
+  "methodology": "Monthly 2025 = month-end counter minus prior month-end counter (no first-day omission); monthly 2026 = existing vidIQ month-end differences. Same 10 months only. Negative counter adjustments retained as source data; growth rates null when prior period <=0; incomplete years excluded from cohort aggregate, never set to zero. Data are counter changes, not views of videos published in year.",
+  "rosterCount": 37,
+  "completeCount": 31,
+  "aggregate": {
+    "views2025": 654880085,
+    "views2026": 432212780,
+    "viewsYoY": -34.00123321813947
+  },
+  "channels": [
+    {
+      "id": "UCyXPeJgcUAnyvqHhXClVu5g",
+      "name": "Rey Enigma",
+      "country": "ES",
+      "category": "Entretenimiento",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 84658190,
+          "subs": 697000,
+          "uploads": 344,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 169589152,
+          "subs": 746000,
+          "uploads": 457,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 101687167,
+          "subs": 390000,
+          "uploads": 129,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 38564602,
+          "subs": 100000,
+          "uploads": 92,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 4621655,
+          "subs": 20000,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 3030494,
+          "subs": 10000,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 2740503,
+          "subs": 10000,
+          "uploads": 9,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 7468218,
+          "subs": 10000,
+          "uploads": 9,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 4561348,
+          "subs": 20000,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 3305787,
+          "subs": 0,
+          "uploads": 3,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 2082668,
+          "subs": 10000,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 2275541,
+          "subs": 0,
+          "uploads": 10,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 2047033,
+          "subs": 0,
+          "uploads": 9,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 2091085,
+          "subs": 10000,
+          "uploads": 3,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 2071732,
+          "subs": 0,
+          "uploads": 4,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 4760491,
+          "subs": 10000,
+          "uploads": 4,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 5341489,
+          "subs": 0,
+          "uploads": 11,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 3830144,
+          "subs": 10000,
+          "uploads": 18,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 4093846,
+          "subs": 0,
+          "uploads": 15,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 1917848,
+          "subs": 0,
+          "uploads": 12,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 1200775,
+          "subs": 0,
+          "uploads": 6,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 1448091,
+          "subs": 10000,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 2529276,
+          "subs": 0,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 3493423,
+          "subs": 10000,
+          "uploads": 8,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 34224332,
+      "views2026": 30687115,
+      "viewsYoY": -10.335386531430323,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UC9XbAzqINqIMyQ41xujKnaQ",
+      "name": "Reydama",
+      "country": "ES",
+      "category": "Actualidad y análisis",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 20327739,
+          "subs": 38000,
+          "uploads": 401,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 16124673,
+          "subs": 22000,
+          "uploads": 408,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 14377235,
+          "subs": 20000,
+          "uploads": 384,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 11109549,
+          "subs": 7000,
+          "uploads": 452,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 965467,
+          "subs": 1000,
+          "uploads": 36,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 1120399,
+          "subs": 1000,
+          "uploads": 54,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 916199,
+          "subs": 1000,
+          "uploads": 37,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 832403,
+          "subs": 1000,
+          "uploads": 33,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 1000848,
+          "subs": 1000,
+          "uploads": 32,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 1087725,
+          "subs": 1000,
+          "uploads": 31,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 1312529,
+          "subs": 0,
+          "uploads": 43,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 733015,
+          "subs": 0,
+          "uploads": 33,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 1178731,
+          "subs": 1000,
+          "uploads": 50,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 796233,
+          "subs": 0,
+          "uploads": 39,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 944269,
+          "subs": 1000,
+          "uploads": 32,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 959244,
+          "subs": 1000,
+          "uploads": 27,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 1089226,
+          "subs": 0,
+          "uploads": 35,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 768755,
+          "subs": 2000,
+          "uploads": 35,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 866082,
+          "subs": 1000,
+          "uploads": 29,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 907953,
+          "subs": 0,
+          "uploads": 31,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 918837,
+          "subs": 1000,
+          "uploads": 31,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 1526137,
+          "subs": 2000,
+          "uploads": 31,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 1957217,
+          "subs": 0,
+          "uploads": 30,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 2086428,
+          "subs": 1000,
+          "uploads": 32,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 9943549,
+      "views2026": 12024148,
+      "viewsYoY": 20.92410868594301,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UC__DpjEd5qt7fBIpKEmVR-A",
+      "name": "Pepe Cuenca",
+      "country": "ES",
+      "category": "Entretenimiento",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "partial"
+        },
+        {
+          "year": 2023,
+          "views": 3544799,
+          "subs": 28200,
+          "uploads": 132,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 11650100,
+          "subs": 63300,
+          "uploads": 175,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 7488067,
+          "subs": 18000,
+          "uploads": 95,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 821766,
+          "subs": 4000,
+          "uploads": 9,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 583503,
+          "subs": 3000,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 516656,
+          "subs": 1000,
+          "uploads": 13,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 384453,
+          "subs": 1000,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 413812,
+          "subs": 2000,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 268068,
+          "subs": 1000,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 287389,
+          "subs": 1000,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 195610,
+          "subs": 1000,
+          "uploads": 10,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 506123,
+          "subs": 0,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 852914,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 1620004,
+          "subs": 3000,
+          "uploads": 9,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 1301294,
+          "subs": 1000,
+          "uploads": 11,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 1462260,
+          "subs": 2000,
+          "uploads": 11,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 935933,
+          "subs": 2000,
+          "uploads": 10,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 547271,
+          "subs": 1000,
+          "uploads": 10,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 258547,
+          "subs": 1000,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 266072,
+          "subs": 0,
+          "uploads": 11,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 382280,
+          "subs": 1000,
+          "uploads": 6,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 614164,
+          "subs": 1000,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 676150,
+          "subs": 1000,
+          "uploads": 7,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 4830294,
+      "views2026": 8063975,
+      "viewsYoY": 66.94584221995596,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCzG72cyWI8X4C5vHqr7QESw",
+      "name": "DivisTV",
+      "country": "ES",
+      "category": "Actualidad y análisis",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 449,
+          "subs": -3,
+          "uploads": 0,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 799995,
+          "subs": 10653,
+          "uploads": 128,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 998794,
+          "subs": 9700,
+          "uploads": 73,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 2443332,
+          "subs": 12500,
+          "uploads": 210,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 412406,
+          "subs": 4000,
+          "uploads": 42,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 236128,
+          "subs": 1700,
+          "uploads": 29,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 218639,
+          "subs": 1600,
+          "uploads": 16,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 211056,
+          "subs": 900,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 128401,
+          "subs": 700,
+          "uploads": 13,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 301348,
+          "subs": 1100,
+          "uploads": 24,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 418817,
+          "subs": 700,
+          "uploads": 14,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 71896,
+          "subs": 200,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 112703,
+          "subs": 200,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 17930,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 54149,
+          "subs": 100,
+          "uploads": 6,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 135775,
+          "subs": 400,
+          "uploads": 20,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 1260058,
+          "subs": 2100,
+          "uploads": 54,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 942714,
+          "subs": 600,
+          "uploads": 63,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 1804869,
+          "subs": 800,
+          "uploads": 116,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 1654924,
+          "subs": 700,
+          "uploads": 99,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 549445,
+          "subs": 200,
+          "uploads": 67,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 455373,
+          "subs": 300,
+          "uploads": 48,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 613771,
+          "subs": 300,
+          "uploads": 44,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 650774,
+          "subs": 200,
+          "uploads": 45,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 2129324,
+      "views2026": 8121852,
+      "viewsYoY": 281.4286599878647,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCbVXTUAbbeL7KM5E7xbfWvA",
+      "name": "Alba de Lomas",
+      "country": "ES",
+      "category": "Entretenimiento",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2023,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2024,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2025,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable"
+        },
+        {
+          "month": 2,
+          "views": 53708,
+          "subs": 960,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 68611,
+          "subs": 1060,
+          "uploads": 10,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 48185,
+          "subs": 350,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 141175,
+          "subs": 3040,
+          "uploads": 12,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 59364,
+          "subs": 1130,
+          "uploads": 7,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 100486,
+          "subs": 980,
+          "uploads": 21,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 194190,
+          "subs": 2430,
+          "uploads": 23,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 158780,
+          "subs": 1000,
+          "uploads": 11,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 1957031,
+          "subs": 1900,
+          "uploads": 15,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "insufficient",
+      "views2025": null,
+      "views2026": null,
+      "viewsYoY": null,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 0,
+      "first2025": null,
+      "last2025": null
+    },
+    {
+      "id": "UCG1Z82DZ1FITb_Oyg3cAZ1A",
+      "name": "Sergio Chero",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "partial"
+        },
+        {
+          "year": 2023,
+          "views": 7247103,
+          "subs": 11930,
+          "uploads": 216,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 11116330,
+          "subs": 15600,
+          "uploads": 115,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 56752546,
+          "subs": 27200,
+          "uploads": 119,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 1502371,
+          "subs": 2200,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 705596,
+          "subs": 1200,
+          "uploads": 9,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 805579,
+          "subs": 1300,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 730125,
+          "subs": 500,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 10790026,
+          "subs": 3400,
+          "uploads": 24,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 18116619,
+          "subs": 5800,
+          "uploads": 9,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 4656943,
+          "subs": 1900,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 1814475,
+          "subs": 700,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 1423788,
+          "subs": 500,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 6763658,
+          "subs": 4300,
+          "uploads": 19,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 1304298,
+          "subs": 800,
+          "uploads": 6,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 896817,
+          "subs": 300,
+          "uploads": 8,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 3092015,
+          "subs": 1500,
+          "uploads": 12,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 3520042,
+          "subs": 1500,
+          "uploads": 17,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 4430204,
+          "subs": 1900,
+          "uploads": 24,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 1880062,
+          "subs": 900,
+          "uploads": 9,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 361198,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 557597,
+          "subs": 200,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 918793,
+          "subs": 400,
+          "uploads": 11,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 724859,
+          "subs": 200,
+          "uploads": 5,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 47309180,
+      "views2026": 17685885,
+      "viewsYoY": -62.61637804755864,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCSXyKzNEIDVXnvWRcrwTBTg",
+      "name": "Ajedrez con Miguelito",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "partial"
+        },
+        {
+          "year": 2023,
+          "views": 2917235,
+          "subs": 21550,
+          "uploads": 144,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 5201771,
+          "subs": 27000,
+          "uploads": 224,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 7824692,
+          "subs": 16900,
+          "uploads": 232,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 507476,
+          "subs": 2600,
+          "uploads": 45,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 313296,
+          "subs": 1100,
+          "uploads": 21,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 405907,
+          "subs": 1300,
+          "uploads": 25,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 1239373,
+          "subs": 2200,
+          "uploads": 22,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 1288460,
+          "subs": 2100,
+          "uploads": 23,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 1084793,
+          "subs": 1800,
+          "uploads": 20,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 468346,
+          "subs": 900,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 688522,
+          "subs": 1000,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 378392,
+          "subs": 700,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 460189,
+          "subs": 900,
+          "uploads": 13,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 538637,
+          "subs": 1700,
+          "uploads": 11,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 418757,
+          "subs": 800,
+          "uploads": 6,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 558009,
+          "subs": 1100,
+          "uploads": 22,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 960752,
+          "subs": 1900,
+          "uploads": 23,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 493189,
+          "subs": 700,
+          "uploads": 13,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 381886,
+          "subs": 500,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 432287,
+          "subs": 500,
+          "uploads": 12,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 442408,
+          "subs": 600,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 468553,
+          "subs": 400,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 539670,
+          "subs": 500,
+          "uploads": 13,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 6834754,
+      "views2026": 5234148,
+      "viewsYoY": -23.418633647970356,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UC8Qy2QszaX9rZf9IUAPrngA",
+      "name": "Spider Ibarra",
+      "country": "ES",
+      "category": "Entretenimiento",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "partial"
+        },
+        {
+          "year": 2023,
+          "views": 3796311,
+          "subs": 21540,
+          "uploads": 344,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 3956474,
+          "subs": 97000,
+          "uploads": 267,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 2453542,
+          "subs": 41000,
+          "uploads": 166,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 376658,
+          "subs": 7000,
+          "uploads": 21,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 203325,
+          "subs": 4000,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 260016,
+          "subs": 8000,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 214264,
+          "subs": 2000,
+          "uploads": 19,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 228303,
+          "subs": 2000,
+          "uploads": 18,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 154621,
+          "subs": 5000,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 263823,
+          "subs": 7000,
+          "uploads": 24,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 164654,
+          "subs": 1000,
+          "uploads": 10,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 138899,
+          "subs": 1000,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 196294,
+          "subs": 2000,
+          "uploads": 14,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 230330,
+          "subs": 3000,
+          "uploads": 19,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": -389548,
+          "subs": 0,
+          "uploads": -13,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 76647,
+          "subs": 0,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 84932,
+          "subs": 0,
+          "uploads": 6,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 127758,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 179654,
+          "subs": 3000,
+          "uploads": 6,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 41290,
+          "subs": -1000,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 231102,
+          "subs": 3000,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 239211,
+          "subs": 1000,
+          "uploads": 15,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 209903,
+          "subs": 1000,
+          "uploads": 8,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 2200857,
+      "views2026": 1031279,
+      "viewsYoY": -53.141935164347345,
+      "hasNegativeRevision": true,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCja7EBIlv6EVTZ8olt_IR8A",
+      "name": "Luisón",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 26254888,
+          "subs": 65000,
+          "uploads": 444,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 18721149,
+          "subs": 35000,
+          "uploads": 390,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 6325206,
+          "subs": 9000,
+          "uploads": 294,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 3674031,
+          "subs": 3000,
+          "uploads": 247,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 454568,
+          "subs": 1000,
+          "uploads": 17,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 482648,
+          "subs": 1000,
+          "uploads": 26,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 339284,
+          "subs": 0,
+          "uploads": 20,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 296648,
+          "subs": 0,
+          "uploads": 18,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 265257,
+          "subs": 0,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 369894,
+          "subs": 0,
+          "uploads": 27,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 328585,
+          "subs": 0,
+          "uploads": 22,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 251279,
+          "subs": 1000,
+          "uploads": 13,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 228961,
+          "subs": 0,
+          "uploads": 20,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 239504,
+          "subs": 0,
+          "uploads": 23,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 226409,
+          "subs": 0,
+          "uploads": 21,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 200968,
+          "subs": -1000,
+          "uploads": 20,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 192241,
+          "subs": 0,
+          "uploads": 23,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 181504,
+          "subs": 0,
+          "uploads": 25,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 207819,
+          "subs": 0,
+          "uploads": 25,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 348156,
+          "subs": 0,
+          "uploads": 32,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 168489,
+          "subs": 0,
+          "uploads": 19,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 309250,
+          "subs": 0,
+          "uploads": 30,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 388632,
+          "subs": -1000,
+          "uploads": 27,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 543334,
+          "subs": 1000,
+          "uploads": 25,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 3256628,
+      "views2026": 2766802,
+      "viewsYoY": -15.040895060780656,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCo7pXPl1sy_mT_JqYmWVgCw",
+      "name": "Tactiquero",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 17343,
+          "subs": 230,
+          "uploads": 0,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 15906,
+          "subs": 60,
+          "uploads": 3,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 8797,
+          "subs": 50,
+          "uploads": 0,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": -205446,
+          "subs": -50,
+          "uploads": -103,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 658,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 531,
+          "subs": 10,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 633,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 515,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 539,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": -208322,
+          "subs": 0,
+          "uploads": -103,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 0,
+          "subs": -10,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 0,
+          "subs": -10,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 0,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 0,
+          "subs": -10,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 0,
+          "subs": -10,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 636074,
+          "subs": 480,
+          "uploads": 13,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 522448,
+          "subs": 270,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 222296,
+          "subs": 110,
+          "uploads": 6,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 193728,
+          "subs": 120,
+          "uploads": 10,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 6384,
+          "subs": 20,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 948,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 57993,
+          "subs": 0,
+          "uploads": 4,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 186550,
+          "subs": 110,
+          "uploads": 11,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 1068121,
+          "subs": 830,
+          "uploads": 8,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": -205446,
+      "views2026": 2894542,
+      "viewsYoY": null,
+      "hasNegativeRevision": true,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UC622J2xL3n3Z5VHB8_RRcVA",
+      "name": "GM José Gascón",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 1114658,
+          "subs": 6500,
+          "uploads": 47,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 5170217,
+          "subs": 26200,
+          "uploads": 151,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 6320539,
+          "subs": 22000,
+          "uploads": 166,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 3440109,
+          "subs": 9000,
+          "uploads": 81,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 258158,
+          "subs": 1000,
+          "uploads": 3,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 139342,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 148644,
+          "subs": 1000,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 306829,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 196251,
+          "subs": 1000,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 148886,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 123757,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 117102,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 802786,
+          "subs": 2000,
+          "uploads": 29,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 485836,
+          "subs": 0,
+          "uploads": 9,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 80823,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 96531,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 352258,
+          "subs": 0,
+          "uploads": 22,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 238704,
+          "subs": 1000,
+          "uploads": 7,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": -23272309,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 23405544,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 51777,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 116981,
+          "subs": 0,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 476785,
+          "subs": 1000,
+          "uploads": 4,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 274068,
+          "subs": 1000,
+          "uploads": 4,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 2727591,
+      "views2026": 1821162,
+      "viewsYoY": -33.23185184288994,
+      "hasNegativeRevision": true,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCKGR-mRvc0U3lS27SC9pemQ",
+      "name": "Partidas Inmortales",
+      "country": "—",
+      "category": "Actualidad y análisis",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 17762854,
+          "subs": 42000,
+          "uploads": 444,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 18108015,
+          "subs": 32000,
+          "uploads": 464,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 12575066,
+          "subs": 19000,
+          "uploads": 579,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 8701639,
+          "subs": 13000,
+          "uploads": 417,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 1068043,
+          "subs": 1000,
+          "uploads": 55,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 760068,
+          "subs": 2000,
+          "uploads": 48,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 882528,
+          "subs": 1000,
+          "uploads": 46,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 772258,
+          "subs": 1000,
+          "uploads": 36,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 759870,
+          "subs": 1000,
+          "uploads": 43,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 862716,
+          "subs": 2000,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 628554,
+          "subs": 1000,
+          "uploads": 35,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 552028,
+          "subs": 1000,
+          "uploads": 34,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 552577,
+          "subs": 1000,
+          "uploads": 33,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 564990,
+          "subs": 1000,
+          "uploads": 22,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 641728,
+          "subs": 1000,
+          "uploads": 25,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 839850,
+          "subs": 0,
+          "uploads": 43,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 579637,
+          "subs": 1000,
+          "uploads": 38,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 886583,
+          "subs": 1000,
+          "uploads": 39,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 841021,
+          "subs": 0,
+          "uploads": 41,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 562696,
+          "subs": 0,
+          "uploads": 36,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 761220,
+          "subs": 1000,
+          "uploads": 31,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 740104,
+          "subs": 1000,
+          "uploads": 8,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 1184692,
+          "subs": 0,
+          "uploads": 31,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 968531,
+          "subs": 1000,
+          "uploads": 20,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 7403632,
+      "views2026": 8006062,
+      "viewsYoY": 8.136952241818607,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCktQczxtZXKdnwxqi4Lorwg",
+      "name": "The Zugzwang Blog",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 4957063,
+          "subs": 15800,
+          "uploads": 136,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 3358301,
+          "subs": 9000,
+          "uploads": 160,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 2660684,
+          "subs": 8000,
+          "uploads": 131,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 1767547,
+          "subs": 4000,
+          "uploads": 141,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 156850,
+          "subs": 0,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 164674,
+          "subs": 1000,
+          "uploads": 13,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 163583,
+          "subs": 0,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 146462,
+          "subs": 1000,
+          "uploads": 13,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 150869,
+          "subs": 0,
+          "uploads": 13,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 144683,
+          "subs": 0,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 94337,
+          "subs": 1000,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 97707,
+          "subs": 0,
+          "uploads": 9,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 108967,
+          "subs": 0,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 183535,
+          "subs": 0,
+          "uploads": 19,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 157001,
+          "subs": 0,
+          "uploads": 12,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 83604,
+          "subs": 0,
+          "uploads": 11,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 113783,
+          "subs": 0,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 288496,
+          "subs": 1000,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 178521,
+          "subs": 0,
+          "uploads": 15,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 145436,
+          "subs": 0,
+          "uploads": 12,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 119835,
+          "subs": 0,
+          "uploads": 13,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 95825,
+          "subs": 0,
+          "uploads": 8,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 449505,
+          "subs": 0,
+          "uploads": 12,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 238966,
+          "subs": 1000,
+          "uploads": 8,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 1411667,
+      "views2026": 1870972,
+      "viewsYoY": 32.53635595363495,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 300,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UChYUSBLmIMhRpujm4rsvN9g",
+      "name": "Sissa Chess",
+      "country": "PE",
+      "category": "Actualidad y análisis",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 2047896,
+          "subs": 8940,
+          "uploads": 543,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 11915783,
+          "subs": 18200,
+          "uploads": 1432,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 7594440,
+          "subs": 15100,
+          "uploads": 1127,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 6783615,
+          "subs": 10700,
+          "uploads": 958,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 502874,
+          "subs": 700,
+          "uploads": 75,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 445504,
+          "subs": 700,
+          "uploads": 75,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 599156,
+          "subs": 1200,
+          "uploads": 63,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 638141,
+          "subs": 1000,
+          "uploads": 72,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 692459,
+          "subs": 1100,
+          "uploads": 85,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 595371,
+          "subs": 900,
+          "uploads": 76,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 467831,
+          "subs": 700,
+          "uploads": 75,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 468765,
+          "subs": 700,
+          "uploads": 85,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 530026,
+          "subs": 700,
+          "uploads": 88,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 588229,
+          "subs": 800,
+          "uploads": 91,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 555228,
+          "subs": 600,
+          "uploads": 84,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 409943,
+          "subs": 300,
+          "uploads": 73,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 504076,
+          "subs": 500,
+          "uploads": 78,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 649007,
+          "subs": 900,
+          "uploads": 92,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 650486,
+          "subs": 600,
+          "uploads": 100,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 438624,
+          "subs": 400,
+          "uploads": 77,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 428437,
+          "subs": 300,
+          "uploads": 94,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 617679,
+          "subs": 600,
+          "uploads": 102,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 1016248,
+          "subs": 600,
+          "uploads": 98,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 672392,
+          "subs": 400,
+          "uploads": 104,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 5528356,
+      "views2026": 5942120,
+      "viewsYoY": 7.484394999164312,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCUQS8uORbAjj3QJIhg-7Zsw",
+      "name": "Ajedrez de Primera",
+      "country": "AR",
+      "category": "Actualidad y análisis",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2023,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "partial"
+        },
+        {
+          "year": 2024,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "partial"
+        },
+        {
+          "year": 2025,
+          "views": 5168441,
+          "subs": 13100,
+          "uploads": 317,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 564334,
+          "subs": 1800,
+          "uploads": 33,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 363414,
+          "subs": 1100,
+          "uploads": 20,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 277559,
+          "subs": 900,
+          "uploads": 14,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 437897,
+          "subs": 1300,
+          "uploads": 32,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 579375,
+          "subs": 2100,
+          "uploads": 27,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 244122,
+          "subs": 500,
+          "uploads": 13,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 59978,
+          "subs": 100,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 492988,
+          "subs": 1200,
+          "uploads": 33,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 438577,
+          "subs": 700,
+          "uploads": 29,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 400481,
+          "subs": 600,
+          "uploads": 30,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 785610,
+          "subs": 2400,
+          "uploads": 35,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 275139,
+          "subs": 500,
+          "uploads": 17,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 688446,
+          "subs": 2600,
+          "uploads": 24,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 379539,
+          "subs": 500,
+          "uploads": 24,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 386546,
+          "subs": 500,
+          "uploads": 27,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 102621,
+          "subs": 0,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 74042,
+          "subs": 0,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 314322,
+          "subs": 300,
+          "uploads": 41,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 1150560,
+          "subs": 800,
+          "uploads": 59,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 1190317,
+          "subs": 800,
+          "uploads": 31,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 3858725,
+      "views2026": 5347142,
+      "viewsYoY": 38.57276691135026,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCBFTh5HTPu2Kl1S3yu6bg0Q",
+      "name": "Resourchess ES",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 2951167,
+          "subs": 28100,
+          "uploads": 126,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 7592010,
+          "subs": 34100,
+          "uploads": 76,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 4260524,
+          "subs": 19700,
+          "uploads": 90,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 3845550,
+          "subs": 14000,
+          "uploads": 58,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 239913,
+          "subs": 1400,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 120233,
+          "subs": 1300,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 804615,
+          "subs": 2300,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 987553,
+          "subs": 2000,
+          "uploads": 10,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 509483,
+          "subs": 1000,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 280791,
+          "subs": 1000,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 160023,
+          "subs": 1000,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 90428,
+          "subs": 1000,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 114559,
+          "subs": 1000,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 247274,
+          "subs": 1000,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 110393,
+          "subs": 1000,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 260376,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 9770,
+          "subs": 1000,
+          "uploads": -29,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 137035,
+          "subs": 0,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 235748,
+          "subs": 1000,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 63319,
+          "subs": 0,
+          "uploads": -3,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 67063,
+          "subs": 0,
+          "uploads": -5,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 152532,
+          "subs": 1000,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 218992,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 150292,
+          "subs": 1000,
+          "uploads": 0,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 3554872,
+      "views2026": 1405520,
+      "viewsYoY": -60.46214884811605,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UChwQtX5NELDQZIcipLPsELg",
+      "name": "Ajedrez con Germán",
+      "country": "AR",
+      "category": "Actualidad y análisis",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 3839438,
+          "subs": 13900,
+          "uploads": 265,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": -350634,
+          "subs": 12300,
+          "uploads": -114,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": -3465579,
+          "subs": 3200,
+          "uploads": -384,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 17610311,
+          "subs": 28700,
+          "uploads": 341,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 198288,
+          "subs": 700,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 265060,
+          "subs": 500,
+          "uploads": 23,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 209520,
+          "subs": 700,
+          "uploads": 9,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 227646,
+          "subs": 900,
+          "uploads": 19,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 94369,
+          "subs": 300,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 94394,
+          "subs": 200,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 179083,
+          "subs": 200,
+          "uploads": 23,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 2736088,
+          "subs": 900,
+          "uploads": 186,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 2062093,
+          "subs": 4900,
+          "uploads": 10,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 6434820,
+          "subs": 11200,
+          "uploads": 14,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 1631038,
+          "subs": 2800,
+          "uploads": 7,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 1606708,
+          "subs": 2000,
+          "uploads": 8,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 993577,
+          "subs": 900,
+          "uploads": 12,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 1372148,
+          "subs": 1300,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": -56195,
+          "subs": 700,
+          "uploads": -66,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 2549922,
+          "subs": 5100,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 1083935,
+          "subs": 1700,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 842885,
+          "subs": 1000,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 1099235,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 2220877,
+          "subs": 1000,
+          "uploads": 11,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 12501361,
+      "views2026": 13344130,
+      "viewsYoY": 6.7414179944087715,
+      "hasNegativeRevision": true,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCLi0e5z6AvatTcGNGvKdEog",
+      "name": "Chess Teacher Digital",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2023,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2024,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "partial"
+        },
+        {
+          "year": 2025,
+          "views": 8186528,
+          "subs": 41880,
+          "uploads": 427,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 387847,
+          "subs": 2620,
+          "uploads": 40,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 439642,
+          "subs": 2640,
+          "uploads": 34,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 428502,
+          "subs": 3900,
+          "uploads": 31,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 2838430,
+          "subs": 4100,
+          "uploads": 63,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 669380,
+          "subs": 2300,
+          "uploads": 43,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 313981,
+          "subs": 2700,
+          "uploads": 30,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 574757,
+          "subs": 5400,
+          "uploads": 32,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 540775,
+          "subs": 4500,
+          "uploads": 31,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 626302,
+          "subs": 4800,
+          "uploads": 32,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 625192,
+          "subs": 4600,
+          "uploads": 30,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 427880,
+          "subs": 2700,
+          "uploads": 30,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 397920,
+          "subs": 1800,
+          "uploads": 26,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 703727,
+          "subs": 3700,
+          "uploads": 33,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 851887,
+          "subs": 5400,
+          "uploads": 31,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 805314,
+          "subs": 4300,
+          "uploads": 32,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 969902,
+          "subs": 5600,
+          "uploads": 30,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 979194,
+          "subs": 5400,
+          "uploads": 31,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 1077906,
+          "subs": 4700,
+          "uploads": 30,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 1685920,
+          "subs": 3400,
+          "uploads": 30,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 1768722,
+          "subs": 3800,
+          "uploads": 30,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 7444808,
+      "views2026": 9668372,
+      "viewsYoY": 29.867311554576027,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UC3BtUL1AeQEpJGOmY-E84xQ",
+      "name": "Ajedrez Estelar",
+      "country": "BR",
+      "category": "Actualidad y análisis",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 34809,
+          "subs": 540,
+          "uploads": 100,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 50992,
+          "subs": 640,
+          "uploads": 16,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 1826474,
+          "subs": 10080,
+          "uploads": 101,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 621249,
+          "subs": 1800,
+          "uploads": 61,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 31183,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 26346,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 55987,
+          "subs": 200,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 39628,
+          "subs": 200,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 54788,
+          "subs": 200,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 53842,
+          "subs": 200,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 100135,
+          "subs": 200,
+          "uploads": 21,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 87768,
+          "subs": 200,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 60256,
+          "subs": 200,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 39519,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 342069,
+          "subs": 1300,
+          "uploads": 16,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 189464,
+          "subs": 500,
+          "uploads": 7,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 80358,
+          "subs": 200,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 53242,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 70529,
+          "subs": 200,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 61373,
+          "subs": 100,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 82350,
+          "subs": 200,
+          "uploads": 10,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 50921,
+          "subs": 200,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 109894,
+          "subs": 300,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 224094,
+          "subs": 800,
+          "uploads": 33,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 549452,
+      "views2026": 1264294,
+      "viewsYoY": 130.10090053362256,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCPzGFCKM4ow6na5JbFb3YKg",
+      "name": "Ajedrez Guerrero",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 4086617,
+          "subs": 18100,
+          "uploads": 46,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 2891520,
+          "subs": 14900,
+          "uploads": -7,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 3088585,
+          "subs": 12000,
+          "uploads": 25,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 1979409,
+          "subs": 6000,
+          "uploads": 25,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 194267,
+          "subs": 1000,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 195619,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 196559,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 200291,
+          "subs": 1000,
+          "uploads": 3,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 240527,
+          "subs": 1000,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 194238,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 208009,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 125158,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 103655,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 116813,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 113712,
+          "subs": 0,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 106156,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 137810,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 161452,
+          "subs": 1000,
+          "uploads": 6,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 112474,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 89042,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 84763,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 124462,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 139889,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 117856,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 1775136,
+      "views2026": 1187616,
+      "viewsYoY": -33.097182413065816,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCfh-FDK-8BFfVok5nfxZuSQ",
+      "name": "Dama Roja 150",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 286465,
+          "subs": 2730,
+          "uploads": 283,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 205951,
+          "subs": 1860,
+          "uploads": 55,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 229728,
+          "subs": 3870,
+          "uploads": 56,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 2751996,
+          "subs": 70980,
+          "uploads": 132,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 40198,
+          "subs": 3150,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 46261,
+          "subs": 3800,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 64081,
+          "subs": 6800,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 91080,
+          "subs": 7900,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 238553,
+          "subs": 7900,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 279294,
+          "subs": 7200,
+          "uploads": -26,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 180690,
+          "subs": 6100,
+          "uploads": 14,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 659099,
+          "subs": 7100,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 303968,
+          "subs": 5200,
+          "uploads": 13,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 420878,
+          "subs": 4800,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 192151,
+          "subs": 6400,
+          "uploads": 21,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 255328,
+          "subs": 5700,
+          "uploads": 12,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 434817,
+          "subs": 5800,
+          "uploads": 9,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 553106,
+          "subs": 4300,
+          "uploads": 16,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 160867,
+          "subs": 5000,
+          "uploads": 11,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 101151,
+          "subs": 4000,
+          "uploads": 17,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 254870,
+          "subs": 8000,
+          "uploads": 18,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 306357,
+          "subs": 7000,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 506407,
+          "subs": 6000,
+          "uploads": 20,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 493495,
+          "subs": 6000,
+          "uploads": 16,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 2324102,
+      "views2026": 3258549,
+      "viewsYoY": 40.20679815257677,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UC9gorsVhSRMvFlHGcTndcTQ",
+      "name": "NeedHelpChess",
+      "country": "ES",
+      "category": "Entretenimiento",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 4,
+          "subs": -12,
+          "uploads": 0,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 606445,
+          "subs": 587,
+          "uploads": 15,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 19089995,
+          "subs": 49900,
+          "uploads": 36,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 258972561,
+          "subs": 129900,
+          "uploads": 73,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 6488609,
+          "subs": 5800,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 16293116,
+          "subs": 20800,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 12223563,
+          "subs": 11200,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 62088442,
+          "subs": 27200,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 41884833,
+          "subs": 16000,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 16841516,
+          "subs": 13000,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 21235309,
+          "subs": 7000,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 14900059,
+          "subs": 4000,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 9485555,
+          "subs": 4000,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 16347499,
+          "subs": 7000,
+          "uploads": 3,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 39018318,
+          "subs": 15000,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 24350345,
+          "subs": 12000,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 14802645,
+          "subs": 7000,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 10300601,
+          "subs": 3000,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 6449017,
+          "subs": 2000,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 5327424,
+          "subs": 2000,
+          "uploads": 4,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 4697336,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 10589086,
+          "subs": 3000,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 5713811,
+          "subs": 3000,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 7796971,
+          "subs": 3000,
+          "uploads": 1,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 217788501,
+      "views2026": 129045554,
+      "viewsYoY": -40.7473060297155,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCWn_6CsjxM-VVAUHzKfKtGw",
+      "name": "Manuel Morsa",
+      "country": "MX",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 2468408,
+          "subs": 7000,
+          "uploads": 144,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 3232960,
+          "subs": 10000,
+          "uploads": 150,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 2479053,
+          "subs": 9000,
+          "uploads": 144,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 2469902,
+          "subs": 7000,
+          "uploads": 89,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 183104,
+          "subs": 1000,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 310211,
+          "subs": 3000,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 230089,
+          "subs": 1000,
+          "uploads": 10,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 250663,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 160370,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 113676,
+          "subs": 0,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 91556,
+          "subs": 0,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 70035,
+          "subs": 0,
+          "uploads": 10,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 64957,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 114203,
+          "subs": 0,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 164799,
+          "subs": 0,
+          "uploads": 4,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 83610,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 115978,
+          "subs": 0,
+          "uploads": 9,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 121727,
+          "subs": 0,
+          "uploads": 10,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 65868,
+          "subs": 0,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 73390,
+          "subs": 0,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 92927,
+          "subs": 0,
+          "uploads": 8,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 216332,
+          "subs": 0,
+          "uploads": 13,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 306282,
+          "subs": 0,
+          "uploads": 9,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 467869,
+          "subs": 1000,
+          "uploads": 6,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 1588864,
+      "views2026": 1708782,
+      "viewsYoY": 7.547404938371072,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCRzWVLHLdhVlju8_uRhBvLA",
+      "name": "Ajedrez Total 2",
+      "country": "AR",
+      "category": "Actualidad y análisis",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2023,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2024,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2025,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "partial"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 568808,
+          "subs": 1230,
+          "uploads": 19,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 380828,
+          "subs": 1000,
+          "uploads": 42,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 237212,
+          "subs": 630,
+          "uploads": 17,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 284890,
+          "subs": 840,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 155331,
+          "subs": 360,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 194200,
+          "subs": 310,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 349847,
+          "subs": 900,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 312936,
+          "subs": 600,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 192361,
+          "subs": 800,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 337150,
+          "subs": 500,
+          "uploads": 15,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 315822,
+          "subs": 200,
+          "uploads": 16,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 468366,
+          "subs": 500,
+          "uploads": 23,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 448525,
+          "subs": 400,
+          "uploads": 23,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 593539,
+          "subs": 600,
+          "uploads": 22,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 492456,
+          "subs": 600,
+          "uploads": 73,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 290157,
+          "subs": 200,
+          "uploads": 9,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 709781,
+          "subs": 300,
+          "uploads": 17,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 2160659,
+          "subs": 900,
+          "uploads": 40,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "insufficient",
+      "views2025": null,
+      "views2026": 6008816,
+      "viewsYoY": null,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 274,
+      "first2025": "2025-01-24",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCzN9slRAADcQuc6eXE9GFOw",
+      "name": "PupiloChess",
+      "country": "CO",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 554626,
+          "subs": 3640,
+          "uploads": 195,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 988810,
+          "subs": 5460,
+          "uploads": 201,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 1008147,
+          "subs": 4500,
+          "uploads": 242,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 27742597,
+          "subs": 15800,
+          "uploads": 750,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 84890,
+          "subs": 400,
+          "uploads": 21,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 94495,
+          "subs": 300,
+          "uploads": 36,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 79451,
+          "subs": 300,
+          "uploads": 30,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 100448,
+          "subs": 400,
+          "uploads": 39,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 289973,
+          "subs": 500,
+          "uploads": 66,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 255609,
+          "subs": 1100,
+          "uploads": 48,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 4393526,
+          "subs": 3800,
+          "uploads": 64,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 2868399,
+          "subs": 2700,
+          "uploads": 70,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 5288708,
+          "subs": 1900,
+          "uploads": 102,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 3997598,
+          "subs": 1600,
+          "uploads": 119,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 1715919,
+          "subs": 1200,
+          "uploads": 82,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 6828835,
+          "subs": 2300,
+          "uploads": 87,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 4428347,
+          "subs": 1100,
+          "uploads": 125,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 1537832,
+          "subs": 1100,
+          "uploads": 143,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 744748,
+          "subs": 800,
+          "uploads": 145,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 431332,
+          "subs": 600,
+          "uploads": 111,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 470210,
+          "subs": 600,
+          "uploads": 133,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 432660,
+          "subs": 500,
+          "uploads": 111,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 402147,
+          "subs": 500,
+          "uploads": 73,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 497286,
+          "subs": 400,
+          "uploads": 156,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 17453097,
+      "views2026": 17489316,
+      "viewsYoY": 0.2075219085758917,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UC3Pi-wg_YPjnd3RSEDQ2V8w",
+      "name": "Chess.com ES",
+      "country": "ES",
+      "category": "Referencia corporativa",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 11043608,
+          "subs": 41000,
+          "uploads": 365,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 22647483,
+          "subs": 60000,
+          "uploads": 467,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 51304617,
+          "subs": 84000,
+          "uploads": 557,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 96666403,
+          "subs": 57000,
+          "uploads": 933,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 8256337,
+          "subs": 9000,
+          "uploads": 48,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 5216505,
+          "subs": 6000,
+          "uploads": 48,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 3645896,
+          "subs": 5000,
+          "uploads": 59,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 9976351,
+          "subs": 5000,
+          "uploads": 70,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 9804002,
+          "subs": 5000,
+          "uploads": 68,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 12090237,
+          "subs": 6000,
+          "uploads": 93,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 6612381,
+          "subs": 3000,
+          "uploads": 85,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 7083627,
+          "subs": 3000,
+          "uploads": 99,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 5722012,
+          "subs": 3000,
+          "uploads": 87,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 8114433,
+          "subs": 4000,
+          "uploads": 89,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 14540731,
+          "subs": 4000,
+          "uploads": 81,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 13314277,
+          "subs": 6000,
+          "uploads": 78,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 9559308,
+          "subs": 3000,
+          "uploads": 77,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 5838957,
+          "subs": 2000,
+          "uploads": 79,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 6799735,
+          "subs": 3000,
+          "uploads": 74,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 4696211,
+          "subs": 2000,
+          "uploads": 70,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 4313484,
+          "subs": 1000,
+          "uploads": 69,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 6122528,
+          "subs": 3000,
+          "uploads": 78,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 7169897,
+          "subs": 2000,
+          "uploads": 68,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 9330470,
+          "subs": 3000,
+          "uploads": 59,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 76521781,
+      "views2026": 81685598,
+      "viewsYoY": 6.748166250861298,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UC14_qf7nJ5WWtQgCI0IStXw",
+      "name": "Carton Master",
+      "country": "ES",
+      "category": "Humor y entretenimiento",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2023,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2024,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2025,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable"
+        },
+        {
+          "month": 2,
+          "views": 977857,
+          "subs": 1851,
+          "uploads": 35,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 849835,
+          "subs": 1260,
+          "uploads": 34,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 636886,
+          "subs": 790,
+          "uploads": 33,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 379040,
+          "subs": 430,
+          "uploads": 31,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 647174,
+          "subs": 1210,
+          "uploads": 32,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 143389,
+          "subs": 150,
+          "uploads": 7,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 18406,
+          "subs": 40,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 161155,
+          "subs": 220,
+          "uploads": 19,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 693522,
+          "subs": 810,
+          "uploads": 38,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "insufficient",
+      "views2025": null,
+      "views2026": null,
+      "viewsYoY": null,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 0,
+      "first2025": null,
+      "last2025": null
+    },
+    {
+      "id": "UC7r860OMdnRJGfBBlCB4dHw",
+      "name": "Casi Mate",
+      "country": "—",
+      "category": "Actualidad y análisis",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2023,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2024,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2025,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable"
+        },
+        {
+          "month": 2,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable"
+        },
+        {
+          "month": 3,
+          "views": 19222,
+          "subs": 475,
+          "uploads": 12,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 25231,
+          "subs": 109,
+          "uploads": 17,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 25417,
+          "subs": 418,
+          "uploads": 22,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 10046,
+          "subs": 70,
+          "uploads": 13,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 3603,
+          "subs": 60,
+          "uploads": 10,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 9388,
+          "subs": 40,
+          "uploads": 6,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 6274,
+          "subs": 50,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 9034,
+          "subs": 70,
+          "uploads": 6,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "insufficient",
+      "views2025": null,
+      "views2026": null,
+      "viewsYoY": null,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 0,
+      "first2025": null,
+      "last2025": null
+    },
+    {
+      "id": "UCgYzFrDzt1WSVfbkPEnJdUQ",
+      "name": "Faustino Oro",
+      "country": "ES",
+      "category": "Entretenimiento",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 1965,
+          "subs": 91,
+          "uploads": 9,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 10583,
+          "subs": 923,
+          "uploads": 2,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 503678,
+          "subs": 18340,
+          "uploads": 45,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 580009,
+          "subs": 10500,
+          "uploads": 42,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 104103,
+          "subs": 2500,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 35539,
+          "subs": 600,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 58438,
+          "subs": 800,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 46921,
+          "subs": 600,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 112079,
+          "subs": 2200,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 44243,
+          "subs": 600,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 72789,
+          "subs": 1000,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 56644,
+          "subs": 600,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 22042,
+          "subs": 300,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 10911,
+          "subs": 400,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 43433,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 8737,
+          "subs": 300,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 7630,
+          "subs": 200,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 42318,
+          "subs": 600,
+          "uploads": 6,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 14069,
+          "subs": 200,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 6383,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 12908,
+          "subs": 100,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 7022,
+          "subs": 300,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 52328,
+          "subs": 600,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 15589,
+          "subs": 300,
+          "uploads": 0,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 563709,
+      "views2026": 210417,
+      "viewsYoY": -62.6727620101861,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCnsAu037ZrZ7eOcYa2jjG1g",
+      "name": "Nau64 Chess Club",
+      "country": "—",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 45856,
+          "subs": 0,
+          "uploads": 242,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 34881,
+          "subs": 0,
+          "uploads": 135,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 59353,
+          "subs": 200,
+          "uploads": 256,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 51301,
+          "subs": 200,
+          "uploads": 252,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 4461,
+          "subs": 0,
+          "uploads": 21,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 7757,
+          "subs": 0,
+          "uploads": 38,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 3639,
+          "subs": 100,
+          "uploads": 25,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 3190,
+          "subs": 0,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 4003,
+          "subs": 0,
+          "uploads": 16,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 3811,
+          "subs": 0,
+          "uploads": 19,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 3537,
+          "subs": 0,
+          "uploads": 13,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 2486,
+          "subs": 0,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 3522,
+          "subs": 0,
+          "uploads": 17,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 3801,
+          "subs": 0,
+          "uploads": 17,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 4552,
+          "subs": 0,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 2923,
+          "subs": 0,
+          "uploads": 8,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 3495,
+          "subs": 0,
+          "uploads": 26,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 4085,
+          "subs": 0,
+          "uploads": 24,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 3458,
+          "subs": 0,
+          "uploads": 21,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 3366,
+          "subs": 0,
+          "uploads": 23,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 2838,
+          "subs": 100,
+          "uploads": 19,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 3701,
+          "subs": 0,
+          "uploads": 21,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 5809,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 5844,
+          "subs": 0,
+          "uploads": 19,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 40207,
+      "views2026": 40071,
+      "viewsYoY": -0.3382495585345868,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCgwHw6zXOKEUYymWl133kqA",
+      "name": "BigValentinaChess",
+      "country": "—",
+      "category": "Entretenimiento",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2023,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2024,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2025,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "partial"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 220907,
+          "subs": 320,
+          "uploads": 24,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 191853,
+          "subs": 160,
+          "uploads": 20,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 287632,
+          "subs": 180,
+          "uploads": 21,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 549006,
+          "subs": 480,
+          "uploads": 33,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 211176,
+          "subs": 290,
+          "uploads": 26,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 119056,
+          "subs": 110,
+          "uploads": 21,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 133566,
+          "subs": 120,
+          "uploads": 26,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 83198,
+          "subs": 90,
+          "uploads": 29,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 144274,
+          "subs": 90,
+          "uploads": 17,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 117192,
+          "subs": 90,
+          "uploads": 20,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "insufficient",
+      "views2025": null,
+      "views2026": 2057860,
+      "viewsYoY": null,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 28,
+      "first2025": "2025-06-23",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCKrqepGi1MP_Se6Br_J7B_w",
+      "name": "Chess Excelsior",
+      "country": "BG",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 19523,
+          "subs": 798,
+          "uploads": 43,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 32156,
+          "subs": 510,
+          "uploads": 80,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 181357,
+          "subs": 2060,
+          "uploads": 88,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 1191730,
+          "subs": 310,
+          "uploads": 24,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 78338,
+          "subs": 20,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 66874,
+          "subs": 20,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 70126,
+          "subs": 50,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 74166,
+          "subs": 20,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 104493,
+          "subs": 20,
+          "uploads": 9,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 85246,
+          "subs": 10,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 101796,
+          "subs": 20,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 139303,
+          "subs": 20,
+          "uploads": 3,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 97901,
+          "subs": 20,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 367351,
+          "subs": 0,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 15746,
+          "subs": 170,
+          "uploads": 7,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 141917,
+          "subs": 300,
+          "uploads": 30,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 42278,
+          "subs": 190,
+          "uploads": 31,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 63383,
+          "subs": 370,
+          "uploads": 45,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 7624,
+          "subs": 140,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 23485,
+          "subs": 70,
+          "uploads": 13,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 19534,
+          "subs": 180,
+          "uploads": 14,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 29125,
+          "subs": 240,
+          "uploads": 19,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 51914,
+          "subs": 390,
+          "uploads": 15,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 5494,
+          "subs": 10,
+          "uploads": 0,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 1185594,
+      "views2026": 400500,
+      "viewsYoY": -66.21946467340422,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UC2_vIPPZtRtu5I9bfS62GQw",
+      "name": "Círculo de Ajedrez José Raúl Capablanca",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 743206,
+          "subs": 5000,
+          "uploads": -24,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 2237503,
+          "subs": 9000,
+          "uploads": 268,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 846239,
+          "subs": 3000,
+          "uploads": 172,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 514890,
+          "subs": 2000,
+          "uploads": 153,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 78214,
+          "subs": 1000,
+          "uploads": 25,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 68396,
+          "subs": 0,
+          "uploads": 32,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 51717,
+          "subs": 0,
+          "uploads": 14,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 39612,
+          "subs": 0,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 30970,
+          "subs": 0,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 34572,
+          "subs": 0,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 35751,
+          "subs": 0,
+          "uploads": 9,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 47492,
+          "subs": 1000,
+          "uploads": 20,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 34939,
+          "subs": 0,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 37272,
+          "subs": 0,
+          "uploads": 14,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 27677,
+          "subs": 0,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 38354,
+          "subs": 0,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 37955,
+          "subs": 0,
+          "uploads": 4,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 24695,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 34134,
+          "subs": 0,
+          "uploads": 4,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 23909,
+          "subs": 0,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 22145,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 23372,
+          "subs": 0,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 50498,
+          "subs": 0,
+          "uploads": 5,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 54297,
+          "subs": 0,
+          "uploads": 4,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 458935,
+      "views2026": 337036,
+      "viewsYoY": -26.561277740856546,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UC4VKnjtSTHOrIp20SPJXGEw",
+      "name": "Chess Teacher",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2023,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "partial"
+        },
+        {
+          "year": 2024,
+          "views": 39620149,
+          "subs": 128500,
+          "uploads": 421,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 206603180,
+          "subs": 214000,
+          "uploads": 811,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 6048761,
+          "subs": 13000,
+          "uploads": 66,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 12312877,
+          "subs": 20000,
+          "uploads": 85,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 13355229,
+          "subs": 21000,
+          "uploads": 109,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 26753871,
+          "subs": 18000,
+          "uploads": 111,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 24034909,
+          "subs": 16000,
+          "uploads": 124,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 28203943,
+          "subs": 21000,
+          "uploads": 80,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 20289007,
+          "subs": 18000,
+          "uploads": 56,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 14713905,
+          "subs": 14000,
+          "uploads": 33,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 14935089,
+          "subs": 15000,
+          "uploads": 38,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 16923239,
+          "subs": 25000,
+          "uploads": 33,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 11433104,
+          "subs": 14000,
+          "uploads": 33,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 7742281,
+          "subs": 9000,
+          "uploads": 33,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 9212731,
+          "subs": 9000,
+          "uploads": 52,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 7348724,
+          "subs": 9000,
+          "uploads": 35,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 5387304,
+          "subs": 7000,
+          "uploads": 36,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 3759331,
+          "subs": 10000,
+          "uploads": 36,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 2540710,
+          "subs": 11000,
+          "uploads": 32,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 2541811,
+          "subs": 8000,
+          "uploads": 36,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 3431661,
+          "subs": 7000,
+          "uploads": 40,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 4244823,
+          "subs": 9000,
+          "uploads": 54,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 177570830,
+      "views2026": 57642480,
+      "viewsYoY": -67.53831696343369,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UC_vIjxlEccMeFzka3SYWSHQ",
+      "name": "Ajedrez a la Carta",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 702740,
+          "subs": 4200,
+          "uploads": 162,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 704745,
+          "subs": 4900,
+          "uploads": 40,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 635564,
+          "subs": 4800,
+          "uploads": 34,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 449221,
+          "subs": 2800,
+          "uploads": 34,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 50700,
+          "subs": 300,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 48412,
+          "subs": 300,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 46605,
+          "subs": 300,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 44303,
+          "subs": 300,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 39238,
+          "subs": 200,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 38389,
+          "subs": 300,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 36613,
+          "subs": 200,
+          "uploads": 3,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 26793,
+          "subs": 200,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 28415,
+          "subs": 200,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 30779,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 28566,
+          "subs": 100,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 29146,
+          "subs": 200,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 31353,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 29816,
+          "subs": 200,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 32451,
+          "subs": 100,
+          "uploads": 3,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 25382,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 26138,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 31130,
+          "subs": 100,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 48922,
+          "subs": 200,
+          "uploads": 1,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 49273,
+          "subs": 100,
+          "uploads": 1,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 390247,
+      "views2026": 332177,
+      "viewsYoY": -14.880319387464858,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    },
+    {
+      "id": "UCXtOavsnO_c5qA68aqVu4Kg",
+      "name": "JaqueMati",
+      "country": "—",
+      "category": "Humor y entretenimiento",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2023,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2024,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "unavailable"
+        },
+        {
+          "year": 2025,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "quality": "partial"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "unavailable",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 18790670,
+          "subs": 39400,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 8107988,
+          "subs": 14000,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 4295791,
+          "subs": 7000,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 4101274,
+          "subs": 4000,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 2959764,
+          "subs": 4000,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 421942,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 187025,
+          "subs": -1000,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 171997,
+          "subs": 0,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 542067,
+          "subs": 0,
+          "uploads": 2,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 4507007,
+          "subs": 11000,
+          "uploads": 0,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "insufficient",
+      "views2025": null,
+      "views2026": 44085525,
+      "viewsYoY": null,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 0,
+      "first2025": null,
+      "last2025": null
+    },
+    {
+      "id": "UCanJ4GFmSQTnaD3z_95rQFg",
+      "name": "Aprende con Rey",
+      "country": "ES",
+      "category": "Formación",
+      "historicalYears": [
+        {
+          "year": 2022,
+          "views": 1631721,
+          "subs": 7800,
+          "uploads": 0,
+          "quality": "complete"
+        },
+        {
+          "year": 2023,
+          "views": 2014574,
+          "subs": 7800,
+          "uploads": 0,
+          "quality": "complete"
+        },
+        {
+          "year": 2024,
+          "views": 2033175,
+          "subs": 7300,
+          "uploads": 0,
+          "quality": "complete"
+        },
+        {
+          "year": 2025,
+          "views": 2011285,
+          "subs": 6200,
+          "uploads": 7,
+          "quality": "complete"
+        }
+      ],
+      "months2025": [
+        {
+          "month": 1,
+          "views": 189037,
+          "subs": 600,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 170136,
+          "subs": 500,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 154926,
+          "subs": 500,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 172842,
+          "subs": 500,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 167090,
+          "subs": 500,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 168853,
+          "subs": 500,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 190991,
+          "subs": 600,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 162514,
+          "subs": 600,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 155581,
+          "subs": 500,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 183176,
+          "subs": 600,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "months2026": [
+        {
+          "month": 1,
+          "views": 186318,
+          "subs": 500,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 2,
+          "views": 183177,
+          "subs": 400,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 3,
+          "views": 199954,
+          "subs": 500,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 4,
+          "views": 152171,
+          "subs": 400,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 5,
+          "views": 165172,
+          "subs": 300,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 6,
+          "views": 137691,
+          "subs": 300,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 7,
+          "views": 127064,
+          "subs": 300,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 8,
+          "views": 166482,
+          "subs": 400,
+          "uploads": 0,
+          "coverage": "complete"
+        },
+        {
+          "month": 9,
+          "views": 180302,
+          "subs": 400,
+          "uploads": 10,
+          "coverage": "complete"
+        },
+        {
+          "month": 10,
+          "views": 196833,
+          "subs": 400,
+          "uploads": 4,
+          "coverage": "complete"
+        }
+      ],
+      "comparability": "complete",
+      "views2025": 1715146,
+      "views2026": 1695164,
+      "viewsYoY": -1.1650320147672533,
+      "hasNegativeRevision": false,
+      "source2025Coverage": 305,
+      "first2025": "2024-12-31",
+      "last2025": "2025-10-31"
+    }
+  ]
+}

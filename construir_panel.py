@@ -45,6 +45,7 @@ if report_path.exists():
         "/*__TIKTOK_REYDAMA_MANUAL__*/": manual_tiktok,
         "/*__INSTAGRAM_REYDAMA_MANUAL__*/": json.loads((P / "data" / "instagram_reydama_manual_2026.json").read_text(encoding="utf-8")),
         "/*__YOUTUBE_MULTIYEAR__*/": json.loads((P / "data" / "youtube_multiyear.json").read_text(encoding="utf-8")),
+        "/*__YOUTUBE_YOY__*/": json.loads((P / "data" / "youtube_yoy_2025_2026.json").read_text(encoding="utf-8")),
         "/*__DATA__*/": data,
         "/*__YOUTUBE_TRENDS__*/": youtube_trends,
         "/*__INSTAGRAM_TRENDS__*/": instagram_trends,
@@ -58,4 +59,14 @@ if report_path.exists():
         report = report.replace(marker, encode(value))
     (P / "reports.html").write_text(report, encoding="utf-8")
     print("Executive Intelligence Reports construido con las mismas fuentes del panel.")
+# Interactive YouTube YoY page: source-derived public vidIQ snapshots, no private TikTok tokens.
+comparison_path = P / "comparison" / "youtube_template.html"
+if comparison_path.exists():
+    comparison = comparison_path.read_text(encoding="utf-8")
+    marker = "/*__YOUTUBE_YOY__*/"
+    if marker not in comparison:
+        raise SystemExit("Comparison template missing YOUTUBE_YOY marker")
+    comparison = comparison.replace(marker, encode(json.loads((P / "data" / "youtube_yoy_2025_2026.json").read_text(encoding="utf-8"))))
+    (P / "youtube-comparison.html").write_text(comparison, encoding="utf-8")
+    print("Comparativa interanual de YouTube generada con cifras vidIQ de años equivalentes.")
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

@@ -1,0 +1,611 @@
+{
+  "retrievedAt": "2026-11-12",
+  "channels": [
+    {
+      "id": "UC3BtUL1AeQEpJGOmY-E84xQ",
+      "name": "Ajedrez Estelar",
+      "months": [
+        {
+          "month": 1,
+          "views": 31183,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 26346,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 55987,
+          "subs": 200,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 39628,
+          "subs": 200,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 54788,
+          "subs": 200,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 53842,
+          "subs": 200,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 100135,
+          "subs": 200,
+          "uploads": 21,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 87768,
+          "subs": 200,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 60256,
+          "subs": 200,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 39519,
+          "subs": 100,
+          "uploads": 0,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "source": "vidIQ channel_stats",
+      "requested": "2024-12-31..2025-10-31",
+      "first": "2024-12-31",
+      "last": "2025-10-31",
+      "observations": 305
+    },
+    {
+      "id": "UCPzGFCKM4ow6na5JbFb3YKg",
+      "name": "Ajedrez Guerrero",
+      "months": [
+        {
+          "month": 1,
+          "views": 194267,
+          "subs": 1000,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 195619,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 196559,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 200291,
+          "subs": 1000,
+          "uploads": 3,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 240527,
+          "subs": 1000,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 194238,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 208009,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 125158,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 103655,
+          "subs": 0,
+          "uploads": 1,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 116813,
+          "subs": 1000,
+          "uploads": 2,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "source": "vidIQ channel_stats",
+      "requested": "2024-12-31..2025-10-31",
+      "first": "2024-12-31",
+      "last": "2025-10-31",
+      "observations": 305
+    },
+    {
+      "id": "UCfh-FDK-8BFfVok5nfxZuSQ",
+      "name": "Dama Roja 150",
+      "months": [
+        {
+          "month": 1,
+          "views": 40198,
+          "subs": 3150,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 46261,
+          "subs": 3800,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 64081,
+          "subs": 6800,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 91080,
+          "subs": 7900,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 238553,
+          "subs": 7900,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 279294,
+          "subs": 7200,
+          "uploads": -26,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 180690,
+          "subs": 6100,
+          "uploads": 14,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 659099,
+          "subs": 7100,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 303968,
+          "subs": 5200,
+          "uploads": 13,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 420878,
+          "subs": 4800,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "source": "vidIQ channel_stats",
+      "requested": "2024-12-31..2025-10-31",
+      "first": "2024-12-31",
+      "last": "2025-10-31",
+      "observations": 305
+    },
+    {
+      "id": "UC9gorsVhSRMvFlHGcTndcTQ",
+      "name": "NeedHelpChess",
+      "months": [
+        {
+          "month": 1,
+          "views": 6488609,
+          "subs": 5800,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 16293116,
+          "subs": 20800,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 12223563,
+          "subs": 11200,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 62088442,
+          "subs": 27200,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 41884833,
+          "subs": 16000,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 16841516,
+          "subs": 13000,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 21235309,
+          "subs": 7000,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 14900059,
+          "subs": 4000,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 9485555,
+          "subs": 4000,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 16347499,
+          "subs": 7000,
+          "uploads": 3,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "source": "vidIQ channel_stats",
+      "requested": "2024-12-31..2025-10-31",
+      "first": "2024-12-31",
+      "last": "2025-10-31",
+      "observations": 305
+    },
+    {
+      "id": "UCWn_6CsjxM-VVAUHzKfKtGw",
+      "name": "Manuel Morsa",
+      "months": [
+        {
+          "month": 1,
+          "views": 183104,
+          "subs": 1000,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": 310211,
+          "subs": 3000,
+          "uploads": 4,
+          "coverage": "complete",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 230089,
+          "subs": 1000,
+          "uploads": 10,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 250663,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 160370,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 113676,
+          "subs": 0,
+          "uploads": 8,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 91556,
+          "subs": 0,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 70035,
+          "subs": 0,
+          "uploads": 10,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 64957,
+          "subs": 0,
+          "uploads": 7,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 114203,
+          "subs": 0,
+          "uploads": 11,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "source": "vidIQ channel_stats",
+      "requested": "2024-12-31..2025-10-31",
+      "first": "2024-12-31",
+      "last": "2025-10-31",
+      "observations": 305
+    },
+    {
+      "id": "UCRzWVLHLdhVlju8_uRhBvLA",
+      "name": "Ajedrez Total 2",
+      "months": [
+        {
+          "month": 1,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2024-12-31",
+          "end": "2025-01-31"
+        },
+        {
+          "month": 2,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "coverage": "partial",
+          "start": "2025-01-31",
+          "end": "2025-02-28"
+        },
+        {
+          "month": 3,
+          "views": 568808,
+          "subs": 1230,
+          "uploads": 19,
+          "coverage": "complete",
+          "start": "2025-02-28",
+          "end": "2025-03-31"
+        },
+        {
+          "month": 4,
+          "views": 380828,
+          "subs": 1000,
+          "uploads": 42,
+          "coverage": "complete",
+          "start": "2025-03-31",
+          "end": "2025-04-30"
+        },
+        {
+          "month": 5,
+          "views": 237212,
+          "subs": 630,
+          "uploads": 17,
+          "coverage": "complete",
+          "start": "2025-04-30",
+          "end": "2025-05-31"
+        },
+        {
+          "month": 6,
+          "views": 284890,
+          "subs": 840,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-05-31",
+          "end": "2025-06-30"
+        },
+        {
+          "month": 7,
+          "views": 155331,
+          "subs": 360,
+          "uploads": 12,
+          "coverage": "complete",
+          "start": "2025-06-30",
+          "end": "2025-07-31"
+        },
+        {
+          "month": 8,
+          "views": 194200,
+          "subs": 310,
+          "uploads": 5,
+          "coverage": "complete",
+          "start": "2025-07-31",
+          "end": "2025-08-31"
+        },
+        {
+          "month": 9,
+          "views": 349847,
+          "subs": 900,
+          "uploads": 15,
+          "coverage": "complete",
+          "start": "2025-08-31",
+          "end": "2025-09-30"
+        },
+        {
+          "month": 10,
+          "views": 312936,
+          "subs": 600,
+          "uploads": 6,
+          "coverage": "complete",
+          "start": "2025-09-30",
+          "end": "2025-10-31"
+        }
+      ],
+      "source": "vidIQ channel_stats",
+      "requested": "2024-12-31..2025-10-31",
+      "first": "2025-01-24",
+      "last": "2025-10-31",
+      "observations": 274
+    }
+  ]
+}

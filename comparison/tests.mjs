@@ -56,7 +56,7 @@ for(const id of ids){
  });
 }
 const doc={readyState:"complete",getElementById:id=>elements.get(id),createElement:tag=>({tag,value:"",textContent:""}),addEventListener(){}};
-const win={location:{href:"https://example.test/youtube-comparison.html?scope=market"},
+const win={location:{href:"https://example.test/youtube-comparison.html?scope=market",search:"?scope=market"},
  history:{replaceState(){} }};
 const ctx=vm.createContext({YOUTUBE_YOY:data,document:doc,window:win,URL,URLSearchParams,
  Intl,Date,Math,JSON,Number,Object,Map,Set,Array,String,console});

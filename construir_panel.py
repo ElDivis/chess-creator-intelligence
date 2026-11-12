@@ -69,4 +69,45 @@ if comparison_path.exists():
     comparison = comparison.replace(marker, encode(json.loads((P / "data" / "youtube_yoy_2025_2026.json").read_text(encoding="utf-8"))))
     (P / "youtube-comparison.html").write_text(comparison, encoding="utf-8")
     print("Comparativa interanual de YouTube generada con cifras vidIQ de años equivalentes.")
+# Side-by-side comparison. Embed only normalized public, non-sensitive YouTube signals.
+compare_template_path = P / "compare" / "template.html"
+if compare_template_path.exists():
+    compare_template = compare_template_path.read_text(encoding="utf-8")
+    compare_yoy = json.loads((P / "data" / "youtube_yoy_2025_2026.json").read_text(encoding="utf-8"))
+    compare_index = {c["id"]: c for c in compare_yoy["channels"]}
+    compare_data = {
+        "version": 1,
+        "through": data["meta"].get("through"),
+        "growthAsOf": data["meta"].get("growthAsOf"),
+        "source": "vidIQ",
+        "creators": []
+    }
+    for creator in data["creators"]:
+        match = compare_index.get(creator["id"])
+        if match is None:
+            raise SystemExit(f"No matched-year comparison entry for {creator['id']}")
+        compare_data["creators"].append({
+            "id": creator["id"],
+            "name": creator["name"],
+            "category": creator.get("category"),
+            "style": creator.get("style"),
+            "url": creator.get("url"),
+            "subs": creator.get("subs"),
+            "views": creator.get("views"),
+            "v30": creator.get("v30"),
+            "subs30": creator.get("subs30"),
+            "formatFresh": creator.get("formatFresh"),
+            "yoy": {
+                "comparability": match.get("comparability"),
+                "months2025": match.get("months2025"),
+                "months2026": match.get("months2026"),
+            },
+        })
+    token = "/*__COMPARE_DATA__*/"
+    if token not in compare_template:
+        raise SystemExit("Creator Comparison template missing data marker")
+    (P / "creator-compare.html").write_text(
+        compare_template.replace(token, encode(compare_data)), encoding="utf-8"
+    )
+    print(f"Creator Comparison built for {len(compare_data['creators'])} creators.")
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

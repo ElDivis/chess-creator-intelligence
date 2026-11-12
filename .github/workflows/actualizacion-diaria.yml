@@ -31,6 +31,9 @@ on:
       - 'comparison/youtube_template.html'
       - 'comparison/youtube.js'
       - 'comparison/tests.mjs'
+      - 'compare/template.html'
+      - 'compare/compare.js'
+      - 'compare/tests.mjs'
       - 'data/tiktok_reydama_manual.json'
       - 'data/instagram_reydama_manual_2026.json'
       - 'reports/tests.mjs'
@@ -178,6 +181,8 @@ jobs:
           PY
       - name: Reconstruir panel
         run: python construir_panel.py
+      - name: Comprobar Creator Comparison
+        run: node compare/tests.mjs
       - name: Comprobar comparativa histórica de YouTube
         run: node comparison/tests.mjs
       - name: Comprobar informes ejecutivos
@@ -192,6 +197,8 @@ jobs:
             reports/report.js
             reports/report.en.js
             youtube-comparison.html
+            creator-compare.html
+            compare/compare.js
             comparison/youtube.js
             data/youtube_yoy_2025_2026.json
             data/api_rolling.json
@@ -254,6 +261,9 @@ jobs:
           cp index.html site/index.html
           cp reports.html site/reports.html
           cp youtube-comparison.html site/youtube-comparison.html
+          cp creator-compare.html site/creator-compare.html
+          mkdir -p site/compare
+          cp compare/compare.js site/compare/compare.js
           mkdir -p site/comparison
           cp comparison/youtube.js site/comparison/youtube.js
           mkdir -p site/reports

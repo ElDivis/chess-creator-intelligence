@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+
+const roster=JSON.parse(readFileSync("datos_dashboard.json","utf8"));
+const yoy=JSON.parse(readFileSync("data/youtube_yoy_2025_2026.json","utf8"));
+const index=new Map(yoy.channels.map(c=>[c.id,c]));
+const bundle={version:1,through:roster.meta.through,creators:roster.creators.map(c=>({
+ id:c.id,name:c.name,category:c.category,style:c.style,url:c.url,subs:c.subs,views:c.views,
+ v30:c.v30,subs30:c.subs30,formatFresh:c.formatFresh,
+ yoy:{comparability:index.get(c.id)?.comparability,months2025:index.get(c.id)?.months2025,months2026:index.get(c.id)?.months2026}
+}))};
+assert.equal(bundle.creators.length,37);
+assert.ok(bundle.creators.every(c=>c.yoy.months2025.length===10&&c.yoy.months2026.length===10));
+const template=readFileSync("compare/template.html","utf8");
+const js=readFileSync("compare/compare.js","utf8");
+const builder=readFileSync("construir_panel.py","utf8");
+const dashboard=readFileSync("dashboard_template.html","utf8");
+const workflow=readFileSync(".github/workflows/actualizacion-diaria.yml","utf8");
+assert.ok(template.includes("/*__COMPARE_DATA__*/"));
+assert.ok(builder.includes("creator-compare.html")&&builder.includes("/*__COMPARE_DATA__*/"));
+assert.ok(dashboard.includes("/creator-compare.html"));
+assert.ok(workflow.includes("cp creator-compare.html site/creator-compare.html"));
+assert.ok(workflow.includes("cp compare/compare.js site/compare/compare.js"));
+assert.ok(workflow.includes("node compare/tests.mjs"));
+assert.ok(template.includes("@media print")&&template.includes("size:A4"));
+assert.ok(!js.includes("localStorage")&&!js.includes("eval("));
+new vm.Script(js,{filename:"compare/compare.js"});
+
+const ids=["creatorA","creatorB","swap","period","export","profileA","profileB","kpis","legendA","legendB",
+ "plot","plotTitle","plotSub","plotNote","insights","formats","formatSub","positioning","detailRows","thA","thB","cutoff","method"];
+const elements=new Map();
+for(const id of ids){
+ elements.set(id,{
+   value:"",innerHTML:"",textContent:"",listeners:{},options:[],
+   append(child){this.options.push(child);if(!this.value)this.value=child.value;},
+   addEventListener(event,fn){this.listeners[event]=fn;},
+   querySelectorAll(){return ["yoy","current","30"].map(period=>({dataset:{period},setAttribute(){}}));},
+   setAttribute(){},classList:{add(){},remove(){},toggle(){}}
+ });
+}
+const document={
+ readyState:"complete",
+ getElementById:id=>elements.get(id)??{textContent:"",innerHTML:""},
+ createElement:tag=>({tag,value:"",textContent:""}),
+ addEventListener(){}
+};
+let prints=0,latestUrl="";
+const window={
+ location:{href:"https://example.test/creator-compare.html?a=UC9XbAzqINqIMyQ41xujKnaQ&b=UC__DpjEd5qt7fBIpKEmVR-A",search:"?a=UC9XbAzqINqIMyQ41xujKnaQ&b=UC__DpjEd5qt7fBIpKEmVR-A"},
+ history:{replaceState(_a,_b,url){latestUrl=url;}},
+ print(){prints++;}
+};
+const sandbox=vm.createContext({COMPARE_DATA:bundle,document,window,URL,URLSearchParams,Intl,Date,Math,JSON,console});
+new vm.Script(js,{filename:"compare/compare.js"}).runInContext(sandbox);
+const el=id=>elements.get(id);
+assert.equal(el("creatorA").options.length,37);
+assert.equal(el("creatorB").options.length,37);
+assert.ok(el("profileA").innerHTML.includes("Reydama"));
+assert.ok(el("profileB").innerHTML.includes("Pepe Cuenca"));
+assert.ok(el("kpis").innerHTML.includes("9,94")||el("kpis").innerHTML.includes("9,9"));
+assert.ok(el("plot").innerHTML.includes("<svg"));
+assert.ok(el("positioning").innerHTML.includes("<svg"));
+assert.ok(el("insights").innerHTML.includes("Momentum interanual"));
+assert.ok(el("formats").innerHTML.includes("Shorts"));
+assert.ok(el("detailRows").innerHTML.includes("Crecimiento vistas YoY"));
+assert.ok(latestUrl.includes("a=UC9XbAzqINqIMyQ41xujKnaQ"));
+el("swap").listeners.click();
+assert.ok(el("profileA").innerHTML.includes("Pepe Cuenca"));
+assert.ok(el("profileB").innerHTML.includes("Reydama"));
+const missing=roster.creators.find(x=>x.name==="Alba de Lomas");
+el("creatorB").listeners.change({target:{value:missing.id}});
+assert.ok(el("profileB").innerHTML.includes("Alba de Lomas"));
+assert.ok(el("insights").innerHTML.includes("carecen")||el("insights").innerHTML.includes("Faltan"));
+assert.ok(el("kpis").innerHTML.includes("—"),"No fabricated YoY for missing baseline");
+el("period").listeners.click({target:{closest(){return {dataset:{period:"30"}}}}});
+assert.ok(el("kpis").innerHTML.includes("Visualizaciones · 30 días"));
+el("period").listeners.click({target:{closest(){return {dataset:{period:"current"}}}}});
+assert.ok(el("kpis").innerHTML.includes("Suscriptores · ene–oct 2026"));
+el("export").listeners.click();
+assert.equal(prints,1,"PDF action must open browser print dialog");
+assert.ok(el("method").innerHTML.includes("vidIQ"));
+assert.ok(!el("kpis").innerHTML.includes("undefined"));
+console.log("Creator Comparison: 37 channels, duel, charts, missing data, period changes, links and PDF OK");

@@ -94,3 +94,22 @@ El constructor sirve **un único conjunto de datos** para ambas versiones de inf
 - Los primeros cinco lotes de recuperación permanecen en `data/youtube_history_batch_01.json` a `05.json` para conservar trazabilidad. Los canales restantes se actualizaron directamente en el consolidado. Los cambios de fuente deben indicar nueva fecha de corte y no sobrescribir datos históricos silenciosamente.
 
 **Pruebas:** `node reports/tests.mjs` comprueba 37 identificadores, 148 combinaciones, 112 años completos, 11 parciales y 25 no disponibles, y verifica que no quedan consultas pendientes ni métricas inventadas.
+
+## Comparador interanual de YouTube · enero–octubre 2025 frente a 2026
+
+El módulo `/youtube-comparison.html` compara directamente enero a octubre de 2025 y 2026: visualizaciones, suscriptores netos y publicaciones netas, desglosados mes a mes, por creador y como agregado de **la misma cohorte**. La vista incluye curvas mensuales, KPI YoY, mayores crecimientos y retrocesos, rankings de los 37 canales y evolución histórica de 2022–2025. Es accesible desde la navegación principal y el apartado de evolución. Executive Intelligence Reports ES y EN incorporan las mismas cifras y enlaces al comparador.
+
+**Fuente reconciliada:** `data/youtube_yoy_2025_2026.json`, generada a partir de 37 consultas históricas a vidIQ (`channel_stats`, fechas 2024-12-31–2025-10-31) y los cierres mensuales de 2026 de `datos_dashboard.json`. El dato de cada mes de 2025 es la resta del **último día del mes anterior** y el último día del mes actual, sin perder el primer día. El dato de 2026 procede del corte histórico ya almacenado. Noviembre de 2026 (parcial) se excluye totalmente.
+
+**Cobertura y estadísticas en el corte 12/11/2026:** 37 canales en el directorio, **31 con los diez meses comparables** y seis con períodos incompletos. El agregado **654.880.085** vistas en enero–octubre de 2025 frente a **432.212.780** en enero–octubre de 2026 (**−34,0 %**) está calculado usando exactamente los mismos 31 canales en ambas fechas; no representa al conjunto de 37 y la cuota de YouTube es distinta de audiencia única. Los seis canales con base incompleta aparecen con «Cobertura insuficiente» y sin tasa inferida. En el informe individual de ReyDama, 2025 suma **9.943.549** vistas y 2026 **12.024.148** (**+20,9 %**).
+
+El gráfico histórico 2022–2025 no mezcla implícitamente cohortes cambiantes: en la vista de mercado únicamente agrega canales que disponen de **los cuatro años históricos completos y la comparación 2025–2026 válida**. Para los creadores individuales, muestra «—» cuando no hay un año registrado. El año 2026 se marca con asterisco como parcial (enero–octubre), no comparable en magnitud directa con un año natural completo.
+
+**Riesgos y límites:**
+- Los datos son cambios de **contadores públicos de canal**, no vistas de vídeos publicados en esos meses ni audiencia única.
+- Eliminaciones y revisiones pueden reducir contadores de un mes. Los deltas negativos se mantienen y se marcan; no se atribuyen automáticamente a caída orgánica. Por ejemplo, la comparación porcentual de Tactiquero se deja vacía porque su base 2025 es negativa.
+- El historial vidIQ 2026 está congelado al corte guardado (2026-11-06, octubre como último mes completo); las consultas 2025 se recuperaron en noviembre. Un cambio retroactivo de la fuente puede causar diferencias respecto a otros reportes; conservar el corte y revalidar antes de actualizar.
+- Las cifras públicas de suscriptores se redondean y las publicaciones representan cambios netos del catálogo, que pueden ser negativos tras retiradas. No tratarlas como número exacto de nuevos suscriptores ni total bruto de publicaciones.
+- No sumar vistas entre YouTube, Instagram y TikTok. El comparador y su información se entregan mediante el dashboard ya existente y no sustituyen a Cloudflare Access.
+
+**Pruebas:** `node comparison/tests.mjs` comprueba los 37 canales, los 31 comparables, seis con datos incompletos, cierres exactos de 2025, el tratamiento de negativos, gráficos y tres indicadores. `node reports/tests.mjs` comprueba que ambos idiomas incorporan las mismas cifras YoY. GitHub Actions ejecuta ambas pruebas antes de publicar.

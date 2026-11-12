@@ -100,7 +100,7 @@ function renderAnnual(){
  const max=Math.max(1,...rows.map(x=>valid(x.value)&&x.value>0?x.value:0));
  $("historySubtitle").textContent=state.scope==="market"?
    "Misma cohorte de "+data.stableCount+" canales con 2022–2025 completos. 2026* solo enero–octubre; no es un año completo.":
-   "Años completos 2022–2025; 2026* solo enero–octubre. No comparar barras como períodos idénticos.";
+   "2022–2025: solo anualidades completas disponibles; 2026* solo enero–octubre. No comparar barras como períodos idénticos.";
  $("annualPlot").innerHTML='<div class="bar-chart">'+rows.map(r=>{
  const q=r.quality==="complete"||r.quality==="partial-year"&&valid(r.value);
  const h=q&&r.value>0?Math.max(2,Math.round(r.value/max*100)):0;

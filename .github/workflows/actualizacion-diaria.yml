@@ -193,6 +193,7 @@ jobs:
             reports/report.en.js
             youtube-comparison.html
             comparison/youtube.js
+            data/youtube_yoy_2025_2026.json
             data/api_rolling.json
             data/api_longform.json
             data/instagram_official.json

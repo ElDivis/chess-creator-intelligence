@@ -225,7 +225,7 @@ function buildCreator(c,p,tiktok){
  ];
  return reportHeader(c.name,"Creator Performance & Partnership Assessment",p)+
  '<p class="lead">'+esc(int(periodMetric)?c.name+" registra "+fmt(periodMetric)+" vistas en "+labelPeriod(p)+" según la serie vidIQ, con "+fmt(c.subs)+" suscriptores acumulados.":"Se dispone de un perfil del creador, pero el indicador de vistas correspondiente al período no está disponible.")+'</p>'+
- monthly+longHistory+yoyCreatorSection(c)+sources+channels+conclusion+analystNote()+methodology(caveats)+footer();
+ monthly+longHistory+yoyCreatorSection(c)+sources+channels+conclusion+'<p class="notice"><a href="/creator-compare.html?a='+encodeURIComponent(c.id)+'&b='+encodeURIComponent(creators.find(other=>other.id!==c.id&&other.name==="Reydama")?.id||creators.find(other=>other.id!==c.id)?.id||c.id)+'">Comparar este creador frente a otro ↗</a></p>'+analystNote()+methodology(caveats)+footer();
 }
 function buildMarket(p){
  const prop=p==="7"?"v7":p==="30"?"v30":"ytd";

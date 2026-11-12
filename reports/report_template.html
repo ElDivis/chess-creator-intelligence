@@ -37,6 +37,53 @@ table{width:100%;border-collapse:collapse;font-size:11.5px;margin:10px 0}th{text
 .hidden{display:none!important}
 @media(max-width:850px){.controls{grid-template-columns:1fr 1fr}.report{padding:25px}.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 @media(max-width:520px){.frame{padding:13px}.controls{grid-template-columns:1fr}.report-head{display:block}.report-head h2{font-size:27px}.report-meta{text-align:left;margin-top:10px}.kpis{grid-template-columns:1fr 1fr}}
+
+/* Screen identity: same visual design tokens as the Chess Creator Intelligence dashboard.
+   Print styles stay intentionally light and are governed by the original @media print rules. */
+@media screen{
+  :root{color-scheme:dark;--ink:#eff8fb;--slate:#8ca1b3;--accent:#53d7c0;--line:#233748;--soft:#142636;--dark:#0b1724;--bg:#08111c;--shell:#0b1724;--panel:#111f2e;--blue:#83a9ff;--gold:#e8b771}
+  body{background:radial-gradient(ellipse 55% 30% at 85% -5%,#102e3c 0%,transparent 100%),var(--bg);color:var(--ink)}
+  .frame{max-width:1250px}
+  .back{color:var(--slate)}
+  .workspace{background:var(--shell);border-color:var(--line);box-shadow:none}
+  .workspace h1{color:var(--ink)}
+  .workspace p,.report-meta,.scope,.kpi small,.kpi em,.tile p,.method,.report-footer,.bar-label{color:var(--slate)}
+  .eyebrow,.section-index{color:var(--accent)}
+  label{color:var(--slate)}
+  select,input,textarea{background:#142636;border:1px solid #345465;color:var(--ink)}
+  select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  select option{background:#142636;color:var(--ink)}
+  .btn{background:var(--accent);color:#071c1b}
+  .btn.secondary{background:#1a3541;color:#dcf5f0;border:1px solid #315561}
+  .btn:hover{filter:brightness(1.08)}
+  .notice{color:var(--slate)}
+  .notice strong{color:var(--gold)}
+  .report{background:var(--shell);border-color:var(--line);box-shadow:none}
+  .report-head{border-bottom-color:#375663}
+  .report-brand,.report-head h2,.report-section h3,.lead,.tile h4,.kpi strong{color:var(--ink)}
+  .kpi{background:var(--panel);border-color:var(--line)}
+  .tile{background:var(--panel)}
+  .tile p{color:#aec0cb}
+  .analysis{border-left-color:var(--accent);background:linear-gradient(90deg,#123d3a,transparent);color:#d9f4ee}
+  th{background:#142b39;color:#afc3ce}
+  td,th{border-bottom-color:var(--line)}
+  table{color:var(--ink)}
+  .empty{background:#152a39;color:var(--slate)}
+  .bar-base{background:#1b3543}
+  .bar-fill{background:var(--accent)}
+  .pill{background:#153f3b;color:var(--accent)}
+  .method{border-top-color:var(--line)}
+  .report-footer{color:var(--slate)}
+  .report [style*="background:#edf4f5"]{background:#173441!important}
+  .report [style*="background:#5a79b4"]{background:#83a9ff!important}
+  .report [style*="background:#148a79"]{background:#53d7c0!important}
+  a{color:var(--accent)}
+  .report-language select{background:#142636}
+}
+/* Force a classic, high-contrast report on paper and in Save as PDF. */
+@media print{
+  :root{color-scheme:light;--ink:#142534;--slate:#516271;--accent:#087a69;--line:#dce6e7;--soft:#f3f8f7;--dark:#0b1d2a}
+}
 @page{size:A4;margin:15mm 12mm}
 @media print{body{background:white;color:#142534;-webkit-print-color-adjust:exact;print-color-adjust:exact}.frame{padding:0;max-width:none}.workspace,.back{display:none!important}.report{padding:0;box-shadow:none;border:0;border-radius:0;min-height:0}.report-section,.kpi,.tile,table tr,.bars{break-inside:avoid}.report-head{padding-top:2mm}.report-footer{margin-top:12mm}a{color:#087a69;text-decoration:none}}
 .report-language{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin:-5px 0 16px}.report-language label{margin:0}.report-language select{width:150px;padding:7px 10px}</style></head><body><div class="frame">

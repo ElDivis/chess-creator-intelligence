@@ -37,7 +37,6 @@ function profile(c,which){
  const trend=safePct(total(c,"views",2026),total(c,"views",2025));
  const info=valid(trend)?'YoY de vistas: '+pct(trend):'Sin base YoY completa';
  const txt=c.category||"YouTube";
- const color=which==="a"?"":" b";
  return '<div class="topline"><div class="avatar">'+esc(short(c.name))+'</div><div><div class="name">'+esc(c.name)+'</div><div class="tagline">'+esc(txt)+'</div></div></div>'+
  '<div class="metric">'+esc(headline)+'</div><div class="big">'+esc(compact(current))+'</div><div class="micro">'+esc(info)+'</div>'+
  (c.url?'<a class="profileLink" href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Ver canal de YouTube ↗</a>':"");
@@ -67,7 +66,6 @@ function cardData(){
 function plotChart(){
  const a=state.a,b=state.b;
  const seriesA=history(a).months2026??[],seriesB=history(b).months2026??[];
- const raw=state.period==="yoy"?2026:2026;
  // A and B always use the same calendar months and the same unit.
  const arrA=seriesA.map(x=>x.views),arrB=seriesB.map(x=>x.views);
  $("plotTitle").textContent="Evolución mensual · "+a.name+" vs "+b.name;
@@ -96,7 +94,7 @@ function insights(){
  function push(title,body,cls=""){messages.push('<div class="insight '+cls+'"><div class="title">'+esc(title)+'</div><p>'+esc(body)+'</p></div>');}
  if(valid(viewsA)&&valid(viewsB)){
  const leader=viewsA===viewsB?"Ambos":viewsA>viewsB?a.name:b.name;
- push("Mayor alcance en 2026",leader==="Ambos"?"Ambos registran las mismas vistas entre enero y octubre.":leader+" reúne más vistas acumuladas durante enero–octubre ("+compact(Math.max(viewsA,viewsB))+" frente a "+compact(Math.min(viewsA,viewsB))+").");
+ push("Mayor alcance en 2026",leader==="Ambos"?"Ambos registran las mismas vistas entre enero y octubre.":leader+" registra más vistas durante enero–octubre ("+compact(Math.max(viewsA,viewsB))+" frente a "+compact(Math.min(viewsA,viewsB))+").");
  }else push("Alcance comparable no disponible","Faltan meses para al menos un canal; se omite cualquier ganador.");
  if(valid(growthA)&&valid(growthB)){
  const leader=growthA===growthB?"Ninguno":growthA>growthB?a.name:b.name;

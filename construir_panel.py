@@ -134,4 +134,15 @@ if compare_template_path.exists():
         compare_template.replace(token, encode(compare_data)), encoding="utf-8"
     )
     print(f"Creator Comparison built for {len(compare_data['creators'])} creators.")
+    shortlist_template_path = P / "shortlist" / "template.html"
+    if shortlist_template_path.exists():
+        shortlist_template = shortlist_template_path.read_text(encoding="utf-8")
+        shortlist_marker = "/*__SHORTLIST_DATA__*/"
+        if shortlist_marker not in shortlist_template:
+            raise SystemExit("Campaign Shortlist template missing data marker")
+        (P / "campaign-shortlist.html").write_text(
+            shortlist_template.replace(shortlist_marker, encode(compare_data)), encoding="utf-8"
+        )
+        print(f"Campaign Shortlist built for {len(compare_data['creators'])} creators.")
+
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

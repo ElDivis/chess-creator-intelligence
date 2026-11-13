@@ -54,6 +54,7 @@ function render(){
  $("cutoff").textContent="Fuente de la comparativa: "+D.source+" · corte crecimiento: "+(D.growthAsOf||"sin fecha")+" · meses interanuales: enero–octubre (2025 y 2026) · datos incompletos marcados —.";
  $("method").textContent="Metodología: las vistas 30d y los nuevos suscriptores proceden del corte vidIQ fechado; no son cifras en tiempo real. YoY = (vistas ene–oct 2026 / vistas ene–oct 2025 − 1) × 100; base 2025 debe ser positiva y las diez mensualidades completas. P = percentil empírico con empates por rango medio, n≥5; mediana por métrica con datos válidos. Mercado: "+market.length+" creadores independientes; se excluye referencia corporativa. Tamaño similar: terciles del mercado por suscriptores. Perfiles: categorización editorial del directorio, no certificación de audiencia. Suscriptores públicos redondeados. No se comparan cifras entre plataformas ni se fabrican scores. Fechas y fuentes han de revisarse antes de contratar.";
  renderChoices();
+ renderDeep();
 }
 $("chips").addEventListener("click",e=>{const btn=e.target.closest("button[data-remove]");if(!btn)return;selected=selected.filter(id=>id!==btn.dataset.remove);syncUrl();render();});
 $("add").addEventListener("click",()=>{const id=$("candidate").value;if(map.has(id)&&!selected.includes(id)&&selected.length<5){selected.push(id);syncUrl();render();}});
@@ -62,5 +63,89 @@ for(const id of ["metric","scope","campaign"])$(id).addEventListener(id==="campa
 $("notes").addEventListener("input",render);
 $("pdf").addEventListener("click",()=>{if(selected.length>=3)window.print();});
 $("share").addEventListener("click",async()=>{if(selected.length<3)return;const u=new URL(location.href);u.searchParams.set("ids",selected.join(","));try{await navigator.clipboard.writeText(u.href);$("share").textContent="Enlace copiado";}catch{$("share").textContent="Copia la URL del navegador";}});
+
+/* 2.1: visually contextualized comparison from the same dated vidIQ inventory. */
+const goalText={
+ event:["Promocionar evento","El alcance reciente, la regularidad y la capacidad de movilizar una audiencia son criterios de evaluación; confirmar disponibilidad y calendario."],
+ course:["Promocionar cursos","Examinar especialmente los vídeos largos educativos y el encaje temático; los formatos no prueban conversiones."],
+ brand:["Campaña de marca","Comparar estabilidad, mezcla de formatos y alcance; validar derechos, público y seguridad de marca."],
+ growth:["Captar nuevos usuarios","Examinar el crecimiento de suscriptores y el rendimiento reciente; las visualizaciones no equivalen a altas o conversiones."]
+};
+let activeView="shortlist", chartMode="absolute";
+const palette=["#53d7c0","#83a9ff","#e8b771","#d9a2e8","#ee958f"];
+const avatar=c=>{try{const u=new URL(c.avatarUrl);if(u.protocol==="https:"&&["ggpht.com","googleusercontent.com","ytimg.com"].some(d=>u.hostname===d||u.hostname.endsWith("."+d)))return '<img src="'+esc(u.href)+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">';}catch{}return esc(c.name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase());};
+function card(c){
+ const refs=sampleFor(c),nums=refs.map(x=>value(x,"v30")).filter(valid),percent=percentile(nums,value(c,"v30"));
+ return '<article class="candidate-card"><div class="card-top"><div class="face">'+avatar(c)+'</div><div><h3>'+esc(c.name)+'</h3><small>'+esc(c.category||"No clasificado")+' · '+esc(c.style||"Sin formato")+'</small></div></div>'+
+ '<div class="stat-pair"><div><small>Vistas ganadas · 30d</small><b>'+fmt(value(c,"v30"))+'</b></div><div><small>Suscriptores · 30d</small><b>'+fmt(value(c,"subs30"))+'</b></div>'+
+ '<div><small>YoY ene–oct</small><b>'+pct(value(c,"yoy"))+'</b></div><div><small>Percentil vistas 30d</small><b class="percentage">'+(percent===null?"—":"P"+Math.round(percent))+'</b></div></div>'+
+ '<div class="card-meta">Referencia: mediana '+fmt(median(nums))+' · n='+nums.length+( $("scope").value==="size"&&tiers.has(c.id)?" · cohorte por tamaño":" · mercado")+'</div>'+
+ (c.url?'<div class="card-meta"><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Canal de YouTube ↗</a></div>':"")+'</article>';
+}
+function historySeries(c){
+ const a=c.yoy?.months2026;
+ return Array.isArray(a)&&a.length===10&&a.every(x=>valid(x.views))?a.map(x=>x.views):null;
+}
+function drawHistory(){
+ const series=selected.map(id=>map.get(id)).map((c,i)=>({c,color:palette[i],values:historySeries(c)}));
+ const ready=series.filter(x=>x.values&&(! (chartMode==="indexed")||x.values[0]>0));
+ const missing=series.filter(x=>!ready.includes(x)).map(x=>x.c.name);
+ $("chartLegend").innerHTML=series.map(x=>'<span style="color:'+x.color+'">●</span> '+esc(x.c.name)).join(" · ");
+ $("historyNote").textContent=(chartMode==="indexed"?"Índice base 100 en enero de 2026 por canal; solo canales con enero positivo.":"Vistas ganadas cada mes; la escala es absoluta.")+(missing.length?" Sin curva comparable para: "+missing.join(", ")+".":"")+" Misma fuente: vidIQ, enero–octubre 2026.";
+ if(!ready.length){$("historyChart").innerHTML='<div class="empty">Selecciona canales con diez mensualidades completas para ver el histórico.</div>';return;}
+ const lines=ready.map(x=>({...x,plot:chartMode==="indexed"?x.values.map(v=>v/x.values[0]*100):x.values}));
+ const all=lines.flatMap(x=>x.plot),lo=Math.min(0,...all),hi=Math.max(1,...all),range=hi-lo||1;
+ const w=920,h=320,l=79,r=24,t=26,b=45,X=i=>l+(w-l-r)*i/9,Y=v=>t+(h-t-b)*(hi-v)/range;
+ const text=v=>chartMode==="indexed"?v.toFixed(0):fmt(Math.round(v));
+ const guides=[0,.25,.5,.75,1].map(q=>{const y=t+q*(h-t-b);return '<line class="gridline" x1="'+l+'" x2="'+(w-r)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(l-9)+'" y="'+(y+4)+'" text-anchor="end">'+esc(text(hi-q*range))+'</text>';}).join("");
+ const labels=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct"].map((v,i)=>'<text x="'+X(i)+'" y="'+(h-17)+'" text-anchor="middle">'+v+'</text>').join("");
+ const paths=lines.map(x=>{const path=x.plot.map((v,i)=>(i?"L":"M")+X(i).toFixed(2)+","+Y(v).toFixed(2)).join(" ");return '<path d="'+path+'" fill="none" stroke="'+x.color+'" stroke-width="3"/>'+x.plot.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="'+x.color+'"><title>'+esc(x.c.name+" · "+["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct"][i]+": "+text(v))+'</title></circle>').join("");}).join("");
+ $("historyChart").innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Evolución mensual comparada de los canales seleccionados">'+guides+labels+paths+'</svg>';
+}
+function formatBlock(c){
+ const f=c.formatFresh,parts=[["Shorts","short"],["Vídeos largos","long"],["Directos","live"]];
+ return '<article class="format-card"><h3>'+esc(c.name)+'</h3>'+parts.map(([label,key])=>{
+  const d=f?.[key],n=d?.uploads,v=d?.views,partial=d?.partial;
+  const per=valid(v)&&valid(n)&&n>0&&!partial?v/n:null;
+  return '<div class="format-row"><span>'+label+'<br><small>'+ (partial?"Muestra parcial":"Publicados: "+fmt(n)) +'</small></span><strong>'+fmt(v)+' vistas acumuladas<br><small>Media/pieza: '+fmt(per)+'</small></strong></div>';
+ }).join("")+'<p class="foot">Corte: '+esc(f?.capturedAt||"no disponible")+' · desde '+esc(f?.windowStart||"sin fecha")+'</p></article>';
+}
+function renderDeep(){
+ const creators=selected.map(id=>map.get(id));
+ $("quickCards").innerHTML=creators.length?creators.map(card).join(""):'<div class="empty">Añade candidatos para ver sus fichas.</div>';
+ $("reportCards").innerHTML=creators.length>=3?creators.map(card).join(""):'<div class="empty">Selecciona al menos tres canales.</div>';
+ $("formatCards").innerHTML=creators.length?creators.map(formatBlock).join(""):'<div class="empty">Añade candidatos para comparar formatos.</div>';
+ $("formatNote").textContent="vidIQ · inventario de publicaciones recientes; cada vista es acumulada desde la publicación, no ganada en la ventana. La media por pieza se oculta ante muestras parciales o sin publicaciones. Una media no es la mediana y no permite medir espectadores únicos.";
+ const goal=goalText[$("goal").value]||goalText.event;
+ $("reportTitle").textContent=$("campaign").value.trim()||"Campaña sin título";
+ $("reportGoal").textContent=goal[0]+": "+goal[1];
+ $("reportMeta").textContent=""+creators.length+" candidatos · "+(D.growthAsOf||"sin corte")+" · fuente vidIQ · revisión comercial pendiente";
+ const metrics=[["Alcance reciente","v30",fmt],["Crecimiento interanual","yoy",pct],["Comunidad","subs",fmt]];
+ $("reportStats").innerHTML=metrics.map(([label,key,formatter])=>{
+ const vals=creators.map(c=>({c,v:value(c,key)})).filter(x=>valid(x.v)).sort((a,b)=>b.v-a.v);
+ return '<div><small>'+label+'</small><h3 style="margin:6px 0">'+(vals.length?esc(vals[0].c.name):"Sin cobertura")+'</h3><strong>'+ (vals.length?formatter(vals[0].v):"—")+'</strong><p class="foot">Mayor valor observado; no implica mejor elección.</p></div>';
+ }).join("");
+ $("reportInsights").innerHTML=creators.length>=3?'<p>La cesta cubre '+creators.length+' perfiles. Contrastar alcance reciente y evolución histórica antes de asignar presupuesto. No hay datos suficientes para inferir conversiones o afinidad de audiencia.</p>':'<p>Faltan candidatos para una comparación de campaña.</p>';
+ const budget=Number($("budget").value);
+ $("reportNotes").textContent=($("notes").value.trim()||"Pendiente: confirmar afinidad, audiencia, tarifas, disponibilidad, entregables y derechos de uso.")+( $("budget").value!==""&&valid(budget)&&budget>=0?"\nPresupuesto total introducido manualmente: "+fmt(budget)+" € (no atribuido a candidatos).":"");
+ drawHistory();
+}
+function setView(v){
+ if(!["shortlist","comparison","report"].includes(v))return;
+ activeView=v;
+ for(const id of ["shortlist","comparison","report"]){
+  $(id+"View").hidden=id!==v;
+  const b=document.querySelector('[data-view="'+id+'"]');b.setAttribute("aria-selected",String(v===id));
+ }
+}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+document.querySelectorAll("[data-chart]").forEach(b=>b.addEventListener("click",()=>{
+ chartMode=b.dataset.chart;
+ document.querySelectorAll("[data-chart]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.chart===chartMode)));
+ drawHistory();
+}));
+$("goal").addEventListener("change",render);
+$("budget").addEventListener("input",render);
+
 filters();render();
 })();

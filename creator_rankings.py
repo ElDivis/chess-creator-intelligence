@@ -266,14 +266,20 @@ def combined_rankings(youtube, instagram):
             match = ig.get(ALIASES.get(name_key(creator["name"]), name_key(creator["name"])))
             if match is None:
                 continue
-            ready = creator.get("impactScore") is not None and match.get("impactScore") is not None
+            try:
+                aligned = abs((date.fromisoformat(creator["snapshotDate"]) -
+                               date.fromisoformat(match["snapshotDate"])).days) <= 1
+            except (KeyError, TypeError, ValueError):
+                aligned = False
+            ready = (aligned and creator.get("impactScore") is not None
+                     and match.get("impactScore") is not None)
             rows.append({
                 "key": creator["key"], "name": creator["name"],
                 "url": creator.get("url"), "instagramUrl": match.get("url"),
                 "youtubeImpact": creator.get("impactScore"), "instagramImpact": match.get("impactScore"),
                 "impactScore": round((creator["impactScore"] + match["impactScore"]) / 2, 1) if ready else None,
                 "status": "ready" if ready else "pending_platform_coverage",
-                "note": "Media 50:50 de scores normalizados dentro de cada plataforma; exige ambas plataformas.",
+                "note": "Media 50:50 de scores normalizados dentro de cada plataforma; exige ambas plataformas con capturas finales separadas como máximo un día.",
             })
         results[str(days)] = rows
     return results

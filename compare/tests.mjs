@@ -8,6 +8,7 @@ const index=new Map(yoy.channels.map(c=>[c.id,c]));
 const bundle={version:1,through:roster.meta.through,creators:roster.creators.map(c=>({
  id:c.id,name:c.name,category:c.category,style:c.style,url:c.url,subs:c.subs,views:c.views,
  v30:c.v30,subs30:c.subs30,formatFresh:c.formatFresh,
+ avatarUrl:c.name==="Reydama"?"https://yt3.googleusercontent.com/test-avatar":c.name==="Pepe Cuenca"?"https://example.invalid/untrusted.jpg":null,
  yoy:{comparability:index.get(c.id)?.comparability,months2025:index.get(c.id)?.months2025,months2026:index.get(c.id)?.months2026}
 }))};
 assert.equal(bundle.creators.length,37);
@@ -15,9 +16,13 @@ assert.ok(bundle.creators.every(c=>c.yoy.months2025.length===10&&c.yoy.months202
 const template=readFileSync("compare/template.html","utf8");
 const js=readFileSync("compare/compare.js","utf8");
 const builder=readFileSync("construir_panel.py","utf8");
+const youtubeApi=readFileSync("actualizar_api.py","utf8");
 const dashboard=readFileSync("dashboard_template.html","utf8");
 const workflow=readFileSync(".github/workflows/actualizacion-diaria.yml","utf8");
 assert.ok(template.includes("/*__COMPARE_DATA__*/"));
+assert.ok(youtubeApi.includes("snippet.get(\"thumbnails\"")&&youtubeApi.includes("\"avatarUrl\": avatar"),"Daily YouTube API should capture official avatar thumbnails");
+assert.ok(builder.includes("avatar_index")&&builder.includes("official_avatar")&&builder.includes("\"avatarUrl\": avatar_index"),"Comparison builder should match and validate official thumbnail URLs");
+assert.ok(template.includes("avatar-image")&&template.includes("border-radius:50%"),"Avatar photos should be circular, responsive and printable");
 assert.ok(builder.includes("creator-compare.html")&&builder.includes("/*__COMPARE_DATA__*/"));
 assert.ok(dashboard.includes("/creator-compare.html"));
 assert.ok(workflow.includes("cp creator-compare.html site/creator-compare.html"));
@@ -57,7 +62,13 @@ const el=id=>elements.get(id);
 assert.equal(el("creatorA").options.length,37);
 assert.equal(el("creatorB").options.length,37);
 assert.ok(el("profileA").innerHTML.includes("Reydama"));
+assert.ok(el("profileA").innerHTML.includes('src="https://yt3.googleusercontent.com/test-avatar"'),"Allowed official YouTube avatar should render");
+assert.ok(el("profileA").innerHTML.includes("avatar-fallback"),"Initials should remain behind official portrait");
+assert.ok(!el("profileB").innerHTML.includes("<img"),"Untrusted thumbnail hosts must never be embedded");
 assert.ok(el("profileB").innerHTML.includes("Pepe Cuenca"));
+let avatarRemoved=false;
+el("profileA").listeners.error({target:{classList:{contains(name){return name==="avatar-image";}},remove(){avatarRemoved=true;}}});
+assert.ok(avatarRemoved,"Broken avatar should be removed to reveal the initials fallback");
 assert.ok(el("kpis").innerHTML.includes("9,94")||el("kpis").innerHTML.includes("9,9"));
 assert.ok(el("plot").innerHTML.includes("<svg"));
 assert.ok(el("positioning").innerHTML.includes("<svg"));
@@ -67,6 +78,7 @@ assert.ok(el("detailRows").innerHTML.includes("Crecimiento vistas YoY"));
 assert.ok(latestUrl.includes("a=UC9XbAzqINqIMyQ41xujKnaQ"));
 el("swap").listeners.click();
 assert.ok(el("profileA").innerHTML.includes("Pepe Cuenca"));
+assert.ok(!el("profileA").innerHTML.includes("<img"),"Swapping creators preserves thumbnail validation");
 assert.ok(el("profileB").innerHTML.includes("Reydama"));
 const missing=roster.creators.find(x=>x.name==="Alba de Lomas");
 el("creatorB").listeners.change({target:{value:missing.id}});

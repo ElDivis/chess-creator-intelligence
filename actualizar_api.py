@@ -29,7 +29,12 @@ if len(items) != len(BY_ID) or {x["id"] for x in items} != set(BY_ID):
 rows = []
 for obj in items:
     s = obj.get("statistics", {})
-    rows.append({"id": obj["id"], "title": obj.get("snippet", {}).get("title") or BY_ID[obj["id"]]["name"],
+    snippet = obj.get("snippet", {})
+    thumbnails = snippet.get("thumbnails", {})
+    avatar = next((thumb.get("url") for key in ("high", "medium", "default")
+                   if (thumb := thumbnails.get(key, {})).get("url")), None)
+    rows.append({"id": obj["id"], "title": snippet.get("title") or BY_ID[obj["id"]]["name"],
+                 "avatarUrl": avatar,
                  "views": int(s["viewCount"]) if s.get("viewCount") is not None else None,
                  "subs": int(s["subscriberCount"]) if s.get("subscriberCount") is not None else None,
                  "videos": int(s["videoCount"]) if s.get("videoCount") is not None else None})

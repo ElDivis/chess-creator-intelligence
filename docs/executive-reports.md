@@ -133,3 +133,13 @@ El nuevo módulo `/creator-compare.html` está enlazado desde el dashboard princ
 **Comparación estratégica:** las tarjetas de conclusiones se derivan de fórmulas deterministas sobre alcance enero–octubre, cambio interanual y vistas ganadas 30 días. La sección de recomendaciones añade una advertencia sobre objetivos de campaña, coste y adecuación editorial; no infiere afinidad de audiencias, ROI o engagement sin datos. Nombres, handles y enlaces se escapan antes de inyectarlos en HTML. PDF por CSS de impresión claro A4; no se almacenan elecciones ni comentarios privados en el navegador.
 
 **Calidad:** `node compare/tests.mjs` valida selección de 37 perfiles, estado sin historial, gráficos de líneas, matriz, alternancia de ventanas, intercambio y salida PDF. El workflow diario comprueba este módulo y publica `creator-compare.html` con `compare/compare.js` en Cloudflare, junto a las demás páginas.
+
+## Avatares oficiales de YouTube en Creator Comparison (13/11/2026)
+
+Se utiliza el avatar de cada canal devuelto por **YouTube Data API v3** `channels.list(part=statistics,snippet)`, dentro de la captura diaria existente en `actualizar_api.py`. No se requiere una segunda petición a YouTube ni un token nuevo. El campo público `avatarUrl` se añade a cada canal en `data/api_rolling.json` y se recupera automáticamente de la captura más reciente disponible que contenga la imagen.
+
+El generador `construir_panel.py` cruza los avatares únicamente por **ID de canal**, no por nombres similares; filtra enlaces HTTPS a los dominios oficiales de imágenes de YouTube/Google (`ggpht.com`, `googleusercontent.com`, `ytimg.com` y subdominios). Los 37 perfiles se mantienen disponibles aunque alguna foto no exista. Si no hay URL válida, la foto falla o YouTube no la sirve, Creator Comparison conserva las iniciales. En pantalla los retratos se presentan circulares, con borde turquesa para A y azul para B, y usan CSS de impresión también en PDF.
+
+**Activación:** la siguiente ejecución satisfactoria de la actualización diaria con `YOUTUBE_API_KEY` y despliegue a Cloudflare publicará automáticamente las imágenes para todos los canales que las devuelva YouTube. Hasta entonces los perfiles cuyos snapshots previos carezcan de `avatarUrl` continúan con iniciales. Las imágenes se solicitan al dominio oficial de YouTube desde el navegador; la aplicación no copia archivos ni incorpora imágenes de fuentes no verificadas.
+
+**Pruebas:** `node compare/tests.mjs` verifica que API y generador incorporan el campo, que una URL oficial se dibuja, una URL no confiable se rechaza, que el error de carga restablece las iniciales, y que el intercambio de perfiles y PDF siguen funcionando. No cambian ninguna métrica histórica ni los gráficos.

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Campaign Shortlist · Chess Creator Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#08111c;--panel:#111f2e;--shell:#0b1724;--line:#233748;--muted:#9eb4c6;--text:#eff8fb;--teal:#53d7c0;--blue:#83a9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1300px;margin:auto;padding:28px 25px 72px}a{color:var(--teal)}.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px}
+h1{font-size:clamp(32px,5vw,48px);margin:10px 0}h2{font-size:19px;margin:0 0 10px}p{color:var(--muted)}.eyebrow{font-size:11px;color:var(--teal);letter-spacing:2px;font-weight:800}
+.panel{background:var(--shell);border:1px solid var(--line);padding:22px;border-radius:17px;margin:17px 0}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:11px;font-weight:750;margin-bottom:6px}
+select,input,textarea{background:#172b3b;border:1px solid #405869;color:var(--text);padding:11px;border-radius:9px;width:100%;font:inherit}
+button{font:inherit;background:#1a3847;border:1px solid #3a6971;color:var(--text);padding:9px 13px;border-radius:9px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--teal);color:#092b2b;font-weight:800}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.pill{display:inline-flex;gap:7px;align-items:center;padding:7px 10px;background:#183342;border:1px solid #34586a;border-radius:25px;margin:4px;font-size:12px}
+.pill button{border:0;background:none;padding:0 4px;color:var(--teal)}.muted{color:var(--muted);font-size:12px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:11px}td strong{font-size:14px}td small{display:block;color:var(--muted)}
+.num{text-align:right;font-variant-numeric:tabular-nums}.bar{height:6px;background:#244354;border-radius:8px;min-width:90px;overflow:hidden}.bar span{display:block;height:100%;background:var(--teal)}
+.foot{font-size:11px;line-height:1.6;color:var(--muted)}.notice{color:#ecc89a}
+@media(max-width:900px){.fields{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){main{padding:15px}.fields{grid-template-columns:1fr}.panel{padding:14px}h1{font-size:32px}}
+@media print{@page{size:A4 landscape;margin:12mm}:root{color-scheme:light}body{background:white;color:#162736;font-size:10px}main{max-width:none;padding:0}.no-print{display:none!important}.panel{background:white;border-color:#d4dfe5;padding:10px;margin:10px 0;break-inside:avoid}p,.muted,.foot,th{color:#516271}.eyebrow{color:#087d72}table{min-width:0}th,td{padding:6px;border-color:#d4dfe5}.bar{background:#dbe7ed}.bar span{background:#188776}a{color:#176e80}h1{font-size:24px}h2{font-size:15px}}
+</style></head>
+<body><main>
+<nav class="top no-print"><a href="/">← Chess Creator Intelligence</a><span><a href="/creator-compare.html">Duelo de creadores</a> · <a href="/reports.html">Executive Reports</a></span></nav>
+<header><div class="eyebrow">PARTNERSHIPS · CAMPAIGN INTELLIGENCE</div><h1>Campaign Shortlist</h1><p>Selecciona de 3 a 5 creadores, compara indicadores de la misma fuente y prepara una ficha de decisión exportable. No se calculan scores subjetivos.</p></header>
+<section class="panel no-print" aria-label="Preparar campaña">
+<h2>Configurar campaña</h2><div class="fields">
+<div class="field"><label for="campaign">Nombre de la campaña</label><input id="campaign" placeholder="Ej.: lanzamiento de cursos" maxlength="90"></div>
+<div class="field"><label for="category">Tipo de creador</label><select id="category"><option value="">Todos los perfiles</option></select></div>
+<div class="field"><label for="style">Formato dominante</label><select id="style"><option value="">Todos los formatos</option></select></div>
+<div class="field"><label for="scope">Benchmark</label><select id="scope"><option value="market">Mercado general</option><option value="size">Tamaño similar</option></select></div>
+</div>
+<div class="fields" style="margin-top:12px">
+<div class="field"><label for="search">Buscar creador</label><input id="search" placeholder="Nombre del canal"></div>
+<div class="field"><label for="candidate">Añadir candidato</label><select id="candidate"></select></div>
+<div class="field"><label for="metric">Ordenar comparación</label><select id="metric"><option value="v30">Vistas ganadas · 30 días</option><option value="subs30">Suscriptores ganados · 30 días</option><option value="yoy">Variación de vistas 2025–2026</option><option value="subs">Suscriptores actuales</option></select></div>
+<div class="field"><label>&nbsp;</label><button type="button" class="primary" id="add">+ Añadir a la cesta</button></div>
+</div><p class="muted" id="filterStatus" aria-live="polite"></p></section>
+<section class="panel"><div class="actions"><h2 style="margin:0">Candidatos seleccionados</h2><span id="count" class="muted"></span><span style="flex:1"></span><button class="no-print" id="share">Copiar enlace</button><button class="primary no-print" id="pdf">Imprimir / Guardar PDF</button></div>
+<div id="chips" aria-live="polite"></div><p id="selectionMessage" class="notice" aria-live="polite"></p>
+</section>
+<section class="panel"><h2>Comparación cuantitativa</h2><p class="muted" id="cutoff"></p><div class="tablewrap"><table><thead><tr><th>Creador y perfil</th><th class="num">Vistas · 30d</th><th class="num">Suscriptores · 30d</th><th class="num">YoY ene–oct</th><th class="num">Suscriptores</th><th>Percentil de vistas 30d</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel"><h2>Resumen para Partnerships</h2><div id="summary"></div><div class="field no-print" style="margin-top:12px"><label for="notes">Notas de adecuación para esta campaña (evaluación humana)</label><textarea rows="3" id="notes" maxlength="1500" placeholder="Audiencia, disponibilidad, coste, derechos de uso, afinidad con la marca…"></textarea></div><p id="printNotes" class="foot"></p></section>
+<footer class="foot" id="method"></footer>
+</main><script>const SHORTLIST_DATA=/*__SHORTLIST_DATA__*/;</script><script src="/shortlist/shortlist.js" defer></script>
+</body></html>

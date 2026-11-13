@@ -134,7 +134,8 @@ function render(){
  if(state.platform!=="youtube"){state.category="all";$("category").value="all";}
  $("format").disabled=state.platform!=="youtube";
  $("category").disabled=state.platform!=="youtube";
- $("metric").disabled=false;
+ if(state.platform==="combined")state.metric="impact";
+ $("metric").disabled=state.platform==="combined";
  $("format").value=state.format;
  $("metric").value=state.metric;
  $("display").value=state.display;

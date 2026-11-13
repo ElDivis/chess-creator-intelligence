@@ -6,7 +6,7 @@ const roster=JSON.parse(readFileSync("datos_dashboard.json","utf8"));
 const yoy=JSON.parse(readFileSync("data/youtube_yoy_2025_2026.json","utf8"));
 const index=new Map(yoy.channels.map(c=>[c.id,c]));
 const bundle={version:1,through:roster.meta.through,creators:roster.creators.map(c=>({
- id:c.id,name:c.name,category:c.category,style:c.style,url:c.url,subs:c.subs,views:c.views,
+ id:c.id,name:c.name,category:c.category,style:c.style,url:c.url,subs:c.subs,views:c.views,benchmark:c.benchmark,
  v30:c.v30,subs30:c.subs30,formatFresh:c.formatFresh,
  avatarUrl:c.name==="Reydama"?"https://yt3.googleusercontent.com/test-avatar":c.name==="Pepe Cuenca"?"https://example.invalid/untrusted.jpg":null,
  yoy:{comparability:index.get(c.id)?.comparability,months2025:index.get(c.id)?.months2025,months2026:index.get(c.id)?.months2026}
@@ -33,14 +33,14 @@ assert.ok(!js.includes("localStorage")&&!js.includes("eval("));
 new vm.Script(js,{filename:"compare/compare.js"});
 
 const ids=["creatorA","creatorB","swap","period","export","profileA","profileB","kpis","legendA","legendB",
- "plot","plotTitle","plotSub","plotNote","insights","formats","formatSub","positioning","detailRows","thA","thB","cutoff","method"];
+ "plot","plotTitle","plotSub","plotNote","insights","formats","formatSub","positioning","detailRows","thA","thB","cutoff","method","benchmarkScope","benchmarkCards","benchmarkSubtitle","benchmarkNote"];
 const elements=new Map();
 for(const id of ids){
  elements.set(id,{
    value:"",innerHTML:"",textContent:"",listeners:{},options:[],
    append(child){this.options.push(child);if(!this.value)this.value=child.value;},
    addEventListener(event,fn){this.listeners[event]=fn;},
-   querySelectorAll(){return ["yoy","current","30"].map(period=>({dataset:{period},setAttribute(){}}));},
+   querySelectorAll(selector){return selector.includes("data-bench")?["market","size"].map(bench=>({dataset:{bench},setAttribute(){}})):["yoy","current","30"].map(period=>({dataset:{period},setAttribute(){}}));},
    setAttribute(){},classList:{add(){},remove(){},toggle(){}}
  });
 }
@@ -71,6 +71,15 @@ el("profileA").listeners.error({target:{classList:{contains(name){return name===
 assert.ok(avatarRemoved,"Broken avatar should be removed to reveal the initials fallback");
 assert.ok(el("kpis").innerHTML.includes("9,94")||el("kpis").innerHTML.includes("9,9"));
 assert.ok(el("plot").innerHTML.includes("<svg"));
+assert.ok(el("benchmarkCards").innerHTML.includes("mediana"),"Benchmark must display market medians");
+assert.ok(el("benchmarkCards").innerHTML.includes("P"),"Benchmark must show empirical percentiles");
+assert.ok(el("benchmarkCards").innerHTML.includes("Mercado general · 36 canales"),"Exclude Chess.com ES as corporate reference");
+assert.ok(el("benchmarkCards").innerHTML.includes("n=29"),"YOY benchmark excludes missing/negative baselines");
+el("benchmarkScope").listeners.click({target:{closest(){return {dataset:{bench:"size"}};}}});
+assert.ok(el("benchmarkCards").innerHTML.includes("Tamaño similar · grandes · 12 canales"),"Segment selected creator against subscriber tercile");
+assert.ok(el("benchmarkCards").innerHTML.includes("Tamaño similar · medianos · 12 canales"),"Compare different-sized creators against their own peers");
+assert.ok(latestUrl.includes("bench=size"),"Benchmark choice should be shareable in URL");
+
 assert.ok(el("positioning").innerHTML.includes("<svg"));
 assert.ok(el("insights").innerHTML.includes("Momentum interanual"));
 assert.ok(el("formats").innerHTML.includes("Shorts"));
@@ -85,6 +94,7 @@ el("creatorB").listeners.change({target:{value:missing.id}});
 assert.ok(el("profileB").innerHTML.includes("Alba de Lomas"));
 assert.ok(el("insights").innerHTML.includes("carecen")||el("insights").innerHTML.includes("Faltan"));
 assert.ok(el("kpis").innerHTML.includes("—"),"No fabricated YoY for missing baseline");
+assert.ok(el("benchmarkCards").innerHTML.includes("Sin muestra o base comparable suficiente"),"No percentile should be invented for missing historical data");
 el("period").listeners.click({target:{closest(){return {dataset:{period:"30"}}}}});
 assert.ok(el("kpis").innerHTML.includes("Visualizaciones · 30 días"));
 el("period").listeners.click({target:{closest(){return {dataset:{period:"current"}}}}});

@@ -143,3 +143,39 @@ El generador `construir_panel.py` cruza los avatares únicamente por **ID de can
 **Activación:** la siguiente ejecución satisfactoria de la actualización diaria con `YOUTUBE_API_KEY` y despliegue a Cloudflare publicará automáticamente las imágenes para todos los canales que las devuelva YouTube. Hasta entonces los perfiles cuyos snapshots previos carezcan de `avatarUrl` continúan con iniciales. Las imágenes se solicitan al dominio oficial de YouTube desde el navegador; la aplicación no copia archivos ni incorpora imágenes de fuentes no verificadas.
 
 **Pruebas:** `node compare/tests.mjs` verifica que API y generador incorporan el campo, que una URL oficial se dibuja, una URL no confiable se rechaza, que el error de carga restablece las iniciales, y que el intercambio de perfiles y PDF siguen funcionando. No cambian ninguna métrica histórica ni los gráficos.
+
+## Etapa 1 · ordenar y contextualizar (13/11/2026)
+
+### Navegación única y comparadores
+
+La navegación principal se organiza en **Mercado, Creadores, Contenido, Plataformas e Informes**, con acceso destacado a **Creator Comparison**. Las 16 opciones anteriormente presentadas en una sola fila, incluida la etiqueta «Formatos» duplicada, quedan agrupadas en cinco menús desplegables. El menú móvil es accesible mediante botón con `aria-expanded` y permite cierre con Escape. La traducción ES/EN de las nuevas opciones respeta el selector global.
+
+El duelo `/creator-compare.html` es la ruta **principal** para comparar creadores. La visualización histórica de `/youtube-comparison.html` se mantiene como análisis secundario del mercado y se enlaza desde la navegación. El comparador integrado en la portada se etiqueta «Vista rápida», con enlace explícito a Creator Comparison, para evitar tres entradas que parezcan igualmente completas.
+
+### Benchmark transparente: mediana y percentiles
+
+El módulo de Creator Comparison incorpora `Benchmark de mercado` con dos modos:
+- **Mercado general:** los 36 creadores independientes de YouTube del directorio, excluyendo expresamente **Chess.com ES** (referencia corporativa), incluso cuando este se selecciona como objeto de comparación.
+- **Tamaño similar:** los mismos creadores independientes ordenados por suscriptores actuales se reparten en **tres terciles de igual número de canales** (pequeños, medianos y grandes, 12 por segmento en el corte actual). Es una clasificación relativa dentro del directorio, no un umbral internacional ni un segmento de audiencia estimado. Dos creadores de grupos diferentes tienen referencias distintas.
+
+Las métricas mostradas son vistas ganadas últimos 30 días, variación interanual entre enero–octubre de 2025 y 2026, y suscriptores netos últimos 30 días. Cada celda muestra el valor registrado, **mediana de la muestra válida**, posición percentil y tamaño real de muestra `n`. No se computa ningún índice subjetivo ni una nota global.
+
+- El percentil es empírico: `P = 100 × (valores inferiores + 0,5 × empates) / n`. Por eso el máximo de una muestra pequeña no es necesariamente P100.
+- Con `n < 5` no se dibuja percentil. Los datos faltantes, la cobertura interanual incompleta y las tasas con base 2025 nula o negativa **no se rellenan con cero**.
+- Cada métrica dispone de su propia muestra válida y del `n` correspondiente. Las diferencias por ajustes retroactivos de contadores pueden afectar a percentiles o medianas.
+- El modo `bench=market|size` se guarda en la URL compartible junto con los dos IDs de canal y el período.
+- Los 36 canales son una **muestra interna de seguimiento**, no una estimación estadística del universo de todos los canales hispanos. Un percentil refleja exclusivamente la posición respecto a esa muestra.
+
+### Executive Pulse: cinco señales semanales con fechas reales
+
+En la parte superior del dashboard se añade un radar compacto de **cinco señales**: más vistas, captación de suscriptores, comparativa de ritmos de reproducción (cuando la fuente permite dos ventanas comparables), o publicaciones netas/mediana si no existe una ventana de 30 días, y cobertura de la muestra.
+
+**Jerarquía de fuentes:** usa preferentemente las capturas persistentes de **YouTube Data API v3** de `data/youtube_trends.json` cuando al menos el 75 % de los 36 canales independientes presenta un cambio de vistas no negativo y verificable para el mismo intervalo base–cierre. La serie diaria admite una fecha base hasta dos días anterior al objetivo de siete días, lo que se explica en metodología. Cuando aún no existe un histórico suficiente (en la revisión había cuatro días, 10–13 nov), se utiliza la última ventana semanal disponible en **vidIQ `datos_dashboard.json`**, etiquetada con fecha de corte **09/11/2026** (02–09 noviembre). No se mezclan los datos oficiales de siete días con una media mensual antigua de vidIQ.
+
+El indicador de ritmo `R=(vistas de ventana / días efectivos de ventana) / (vistas 30 días / días efectivos 30 días)` requiere ambas ventanas del **mismo proveedor** con un mínimo de 100.000 vistas en 30 días y 10.000 vistas en la ventana corta y al menos cinco canales elegibles. La ventana de siete días está incluida en los 30 días; es un indicador descriptivo de velocidad relativa, no una tasa causal ni una previsión. Si falta historial de 30 días de YouTube API, se presentan publicaciones netas de catálogo y mediana de vistas por canal en lugar de inventar velocidad reciente. Si la última fecha de corte tiene más de siete días, el radar se identifica como **histórico**.
+
+Se excluye Chess.com ES de la muestra competitiva. Los datos públicos de suscriptores pueden estar redondeados, el cambio neto del número de vídeos no equivale a publicaciones brutas, y las vistas ganadas del conjunto de canales no son espectadores únicos. El radar se recalcula en el navegador desde el dataset publicado; la fecha y cobertura se explicitan en pantalla. Se evita usar expresiones como «esta semana» sin un corte realmente reciente.
+
+### Pruebas
+
+`node stage1/tests.mjs` verifica agrupación, ES/EN, acceso móvil, origen y cobertura de las cinco señales, preferencia por API verificada y fallback fechado a vidIQ. `node compare/tests.mjs` valida mediana, percentiles, exclusión de Chess.com ES, terciles y huecos de datos. GitHub Actions ejecuta ambos antes del despliegue.

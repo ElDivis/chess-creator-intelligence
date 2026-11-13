@@ -75,6 +75,27 @@ if compare_template_path.exists():
     compare_template = compare_template_path.read_text(encoding="utf-8")
     compare_yoy = json.loads((P / "data" / "youtube_yoy_2025_2026.json").read_text(encoding="utf-8"))
     compare_index = {c["id"]: c for c in compare_yoy["channels"]}
+    # YouTube channels.list returns official thumbnail URLs in the daily snapshot.
+    # Join by immutable channel ID; a missing image must never block the report.
+    from urllib.parse import urlparse
+    def official_avatar(url):
+        if not isinstance(url, str):
+            return None
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").lower()
+        trusted = ("ggpht.com", "googleusercontent.com", "ytimg.com")
+        if parsed.scheme != "https" or not any(host == d or host.endswith("." + d) for d in trusted):
+            return None
+        return url
+    avatar_index = {}
+    for snapshot in sorted(api, key=lambda x: x.get("date", ""), reverse=True):
+        for row in snapshot.get("channels", []):
+            channel_id = row.get("id")
+            if channel_id not in avatar_index:
+                avatar = official_avatar(row.get("avatarUrl"))
+                if avatar:
+                    avatar_index[channel_id] = (avatar, snapshot.get("date"))
+
     compare_data = {
         "version": 1,
         "through": data["meta"].get("through"),
@@ -89,6 +110,8 @@ if compare_template_path.exists():
         compare_data["creators"].append({
             "id": creator["id"],
             "name": creator["name"],
+            "avatarUrl": avatar_index.get(creator["id"], (None, None))[0],
+            "avatarAsOf": avatar_index.get(creator["id"], (None, None))[1],
             "category": creator.get("category"),
             "style": creator.get("style"),
             "url": creator.get("url"),

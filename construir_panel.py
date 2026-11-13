@@ -113,6 +113,7 @@ if compare_template_path.exists():
             "avatarUrl": avatar_index.get(creator["id"], (None, None))[0],
             "avatarAsOf": avatar_index.get(creator["id"], (None, None))[1],
             "category": creator.get("category"),
+            "benchmark": creator.get("benchmark", False),
             "style": creator.get("style"),
             "url": creator.get("url"),
             "subs": creator.get("subs"),

@@ -145,4 +145,17 @@ if compare_template_path.exists():
         )
         print(f"Campaign Shortlist built for {len(compare_data['creators'])} creators.")
 
+# Rankings YouTube / Instagram / Global: métricas con procedencia y límites explícitos.
+from creator_rankings import build_payload
+rankings_template_path = P / "rankings" / "template.html"
+if rankings_template_path.exists():
+    ranking_html = rankings_template_path.read_text(encoding="utf-8")
+    ranking_token = "/*__RANKINGS_DATA__*/"
+    if ranking_token not in ranking_html:
+        raise SystemExit("Ranking template missing RANKINGS_DATA marker")
+    ranking_payload = build_payload()
+    (P / "creator-rankings.html").write_text(
+        ranking_html.replace(ranking_token, encode(ranking_payload)), encoding="utf-8"
+    )
+    print("Creator Impact Rankings generado (YouTube, Instagram, Global).")
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

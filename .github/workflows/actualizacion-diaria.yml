@@ -34,6 +34,7 @@ on:
       - 'compare/template.html'
       - 'compare/compare.js'
       - 'compare/tests.mjs'
+      - 'stage1/tests.mjs'
       - 'data/tiktok_reydama_manual.json'
       - 'data/instagram_reydama_manual_2026.json'
       - 'reports/tests.mjs'
@@ -181,6 +182,8 @@ jobs:
           PY
       - name: Reconstruir panel
         run: python construir_panel.py
+      - name: Comprobar navegación, benchmark y pulso semanal
+        run: node stage1/tests.mjs
       - name: Comprobar Creator Comparison
         run: node compare/tests.mjs
       - name: Comprobar comparativa histórica de YouTube

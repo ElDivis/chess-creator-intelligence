@@ -78,6 +78,22 @@
 }
 @media(max-width:620px){.mobile-nav-toggle{margin-left:auto;order:2}.header-actions{order:3}.nav-group{flex-basis:100%}.top{gap:7px}.brand{gap:6px}.mobile-nav-toggle span{display:none}}
 
+/* Executive Pulse: five short, source-derived signals (not speculative news). */
+.weekly-section{margin-top:2px}
+.weekly-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.weekly-card{min-width:0;padding:16px 13px;border-radius:13px;background:linear-gradient(150deg,#122c39,#0d1e2c);border:1px solid #294453}
+.weekly-card .weekly-eyebrow{font-size:9px;color:var(--muted);letter-spacing:.55px;text-transform:uppercase;font-weight:850;min-height:28px}
+.weekly-card .weekly-value{font-size:22px;font-weight:900;color:var(--teal);letter-spacing:-.5px;margin:5px 0 0;overflow-wrap:anywhere}
+.weekly-card .weekly-name{font-size:12px;font-weight:780;margin:1px 0 4px;min-height:32px;line-height:1.35}
+.weekly-card .weekly-detail{font-size:10px;line-height:1.45;color:var(--muted)}
+.weekly-card a{color:var(--text);text-decoration:none}.weekly-card a:hover{color:var(--teal)}
+.weekly-card:nth-child(4) .weekly-value{color:var(--gold)}
+.weekly-foot{font-size:11px;line-height:1.65;color:var(--muted);margin-top:9px}
+.weekly-link{padding:10px 14px}
+@media(max-width:1200px){.weekly-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.weekly-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-card{padding:13px}.weekly-card .weekly-value{font-size:19px}}
+@media print{.weekly-card{background:white;color:#142534;border-color:#ccd}.weekly-card .weekly-value{color:#087a69}}
+
 </style>
 </head>
 <body>
@@ -92,6 +108,12 @@
   <details class="nav-group"><summary>Informes</summary><div class="nav-menu"><a href="#weeklyPulse">Resumen semanal</a><a href="/reports.html">Executive Reports ↗</a><a href="#metodo">Metodología y fuentes</a></div></details>
 </nav><div class="header-actions"><div class="lang-switch" id="languageSwitch" role="group" aria-label="Language / Idioma"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><span class="internal">DATOS PÚBLICOS · ANÁLISIS</span></div></header>
 <section class="hero"><div><div class="eyebrow">INTELLIGENCE REPORT · EDICIÓN 2026</div><h1>El ajedrez en redes,<br><span class="teal">en cifras.</span></h1><p>Quién lidera, quién crece y qué contenidos funcionan en YouTube e Instagram. Rankings, tendencias y evolución de los principales creadores de ajedrez en español.</p></div><div class="hero-aside"><span id="heroCaptureLabel">ÚLTIMA CAPTURA YOUTUBE</span><strong id="heroCaptureDate">Sin captura</strong><span id="heroDataStatus">Histórico vidIQ y capturas oficiales identificados por separado</span></div></section>
+<section class="section weekly-section" id="weeklyPulse" aria-label="Weekly Executive Pulse">
+ <div class="section-head"><div><div class="eyebrow">EXECUTIVE PULSE · 7D</div><h2>Radar ejecutivo semanal</h2><div class="sub" id="weeklyPulseSubtitle">Señales de la última ventana de siete días verificada por vidIQ.</div></div>
+ <a class="btn weekly-link" href="/creator-compare.html" style="white-space:nowrap">Comparar destacados ↗</a></div>
+ <div class="weekly-cards" id="weeklyPulseCards" aria-live="polite"><div class="panel muted">Cargando el corte semanal disponible…</div></div>
+ <div class="weekly-foot" id="weeklyPulseFoot"></div>
+</section>
 <div class="toolbar" id="filters"><div class="field"><label for="period">VENTANA</label><select class="control" id="period"><option value="ytd">2026 · Ene-Oct</option><option value="30d">Últimos 30 días</option><option value="7d">Últimos 7 días</option><option value="9">Octubre</option><option value="8">Septiembre</option><option value="7">Agosto</option><option value="6">Julio</option><option value="5">Junio</option><option value="4">Mayo</option><option value="3">Abril</option><option value="2">Marzo</option><option value="1">Febrero</option><option value="0">Enero</option><option value="10">Noviembre (1-6)</option></select></div><div class="field"><label for="geo">ORIGEN</label><select class="control" id="geo"><option value="all">Todo el mundo hispano</option><option value="ES">España</option><option value="LATAM">América Latina</option></select></div><div class="field"><label for="category">CONTENIDO</label><select class="control" id="category"><option value="all">Todas las categorías</option><option value="Formación">Formación</option><option value="Actualidad y análisis">Actualidad y análisis</option><option value="Entretenimiento">Entretenimiento</option></select></div><div class="field search"><label for="search">CREADOR</label><input class="control" id="search" placeholder="Buscar canal…" autocomplete="off"></div><div class="tool-spacer"></div><button class="btn btn-primary" id="export">↓ Exportar ranking CSV</button></div>
 <section id="panorama"><div class="stats" id="stats"></div><div class="panel" id="reliabilityPanel" style="margin:0 0 18px" aria-live="polite"></div><p class="note" id="mainDataSourceNote" style="margin:-11px 0 18px;color:var(--muted);font-size:11px;line-height:1.5">Ranking y tendencias históricos de vidIQ; consulta la fecha de cada fuente.</p><div class="split"><div class="panel"><div class="panel-title"><div><div class="eyebrow">LÍDERES DE AUDIENCIA</div><h2>Los canales con más visualizaciones</h2></div><span class="chip" id="periodChip">2026 · Ene-Oct</span></div><div id="topchart" class="chart-canvas"></div><p class="note">Diferencias de los contadores totales del canal según registros históricos vidIQ. Incluyen vídeos antiguos y nuevos.</p></div><div class="panel"><div class="panel-title"><h2>Radar de oportunidades</h2><span class="chip" id="briefPeriod">Período seleccionado</span></div><div class="brief-tabs" role="tablist" aria-label="Categoría del radar"><button type="button" class="brief-tab" data-brief="creators" role="tab" aria-selected="true">Creadores</button><button type="button" class="brief-tab" data-brief="content" role="tab" aria-selected="false">Contenido</button><button type="button" class="brief-tab" data-brief="opps" role="tab" aria-selected="false">Oportunidades</button></div><div class="brief-platforms" role="group" aria-label="Plataforma del radar"><button type="button" class="brief-platform" data-brief-platform="all" aria-pressed="true">Todas</button><button type="button" class="brief-platform" data-brief-platform="youtube" aria-pressed="false">YouTube</button><button type="button" class="brief-platform" data-brief-platform="instagram" aria-pressed="false">Instagram</button></div><div id="briefMethod" class="brief-meta"></div><div id="insights" class="ranking-side" role="tabpanel" aria-live="polite"></div></div></div></section>
 <section class="section" id="ranking"><div class="section-head"><div><div class="eyebrow">COMPARATIVA DETALLADA</div><h2>Ranking de creadores</h2><div class="sub">Ordenado por la ventana seleccionada. Pulsa un canal para abrir su ficha.</div></div><button class="btn" id="exportMonthly">↓ Todos los meses CSV</button></div><div class="panel"><div class="table-wrap"><table id="rankingTable"><thead><tr><th>#</th><th>Canal</th><th>Visualizaciones</th><th>Últ. 7d</th><th>Últ. 30d</th><th>Suscriptores</th><th>Variación subs. Ene-Oct</th><th>Vídeos Ene-Oct</th><th>Calidad</th></tr></thead><tbody id="rankingRows"></tbody></table></div><p class="note">Nota: los suscriptores públicos aparecen redondeados y algunas variaciones del número de vídeos pueden reflejar eliminaciones. Noviembre es parcial.</p></div></section>
@@ -248,11 +270,12 @@ function updateHeroDataStatus(){
  const historical=D.meta?.through||'';
  const ig=(instagramOfficial?.successfulProfiles||0)>0?instagramOfficial:null;
  const label=$('heroCaptureLabel'),date=$('heroCaptureDate'),status=$('heroDataStatus');
- if(label)label.textContent=lang==='en'?'LATEST YOUTUBE SNAPSHOT':'ÚLTIMA CAPTURA YOUTUBE';
- if(date)date.textContent=latest?.date?format(latest.date):(lang==='en'?'UNAVAILABLE':'NO DISPONIBLE');
+ if(label)label.textContent=latest?.date?(lang==='en'?'LATEST YOUTUBE API SNAPSHOT':'ÚLTIMA CAPTURA API YOUTUBE'):(lang==='en'?'LATEST VIDIQ DATA':'ÚLTIMO CORTE VIDIQ');
+ if(date)date.textContent=latest?.date?format(latest.date):(D.meta?.growthAsOf?format(D.meta.growthAsOf):(lang==='en'?'UNAVAILABLE':'NO DISPONIBLE'));
  if(status){
   const parts=[];
   if(latest?.channels?.length)parts.push(latest.channels.length+(lang==='en'?' channels captured':' canales capturados'));
+  if(!latest?.date)parts.push(lang==='en'?'YouTube official API: no verified snapshot in current build':'API oficial YouTube: sin captura verificada en esta versión');
   parts.push((lang==='en'?'vidIQ historical series to ':'Histórico vidIQ hasta ')+(historical?format(historical):'—'));
   parts.push(ig?('Instagram Meta: '+format(ig.capturedAt)+(ig.failedProfiles?' · '+ig.failedProfiles+(lang==='en'?' profiles missing':' perfiles sin datos'):'')):(lang==='en'?'Instagram Meta: no current snapshot':'Instagram Meta: sin captura oficial'));
   const value=parts.join(' · ');
@@ -706,6 +729,39 @@ function exportLongRanking(){
  download('chess_ranking_videos_largos.csv',toCSV([['Canal','Largos nuevos','Vistas acumuladas de los largos nuevos','Media vistas por largo','Vistas por 1000 subs','Peso largos entre publicaciones nuevas %','Inventario completo','Fuente','Fecha corte','URL'],...longRanking().map(r=>[r.c.name,r.count,r.views,r.average,r.normalized,r.share,r.complete?'Sí':'No',r.source,apiLongform?.date||'2026-11-09',r.c.url])]));
 }
 function refresh(){let a=ranked();renderDataReliability();drawStats();barChart(a);insights(selection());renderRanking();drawTrend();scatter();drawHeat();drawFormats();drawProfile();renderGrowth();renderViral();renderTopics();renderInventory();renderLongRanking()}
+function renderWeeklyPulse(){
+ const cards=$('weeklyPulseCards'),sub=$('weeklyPulseSubtitle'),foot=$('weeklyPulseFoot');
+ if(!cards||!sub||!foot)return;
+ const en=uiLanguage==='en',ref=D.meta?.growthAsOf;
+ const candidates=all.filter(c=>(c.growthAsOf||ref)===ref&&Number.isFinite(c.v7)&&c.v7>=0&&Number.isFinite(c.v30)&&c.v30>=0);
+ const subs=candidates.filter(c=>Number.isFinite(c.subs7)&&c.subs7>=0);
+ const qualified=candidates.filter(c=>c.v30>=100000&&c.v7>=10000).map(c=>({c,pace:(c.v7/7)/(c.v30/30)})).filter(x=>Number.isFinite(x.pace));
+ if(!ref||!/^\d{4}-\d\d-\d\d$/.test(ref)||!candidates.length){
+  cards.innerHTML='<div class="panel muted">'+(en?'No verified seven-day creator sample is available.':'No existe una muestra de siete días verificable.')+'</div>';
+  sub.textContent=en?'Weekly data unavailable':'Datos semanales no disponibles';foot.textContent='';return;
+ }
+ const dateFmt=iso=>new Intl.DateTimeFormat(en?'en-GB':'es-ES',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z')).replace(/\./g,'');
+ const from=new Date(ref+'T12:00:00Z');from.setUTCDate(from.getUTCDate()-7);
+ const begin=from.toISOString().slice(0,10),newest=new Date(ref+'T12:00:00Z'),daysAgo=Math.floor((Date.now()-newest.getTime())/86400000);
+ const old=Number.isFinite(daysAgo)&&daysAgo>7;
+ sub.textContent=(en?'Observed seven-day window: ':'Ventana observada de siete días: ')+dateFmt(begin)+' – '+dateFmt(ref)+(old?(en?' · historical snapshot':' · último corte disponible'):'');
+ const topViews=[...candidates].sort((a,b)=>b.v7-a.v7)[0];
+ const topSubs=[...subs].sort((a,b)=>b.subs7-a.subs7)[0];
+ const accel=[...qualified].sort((a,b)=>b.pace-a.pace)[0];
+ const slowed=[...qualified].sort((a,b)=>a.pace-b.pace)[0];
+ const viewMetric=x=>Number.isFinite(x)?short(x):'—';
+ const pace=x=>Number.isFinite(x)?x.toLocaleString(en?'en-GB':'es-ES',{maximumFractionDigits:2})+'×':'—';
+ const link=c=>c?'/creator-compare.html?a='+encodeURIComponent(c.id)+'&period=30':'/creator-compare.html';
+ const lines=[
+  {title:en?'Most views · 7 days':'Mayor alcance · 7 días',value:viewMetric(topViews?.v7),c:topViews,detail:en?'Views gained, not unique viewers':'Vistas ganadas; no espectadores únicos'},
+  {title:en?'Subscribers · 7 days':'Nuevos suscriptores · 7 días',value:Number.isFinite(topSubs?.subs7)?'+'+num(topSubs.subs7):'—',c:topSubs,detail:en?'Public subscriber counts are rounded':'Contadores públicos redondeados'},
+  {title:en?'Fastest recent pace':'Mayor ritmo reciente',value:pace(accel?.pace),c:accel?.c,detail:en?'Daily views rate: 7d vs 30d':'Ritmo diario 7d frente al de 30d'},
+  {title:en?'Slowest recent pace':'Menor ritmo relativo',value:pace(slowed?.pace),c:slowed?.c,detail:en?'Not necessarily an audience decline':'No implica necesariamente pérdida de público'},
+  {title:en?'Sample coverage':'Cobertura comparable',value:candidates.length+'/'+all.length,c:null,detail:en?'Creators with valid seven-day vidIQ counts':'Creadores con vistas 7d válidas en vidIQ',name:en?'Snapshot '+dateFmt(ref):'Corte '+dateFmt(ref)}
+ ];
+ cards.innerHTML=lines.map(item=>'<article class="weekly-card"><div class="weekly-eyebrow">'+esc(item.title)+'</div><div class="weekly-value">'+esc(item.value)+'</div><div class="weekly-name">'+(item.c?'<a href="'+esc(link(item.c))+'">'+esc(item.c.name)+' ↗</a>':esc(item.name||''))+'</div><div class="weekly-detail">'+esc(item.detail)+'</div></article>').join('');
+ foot.textContent=(en?'Source: vidIQ channel_stats, cutoff ':'Fuente: vidIQ channel_stats, corte ')+dateFmt(ref)+'. '+(en?'The 7-day period is contained within the 30-day period; pace ratios are descriptive, not a causal forecast. The pace sample requires ≥100,000 views in 30d and ≥10,000 views in 7d (n=':'La ventana de 7 días está incluida dentro de la de 30; los ratios describen el ritmo, no predicen resultados. Para el ritmo exigimos ≥100.000 vistas en 30d y ≥10.000 en 7d (n=')+qualified.length+'). '+(old?(en?'This is a historical snapshot, not a live weekly report.':'Es una captura histórica, no un informe en tiempo real.'):'');
+}
 function setupMainNavigation(){
  const nav=$('mainNav'),button=$('mobileNavToggle');
  if(!nav||!button)return;
@@ -783,6 +839,7 @@ Object.assign(UI_EN,{"INSTAGRAM · PILOTO PÚBLICO · VIDIQ":"INSTAGRAM · PUBLI
 Object.assign(UI_EN,{"Últimos 7 días":"Last 7 days","Últimos 30 días":"Last 30 days","Últimos 90 días":"Last 90 days","Sin acceso actual":"Currently unavailable","muestra parcial":"partial sample","captura diaria":"daily snapshot","captura manual":"manual snapshot","publicados en los últimos 30 días":"published in the past 30 days","último dato disponible":"last available snapshot","muestra parcial":"partial sample","Fuente: Meta Graph API v27.0 · última captura ":"Source: Meta Graph API v27.0 · latest snapshot "});
 Object.assign(UI_EN,{"Todas":"All platforms","Radar de oportunidades":"Opportunity radar","Período seleccionado":"Selected period","Creadores":"Creators","Contenido":"Content","Oportunidades":"Opportunities"});
 Object.assign(UI_EN,{"Comparar creadores ↗":"Compare creators ↗","Mercado":"Market","Creadores":"Creators","Contenido":"Content","Plataformas":"Platforms","Informes":"Reports","Histórico 2022–2026 ↗":"History 2022–2026 ↗","Duelo de creadores ↗":"Creator comparison ↗","Fichas individuales":"Creator profiles","Comparativas anuales":"Yearly comparisons","Ranking de largos":"Long-form ranking","Shorts vs largos":"Shorts vs long-form","Inventario de formatos":"Format inventory","Radar viral":"Viral radar","Resumen semanal":"Weekly briefing","Metodología y fuentes":"Methodology and sources","Menú":"Menu","YouTube API":"YouTube API"});
+Object.assign(UI_EN,{"Radar ejecutivo semanal":"Weekly executive briefing","Comparar destacados ↗":"Compare highlighted creators ↗","Señales de la última ventana de siete días verificada por vidIQ.":"Signals from the latest verified seven-day vidIQ window.","Cargando el corte semanal disponible…":"Loading the available weekly snapshot…"});
 const UI_EN_RULES=[["^(\\d+) de (\\d+) canales con dato$","$1 of $2 channels with data"],["^(\\d+) creadores · 1 benchmark separado$","$1 creators · 1 separate benchmark"],["^(\\d+) canales con el mínimo seleccionado","$1 channels meeting the minimum"],["^(\\d+) vídeos · corte ","$1 videos · snapshot "],["^(\\d+) temas · datos investigados el ","$1 topics · researched "],["^(\\d+) vídeos contrastados con vidIQ","$1 videos checked with vidIQ"],["^Fuente: ","Source: "],["^Vistas por ","Views per "],["^Octubre: ","October: "],["^Septiembre: ","September: "],["^Variación: ","Change: "],["^Noviembre parcial: ","Partial November: "],["^Sin captura","No snapshot"],["^Primera captura","First snapshot"],["^Datos históricos","Historical data"]];
 const uiOriginal=new WeakMap(),uiPlaceholders=new WeakMap();
 function skipUiTranslation(node){
@@ -822,6 +879,7 @@ function setDashboardLanguage(code){
  updateHeroDataStatus();
  renderDataReliability();
  drawStats();
+ renderWeeklyPulse();
  insights(selection());
 }
 function setupDashboardLanguage(){
@@ -832,6 +890,7 @@ function setupDashboardLanguage(){
  }).observe(document.body,{childList:true,subtree:true});
  updateLanguage();
  updateHeroDataStatus();
+ renderWeeklyPulse();
  drawStats();
 }
 setupDashboardLanguage();

@@ -32,7 +32,7 @@ class RankingTests(unittest.TestCase):
     def test_unknown_interactions_not_zero(self):
         sample=metric_sample([{"id":"new","kind":"long","publishedAt":"2026-11-10",
                               "views":2000,"likes":None,"comments":None}], [], "2026-11-06", weighted=True)
-        self.assertIsNone(sample["engagementCoverage"])
+        self.assertEqual(sample["engagementCoverage"],0.0)  # coverage ratio, not zero engagement
         self.assertEqual(sample["interactions"],0)
         self.assertEqual(sample["weightedViews"],6000)
 

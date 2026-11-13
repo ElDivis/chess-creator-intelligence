@@ -34,6 +34,9 @@ on:
       - 'compare/template.html'
       - 'compare/compare.js'
       - 'compare/tests.mjs'
+      - 'shortlist/template.html'
+      - 'shortlist/shortlist.js'
+      - 'shortlist/tests.mjs'
       - 'stage1/tests.mjs'
       - 'data/tiktok_reydama_manual.json'
       - 'data/instagram_reydama_manual_2026.json'
@@ -186,6 +189,8 @@ jobs:
         run: node stage1/tests.mjs
       - name: Comprobar Creator Comparison
         run: node compare/tests.mjs
+      - name: Comprobar Campaign Shortlist
+        run: node shortlist/tests.mjs
       - name: Comprobar comparativa histórica de YouTube
         run: node comparison/tests.mjs
       - name: Comprobar informes ejecutivos
@@ -201,6 +206,8 @@ jobs:
             reports/report.en.js
             youtube-comparison.html
             creator-compare.html
+            campaign-shortlist.html
+            shortlist/shortlist.js
             compare/compare.js
             comparison/youtube.js
             data/youtube_yoy_2025_2026.json
@@ -265,6 +272,9 @@ jobs:
           cp reports.html site/reports.html
           cp youtube-comparison.html site/youtube-comparison.html
           cp creator-compare.html site/creator-compare.html
+          cp campaign-shortlist.html site/campaign-shortlist.html
+          mkdir -p site/shortlist
+          cp shortlist/shortlist.js site/shortlist/shortlist.js
           mkdir -p site/compare
           cp compare/compare.js site/compare/compare.js
           mkdir -p site/comparison

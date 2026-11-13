@@ -19,6 +19,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .foot{font-size:11px;line-height:1.6;color:var(--muted)}.notice{color:#ecc89a}
 @media(max-width:900px){.fields{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){main{padding:15px}.fields{grid-template-columns:1fr}.panel{padding:14px}h1{font-size:32px}}
 @media print{@page{size:A4 landscape;margin:12mm}:root{color-scheme:light}body{background:white;color:#162736;font-size:10px}main{max-width:none;padding:0}.no-print{display:none!important}.panel{background:white;border-color:#d4dfe5;padding:10px;margin:10px 0;break-inside:avoid}p,.muted,.foot,th{color:#516271}.eyebrow{color:#087d72}table{min-width:0}th,td{padding:6px;border-color:#d4dfe5}.bar{background:#dbe7ed}.bar span{background:#188776}a{color:#176e80}h1{font-size:24px}h2{font-size:15px}}
+
+/* Campaign Intelligence 2.1 */
+.tabbar{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}.tabbar button[aria-selected="true"]{background:var(--teal);color:#082622;font-weight:850}
+.view[hidden]{display:none!important}.candidate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:13px}
+.candidate-card{background:linear-gradient(150deg,#183240,#111f2e);border:1px solid #365367;padding:16px;border-radius:14px;min-width:0}
+.card-top{display:flex;align-items:center;gap:12px}.face{height:46px;width:46px;flex:none;border-radius:50%;background:#356778;display:grid;place-items:center;font-weight:800;overflow:hidden}.face img{height:100%;width:100%;object-fit:cover}
+.candidate-card h3{font-size:15px;margin:0;line-height:1.3}.candidate-card small{color:var(--muted)}.stat-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
+.stat-pair div{border:1px solid #355265;border-radius:9px;padding:9px;min-width:0}.stat-pair b{display:block;font-size:19px}.stat-pair small{font-size:10px}
+.percentage{font-weight:800;color:var(--teal)}.card-meta{border-top:1px solid var(--line);padding-top:10px;margin-top:9px;font-size:11px;color:var(--muted)}
+.viz-toggle{display:flex;flex-wrap:wrap;gap:7px}.viz-toggle button[aria-pressed="true"]{background:var(--teal);color:#082622}
+.chart-wrap{overflow:auto}.chart-wrap svg{display:block;min-width:700px;width:100%;height:auto}.chart-wrap .gridline{stroke:#355265;stroke-dasharray:4 5}.chart-wrap text{fill:#a8bdcc;font:11px system-ui}
+.format-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.format-card{background:var(--panel);padding:14px;border-radius:12px;border:1px solid var(--line)}.format-card h3{margin:0 0 10px;font-size:14px}.format-row{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0;font-size:11px}.format-row strong{text-align:right}
+.goal-note{border-left:3px solid var(--teal);padding:10px 12px;background:#122e39;border-radius:0 9px 9px 0}
+.report-head{border-bottom:1px solid var(--line);margin-bottom:13px;padding-bottom:12px}.report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.report-summary>div{padding:12px;border:1px solid var(--line);border-radius:10px}
+.empty{padding:25px 12px;text-align:center;color:var(--muted)}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted)}
+.report-only{display:none}
+@media(max-width:700px){.report-summary{grid-template-columns:1fr}.candidate-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
+@media print{.tabbar{display:none}.view[hidden]{display:block!important}.view.shortlist-view,.view.comparison-view{display:none!important}.view.report-view{display:block!important}.report-only{display:block}.candidate-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.candidate-card{background:#f4f7f9;color:#162736;border-color:#d5e0e5;break-inside:avoid}.candidate-card small,.card-meta{color:#516271}.stat-pair div,.report-summary>div{border-color:#d5e0e5}.stat-pair b{color:#162736}.goal-note{background:#f0f7f7;color:#162736}.format-grid{grid-template-columns:repeat(3,1fr)}.format-card{background:white;color:#162736;border-color:#d5e0e5}.format-row{border-color:#d5e0e5}.chart-wrap svg{min-width:0}.chart-wrap text{fill:#516271}.chart-wrap .gridline{stroke:#d3e0e6}.report-view .panel{break-inside:auto}.report-view .candidate-card,.report-view .format-card{break-inside:avoid}.report-view h2{break-after:avoid}.report-view .chart-wrap{break-inside:avoid}}
 </style></head>
 <body><main>
 <nav class="top no-print"><a href="/">← Chess Creator Intelligence</a><span><a href="/creator-compare.html">Duelo de creadores</a> · <a href="/reports.html">Executive Reports</a></span></nav>
@@ -39,8 +57,40 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <section class="panel"><div class="actions"><h2 style="margin:0">Candidatos seleccionados</h2><span id="count" class="muted"></span><span style="flex:1"></span><button class="no-print" id="share">Copiar enlace</button><button class="primary no-print" id="pdf">Imprimir / Guardar PDF</button></div>
 <div id="chips" aria-live="polite"></div><p id="selectionMessage" class="notice" aria-live="polite"></p>
 </section>
+
+<div class="tabbar no-print" role="tablist" aria-label="Vistas de Campaign Intelligence">
+<button role="tab" data-view="shortlist" aria-selected="true" aria-controls="shortlistView">1 · Shortlist</button>
+<button role="tab" data-view="comparison" aria-selected="false" aria-controls="comparisonView">2 · Deep Comparison</button>
+<button role="tab" data-view="report" aria-selected="false" aria-controls="reportView">3 · Campaign Report</button>
+</div>
+<div id="shortlistView" class="view shortlist-view" role="tabpanel">
+<section class="panel"><h2>Fichas rápidas de candidatos</h2><p class="muted">Alcance y momentum procedentes de los cortes disponibles; sin puntuación global.</p><div id="quickCards" class="candidate-grid"></div></section>
 <section class="panel"><h2>Comparación cuantitativa</h2><p class="muted" id="cutoff"></p><div class="tablewrap"><table><thead><tr><th>Creador y perfil</th><th class="num">Vistas · 30d</th><th class="num">Suscriptores · 30d</th><th class="num">YoY ene–oct</th><th class="num">Suscriptores</th><th>Percentil de vistas 30d</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+
+</div>
+<div id="comparisonView" class="view comparison-view" role="tabpanel" hidden>
+<section class="panel">
+<h2>Deep Comparison · Evolución histórica</h2><p class="muted">Los meses corresponden a enero–octubre de 2026, según el histórico vidIQ disponible.</p>
+<div class="viz-toggle no-print" id="chartMode" role="group" aria-label="Tipo de comparación">
+<button data-chart="absolute" aria-pressed="true">Visualizaciones absolutas</button>
+<button data-chart="indexed" aria-pressed="false">Crecimiento · índice base 100</button>
+</div><div id="chartLegend" class="legend" style="margin:12px 0"></div><div id="historyChart" class="chart-wrap"></div>
+<p id="historyNote" class="foot"></p>
+</section>
+<section class="panel"><h2>Rendimiento por formato</h2><p class="muted">Inventario de publicaciones recientes. Las vistas acumuladas por publicación no son vistas ganadas durante los últimos 30 días.</p><div id="formatCards" class="format-grid"></div><p id="formatNote" class="foot"></p></section>
+</div>
+<div id="reportView" class="view report-view" role="tabpanel" hidden>
+<section class="panel">
+<div class="report-head"><div class="eyebrow">CAMPAIGN REPORT · PARTNERSHIPS</div><h2 id="reportTitle">Informe de campaña</h2><p id="reportMeta" class="muted"></p></div>
+<div id="reportGoal" class="goal-note"></div>
+<div id="reportStats" class="report-summary" style="margin:16px 0"></div>
+<h2>Selección de candidatos</h2><div id="reportCards" class="candidate-grid"></div>
+<h2 style="margin-top:20px">Lectura ejecutiva</h2><div id="reportInsights"></div>
+<h2 style="margin-top:20px">Condiciones comerciales y adecuación</h2><p id="reportNotes" style="white-space:pre-wrap"></p>
+</section>
+</div>
 <section class="panel"><h2>Resumen para Partnerships</h2><div id="summary"></div><div class="field no-print" style="margin-top:12px"><label for="notes">Notas de adecuación para esta campaña (evaluación humana)</label><textarea rows="3" id="notes" maxlength="1500" placeholder="Audiencia, disponibilidad, coste, derechos de uso, afinidad con la marca…"></textarea></div><p id="printNotes" class="foot"></p></section>
+<section class="panel no-print" aria-label="Objetivo de campaña"><h2>Objetivo estratégico</h2><div class="fields"><div class="field"><label for="goal">¿Qué buscamos?</label><select id="goal"><option value="event">Promocionar evento</option><option value="course">Promocionar cursos</option><option value="brand">Campaña de marca</option><option value="growth">Captar nuevos usuarios</option></select></div><div class="field"><label for="budget">Presupuesto total (€) · opcional</label><input id="budget" type="number" min="0" step="1" placeholder="Sin presupuesto confirmado"></div></div><p class="foot">El objetivo cambia el contexto del informe, no asigna scores automáticos. Los costes no se estiman sin ofertas verificadas.</p></section>
 <footer class="foot" id="method"></footer>
 </main><script>const SHORTLIST_DATA=/*__SHORTLIST_DATA__*/;</script><script src="/shortlist/shortlist.js" defer></script>
 </body></html>

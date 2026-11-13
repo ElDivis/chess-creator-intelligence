@@ -57,7 +57,8 @@ const ctx=vm.createContext({
 new vm.Script(weeklyJs,{filename:"weeklyPulse.js"}).runInContext(ctx);
 ctx.renderWeeklyPulse();
 assert.equal((ui.weeklyPulseCards.innerHTML.match(/class="weekly-card"/g)||[]).length,5,"Exactly five brief signals");
-assert.ok(ui.weeklyPulseSubtitle.textContent.includes(roster.meta.growthAsOf),"No implicit current-day claims");
+const formattedCutoff=new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(roster.meta.growthAsOf+"T12:00:00Z")).replace(/\\./g,"");
+assert.ok(ui.weeklyPulseSubtitle.textContent.includes(formattedCutoff),"The weekly sample must display its actual dated cutoff");
 // The formatted date is localized, so verify source metadata instead.
 assert.ok(ui.weeklyPulseCards.innerHTML.includes("JaqueMati"),"Leading creator must be source-derived");
 assert.ok(ui.weeklyPulseFoot.textContent.includes("vidIQ"),"Before enough official history, retain vidIQ provenance");

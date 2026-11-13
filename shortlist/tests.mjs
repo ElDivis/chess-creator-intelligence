@@ -30,4 +30,18 @@ if(existsSync("campaign-shortlist.html")){
  assert.ok(!built.includes("/*__SHORTLIST_DATA__*/"),"Built shortlist must embed actual data");
  assert.ok(built.includes('"creators":['),"Shortlist must include its creator roster");
 }
+
+for(const id of ["shortlistView","comparisonView","reportView","quickCards","historyChart","formatCards","reportCards","reportGoal","reportInsights","reportNotes","goal","budget"]){
+ assert.ok(html.includes('id="'+id+'"'),"Missing Campaign Intelligence 2.1 component "+id);
+}
+assert.ok(html.includes('role="tablist"')&&html.includes('role="tabpanel"'),"Views must expose semantic tabs");
+assert.ok(js.includes("setView(v)")&&js.includes("renderDeep()"),"Tabs and deep comparison must update from shortlist selection");
+assert.ok(js.includes('chartMode==="indexed"')&&js.includes("x.values[0]>0"),"Index view must require positive base");
+assert.ok(js.includes("months2026")&&js.includes("length===10"),"Never interpolate incomplete historical series");
+assert.ok(js.includes("partial")&&js.includes("n>0&&!partial"),"Avoid media-per-video claims from incomplete inventories");
+assert.ok(js.includes("No hay datos suficientes para inferir conversiones"),"Disclose absence of conversion data");
+assert.ok(js.includes("no se fabrican scores")||js.includes("no se fabrican scores")===false&&html.includes("No se calculan scores subjetivos."),"No synthetic scoring");
+assert.ok(html.includes(".view[hidden]")&&html.includes("@media print"),"Hide inactive views but show report in print");
+assert.ok(js.includes("reportStats")&&js.includes("reportNotes"),"Executive report must contain traceable fields");
+
 console.log("Campaign Shortlist: data reuse, selection limits, filters, benchmarks, links, PDF, CI and deploy hooks OK");

@@ -1,0 +1,30 @@
+name: Campaign Shortlist · validación PR
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'shortlist/**'
+      - 'construir_panel.py'
+      - 'compare/template.html'
+      - 'dashboard_template.html'
+      - '.github/workflows/actualizacion-diaria.yml'
+      - '.github/workflows/shortlist-pr.yml'
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generar páginas desde datos versionados
+        run: python construir_panel.py
+      - name: Probar Campaign Shortlist
+        run: node shortlist/tests.mjs
+      - name: Regresión del duelo y Etapa 1
+        run: |
+          node compare/tests.mjs
+          node stage1/tests.mjs

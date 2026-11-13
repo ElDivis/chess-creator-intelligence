@@ -166,3 +166,67 @@ target = ROOT / "data" / "api_longform.json"
 target.parent.mkdir(exist_ok=True)
 target.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
 print(f"Ranking de largos de {len(rows)} creadores guardado en {target}.")
+
+
+# Impact Ranking: conservar estadísticas por pieza de las subidas recientes.
+# Métricas *acumuladas*: los incrementos se calculan solo desde dos capturas.
+# <=180 s es un proxy "corto/posible Short", NO una clasificación oficial.
+archive = ROOT / "data" / "youtube_video_history"
+archive.mkdir(parents=True, exist_ok=True)
+day_rows = []
+for c in CREATORS:
+    cid = c["id"]
+    videos = []
+    unresolved = 0
+    for vid, published in found[cid].items():
+        obj = details.get(vid)
+        if not obj:
+            unresolved += 1
+            continue
+        content, snippet, stats = (obj.get("contentDetails") or {},
+                                   obj.get("snippet") or {},
+                                   obj.get("statistics") or {})
+        duration = duration_seconds(content.get("duration", ""))
+        if "liveStreamingDetails" in obj or snippet.get("liveBroadcastContent") in ("live", "upcoming"):
+            kind = "live"
+        elif duration is None:
+            kind = "unknown"
+            unresolved += 1
+        else:
+            kind = "long" if duration > 180 else "brief"
+        def nonnegative_int(key):
+            raw = stats.get(key)
+            try:
+                value = int(raw) if raw is not None else None
+                return value if value is not None and value >= 0 else None
+            except (TypeError, ValueError):
+                return None
+        videos.append({
+            "id": vid, "publishedAt": published, "kind": kind,
+            "views": nonnegative_int("viewCount"),
+            "likes": nonnegative_int("likeCount"),
+            "comments": nonnegative_int("commentCount"),
+        })
+    day_rows.append({
+        "id": cid, "partial": bool(truncated[cid] or unresolved),
+        "videos": videos,
+    })
+day_snapshot = {
+    "date": TODAY.isoformat(), "source": "YouTube Data API v3",
+    "publicationWindowDays": 30,
+    "methodology": "Contadores de videos publicados en los ultimos 30 dias, capturados diariamente. No representan todo el trafico de un canal. Breve <=180s es proxy; live excluido del impacto.",
+    "channels": day_rows,
+}
+month_file = archive / (TODAY.isoformat()[:7] + ".json")
+if month_file.exists():
+    month_doc = json.loads(month_file.read_text(encoding="utf-8"))
+else:
+    month_doc = {"month": TODAY.isoformat()[:7], "snapshots": []}
+month_doc["snapshots"] = sorted(
+    [x for x in month_doc.get("snapshots", []) if x.get("date") != TODAY.isoformat()] + [day_snapshot],
+    key=lambda x: x["date"],
+)
+tmp = month_file.with_suffix(".tmp")
+tmp.write_text(json.dumps(month_doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+tmp.replace(month_file)
+print(f"Impact Ranking: captura por video guardada; {sum(len(x['videos']) for x in day_rows)} piezas, {len(day_rows)} canales.")

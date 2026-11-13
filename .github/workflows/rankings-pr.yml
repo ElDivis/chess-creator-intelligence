@@ -1,0 +1,42 @@
+name: Creator Impact Rankings · validación PR
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'creator_rankings.py'
+      - 'rankings/**'
+      - 'actualizar_largos.py'
+      - 'construir_panel.py'
+      - 'dashboard_template.html'
+      - '.github/workflows/actualizacion-diaria.yml'
+      - '.github/workflows/rankings-pr.yml'
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compilar motor y recolector
+        run: python -m py_compile creator_rankings.py actualizar_largos.py construir_panel.py
+      - name: Pruebas de ranking y casos límite
+        run: python rankings/test_rankings.py
+      - name: Sintaxis del frontend
+        run: node --check rankings/rankings.js
+      - name: Construir páginas sin credenciales externas
+        run: python construir_panel.py
+      - name: Comprobar HTML generado
+        run: |
+          test -s creator-rankings.html
+          ! grep -q '/\*__RANKINGS_DATA__\*/' creator-rankings.html
+      - name: Regresiones de etapas existentes
+        run: |
+          node stage1/tests.mjs
+          node compare/tests.mjs
+          node shortlist/tests.mjs
+          node comparison/tests.mjs
+          node reports/tests.mjs

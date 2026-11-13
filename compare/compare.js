@@ -32,7 +32,7 @@ const avatarError=e=>{
 
 const items=[...D.creators].sort((a,b)=>a.name.localeCompare(b.name,"es"));
 const byId=new Map(items.map(c=>[c.id,c]));
-const state={a:null,b:null,period:"yoy"};
+const state={a:null,b:null,period:"yoy",benchmark:"market"};
 const safePct=(a,b)=>valid(a)&&valid(b)&&b>0?(a/b-1)*100:null;
 function history(c){return c?.yoy||{}}
 function total(c,field,year){
@@ -48,6 +48,56 @@ function addStat(a,b,label,hint,kind="num"){
  '<div class="comparison"><div class="value-row"><span class="namechip" id="aName">'+esc(state.a.name)+'</span><span class="number">'+esc(show(a))+'</span></div><div class="meter"><div class="fill" style="width:'+pa+'%"></div></div>'+
  '<div class="value-row"><span class="namechip">'+esc(state.b.name)+'</span><span class="number">'+esc(show(b))+'</span></div><div class="meter"><div class="fill blue" style="width:'+pb+'%"></div></div></div>'+
  '<div class="sub">'+esc(hint)+(valid(a)&&valid(b)&&a!==b?' · '+esc(a>b?state.a.name:state.b.name)+' lidera':"")+'</div></div>';
+}
+/* Empirical percentiles: fixed 36-creator market, corporate channel separate.
+   Size cohorts are equal-count subscriber terciles; never calculate synthetic scores. */
+const referenceCreators=items.filter(c=>c.benchmark!==true&&c.id!=="UC3Pi-wg_YPjnd3RSEDQ2V8w"&&valid(c.subs)&&c.subs>0);
+const subscriberOrder=[...referenceCreators].sort((a,b)=>a.subs-b.subs||a.id.localeCompare(b.id));
+const tierById=new Map(subscriberOrder.map((c,i)=>[c.id,Math.min(2,Math.floor(3*i/subscriberOrder.length))]));
+const tierNames=["Pequeños","Medianos","Grandes"];
+const benchmarkMetrics=[
+ {key:"views30",label:"Vistas ganadas · 30 días",format:compact},
+ {key:"growth",label:"Variación interanual · ene–oct",format:pct},
+ {key:"subs30",label:"Suscriptores ganados · 30 días",format:f}
+];
+function benchmarkMetricValue(c,key){
+ if(key==="views30")return valid(c.v30)&&c.v30>=0?c.v30:null;
+ if(key==="growth")return safePct(total(c,"views",2026),total(c,"views",2025));
+ if(key==="subs30")return valid(c.subs30)&&c.subs30>=0?c.subs30:null;
+ return null;
+}
+function referenceFor(c){
+ if(state.benchmark!=="size")return {creators:referenceCreators,label:"Mercado general",tier:null};
+ const tier=tierById.get(c.id);
+ if(tier===undefined)return {creators:referenceCreators,label:"Referencia corporativa · mercado general",tier:null};
+ return {creators:referenceCreators.filter(x=>tierById.get(x.id)===tier),label:"Tamaño similar · "+tierNames[tier].toLowerCase(),tier};
+}
+function empiricalPercentile(sorted,value){
+ const n=sorted.length;
+ if(!n||!valid(value))return null;
+ const below=sorted.filter(v=>v<value).length,equal=sorted.filter(v=>v===value).length;
+ return 100*(below+equal/2)/n;
+}
+function benchmarkCard(c,which){
+ const group=referenceFor(c),metrics=benchmarkMetrics.map(metric=>{
+  const value=benchmarkMetricValue(c,metric.key);
+  const sample=group.creators.map(x=>benchmarkMetricValue(x,metric.key)).filter(valid).sort((a,b)=>a-b);
+  const median=sample.length?(sample.length%2?sample[(sample.length-1)/2]:(sample[sample.length/2-1]+sample[sample.length/2])/2):null;
+  const percentile=sample.length>=5?empiricalPercentile(sample,value):null;
+  const label=percentile===null?'—':"P"+Math.round(percentile);
+  const bar=percentile===null?0:Math.min(100,Math.max(0,percentile));
+  return '<div class="bench-metric"><div class="bench-metric-top"><span class="bench-metric-title">'+esc(metric.label)+'</span><span class="bench-percentile">'+label+'</span></div>'+
+   (percentile!==null?'<div class="bench-track" role="img" aria-label="Percentil '+Math.round(percentile)+' de '+sample.length+' canales"><span class="bench-bar" style="width:'+bar+'%"></span></div>':'<p class="bench-missing">Sin muestra o base comparable suficiente</p>')+
+   '<div class="bench-metric-foot">'+esc(metric.format(value))+' · mediana '+esc(metric.format(median))+' · n='+sample.length+'</div></div>';
+ });
+ return '<div class="bench-card '+(which==="b"?"b":"")+'"><div class="bench-card-head"><span class="bench-name">'+esc(c.name)+'</span><span class="bench-cohort">'+esc(group.label)+' · '+group.creators.length+' canales</span></div>'+metrics.join("")+'</div>';
+}
+function renderBenchmark(){
+ const container=$("benchmarkCards");if(!container)return;
+ for(const btn of $("benchmarkScope").querySelectorAll("button[data-bench]"))btn.setAttribute("aria-pressed",String(btn.dataset.bench===state.benchmark));
+ container.innerHTML=benchmarkCard(state.a,"a")+benchmarkCard(state.b,"b");
+ $("benchmarkSubtitle").textContent=state.benchmark==="market"?"Percentiles y mediana entre creadores independientes del directorio (Chess.com ES aparte).":"Cada canal frente a su tercil de tamaño según suscriptores, calculado sobre el directorio.";
+ $("benchmarkNote").textContent="P = posición percentil empírica (empates con rango medio); la marca central indica P50. n se calcula por métrica y excluye datos incompletos o bases interanuales no positivas; mínimo n=5 para mostrar percentiles. "+(state.benchmark==="size"?"Cada creador puede pertenecer a una cohorte distinta; los percentiles no comparan alcance absoluto.":"El benchmark excluye Chess.com ES como referencia corporativa.")+" Los suscriptores públicos son aproximados; no es una puntuación global de calidad.";
 }
 function profile(c,which){
  const h=history(c);
@@ -179,11 +229,12 @@ function render(){
  for(const btn of $("period").querySelectorAll("button"))btn.setAttribute("aria-pressed",String(btn.dataset.period===state.period));
  $("profileA").innerHTML=profile(state.a,"a");$("profileB").innerHTML=profile(state.b,"b");
  $("kpis").innerHTML=cardData().map(x=>addStat(...x)).join("");
+ renderBenchmark();
  $("legendA").textContent=state.a.name;$("legendB").textContent=state.b.name;
  plotChart();insights();formats();positioning();table();
  $("cutoff").textContent="vidIQ · histórico 2026 hasta "+(D.through||"fecha no disponible");
  $("method").innerHTML='<strong>Fuentes y límites.</strong> YouTube: vidIQ, histórico mensual 2025–2026 y snapshots de los últimos 30 días. Los meses de 2025 se calculan entre cierres mensuales; 2026 se toma del histórico ya guardado. Noviembre es parcial y no se incluye en las comparaciones anuales. Los contadores pueden revisarse por borrados, cambios de visibilidad o correcciones; una vista no es una persona única. Las cifras recientes y las de formatos pueden tener fechas de corte distintas. Los 30 días son una ventana reciente y no deben confundirse con las reproducciones acumuladas de los vídeos publicados en el mismo período. Los suscriptores públicos pueden estar redondeados; los cambios de publicaciones son netos. No hay score subjetivo de ganador ni se inventan datos de Instagram, TikTok o Twitch. <a href="/reports.html">Abrir Executive Intelligence Reports</a>.';
- const u=new URL(window.location.href);u.searchParams.set("a",state.a.id);u.searchParams.set("b",state.b.id);u.searchParams.set("period",state.period);
+ const u=new URL(window.location.href);u.searchParams.set("a",state.a.id);u.searchParams.set("b",state.b.id);u.searchParams.set("period",state.period);u.searchParams.set("bench",state.benchmark);
  window.history.replaceState(null,"",u.href);
 }
 function init(){
@@ -193,6 +244,7 @@ function init(){
  state.a=byId.get(params.get("a"))||defaultA;
  state.b=byId.get(params.get("b"))||defaultB;
  if(["yoy","current","30"].includes(params.get("period")))state.period=params.get("period");
+ if(["market","size"].includes(params.get("bench")))state.benchmark=params.get("bench");
  if(!state.a||!state.b){$("kpis").textContent="No hay suficientes canales para comparar.";return;}
  for(const id of ["creatorA","creatorB"]){
  for(const c of items){const option=document.createElement("option");option.value=c.id;option.textContent=c.name;$(id).append(option);}
@@ -202,6 +254,7 @@ function init(){
  $("creatorA").addEventListener("change",x=>{state.a=byId.get(x.target.value);render();});
  $("creatorB").addEventListener("change",x=>{state.b=byId.get(x.target.value);render();});
  $("swap").addEventListener("click",()=>{[state.a,state.b]=[state.b,state.a];render();});
+ $("benchmarkScope").addEventListener("click",event=>{const btn=event.target.closest("button[data-bench]");if(!btn)return;state.benchmark=btn.dataset.bench;render();});
  $("period").addEventListener("click",e=>{const btn=e.target.closest("button[data-period]");if(!btn)return;state.period=btn.dataset.period;render();});
  $("export").addEventListener("click",()=>window.print());
  render();

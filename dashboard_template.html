@@ -732,35 +732,65 @@ function refresh(){let a=ranked();renderDataReliability();drawStats();barChart(a
 function renderWeeklyPulse(){
  const cards=$('weeklyPulseCards'),sub=$('weeklyPulseSubtitle'),foot=$('weeklyPulseFoot');
  if(!cards||!sub||!foot)return;
- const en=uiLanguage==='en',ref=D.meta?.growthAsOf;
- const candidates=all.filter(c=>(c.growthAsOf||ref)===ref&&Number.isFinite(c.v7)&&c.v7>=0&&Number.isFinite(c.v30)&&c.v30>=0);
- const subs=candidates.filter(c=>Number.isFinite(c.subs7)&&c.subs7>=0);
- const qualified=candidates.filter(c=>c.v30>=100000&&c.v7>=10000).map(c=>({c,pace:(c.v7/7)/(c.v30/30)})).filter(x=>Number.isFinite(x.pace));
- if(!ref||!/^\d{4}-\d\d-\d\d$/.test(ref)||!candidates.length){
+ const en=uiLanguage==='en',fallbackDate=D.meta?.growthAsOf;
+ const ytCurrent=youtubeTrends?.capturedAt||null,yt=ytCurrent?youtubeTrends.channels||{}:{};
+ const ready=all.map(c=>{
+  const q=yt[c.id]?.deltas?.["7"];
+  if(!q||q.latestDate!==ytCurrent||!q.baseDate||!Number.isFinite(q.views)||q.views<0)return null;
+  const d30=yt[c.id]?.deltas?.["30"];
+  return {...c,v7:q.views,subs7:Number.isFinite(q.subs)?q.subs:null,videos7:Number.isFinite(q.videos)?q.videos:null,
+   v30:d30?.latestDate===ytCurrent&&Number.isFinite(d30.views)?d30.views:null,baseDate:q.baseDate,base30:d30?.baseDate||null};
+ }).filter(Boolean);
+ const baseMode=ready.length>=Math.ceil(all.length*.75);
+ const mode=baseMode?'api':'vidiq';
+ const ref=baseMode?ytCurrent:fallbackDate;
+ let candidates=baseMode?ready:all.filter(c=>(c.growthAsOf||fallbackDate)===fallbackDate&&Number.isFinite(c.v7)&&c.v7>=0&&Number.isFinite(c.v30)&&c.v30>=0);
+ const fmtDate=iso=>new Intl.DateTimeFormat(en?'en-GB':'es-ES',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z')).replace(/\./g,'');
+ if(!ref||!/^\d{4}-\d\d-\d\d$/.test(ref)||candidates.length===0){
   cards.innerHTML='<div class="panel muted">'+(en?'No verified seven-day creator sample is available.':'No existe una muestra de siete días verificable.')+'</div>';
   sub.textContent=en?'Weekly data unavailable':'Datos semanales no disponibles';foot.textContent='';return;
  }
- const dateFmt=iso=>new Intl.DateTimeFormat(en?'en-GB':'es-ES',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z')).replace(/\./g,'');
- const from=new Date(ref+'T12:00:00Z');from.setUTCDate(from.getUTCDate()-7);
- const begin=from.toISOString().slice(0,10),newest=new Date(ref+'T12:00:00Z'),daysAgo=Math.floor((Date.now()-newest.getTime())/86400000);
- const old=Number.isFinite(daysAgo)&&daysAgo>7;
- sub.textContent=(en?'Observed seven-day window: ':'Ventana observada de siete días: ')+dateFmt(begin)+' – '+dateFmt(ref)+(old?(en?' · historical snapshot':' · último corte disponible'):'');
+ let begin;
+ if(baseMode){
+  const dates=candidates.map(c=>c.baseDate);
+  begin=dates.sort((a,b)=>dates.filter(x=>x===b).length-dates.filter(x=>x===a).length)[0];
+  candidates=candidates.filter(c=>c.baseDate===begin);
+ }else{
+  const start=new Date(ref+'T12:00:00Z');start.setUTCDate(start.getUTCDate()-7);
+  begin=start.toISOString().slice(0,10);
+ }
+ const daysAgo=Math.floor((Date.now()-Date.parse(ref+'T12:00:00Z'))/86400000),stale=Number.isFinite(daysAgo)&&daysAgo>7;
+ sub.textContent=(en?'Observed window: ':'Ventana observada: ')+fmtDate(begin)+' – '+fmtDate(ref)+
+ (en?(baseMode?' · YouTube Data API':' · vidIQ'):(baseMode?' · YouTube Data API':' · vidIQ'))+
+ (stale?(en?' · last available snapshot':' · último corte disponible'):'');
+ const subs=candidates.filter(c=>Number.isFinite(c.subs7)&&c.subs7>=0);
  const topViews=[...candidates].sort((a,b)=>b.v7-a.v7)[0];
  const topSubs=[...subs].sort((a,b)=>b.subs7-a.subs7)[0];
- const accel=[...qualified].sort((a,b)=>b.pace-a.pace)[0];
- const slowed=[...qualified].sort((a,b)=>a.pace-b.pace)[0];
- const viewMetric=x=>Number.isFinite(x)?short(x):'—';
- const pace=x=>Number.isFinite(x)?x.toLocaleString(en?'en-GB':'es-ES',{maximumFractionDigits:2})+'×':'—';
- const link=c=>c?'/creator-compare.html?a='+encodeURIComponent(c.id)+'&period=30':'/creator-compare.html';
+ const spanDays=Math.max(1,(Date.parse(ref+'T12:00:00Z')-Date.parse(begin+'T12:00:00Z'))/86400000);
+ const paceEligible=candidates.filter(c=>Number.isFinite(c.v30)&&c.v30>=100000&&c.v7>=10000).map(c=>{
+  const d30=baseMode&&c.base30?(Date.parse(ref+'T12:00:00Z')-Date.parse(c.base30+'T12:00:00Z'))/86400000:30;
+  return {c,pace:d30>0?(c.v7/spanDays)/(c.v30/d30):null};
+ }).filter(x=>Number.isFinite(x.pace));
+ const fullPace=paceEligible.length>=5;
+ const sortedPace=[...paceEligible].sort((a,b)=>b.pace-a.pace);
+ const mostUploads=[...candidates].filter(c=>Number.isFinite(c.videos7)&&c.videos7>=0).sort((a,b)=>b.videos7-a.videos7)[0];
+ const sortedViews=candidates.map(c=>c.v7).filter(Number.isFinite).sort((a,b)=>a-b);
+ const middle=sortedViews.length/2,median=sortedViews.length?(sortedViews.length%2?sortedViews[Math.floor(middle)]:(sortedViews[middle-1]+sortedViews[middle])/2):null;
+ const viewFmt=value=>Number.isFinite(value)?short(value):'—';
+ const paceFmt=value=>Number.isFinite(value)?value.toLocaleString(en?'en-GB':'es-ES',{maximumFractionDigits:2})+'×':'—';
  const lines=[
-  {title:en?'Most views · 7 days':'Mayor alcance · 7 días',value:viewMetric(topViews?.v7),c:topViews,detail:en?'Views gained, not unique viewers':'Vistas ganadas; no espectadores únicos'},
-  {title:en?'Subscribers · 7 days':'Nuevos suscriptores · 7 días',value:Number.isFinite(topSubs?.subs7)?'+'+num(topSubs.subs7):'—',c:topSubs,detail:en?'Public subscriber counts are rounded':'Contadores públicos redondeados'},
-  {title:en?'Fastest recent pace':'Mayor ritmo reciente',value:pace(accel?.pace),c:accel?.c,detail:en?'Daily views rate: 7d vs 30d':'Ritmo diario 7d frente al de 30d'},
-  {title:en?'Slowest recent pace':'Menor ritmo relativo',value:pace(slowed?.pace),c:slowed?.c,detail:en?'Not necessarily an audience decline':'No implica necesariamente pérdida de público'},
-  {title:en?'Sample coverage':'Cobertura comparable',value:candidates.length+'/'+all.length,c:null,detail:en?'Creators with valid seven-day vidIQ counts':'Creadores con vistas 7d válidas en vidIQ',name:en?'Snapshot '+dateFmt(ref):'Corte '+dateFmt(ref)}
+  {title:en?'Most views · period':'Mayor alcance · período',value:viewFmt(topViews?.v7),c:topViews,detail:en?'Gained views, not unique viewers':'Vistas ganadas; no espectadores únicos'},
+  {title:en?'Subscribers gained':'Suscriptores ganados',value:Number.isFinite(topSubs?.subs7)?'+'+num(topSubs.subs7):'—',c:topSubs,detail:en?'Rounded public subscriber counts':'Contadores públicos redondeados'},
+  fullPace?{title:en?'Fastest recent pace':'Mayor ritmo relativo',value:paceFmt(sortedPace[0]?.pace),c:sortedPace[0]?.c,detail:en?'Daily rate, period vs 30d':'Ritmo diario del período frente a 30d'}:
+   {title:en?'Most net uploads':'Más publicaciones netas',value:Number.isFinite(mostUploads?.videos7)?num(mostUploads.videos7):'—',c:mostUploads,detail:en?'Channel catalog changes, not gross uploads':'Variación del catálogo; no altas brutas'},
+  fullPace?{title:en?'Slowest recent pace':'Menor ritmo relativo',value:paceFmt(sortedPace.at(-1)?.pace),c:sortedPace.at(-1)?.c,detail:en?'Not necessarily an audience decline':'No implica pérdida automática de público'}:
+   {title:en?'Median channel views':'Mediana de vistas por canal',value:viewFmt(median),c:null,name:en?'Verified sample':'Muestra verificada',detail:en?'Per-channel median, not total views':'Mediana por canal, no vistas totales'},
+  {title:en?'Verified coverage':'Cobertura verificada',value:candidates.length+'/'+all.length,c:null,name:en?'Snapshot '+fmtDate(ref):'Corte '+fmtDate(ref),detail:en?'Creators in the same measured interval':'Creadores con la misma ventana medida'}
  ];
+ const link=c=>'/creator-compare.html?a='+encodeURIComponent(c.id)+'&period=30';
  cards.innerHTML=lines.map(item=>'<article class="weekly-card"><div class="weekly-eyebrow">'+esc(item.title)+'</div><div class="weekly-value">'+esc(item.value)+'</div><div class="weekly-name">'+(item.c?'<a href="'+esc(link(item.c))+'">'+esc(item.c.name)+' ↗</a>':esc(item.name||''))+'</div><div class="weekly-detail">'+esc(item.detail)+'</div></article>').join('');
- foot.textContent=(en?'Source: vidIQ channel_stats, cutoff ':'Fuente: vidIQ channel_stats, corte ')+dateFmt(ref)+'. '+(en?'The 7-day period is contained within the 30-day period; pace ratios are descriptive, not a causal forecast. The pace sample requires ≥100,000 views in 30d and ≥10,000 views in 7d (n=':'La ventana de 7 días está incluida dentro de la de 30; los ratios describen el ritmo, no predicen resultados. Para el ritmo exigimos ≥100.000 vistas en 30d y ≥10.000 en 7d (n=')+qualified.length+'). '+(old?(en?'This is a historical snapshot, not a live weekly report.':'Es una captura histórica, no un informe en tiempo real.'):'');
+ const sourceNote=baseMode?(en?'Source: YouTube Data API daily counter snapshots. The 7-day baseline may be up to two days earlier, without interpolation.':'Fuente: YouTube Data API, capturas diarias de contadores. La fecha base de 7 días puede estar hasta dos días antes, sin interpolar.'):(en?'Source: vidIQ channel_stats; seven-day window from the latest recorded vidIQ cutoff.':'Fuente: vidIQ channel_stats; ventana de siete días del último corte disponible.');
+ foot.textContent=sourceNote+' '+(fullPace?(en?'Pace uses overlapping windows of 7/30 days (n=':'Los ratios usan ventanas solapadas de 7/30 días (n=')+paceEligible.length+'). ':'')+(en?'These are observational signals, not a causal forecast.':'Son señales descriptivas, no predicciones causales.')+(stale?(en?' The most recent valid snapshot is historical.':' La última captura válida es histórica.'):'');
 }
 function setupMainNavigation(){
  const nav=$('mainNav'),button=$('mobileNavToggle');

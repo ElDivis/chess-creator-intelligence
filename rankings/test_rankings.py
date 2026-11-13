@@ -80,12 +80,15 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(r["status"],"pending_baseline")
 
     def test_global_requires_both_independent_scores(self):
-        yt={"7":{"all":[{"key":"one","name":"Same","impactScore":60}],
+        yt={"7":{"all":[{"key":"one","name":"Same","impactScore":60,"snapshotDate":"2026-11-13"}],
                  "long":[],"brief":[]},"30":{"all":[],"long":[],"brief":[]}}
-        ig={"7":[{"name":"Same","impactScore":80},{"name":"Else","impactScore":100}],
+        ig={"7":[{"name":"Same","impactScore":80,"snapshotDate":"2026-11-13"},{"name":"Else","impactScore":100}],
             "30":[]}
         ranked=combined_rankings(yt,ig)["7"]
         self.assertEqual(ranked[0]["impactScore"],70)
+        ig["7"][0]["snapshotDate"]="2026-11-10"
+        self.assertIsNone(combined_rankings(yt,ig)["7"][0]["impactScore"])
+        ig["7"][0]["snapshotDate"]="2026-11-13"
         yt["7"]["all"][0]["impactScore"]=None
         self.assertIsNone(combined_rankings(yt,ig)["7"][0]["impactScore"])
 

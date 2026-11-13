@@ -11,6 +11,25 @@ const pct=x=>valid(x)?new Intl.NumberFormat("es-ES",{maximumFractionDigits:1,sig
 const signed=x=>valid(x)?new Intl.NumberFormat("es-ES",{maximumFractionDigits:0,signDisplay:"exceptZero"}).format(x):"—";
 const esc=x=>String(x??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const short=x=>String(x??"").trim().split(/\s+/).map(s=>s[0]).slice(0,2).join("").toUpperCase();
+const avatarUrl=x=>{
+ if(typeof x!=="string")return null;
+ try{
+  const parsed=new URL(x);
+  const host=parsed.hostname.toLowerCase();
+  return parsed.protocol==="https:"&&["ggpht.com","googleusercontent.com","ytimg.com"].some(root=>host===root||host.endsWith("."+root))?parsed.href:null;
+ }catch{return null;}
+};
+const avatarHtml=c=>{
+ const url=avatarUrl(c.avatarUrl);
+ return '<div class="avatar">'+
+ '<span class="avatar-fallback" aria-hidden="true">'+esc(short(c.name))+'</span>'+
+ (url?'<img class="avatar-image" src="'+esc(url)+'" alt="Avatar oficial de '+esc(c.name)+' en YouTube" referrerpolicy="no-referrer" decoding="async" loading="eager">':'')+
+ '</div>';
+};
+const avatarError=e=>{
+ if(e.target?.classList?.contains("avatar-image"))e.target.remove();
+};
+
 const items=[...D.creators].sort((a,b)=>a.name.localeCompare(b.name,"es"));
 const byId=new Map(items.map(c=>[c.id,c]));
 const state={a:null,b:null,period:"yoy"};
@@ -37,7 +56,7 @@ function profile(c,which){
  const trend=safePct(total(c,"views",2026),total(c,"views",2025));
  const info=valid(trend)?'YoY de vistas: '+pct(trend):'Sin base YoY completa';
  const txt=c.category||"YouTube";
- return '<div class="topline"><div class="avatar">'+esc(short(c.name))+'</div><div><div class="name">'+esc(c.name)+'</div><div class="tagline">'+esc(txt)+'</div></div></div>'+
+ return '<div class="topline">'+avatarHtml(c)+'<div><div class="name">'+esc(c.name)+'</div><div class="tagline">'+esc(txt)+'</div></div></div>'+
  '<div class="metric">'+esc(headline)+'</div><div class="big">'+esc(compact(current))+'</div><div class="micro">'+esc(info)+'</div>'+
  (c.url?'<a class="profileLink" href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Ver canal de YouTube ↗</a>':"");
 }
@@ -178,6 +197,8 @@ function init(){
  for(const id of ["creatorA","creatorB"]){
  for(const c of items){const option=document.createElement("option");option.value=c.id;option.textContent=c.name;$(id).append(option);}
  }
+ $("profileA").addEventListener("error",avatarError,true);
+ $("profileB").addEventListener("error",avatarError,true);
  $("creatorA").addEventListener("change",x=>{state.a=byId.get(x.target.value);render();});
  $("creatorB").addEventListener("change",x=>{state.b=byId.get(x.target.value);render();});
  $("swap").addEventListener("click",()=>{[state.a,state.b]=[state.b,state.a];render();});

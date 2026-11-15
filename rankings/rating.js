@@ -43,7 +43,7 @@ function card(row,entry){
  const stats=dims?'<div class="rating-details">'+bar(tr.progress,dims.progress)+bar(tr.visibility,dims.visibility)+bar(tr.engagement,dims.engagement)+bar(tr.regularity,dims.regularity)+'</div>':"";
  const confidenceLabel='<span class="badge '+(rated&&entry.confidence==="high"?"":"warn")+'">'+tr.confidence+': '+confidence+'</span>';
  const platformText=state.platform==="combined"?"2/2":state.platform==="youtube"?"1/1 YouTube":"1/1 Instagram";
- const fact=rated?'<div class="rating-facts">'+tr.gain+': '+fmt(entry.reachGained)+' · '+tr.previous+': '+fmt(entry.priorReachGained)+
+ const fact=rated&&state.platform==="combined"?'<div class="rating-facts">YouTube: '+fmt(entry.platforms?.youtube)+'/100 · Instagram: '+fmt(entry.platforms?.instagram)+'/100 · '+tr.evidence+': 2/2</div>':rated?'<div class="rating-facts">'+tr.gain+': '+fmt(entry.reachGained)+' · '+tr.previous+': '+fmt(entry.priorReachGained)+
  '<br>'+tr.progress+': '+(entry.progressPercent>0?"+":"")+fmt(entry.progressPercent)+' % · '+tr.evidence+': '+platformText+
  (state.platform==="combined"?" · YouTube "+fmt(entry.platforms?.youtube)+" / Instagram "+fmt(entry.platforms?.instagram):"")+'</div>':
  '<p class="rating-facts">'+esc(notice(entry?.status||"pending_history"))+'</p>';

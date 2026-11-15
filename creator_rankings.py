@@ -296,7 +296,10 @@ def build_payload():
     ins = archive_snapshots("instagram_history")
     yt = youtube_rankings(data.get("creators", []), ys, youtube_trends, data.get("meta", {}))
     ig = instagram_rankings(ins, ig_current, ig_profiles)
+    from creator_rating import build_ratings
+    ratings = build_ratings(data.get("creators", []), ig_profiles)
     return {
+        "rating4": ratings,
         "generatedAt": date.today().isoformat(),
         "configuration": {"longWeight": 3, "briefWeight": 1, "commentWeight": 3,
                           "reachWeight": .75, "engagementWeight": .25,

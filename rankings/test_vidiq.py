@@ -5,7 +5,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from creator_rankings import read
 from vidiq_provisional import (build_previews,daily_backfill,window,
-                               recent_engagement,MIN_REACTION_VIEWS)
+                               recent_engagement,MIN_REACTION_VIEWS,weight_model,sample_diagnostic,
+                               subscriber_uncertainty)
 class VidIQPreviewTests(unittest.TestCase):
     def setUp(self):
         self.roster=[c for c in read(ROOT/"datos_dashboard.json",{}).get("creators",[])
@@ -20,9 +21,12 @@ class VidIQPreviewTests(unittest.TestCase):
             self.assertEqual(len(records),36)
             self.assertEqual(len({r["key"] for r in records}),36)
             self.assertGreaterEqual(sum(isinstance(r.get("gainedViews"),int) for r in records),34)
-            self.assertGreaterEqual(sum(isinstance(r.get("rating"),float) for r in records),18)
+            self.assertGreaterEqual(sum(isinstance(r.get("rating"),float) for r in records),12)
             self.assertTrue(all(r["rating"] is None or 0<=r["rating"]<=100 for r in records))
         self.assertEqual(preview["coverage"]["30"]["excludedAnomalies"],1)
+        self.assertGreater(preview["coverage"]["30"]["provisionalRatings"],0)
+        self.assertLess(preview["coverage"]["30"]["provisionalRatings"],36)
+        self.assertIn("unrepresentative_sample",preview["coverage"]["30"]["statuses"])
     def test_broken_view_counter_is_anomaly_not_negative_growth(self):
         preview=build_previews(self.roster)
         for days in ("7","30"):
@@ -62,6 +66,59 @@ class VidIQPreviewTests(unittest.TestCase):
         self.assertEqual(result["subs"],-10)
         self.assertIsNone(result["uploads"])
         self.assertEqual(result["anomaly"],"video_catalog_adjustment")
+    def test_extreme_scores_require_representative_evidence(self):
+        data=build_previews(self.roster)
+        for days in ("7","30"):
+            records={r["name"]:r for r in data["windows"][days]}
+            for name in ("Sergio Chero","Ajedrez con Germán","NeedHelpChess","JaqueMati"):
+                self.assertIsNone(records[name]["rating"],name)
+                self.assertIsNotNone(records[name].get("gainedViews"),name)
+            self.assertIsNotNone(records["Reydama"]["rating"])
+            self.assertIn(records["Reydama"]["confidence"],("low","medium"))
+            self.assertIn("weightSensitivity",records["Reydama"])
+            self.assertIn("subscriberRounding",records["Reydama"])
+
+    def test_evidence_driven_multiplier_and_engagement_contribution(self):
+        vids=[{"kind":"long","publishedAt":"2026-11-12","views":30000,
+               "likes":1000,"comments":40},
+              {"kind":"long","publishedAt":"2026-11-13","views":15000,
+               "likes":500,"comments":20},
+              {"kind":"brief","publishedAt":"2026-11-14","views":5000,
+               "likes":100,"comments":3}]
+        sample=recent_engagement({"videos":vids,"partial":False},"2026-11-15")
+        sample["sampleToChannelRatio"]=.2
+        current={"views":250000,"subs":200,"uploads":3}
+        previous={"views":200000,"subs":150,"uploads":3}
+        one=weight_model(sample,current,previous,30,1)
+        three=weight_model(sample,current,previous,30,3)
+        self.assertAlmostEqual(one["effectiveFormatMultiplier"],1.0)
+        self.assertGreater(three["effectiveFormatMultiplier"],1.0)
+        self.assertLess(three["effectiveFormatMultiplier"],3.0)
+        self.assertEqual(sample_diagnostic(sample,current["views"]),None)
+        self.assertAlmostEqual(sum(three["contributions"].values()),
+                               three["rating"],delta=.15)
+        self.assertAlmostEqual(three["reactionContribution"]+
+                               three["communityContribution"],
+                               three["contributions"]["engagement"],delta=.15)
+        sample["sampleToChannelRatio"]=.001
+        self.assertEqual(sample_diagnostic(sample,current["views"]),"unrepresentative_sample")
+
+    def test_missing_reactions_reduce_completeness_and_withhold_grade(self):
+        videos=[{"kind":"long","publishedAt":"2026-11-12","views":80000,"likes":None,"comments":None},
+                {"kind":"brief","publishedAt":"2026-11-14","views":5000,"likes":100,"comments":10},
+                {"kind":"brief","publishedAt":"2026-11-14","views":6000,"likes":100,"comments":5},
+                {"kind":"brief","publishedAt":"2026-11-14","views":8000,"likes":100,"comments":5}]
+        sample=recent_engagement({"videos":videos,"partial":False},"2026-11-15")
+        sample["sampleToChannelRatio"]=.20
+        self.assertLess(sample["interactionCompleteness"],.75)
+        self.assertEqual(sample_diagnostic(sample,60000),"missing_interactions")
+
+    def test_public_subscriber_rounding_has_visible_range(self):
+        r=subscriber_uncertainty(136000,0,300000,75,0)
+        self.assertEqual(r["precision"],1000)
+        self.assertGreater(r["width"],0)
+        self.assertGreaterEqual(r["range"][1],r["range"][0])
+
     def test_deploy_integration(self):
         main=(ROOT/"creator_rankings.py").read_text(encoding="utf8")
         template=(ROOT/"rankings/template.html").read_text(encoding="utf8")
@@ -76,4 +133,7 @@ class VidIQPreviewTests(unittest.TestCase):
         self.assertIn('data-vidiq-sort="rating"',template)
         self.assertIn('data-vidiq-sort="progress"',template)
         self.assertIn("PROVISIONAL", (ROOT/"vidiq_provisional.py").read_text(encoding="utf8"))
+        self.assertIn("vdq-health",template)
+        self.assertIn("fuentes y sensibilidad",frontend)
+        self.assertIn("subscriberRounding",frontend)
 if __name__=="__main__":unittest.main(verbosity=2)

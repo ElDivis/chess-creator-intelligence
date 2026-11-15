@@ -8,13 +8,19 @@ The preview never overwrites the stricter Creator Rating verified series.
 from __future__ import annotations
 
 from datetime import date, timedelta
+import math
 from pathlib import Path
-from creator_rating import rubric, WEIGHTS, stability_points
+from creator_rating import rubric, WEIGHTS, interpolate, community_score
 from creator_rankings import archive_snapshots, n, read
 
 ROOT = Path(__file__).resolve().parent
 REFERENCE_WINDOW = 30
-MIN_REACTION_VIEWS = 3000
+MIN_REACTION_VIEWS = 10000
+MIN_OBSERVED_VIDEOS = 3
+MIN_SAMPLE_TO_CHANNEL = .15
+MIN_INTERACTION_COMPLETENESS = .75
+REFERENCE_FORMAT_RATIO = .50
+EDITORIAL_LONG_WEIGHT = 3
 
 def daily_backfill():
     channels={}
@@ -82,42 +88,145 @@ def window(points, sources, last, days):
             "sources":[sources.get(base),sources.get(last)]}
 
 def recent_engagement(sample_row, at):
+    """Cumulative 30-day upload sample, with explicit missing-metric coverage."""
     if not sample_row or sample_row.get("partial"):
         return None
     since=(date.fromisoformat(at)-timedelta(days=30)).isoformat()
-    selected=[]
-    for v in sample_row.get("videos", []):
+    seen=[]
+    for v in sample_row.get("videos",[]):
         if v.get("kind") not in ("long","brief"):
             continue
         if not v.get("publishedAt") or v["publishedAt"][:10]<since:
             continue
-        if not all(n(v.get(k)) for k in ("views","likes","comments")):
+        if not n(v.get("views")) or v["views"]<=0:
             continue
-        if v["views"]<=0:
-            continue
-        selected.append(v)
-    if not selected:
+        seen.append(v)
+    if not seen:
         return None
-    weighted_views=sum((3 if x["kind"]=="long" else 1)*x["views"] for x in selected)
-    observed_views=sum(x["views"] for x in selected)
-    likes=sum(x["likes"] for x in selected)
-    comments=sum(x["comments"] for x in selected)
-    reactions=sum((3 if x["kind"]=="long" else 1)*(x["likes"]+3*x["comments"]) for x in selected)
-    return {"n":len(selected),"views":observed_views,
-            "weightedViews":weighted_views,"likes":likes,"comments":comments,
-            "engagementRate":reactions/weighted_views,
-            "longShare":sum(x["views"] for x in selected if x["kind"]=="long")/observed_views,
-            "observedAt":at,"basis":"Lifetime counters of observed videos published in the last 30 days; NOT period-gained engagement"}
+    valid=[v for v in seen if n(v.get("likes")) and n(v.get("comments"))]
+    allviews=sum(v["views"] for v in seen)
+    goodviews=sum(v["views"] for v in valid)
+    formats={}
+    for kind in ("long","brief"):
+        subset=[v for v in valid if v["kind"]==kind]
+        formats[kind]={"n":len(subset),"views":sum(v["views"] for v in subset),
+                       "likes":sum(v["likes"] for v in subset),
+                       "comments":sum(v["comments"] for v in subset)}
+    long,brief=formats["long"],formats["brief"]
+    weighted=3*long["views"]+brief["views"]
+    reactions=3*(long["likes"]+3*long["comments"])+brief["likes"]+3*brief["comments"]
+    return {
+        "n":len(valid),"observed":len(seen),
+        "views":goodviews,"seenViews":allviews,
+        "interactionCompleteness":round(goodviews/allviews,4),
+        "weightedViews":weighted,
+        "likes":long["likes"]+brief["likes"],
+        "comments":long["comments"]+brief["comments"],
+        "engagementRate":reactions/weighted if weighted else None,
+        "longShare":long["views"]/goodviews if goodviews else None,
+        "byFormat":formats,"observedAt":at,
+        "basis":"Lifetime counters of observed videos published in the last 30 days; NOT period-gained engagement",
+    }
+
+
+def subscriber_uncertainty(channel_subscribers, net_change, period_views, score, contribution):
+    """Public subscriber counts have about three significant digits."""
+    if not n(channel_subscribers) or not isinstance(net_change,(int,float)):
+        return None
+    magnitude=(10**max(0,int(math.floor(math.log10(max(channel_subscribers,1))))-2)
+               if channel_subscribers>=1000 else 1)
+    floor=community_score((net_change-magnitude)/max(period_views,1000))
+    ceiling=community_score((net_change+magnitude)/max(period_views,1000))
+    factor=WEIGHTS["engagement"]*.30
+    low=max(0,round(score-contribution+factor*floor,1))
+    high=min(100,round(score-contribution+factor*ceiling,1))
+    return {"precision":magnitude,"range":[low,high],
+            "width":round(high-low,1),
+            "basis":"Approximate public subscriber counter precision; not a statistical confidence interval"}
+
+
+def sample_diagnostic(sample,channel_views):
+    """Exclude only misleading ratings; creator remains in reach leaderboards."""
+    if sample is None:
+        return "missing_engagement_sample"
+    if sample["n"]==0:
+        return "missing_interactions"
+    if sample["n"]<MIN_OBSERVED_VIDEOS:
+        return "too_few_videos"
+    if sample["weightedViews"]<MIN_REACTION_VIEWS:
+        return "too_few_sample_views"
+    if sample["interactionCompleteness"]<MIN_INTERACTION_COMPLETENESS:
+        return "missing_interactions"
+    if not n(channel_views) or channel_views<=0:
+        return "missing_period_views"
+    if sample["sampleToChannelRatio"]<MIN_SAMPLE_TO_CHANNEL:
+        return "unrepresentative_sample"
+    return None
+
+
+def weight_model(sample,current,previous,days,factor):
+    """Compute impact from views + sampled reactions with a conservative mix."""
+    long,brief=sample["byFormat"]["long"],sample["byFormat"]["brief"]
+    weighted=factor*long["views"]+brief["views"]
+    if not weighted:
+        return None
+    reactions=factor*(long["likes"]+3*long["comments"])+brief["likes"]+3*brief["comments"]
+    rate=reactions/weighted
+    # The sample-to-channel ratio uses LIFETIME views of recent uploads, not
+    # actual traffic coverage. Accordingly, it is only an evidence heuristic.
+    evidence=min(1,max(0,sample["sampleToChannelRatio"])/REFERENCE_FORMAT_RATIO)
+    evidence*=sample["interactionCompleteness"]
+    effective=1+(factor-1)*sample["longShare"]*evidence
+    weighted_reach=current["views"]*effective
+    community=current["subs"]/max(current["views"],1000)
+    dimensions=rubric(current["views"],previous["views"],rate,
+                      current["uploads"],previous["uploads"],days,
+                      weighted_views=weighted_reach,community_rate=community)
+    if any(not n(x) for x in dimensions.values()):
+        return None
+    contributions={k:round(v*WEIGHTS[k],2) for k,v in dimensions.items()}
+    reaction_points=interpolate(rate*100,[
+        (0,0),(1,20),(2,35),(4,55),(8,85),(12,100)])
+    community_points=community_score(community)
+    return {
+        "rating":round(sum(contributions.values()),1),
+        "dimensions":dimensions,"contributions":contributions,
+        "reactionContribution":round(WEIGHTS["engagement"]*.7*reaction_points,2),
+        "communityContribution":round(WEIGHTS["engagement"]*.3*community_points,2),
+        "observedFormatMultiplier":round(1+(factor-1)*sample["longShare"],3),
+        "effectiveFormatMultiplier":round(effective,3),
+        "formatEvidenceStrength":round(evidence,3),
+        "estimatedWeightedViews":round(weighted_reach),
+        "engagementRate":round(rate*100,3),
+    }
+
 
 def build_previews(creators):
     backfill=daily_backfill()
     snaps=archive_snapshots("youtube_video_history")
     recent=snaps[-1] if snaps else {"channels":[]}
     videos={x.get("id"):x for x in recent.get("channels",[])}
-    result={"source":"vidIQ historical channel_stats + daily YouTube Data API",
-            "retrievedDate":"2026-11-15",
-            "definition":"PROVISIONAL creator score. Reach/progress/subscribers from dated channel counter deltas; likes/comments use LIFETIME counts of recently published observed videos as a proxy, NOT period engagement. Long weight x3 is inferred from this sample, never measured for whole-channel period traffic. No imputation of missing engagement.",
-            "windows":{}}
+    result={
+        "source":"vidIQ historical channel_stats + YouTube Data API",
+        "retrievedDate":date.today().isoformat(),
+        "definition":(
+            "PROVISIONAL rating: channel reach and growth from dated public counters; "
+            "recent uploads' lifetime likes/comments and format mix are only proxies. "
+            "A minimum of 3 videos, 10,000 weighted sampled views, 75% interaction "
+            "completeness and 15% sample-to-channel ratio is required. That ratio "
+            "uses lifetime views and is NOT measured reach coverage. "
+            "Unobserved channel traffic does not automatically inherit a 3x multiplier."
+        ),
+        "qualityRules":{
+            "minimumVideoCount":MIN_OBSERVED_VIDEOS,
+            "minimumWeightedSampleViews":MIN_REACTION_VIEWS,
+            "minimumInteractionCompleteness":MIN_INTERACTION_COMPLETENESS,
+            "minimumSampleToChannelRatio":MIN_SAMPLE_TO_CHANNEL,
+            "fullFormatEvidenceRatio":REFERENCE_FORMAT_RATIO,
+            "longFormWeight":EDITORIAL_LONG_WEIGHT,
+        },
+        "windows":{},
+    }
     for days in (7,30):
         rows=[]
         for creator in creators:
@@ -126,61 +235,110 @@ def build_previews(creators):
             cid=creator["id"]
             item=backfill.get(cid)
             row={"key":cid,"name":creator["name"],"url":creator.get("url"),
-                 "periodDays":days,"status":"missing_history","rating":None,
-                 "confidence":"insufficient","source":"vidIQ / YouTube API"}
-            if not item:
-                rows.append(row);continue
-            all_dates=sorted(item["dates"])
-            end=all_dates[-1]
+                 "periodDays":days,"status":"missing_history",
+                 "rating":None,"confidence":"insufficient",
+                 "source":"vidIQ / YouTube API"}
+            if not item or not item["dates"]:
+                rows.append(row)
+                continue
+            end=sorted(item["dates"])[-1]
             cur=window(item["dates"],item["sources"],end,days)
             if not cur or cur.get("anomaly")=="negative_views":
-                row.update(status="counter_anomaly" if cur else "missing_baseline",asOf=end)
-                rows.append(row);continue
+                row.update(status="counter_anomaly" if cur else "missing_baseline",
+                           asOf=end)
+                rows.append(row)
+                continue
             prev=window(item["dates"],item["sources"],cur["start"],days)
-            row.update(status="visibility_only",asOf=end,
-                       fromDate=cur["start"],toDate=end,
-                       gainedViews=cur["views"],subscribersGained=cur["subs"],
-                       uploads=cur["uploads"],previousViews=prev.get("views") if prev and not prev.get("anomaly")=="negative_views" else None,
-                       sourceStart=cur["sources"][0],sourceEnd=cur["sources"][1],
-                       catalogWarning=cur.get("anomaly")=="video_catalog_adjustment")
+            thirty=window(item["dates"],item["sources"],end,REFERENCE_WINDOW)
+            row.update(
+                status="visibility_only",asOf=end,fromDate=cur["start"],toDate=end,
+                gainedViews=cur["views"],subscribersGained=cur["subs"],
+                uploads=cur["uploads"],
+                previousViews=prev.get("views") if prev and n(prev.get("views")) else None,
+                sourceStart=cur["sources"][0],sourceEnd=cur["sources"][1],
+                catalogWarning=cur.get("anomaly")=="video_catalog_adjustment",
+            )
             if prev and n(prev.get("views")):
-                row["progressPct"]=round(100*(cur["views"]-prev["views"])/max(prev["views"],1000),1)
-            # This *catalog sample* is not period engagement. Its age and
-            # representativeness are labeled explicitly in the UI.
+                row["progressPct"]=round(100*(cur["views"]-prev["views"])/
+                                         max(prev["views"],1000),1)
             observed=recent_engagement(videos.get(cid),recent.get("date") or end)
             if observed:
+                ref=thirty.get("views") if thirty and n(thirty.get("views")) else None
+                observed["sampleToChannelRatio"]=round(observed["views"]/ref,4) if ref and ref>0 else 0
                 row["observedEngagement"]=observed
-            if not (prev and n(prev.get("views")) and
-                    isinstance(cur.get("subs"), (int,float)) and
-                    n(cur.get("uploads")) and n(prev.get("uploads")) and
-                    observed and observed["weightedViews"]>=MIN_REACTION_VIEWS):
-                row["status"]="no_engagement_sample" if not observed or observed["weightedViews"]<MIN_REACTION_VIEWS else "insufficient_dimensions"
-                rows.append(row);continue
-            community_rate=cur["subs"]/max(cur["views"],1000)
-            # 30-day upload composition is a proxy, never claimed to be actual
-            # format mix of 7/30-day views. This is the only extrapolation.
-            mix_multiplier=1+2*observed["longShare"]
-            weighted_reach=cur["views"]*mix_multiplier
-            dimensions=rubric(cur["views"],prev["views"],
-                observed["engagementRate"],cur["uploads"],prev["uploads"],
-                days,weighted_views=weighted_reach,community_rate=community_rate)
-            if any(not n(x) for x in dimensions.values()):
-                row["status"]="insufficient_dimensions";rows.append(row);continue
-            rating=round(sum(dimensions[k]*WEIGHTS[k] for k in WEIGHTS),1)
-            confidence="medium" if observed["n"]>=5 and observed["weightedViews"]>=20000 else "low"
-            row.update(status="provisional",rating=rating,
-                       confidence=confidence,dimensions=dimensions,
-                       observedFormatMultiplier=round(mix_multiplier,3),
-                       estimatedWeightedViews=round(weighted_reach),
-                       communityConversionPercent=round(community_rate*100,3),
-                       note="Estimated score: 30-day recent-video lifetime likes/comments, sampled long/brief format mix; period channel reach is measured.")
+            if not prev or not n(prev.get("views")):
+                row["status"]="missing_previous_period"
+            elif cur.get("uploads") is None or prev.get("uploads") is None:
+                row["status"]="unreliable_upload_count"
+            elif cur.get("subs") is None:
+                row["status"]="missing_subscriber_change"
+            else:
+                row["status"]=sample_diagnostic(
+                    observed,thirty.get("views") if thirty else None) or "candidate"
+            if row["status"]!="candidate":
+                rows.append(row)
+                continue
+            sensitivity={str(weight):weight_model(observed,cur,prev,days,weight)
+                         for weight in (1,2,3,4)}
+            chosen=sensitivity[str(EDITORIAL_LONG_WEIGHT)]
+            if chosen is None:
+                row["status"]="insufficient_dimensions"
+                rows.append(row)
+                continue
+            subscriber_precision=subscriber_uncertainty(
+                item["dates"][end].get("subs"),cur["subs"],cur["views"],
+                chosen["rating"],chosen["communityContribution"])
+            confidence=("medium" if observed["n"]>=8 and
+                        observed["interactionCompleteness"]>=.90 and
+                        observed["sampleToChannelRatio"]>=.40 and
+                        (subscriber_precision is None or subscriber_precision["width"]<=3)
+                        else "low")
+            row.update(
+                status="provisional",rating=chosen["rating"],
+                confidence=confidence,dimensions=chosen["dimensions"],
+                contributions=chosen["contributions"],
+                reactionContribution=chosen["reactionContribution"],
+                communityContribution=chosen["communityContribution"],
+                subscriberRounding=subscriber_precision,
+                observedFormatMultiplier=chosen["observedFormatMultiplier"],
+                effectiveFormatMultiplier=chosen["effectiveFormatMultiplier"],
+                formatEvidenceStrength=chosen["formatEvidenceStrength"],
+                estimatedWeightedViews=chosen["estimatedWeightedViews"],
+                engagementRate=chosen["engagementRate"],
+                communityConversionPercent=round(100*cur["subs"]/
+                                                 max(cur["views"],1000),3),
+                weightSensitivity={k:{
+                    "rating":v["rating"],
+                    "visibility":v["dimensions"]["visibility"],
+                    "engagement":v["dimensions"]["engagement"]}
+                    for k,v in sensitivity.items() if v},
+                scoreWeightSpread=round(
+                    max(v["rating"] for v in sensitivity.values() if v)-
+                    min(v["rating"] for v in sensitivity.values() if v),1),
+                note=("Estimated rating: channel reach measured; sampled cumulative "
+                      "likes/comments and evidence-discounted long-form mix."),
+            )
             rows.append(row)
         result["windows"][str(days)]=rows
-    result["coverage"]={day:{
-        "channelVisibility":sum(n(r.get("gainedViews")) for r in rows),
-        "provisionalRatings":sum(n(r.get("rating")) for r in rows),
-        "excludedAnomalies":sum(r["status"]=="counter_anomaly" for r in rows)}
-        for day,rows in result["windows"].items()}
+    result["coverage"]={}
+    for day,rows in result["windows"].items():
+        statuses={}
+        for row in rows:
+            statuses[row["status"]]=statuses.get(row["status"],0)+1
+        rated=[r for r in rows if n(r.get("rating"))]
+        result["coverage"][day]={
+            "creators":len(rows),
+            "channelVisibility":sum(n(r.get("gainedViews")) for r in rows),
+            "provisionalRatings":len(rated),
+            "excludedAnomalies":statuses.get("counter_anomaly",0),
+            "statuses":statuses,
+            "mediumConfidence":sum(r["confidence"]=="medium" for r in rated),
+            "lowConfidence":sum(r["confidence"]=="low" for r in rated),
+            "weight3ComparedWith1":round(
+                sum(r["weightSensitivity"]["3"]["rating"]-
+                    r["weightSensitivity"]["1"]["rating"] for r in rated)/
+                len(rated),2) if rated else None,
+        }
     return result
 
 if __name__=="__main__":

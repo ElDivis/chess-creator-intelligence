@@ -4,7 +4,7 @@ const preview=RANKING_DATA.vidiqPreview;
 if(!preview||!preview.windows)return;
 const $=id=>document.getElementById(id);
 const state={sort:"views"};
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;":"&#39;"}[c]));
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const num=x=>typeof x==="number"&&Number.isFinite(x);
 const fmt=(v,lang)=>num(v)?new Intl.NumberFormat(lang==="es"?"es-ES":"en-US",{maximumFractionDigits:0}).format(v):"—";
 const dec=(v,lang)=>num(v)?new Intl.NumberFormat(lang==="es"?"es-ES":"en-US",{maximumFractionDigits:1}).format(v):"—";

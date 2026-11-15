@@ -388,8 +388,18 @@ def global_ratings(yt, ig, yt_names, ig_names, days):
                        (date.fromisoformat(a["currentDate"]) -
                         date.fromisoformat(p["date"])).days >= days]
             return round(now - earlier[-1][metric],1) if n(now) and earlier else None
+        trend_dims = ({k:round((a["trendDimensions"][k]+b["trendDimensions"][k])/2,1)
+                       for k in TREND_WEIGHTS} if trend is not None else None)
+        consistency_details = ({
+            "stability":round((a["consistencyBreakdown"]["stability"]+
+                               b["consistencyBreakdown"]["stability"])/2,1),
+            "regularity":round((a["dimensions"]["regularity"]+
+                                b["dimensions"]["regularity"])/2,1)
+        } if consistency is not None else None)
         result[key] = {"rating": rating_now,
                        "trendRating":trend,"consistencyRating":consistency,
+                       "trendDimensions":trend_dims,
+                       "consistencyBreakdown":consistency_details,
                        "trendChange":metric_change("trendRating",trend),
                        "consistencyChange":metric_change("consistencyRating",consistency),
                        "engagementBreakdown": {

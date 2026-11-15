@@ -298,7 +298,10 @@ def build_payload():
     ig = instagram_rankings(ins, ig_current, ig_profiles)
     from creator_rating import build_ratings
     ratings = build_ratings(data.get("creators", []), ig_profiles)
-    return {
+    from vidiq_provisional import build_previews
+    vidIQ = build_previews(data.get("creators", []))
+    return {  
+        "vidiqPreview": vidIQ,
         "rating4": ratings,
         "generatedAt": date.today().isoformat(),
         "configuration": {"longWeight": 3, "briefWeight": 1, "commentWeight": 3,

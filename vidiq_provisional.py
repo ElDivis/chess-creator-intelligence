@@ -8,6 +8,7 @@ The preview never overwrites the stricter Creator Rating verified series.
 from __future__ import annotations
 
 from datetime import date, timedelta
+import math
 from pathlib import Path
 from creator_rating import rubric, WEIGHTS, interpolate, community_score
 from creator_rankings import archive_snapshots, n, read
@@ -126,6 +127,22 @@ def recent_engagement(sample_row, at):
         "byFormat":formats,"observedAt":at,
         "basis":"Lifetime counters of observed videos published in the last 30 days; NOT period-gained engagement",
     }
+
+
+def subscriber_uncertainty(channel_subscribers, net_change, period_views, score, contribution):
+    """Public subscriber counts have about three significant digits."""
+    if not n(channel_subscribers) or not isinstance(net_change,(int,float)):
+        return None
+    magnitude=(10**max(0,int(math.floor(math.log10(max(channel_subscribers,1))))-2)
+               if channel_subscribers>=1000 else 1)
+    floor=community_score((net_change-magnitude)/max(period_views,1000))
+    ceiling=community_score((net_change+magnitude)/max(period_views,1000))
+    factor=WEIGHTS["engagement"]*.30
+    low=max(0,round(score-contribution+factor*floor,1))
+    high=min(100,round(score-contribution+factor*ceiling,1))
+    return {"precision":magnitude,"range":[low,high],
+            "width":round(high-low,1),
+            "basis":"Approximate public subscriber counter precision; not a statistical confidence interval"}
 
 
 def sample_diagnostic(sample,channel_views):
@@ -268,15 +285,21 @@ def build_previews(creators):
                 row["status"]="insufficient_dimensions"
                 rows.append(row)
                 continue
+            subscriber_precision=subscriber_uncertainty(
+                item["dates"][end].get("subs"),cur["subs"],cur["views"],
+                chosen["rating"],chosen["communityContribution"])
             confidence=("medium" if observed["n"]>=8 and
                         observed["interactionCompleteness"]>=.90 and
-                        observed["sampleToChannelRatio"]>=.40 else "low")
+                        observed["sampleToChannelRatio"]>=.40 and
+                        (subscriber_precision is None or subscriber_precision["width"]<=3)
+                        else "low")
             row.update(
                 status="provisional",rating=chosen["rating"],
                 confidence=confidence,dimensions=chosen["dimensions"],
                 contributions=chosen["contributions"],
                 reactionContribution=chosen["reactionContribution"],
                 communityContribution=chosen["communityContribution"],
+                subscriberRounding=subscriber_precision,
                 observedFormatMultiplier=chosen["observedFormatMultiplier"],
                 effectiveFormatMultiplier=chosen["effectiveFormatMultiplier"],
                 formatEvidenceStrength=chosen["formatEvidenceStrength"],

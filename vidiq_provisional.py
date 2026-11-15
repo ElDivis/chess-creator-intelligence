@@ -151,7 +151,8 @@ def build_previews(creators):
             if observed:
                 row["observedEngagement"]=observed
             if not (prev and n(prev.get("views")) and
-                    n(cur.get("subs")) and n(cur.get("uploads")) and
+                    isinstance(cur.get("subs"), (int,float)) and
+                    n(cur.get("uploads")) and n(prev.get("uploads")) and
                     observed and observed["weightedViews"]>=MIN_REACTION_VIEWS):
                 row["status"]="no_engagement_sample" if not observed or observed["weightedViews"]<MIN_REACTION_VIEWS else "insufficient_dimensions"
                 rows.append(row);continue
@@ -161,7 +162,7 @@ def build_previews(creators):
             mix_multiplier=1+2*observed["longShare"]
             weighted_reach=cur["views"]*mix_multiplier
             dimensions=rubric(cur["views"],prev["views"],
-                observed["engagementRate"],cur["uploads"],prev.get("uploads") or 0,
+                observed["engagementRate"],cur["uploads"],prev["uploads"],
                 days,weighted_views=weighted_reach,community_rate=community_rate)
             if any(not n(x) for x in dimensions.values()):
                 row["status"]="insufficient_dimensions";rows.append(row);continue

@@ -12,7 +12,13 @@ from creator_rankings import (
     archive_snapshots, baseline, metric_sample, n, name_key, ALIASES
 )
 
-WEIGHTS = {"progress": .35, "visibility": .30, "engagement": .25, "regularity": .10}
+WEIGHTS = {"progress": .15, "visibility": .40, "engagement": .35, "regularity": .10}
+# The 35% engagement component includes observable reactions (70%) and
+# a community-acquisition proxy (30%), i.e. 24.5/10.5 points of total rating.
+ENGAGEMENT_PARTS = {"reactions": .70, "community": .30}
+TREND_WEIGHTS = {"progress": .60, "engagementTrend": .20,
+                 "visibility": .15, "regularity": .05}
+CONSISTENCY_WEIGHTS = {"stability": .75, "regularity": .25}
 MIN_INTERACTION_COVERAGE = .80
 MIN_OBSERVED_VIEWS = 1000
 MIN_YT_TRAFFIC_COVERAGE = .30
@@ -28,7 +34,8 @@ def interpolate(value, anchors):
     return float(anchors[-1][1])
 
 
-def rubric(views, previous, eng_rate, uploads, prior_uploads, days, weighted_views=None):
+def rubric(views, previous, eng_rate, uploads, prior_uploads, days,
+           weighted_views=None, community_rate=None):
     """Return four editorial dimensions, each 0–100, or None on missing data."""
     if not all(n(x) for x in (views, previous, eng_rate, uploads, prior_uploads)):
         return None
@@ -42,8 +49,14 @@ def rubric(views, previous, eng_rate, uploads, prior_uploads, days, weighted_vie
         (math.log10(100001), 60), (math.log10(1000001), 85),
         (math.log10(5000001), 100),
     ])
-    eng = interpolate(eng_rate * 100, [(0, 0), (1, 20), (2, 35),
-                                      (4, 55), (8, 85), (12, 100)])
+    reaction = interpolate(eng_rate * 100, [(0, 0), (1, 20), (2, 35),
+                                           (4, 55), (8, 85), (12, 100)])
+    # community_rate is subscribers/followers NET gained divided by channel
+    # views gained (YT) or observed Reel views (IG). It measures correlation,
+    # NOT causal attribution to content and is rounded for public YT counts.
+    community = community_score(community_rate) if community_rate is not None else None
+    eng = (ENGAGEMENT_PARTS["reactions"] * reaction +
+           ENGAGEMENT_PARTS["community"] * community) if community is not None else None
     monthly_uploads = uploads * 30 / days
     cadence = interpolate(monthly_uploads, [(0, 0), (1, 35), (2, 55),
                                              (4, 70), (7, 85), (12, 95), (20, 100)])
@@ -52,7 +65,92 @@ def rubric(views, previous, eng_rate, uploads, prior_uploads, days, weighted_vie
                  else (1 if uploads > 0 else 0))
     regularity = cadence * (.75 + .25 * stability)
     return {"progress": round(progress, 1), "visibility": round(reach, 1),
-            "engagement": round(eng, 1), "regularity": round(regularity, 1)}
+            "engagement": round(eng, 1) if eng is not None else None,
+            "regularity": round(regularity, 1)}
+
+
+def community_score(community_rate):
+    """Editorial points from net new subscribers/followers per gained view."""
+    if community_rate is None or not math.isfinite(community_rate):
+        return None
+    return interpolate(max(0, community_rate) * 100, [
+        (0, 0), (.05, 25), (.15, 50), (.30, 75), (.60, 100)])
+
+
+def people_delta(a, b, key, platform):
+    """Net change, including negative growth; never infer missing data as zero."""
+    if platform == "youtube":
+        old, new = indexed_channels(a).get(key), indexed_channels(b).get(key)
+        old = old.get("subs") if old else None
+        new = new.get("subs") if new else None
+    else:
+        old_p = a.get("profiles", {}).get(key)
+        new_p = b.get("profiles", {}).get(key)
+        old = old_p.get("followers") if old_p else None
+        new = new_p.get("followers") if new_p else None
+    return new-old if n(old) and n(new) else None
+
+
+def trend_rubric(dimensions, current_rate, previous_rate):
+    """A separate 0–100 score for momentum, never used in Creator Rating."""
+    if (not n(current_rate) or not n(previous_rate) or
+            any(not n(dimensions.get(k)) for k in ("progress","visibility","regularity"))):
+        return None
+    rate_change_pp = (current_rate - previous_rate) * 100
+    engagement_trend = interpolate(rate_change_pp, [
+        (-3, 0), (-1, 25), (0, 50), (1, 75), (3, 100)])
+    trend_dimensions = {"progress": dimensions["progress"],
+                        "engagementTrend": round(engagement_trend, 1),
+                        "visibility": dimensions["visibility"],
+                        "regularity": dimensions["regularity"]}
+    score = round(sum(trend_dimensions[k]*weight for k,weight in TREND_WEIGHTS.items()),1)
+    return {"rating": score, "dimensions": trend_dimensions,
+            "engagementChangePP": round(rate_change_pp, 2)}
+
+
+def stability_points(views):
+    if len(views)!=3 or any(not n(x) or x < 1000 for x in views):
+        return None
+    mean = sum(views)/3
+    volatility = math.sqrt(sum((x-mean)**2 for x in views)/3)/mean
+    stability = interpolate(volatility, [
+        (0,100),(.15,90),(.30,70),(.50,45),(1,0)])
+    return {"stability": round(stability,1),"coefficientOfVariation":round(volatility,3)}
+
+
+def consistency_for(snaps, key, days, platform, dimensions):
+    """Three NON-overlapping consecutive windows, not a volatility guess."""
+    latest = snaps[-1]
+    base1 = baseline(snaps,days)
+    if not base1:
+        return None
+    base2 = baseline([s for s in snaps if s["date"]<=base1["date"]],days)
+    if not base2:
+        return None
+    base3 = baseline([s for s in snaps if s["date"]<=base2["date"]],days)
+    if not base3:
+        return None
+    ordered = [base3,base2,base1,latest]
+    if platform=="youtube":
+        reaches = [channel_views(a,b,key) for a,b in zip(ordered,ordered[1:])]
+    else:
+        if any(not as_videos(s,key,platform)[1] for s in ordered):
+            return None
+        reaches = []
+        for a,b in zip(ordered,ordered[1:]):
+            current,_=as_videos(b,key,platform)
+            previous,_=as_videos(a,key,platform)
+            reaches.append(metric_sample(current,previous,a["date"])["views"])
+    stable = stability_points(reaches)
+    if stable is None or not n(dimensions.get("regularity")):
+        return None
+    score = round(CONSISTENCY_WEIGHTS["stability"]*stable["stability"] +
+                  CONSISTENCY_WEIGHTS["regularity"]*dimensions["regularity"],1)
+    return {"rating":score, "stability":stable["stability"],
+            "regularity":dimensions["regularity"],
+            "coefficientOfVariation":stable["coefficientOfVariation"],
+            "periodReaches":reaches,
+            "dates":[s["date"] for s in ordered]}
 
 
 def indexed_channels(snap):
@@ -98,7 +196,8 @@ def status(reason, current_date=None, base_date=None):
     return {"rating": None, "status": reason, "confidence": "insufficient",
             "dimensions": None, "currentDate": current_date,
             "baseDate": base_date, "previousBaseDate": None,
-            "ratingChange": None, "history": []}
+            "ratingChange": None, "history": [],
+            "trendRating": None,"consistencyRating": None}
 
 
 def evaluate(snaps, key, days, platform, until=None):
@@ -153,12 +252,29 @@ def evaluate(snaps, key, days, platform, until=None):
     if not denominator:
         return status("missing_engagement", end, recent["date"])
     interaction_rate = cur["interactions"] / denominator
+    current_subs = people_delta(recent, latest, key, platform)
+    if current_subs is None:
+        return status("missing_community_growth", end, recent["date"])
+    # The proxy normalizes net subscriber/follower gains to period views.
+    # Small channels are not rewarded just because they have fewer followers.
+    community_rate = current_subs/max(current_reach,1000)
+    reaction_points = interpolate(interaction_rate*100, [
+        (0,0),(1,20),(2,35),(4,55),(8,85),(12,100)])
+    community_points = community_score(community_rate)
     recent_posts = count_posts(new_videos, recent["date"], end)
     prior_posts = count_posts(base_videos, historical["date"], recent["date"])
     dimensions = rubric(current_reach, previous_reach, interaction_rate,
-                        recent_posts, prior_posts, days, weighted_views=cur["weightedViews"])
-    if dimensions is None:
+                        recent_posts, prior_posts, days,
+                        weighted_views=cur["weightedViews"],community_rate=community_rate)
+    if dimensions is None or any(x is None for x in dimensions.values()):
         return status("missing_evidence", end, recent["date"])
+    prior_rate = (prior["interactions"]/prior["engagementDenominator"]
+                  if prior["engagementDenominator"] > 0 and
+                     n(prior["engagementCoverage"]) and
+                     prior["engagementCoverage"] >= MIN_INTERACTION_COVERAGE
+                  else None)
+    trend = trend_rubric(dimensions,interaction_rate,prior_rate)
+    consistency = consistency_for(eligible,key,days,platform,dimensions)
     rating = round(sum(dimensions[k] * w for k, w in WEIGHTS.items()), 1)
     # Confidence is independent from quality/performance. Never subtract from rating.
     confidence = ("high" if cur["engagementCoverage"] >= .95
@@ -174,6 +290,15 @@ def evaluate(snaps, key, days, platform, until=None):
             "sampleShare": round(sample_share, 3) if sample_share is not None else None,
             "engagementCoverage": round(cur["engagementCoverage"], 3),
             "posts": recent_posts, "previousPosts": prior_posts,
+            "subscribersGained": current_subs,
+            "communityConversionPercent": round(community_rate*100,3),
+            "engagementBreakdown": {"reactions":round(reaction_points,1),
+                                    "community":round(community_points,1)},
+            "trendRating": trend["rating"] if trend else None,
+            "trendDimensions": trend["dimensions"] if trend else None,
+            "engagementChangePP": trend["engagementChangePP"] if trend else None,
+            "consistencyRating": consistency["rating"] if consistency else None,
+            "consistencyBreakdown": consistency,
             "ratingChange": None, "history": [],
             "method": ("YouTube channel views gained; interactions from sampled videos"
                        if platform == "youtube" else "Instagram observed Reels only")}
@@ -185,6 +310,8 @@ def rating_timeline(snaps, key, days, platform, max_points=18):
         result = evaluate(snaps, key, days, platform, until=snapshot["date"])
         if result["rating"] is not None:
             history.append({"date": snapshot["date"], "rating": result["rating"],
+                            "trendRating": result.get("trendRating"),
+                            "consistencyRating": result.get("consistencyRating"),
                             "reach": result["reachGained"]})
     # Daily series can be longer, but cap payload and keep weekly/30-day granularity legible.
     return history[-max_points:]
@@ -203,6 +330,11 @@ def platform_ratings(snaps, keys, days, platform):
             older = [p for p in series if date.fromisoformat(p["date"]).toordinal() <= cutoff]
             if older:
                 result["ratingChange"] = round(result["rating"] - older[-1]["rating"], 1)
+                for metric in ("trendRating", "consistencyRating"):
+                    older_valid = [p for p in older if n(p.get(metric))]
+                    if n(result.get(metric)) and older_valid:
+                        result[metric.replace("Rating","Change")] = round(
+                            result[metric] - older_valid[-1][metric], 1)
         ratings[key] = result
     return ratings
 
@@ -234,15 +366,47 @@ def global_ratings(yt, ig, yt_names, ig_names, days):
                            "ratingChange": None, "platforms": {
                                "youtube": a["rating"], "instagram": b["rating"]}}
             continue
-        h1 = {p["date"]: p["rating"] for p in a["history"]}
-        h2 = {p["date"]: p["rating"] for p in b["history"]}
-        combined_history = [{"date": day, "rating": round((h1[day]+h2[day])/2, 1)}
-                            for day in sorted(set(h1) & set(h2))]
+        h1 = {p["date"]: p for p in a["history"]}
+        h2 = {p["date"]: p for p in b["history"]}
+        combined_history = []
+        for day in sorted(set(h1)&set(h2)):
+            row = {"date":day}
+            for metric in ("rating","trendRating","consistencyRating"):
+                if n(h1[day].get(metric)) and n(h2[day].get(metric)):
+                    row[metric] = round((h1[day][metric]+h2[day][metric])/2,1)
+            combined_history.append(row)
         older = [p for p in combined_history if
                  (date.fromisoformat(a["currentDate"]) - date.fromisoformat(p["date"])).days >= days]
         rating_now = round((a["rating"] + b["rating"]) / 2, 1)
         change = round(rating_now - older[-1]["rating"], 1) if older else None
+        trend = (round((a["trendRating"]+b["trendRating"])/2,1)
+                 if n(a.get("trendRating")) and n(b.get("trendRating")) else None)
+        consistency = (round((a["consistencyRating"]+b["consistencyRating"])/2,1)
+                       if n(a.get("consistencyRating")) and n(b.get("consistencyRating")) else None)
+        def metric_change(metric, now):
+            earlier = [p for p in combined_history if n(p.get(metric)) and
+                       (date.fromisoformat(a["currentDate"]) -
+                        date.fromisoformat(p["date"])).days >= days]
+            return round(now - earlier[-1][metric],1) if n(now) and earlier else None
+        trend_dims = ({k:round((a["trendDimensions"][k]+b["trendDimensions"][k])/2,1)
+                       for k in TREND_WEIGHTS} if trend is not None else None)
+        consistency_details = ({
+            "stability":round((a["consistencyBreakdown"]["stability"]+
+                               b["consistencyBreakdown"]["stability"])/2,1),
+            "regularity":round((a["dimensions"]["regularity"]+
+                                b["dimensions"]["regularity"])/2,1)
+        } if consistency is not None else None)
         result[key] = {"rating": rating_now,
+                       "trendRating":trend,"consistencyRating":consistency,
+                       "trendDimensions":trend_dims,
+                       "consistencyBreakdown":consistency_details,
+                       "trendChange":metric_change("trendRating",trend),
+                       "consistencyChange":metric_change("consistencyRating",consistency),
+                       "engagementBreakdown": {
+                           "reactions":round((a["engagementBreakdown"]["reactions"]+
+                                              b["engagementBreakdown"]["reactions"])/2,1),
+                           "community":round((a["engagementBreakdown"]["community"]+
+                                              b["engagementBreakdown"]["community"])/2,1)},
                        "confidence": "high" if a["confidence"] == b["confidence"] == "high" else "medium",
                        "status": "rated", "platforms": {"youtube": a["rating"], "instagram": b["rating"]},
                        "platformStatus": {"youtube": a["status"], "instagram": b["status"]},
@@ -272,12 +436,16 @@ def build_ratings(creators, instagram_profiles):
             matching = next((x for x in s["channelCounters"] if x.get("id") == channel.get("id")), None)
             if matching:
                 channel["views"] = matching.get("views")
+                channel["subs"] = matching.get("subs")
         s.pop("channelCounters", None)
     ins = archive_snapshots("instagram_history")
     yt_names = {c["id"]: c["name"] for c in creators if not c.get("benchmark")}
     ig_names = {p["handle"]: p["name"] for p in instagram_profiles if not p.get("benchmark")}
     output = {"youtube": {}, "instagram": {}, "combined": {},
-              "method": "Editorial score 0–100 = progress 35%, visibility 30%, engagement 25%, regularity 10%. Requires three comparable dates and high-quality evidence. Global needs both platforms; confidence is reported separately.",
+              "method": "Creator Rating = 40% visibility, 35% engagement (70% likes/comments interaction, 30% net community acquisition per view), 15% progress, 10% regularity. Trend = 60% progress, 20% engagement acceleration, 15% visibility, 5% regularity. Consistency requires three separate comparable windows. Ratings require real dated data, not percentiles or audience size.",
+              "engagementParts": ENGAGEMENT_PARTS,
+              "trendWeights": TREND_WEIGHTS,
+              "consistencyWeights": CONSISTENCY_WEIGHTS,
               "weights": WEIGHTS}
     for days in WINDOWS:
         yt = platform_ratings(integrated, yt_names, days, "youtube")

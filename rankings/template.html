@@ -61,13 +61,21 @@ select,button{color:var(--text);font:inherit;background:#193443;border:1px solid
 </div></div><p class="muted" id="ratingModeNote">Una puntuación editorial reproducible: progreso 35 %, visibilidad 30 %, interacción 25 % y regularidad 10 %. La confianza de los datos se muestra aparte.</p>
 </section>
 <section id="ratingPanel" class="stack" aria-label="Creator Rating">
+<section class="panel stack" aria-label="Elegir evaluación">
+<div class="rating-modes score-tabs" role="group" aria-label="Tipo de nota">
+<button type="button" data-score-kind="creator" aria-pressed="true">Creator Rating</button>
+<button type="button" data-score-kind="trend" aria-pressed="false">Trend Rating</button>
+<button type="button" data-score-kind="consistency" aria-pressed="false">Consistency Rating</button>
+</div>
+<p id="scoreDescription" class="rating-explainer"></p>
+</section>
 <div class="rating-lead" id="ratingSummary"></div>
 <section class="panel stack"><div class="flex"><h2 class="h2" id="ratingListTitle">Creator Rating · 0–100</h2><span id="ratingDataStatus" class="badge"></span></div>
 <div class="help" id="ratingCoverageMessage">Se requieren ventanas comparables y datos de YouTube e Instagram para una evaluación global.</div>
 <div class="rating-grid" id="ratingCards" aria-live="polite"></div></section>
 <section class="panel stack" id="ratingHistoryPanel"><div class="flex"><h2 class="h2" id="ratingHistoryTitle">Evolución del Creator Rating</h2><span class="muted" id="ratingHistorySub"></span></div><div id="ratingHistory" class="rating-plot"></div>
 <p id="ratingHistoryMethod" class="rating-explainer">La variación se mide frente a una puntuación de hace una ventana completa, no frente a un día con períodos solapados.</p></section>
-<section class="panel stack"><h2 class="h2" id="ratingMethodTitle">Qué significa esta nota</h2><p class="rating-explainer" id="ratingMethodNote">El progreso tiene el mayor peso. Cada componente utiliza escalas editoriales públicas, no percentiles ni número de seguidores. Una nota ausente no equivale a cero. El Global requiere ambas plataformas y períodos alineados.</p></section>
+<section class="panel stack"><h2 class="h2" id="ratingMethodTitle">Qué significa esta nota</h2><p class="rating-explainer" id="ratingMethodNote">La visibilidad y el engagement tienen mayor peso; se premia también captar seguidores en relación con las vistas. Las escalas son editoriales, sin percentiles ni premio al número total de seguidores. Una nota ausente no equivale a cero. El Global requiere ambas plataformas y períodos alineados.</p></section>
 </section>
 <div id="legacyRankings" class="stack" hidden>
 <section class="summary" id="stats"></section>

@@ -71,7 +71,12 @@ function plot(entry,name){
 }
 function render(){
  refreshControls();
- const tr=t[state.lang],records=findRows().map(row=>({row,entry:ratingOf(row)}));
+ const tr=t[state.lang];
+ const cat=$("category")?.value||"all";
+ const records=findRows().filter(row=>state.platform!=="youtube"||cat==="all"||row.category===cat).map(row=>({row,entry:ratingOf(row)}));
+ $("metric").disabled=state.mode==="rating"||state.platform==="combined";
+ $("display").disabled=state.mode==="rating";
+ $("format").disabled=state.mode==="rating"||state.platform!=="youtube";
  const rated=records.filter(x=>valid(x.entry?.rating)).sort((a,b)=>b.entry.rating-a.entry.rating||a.row.name.localeCompare(b.row.name));
  const pending=records.filter(x=>!valid(x.entry?.rating)).sort((a,b)=>a.row.name.localeCompare(b.row.name));
  const list=rated.concat(pending);
@@ -100,6 +105,9 @@ function changeMode(mode){
  state.mode=mode;
  $("ratingPanel").hidden=mode!=="rating";
  $("legacyRankings").hidden=mode!=="metrics";
+ $("metric").disabled=mode==="rating"||state.platform==="combined";
+ $("display").disabled=mode==="rating";
+ $("format").disabled=mode==="rating"||state.platform!=="youtube";
  for(const b of document.querySelectorAll("[data-ranking-mode]"))
   b.setAttribute("aria-pressed",String(b.dataset.rankingMode===mode));
 }
@@ -111,5 +119,6 @@ $("ratingCards").addEventListener("click",event=>{
 });
 for(const b of document.querySelectorAll("[data-platform],[data-days],#es,#en"))
  b.addEventListener("click",()=>{state.selected=null;render();});
-render();
+$("category").addEventListener("change",render);
+changeMode("rating");render();
 })();

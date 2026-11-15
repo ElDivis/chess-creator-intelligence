@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'creator_rankings.py'
+      - 'creator_rating.py'
       - 'rankings/**'
       - 'actualizar_largos.py'
       - 'construir_panel.py'
@@ -22,11 +23,15 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compilar motor y recolector
-        run: python -m py_compile creator_rankings.py actualizar_largos.py construir_panel.py
+        run: python -m py_compile creator_rankings.py creator_rating.py actualizar_largos.py construir_panel.py
       - name: Pruebas de ranking y casos límite
-        run: python rankings/test_rankings.py
+        run: |
+          python rankings/test_rankings.py
+          python rankings/test_rating.py
       - name: Sintaxis del frontend
-        run: node --check rankings/rankings.js
+        run: |
+          node --check rankings/rankings.js
+          node --check rankings/rating.js
       - name: Construir páginas sin credenciales externas
         run: python construir_panel.py
       - name: Comprobar HTML generado

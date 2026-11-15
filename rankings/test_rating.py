@@ -70,7 +70,7 @@ class CreatorRatingTests(unittest.TestCase):
         self.assertEqual(result["confidence"],"medium")
         # Raise observed-video traffic share without changing channel counter.
         high=sample()
-        high[-1]["channels"][0]["videos"][0]["views"]=25_000
+        high[-1]["channels"][0]["videos"][0]["views"]=20_000
         higher=evaluate(high,"c1",7,"youtube")
         self.assertEqual(higher["confidence"],"high")
         self.assertIsNotNone(higher["rating"])

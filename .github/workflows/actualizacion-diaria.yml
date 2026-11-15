@@ -9,6 +9,9 @@ on:
       - 'actualizar_api.py'
       - 'actualizar_largos.py'
       - 'creator_rankings.py'
+      - 'creator_rating.py'
+      - 'rankings/rating.js'
+      - 'rankings/test_rating.py'
       - 'rankings/template.html'
       - 'rankings/rankings.js'
       - 'rankings/test_rankings.py'
@@ -198,7 +201,9 @@ jobs:
       - name: Validar rankings YouTube Instagram y global
         run: |
           python rankings/test_rankings.py
+          python rankings/test_rating.py
           node --check rankings/rankings.js
+          node --check rankings/rating.js
       - name: Comprobar comparativa histórica de YouTube
         run: node comparison/tests.mjs
       - name: Comprobar informes ejecutivos
@@ -217,6 +222,7 @@ jobs:
             campaign-shortlist.html
             creator-rankings.html
             rankings/rankings.js
+            rankings/rating.js
             shortlist/shortlist.js
             compare/compare.js
             comparison/youtube.js
@@ -286,6 +292,7 @@ jobs:
           cp creator-rankings.html site/creator-rankings.html
           mkdir -p site/rankings
           cp rankings/rankings.js site/rankings/rankings.js
+          cp rankings/rating.js site/rankings/rating.js
           mkdir -p site/shortlist
           cp shortlist/shortlist.js site/shortlist/shortlist.js
           mkdir -p site/compare

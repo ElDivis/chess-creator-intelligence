@@ -46,8 +46,8 @@ def rubric(views, previous, eng_rate, uploads, prior_uploads, days,
     month_equivalent = (weighted_views if n(weighted_views) else views) * 30 / days
     reach = interpolate(math.log10(1 + month_equivalent), [
         (0, 0), (math.log10(1001), 15), (math.log10(10001), 35),
-        (math.log10(100001), 60), (math.log10(1000001), 85),
-        (math.log10(5000001), 100),
+        (math.log10(100001), 60), (math.log10(1000001), 82),
+        (math.log10(5000001), 94), (math.log10(15000001), 100),
     ])
     reaction = interpolate(eng_rate * 100, [(0, 0), (1, 20), (2, 35),
                                            (4, 55), (8, 85), (12, 100)])

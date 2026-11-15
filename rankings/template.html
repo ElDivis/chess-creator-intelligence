@@ -19,6 +19,27 @@ select,button{color:var(--text);font:inherit;background:#193443;border:1px solid
 .method p{margin:7px 0;color:var(--muted);font-size:12px}.guide{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.guide>div{border:1px solid var(--line);border-radius:12px;padding:14px;background:#122736}.guide b{font-size:15px}
 @media(max-width:1000px){.controls{grid-template-columns:repeat(2,1fr)}.summary{grid-template-columns:repeat(2,1fr)}.entry,.heading{grid-template-columns:32px minmax(175px,1.7fr) minmax(100px,.8fr) minmax(95px,.7fr)}.entry>.detail2,.heading>.detail2,.entry>.ranknote,.heading>.ranknote{display:none}}
 @media(max-width:650px){main{padding:16px 13px 50px}.hero{padding:22px 0}.controls,.dual,.guide{grid-template-columns:1fr}.entry,.heading{grid-template-columns:28px minmax(135px,1fr) minmax(85px,.65fr);gap:7px;padding:10px}.entry>.detail1,.heading>.detail1{display:none}.value{font-size:14px!important}.who strong{font-size:12px}.avatar{height:34px;width:34px}.panel{padding:14px}}
+
+/* Creator Rating 4.0 */
+.rating-modes{display:flex;gap:8px;flex-wrap:wrap}.rating-modes button[aria-pressed=true]{background:var(--teal);color:#082a29;font-weight:900}
+.rating-lead{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rating-lead>div{border:1px solid var(--line);padding:13px;border-radius:11px;background:#122938}
+.rating-lead b{display:block;font-size:22px;color:var(--teal)}.rating-lead span{font-size:10px;color:var(--muted)}
+.rating-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:12px}
+.rating-card{padding:17px;border:1px solid #365467;background:linear-gradient(145deg,#162f3d,#0f1d2a);border-radius:14px;min-width:0}
+.rating-card[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.rating-card button{padding:6px 10px;font-size:11px}.rating-card h3{margin:0 0 4px;font-size:15px}
+.rating-number{font-size:35px;font-weight:900;line-height:1.2}.rating-number small{font-size:12px;color:var(--muted)}
+.rating-change{font-size:12px;font-weight:800}.rating-up{color:#62d9b5}.rating-down{color:#f1a29a}.rating-pending{font-size:16px;font-weight:800;color:#eac88d}
+.rating-details{display:grid;gap:7px;margin-top:13px}
+.rating-component{display:grid;grid-template-columns:77px 1fr 42px;gap:7px;align-items:center;font-size:10px;color:#cddce8}
+.rating-track{height:7px;background:#263e4c;border-radius:10px;overflow:hidden}.rating-track>span{display:block;background:var(--teal);height:100%;border-radius:10px}
+.rating-facts{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.7}
+.rating-card .note{font-size:10px;color:var(--muted)}.rating-explainer{line-height:1.55;font-size:12px;color:var(--muted)}
+.rating-plot{min-height:80px}.rating-plot svg{width:100%;display:block;max-height:280px}.rating-plot .axis{fill:#9bb0c1;font-size:11px}
+#ratingPanel[hidden],#legacyRankings[hidden]{display:none}
+@media(max-width:800px){.rating-lead{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:490px){.rating-lead{grid-template-columns:1fr 1fr}.rating-grid{grid-template-columns:1fr}}
 </style></head>
 <body><main class="stack">
 <nav class="top"><a href="/">← Chess Creator Intelligence</a><div class="flex"><a href="/campaign-shortlist.html">Campaign Intelligence ↗</a><a href="/creator-compare.html">Creator Comparison ↗</a><div class="tabs" aria-label="Language"><button id="es" aria-pressed="true" type="button">ES</button><button id="en" aria-pressed="false" type="button">EN</button></div></div></nav>
@@ -32,6 +53,23 @@ select,button{color:var(--text);font:inherit;background:#193443;border:1px solid
 <div class="control"><label for="display" id="displayLabel">Tipo de datos</label><select id="display"><option value="verified">Solo ventanas verificadas</option><option value="discovery">Incluir vista exploratoria fechada</option></select></div>
 </div><div class="muted" id="sourceDates"></div>
 </section>
+
+<section class="panel stack" aria-label="Modo de clasificación">
+<div class="flex"><h2 class="h2" id="ratingModeTitle">Evaluación editorial de creadores</h2><div class="rating-modes" role="group">
+<button type="button" data-ranking-mode="rating" aria-pressed="true">Creator Rating · 0–100</button>
+<button type="button" data-ranking-mode="metrics" aria-pressed="false">Rankings de métricas</button>
+</div></div><p class="muted" id="ratingModeNote">Una puntuación editorial reproducible: progreso 35 %, visibilidad 30 %, interacción 25 % y regularidad 10 %. La confianza de los datos se muestra aparte.</p>
+</section>
+<section id="ratingPanel" class="stack" aria-label="Creator Rating">
+<div class="rating-lead" id="ratingSummary"></div>
+<section class="panel stack"><div class="flex"><h2 class="h2" id="ratingListTitle">Creator Rating · 0–100</h2><span id="ratingDataStatus" class="badge"></span></div>
+<div class="help" id="ratingCoverageMessage">Se requieren ventanas comparables y datos de YouTube e Instagram para una evaluación global.</div>
+<div class="rating-grid" id="ratingCards" aria-live="polite"></div></section>
+<section class="panel stack" id="ratingHistoryPanel"><div class="flex"><h2 class="h2" id="ratingHistoryTitle">Evolución del Creator Rating</h2><span class="muted" id="ratingHistorySub"></span></div><div id="ratingHistory" class="rating-plot"></div>
+<p id="ratingHistoryMethod" class="rating-explainer">La variación se mide frente a una puntuación de hace una ventana completa, no frente a un día con períodos solapados.</p></section>
+<section class="panel stack"><h2 class="h2" id="ratingMethodTitle">Qué significa esta nota</h2><p class="rating-explainer" id="ratingMethodNote">El progreso tiene el mayor peso. Cada componente utiliza escalas editoriales públicas, no percentiles ni número de seguidores. Una nota ausente no equivale a cero. El Global requiere ambas plataformas y períodos alineados.</p></section>
+</section>
+<div id="legacyRankings" class="stack" hidden>
 <section class="summary" id="stats"></section>
 <section class="panel stack"><div class="flex"><div><h2 class="h2" id="rankingHeading">Clasificación de creadores</h2><div class="muted" id="rankingSub"></div></div><span id="rankingStatus" class="badge"></span></div>
 <div class="help" id="methodHeadline"></div>
@@ -43,4 +81,4 @@ select,button{color:var(--text);font:inherit;background:#193443;border:1px solid
 <div><b id="methodEngagement">Interacción</b><p id="methodEngagementText">Likes + 3 × comentarios, dividido entre vistas comparables; el índice usa estabilización de muestras pequeñas y un mínimo de cobertura. No equivale a espectadores únicos.</p></div>
 <div><b id="methodScore">Impacto</b><p id="methodScoreText">75 % percentil de visibilidad ponderada y 25 % percentil de engagement. Largos ×3; vídeos breves ×1. Global solo si ambos scores están disponibles y promedia YouTube e Instagram 50:50.</p></div>
 </div><p id="caveat">La API pública de YouTube no identifica todos los Shorts de forma fiable. Los vídeos de hasta tres minutos son una aproximación. Los directos se excluyen del score; el inventario reciente no representa el tráfico histórico completo. Los datos faltantes no cuentan como cero.</p></section>
-</main><script>const RANKING_DATA=/*__RANKINGS_DATA__*/;</script><script src="/rankings/rankings.js" defer></script></body></html>
+</div></main><script>const RANKING_DATA=/*__RANKINGS_DATA__*/;</script><script src="/rankings/rankings.js" defer></script><script src="/rankings/rating.js" defer></script></body></html>

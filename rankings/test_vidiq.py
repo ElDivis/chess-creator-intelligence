@@ -134,6 +134,6 @@ class VidIQPreviewTests(unittest.TestCase):
         self.assertIn('data-vidiq-sort="progress"',template)
         self.assertIn("PROVISIONAL", (ROOT/"vidiq_provisional.py").read_text(encoding="utf8"))
         self.assertIn("vdq-health",template)
-        self.assertIn("Fuentes y sensibilidad",frontend)
+        self.assertIn("fuentes y sensibilidad",frontend)
         self.assertIn("subscriberRounding",frontend)
 if __name__=="__main__":unittest.main(verbosity=2)

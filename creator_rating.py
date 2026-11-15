@@ -28,7 +28,7 @@ def interpolate(value, anchors):
     return float(anchors[-1][1])
 
 
-def rubric(views, previous, eng_rate, uploads, prior_uploads, days):
+def rubric(views, previous, eng_rate, uploads, prior_uploads, days, weighted_views=None):
     """Return four editorial dimensions, each 0–100, or None on missing data."""
     if not all(n(x) for x in (views, previous, eng_rate, uploads, prior_uploads)):
         return None
@@ -36,7 +36,7 @@ def rubric(views, previous, eng_rate, uploads, prior_uploads, days):
     relative = (views - previous) / max(previous, 1000)
     progress = interpolate(relative, [(-.5, 0), (-.2, 25), (0, 50),
                                      (.25, 70), (.5, 85), (1, 100)])
-    month_equivalent = views * 30 / days
+    month_equivalent = (weighted_views if n(weighted_views) else views) * 30 / days
     reach = interpolate(math.log10(1 + month_equivalent), [
         (0, 0), (math.log10(1001), 15), (math.log10(10001), 35),
         (math.log10(100001), 60), (math.log10(1000001), 85),
@@ -156,7 +156,7 @@ def evaluate(snaps, key, days, platform, until=None):
     recent_posts = count_posts(new_videos, recent["date"], end)
     prior_posts = count_posts(base_videos, historical["date"], recent["date"])
     dimensions = rubric(current_reach, previous_reach, interaction_rate,
-                        recent_posts, prior_posts, days)
+                        recent_posts, prior_posts, days, weighted_views=cur["weightedViews"])
     if dimensions is None:
         return status("missing_evidence", end, recent["date"])
     rating = round(sum(dimensions[k] * w for k, w in WEIGHTS.items()), 1)
@@ -170,7 +170,8 @@ def evaluate(snaps, key, days, platform, until=None):
             "previousBaseDate": historical["date"], "reachGained": current_reach,
             "priorReachGained": previous_reach, "progressPercent": progress_pct,
             "engagementRate": round(interaction_rate * 100, 2),
-            "sampleViews": cur["views"], "sampleShare": round(sample_share, 3) if sample_share is not None else None,
+            "sampleViews": cur["views"], "weightedSampleViews": cur["weightedViews"],
+            "sampleShare": round(sample_share, 3) if sample_share is not None else None,
             "engagementCoverage": round(cur["engagementCoverage"], 3),
             "posts": recent_posts, "previousPosts": prior_posts,
             "ratingChange": None, "history": [],
@@ -206,7 +207,7 @@ def platform_ratings(snaps, keys, days, platform):
     return ratings
 
 
-def global_ratings(yt, ig, yt_names, ig_names):
+def global_ratings(yt, ig, yt_names, ig_names, days):
     ig_by_name = {name_key(v): k for k, v in ig_names.items()}
     result = {}
     for key, name in yt_names.items():
@@ -237,11 +238,17 @@ def global_ratings(yt, ig, yt_names, ig_names):
         h2 = {p["date"]: p["rating"] for p in b["history"]}
         combined_history = [{"date": day, "rating": round((h1[day]+h2[day])/2, 1)}
                             for day in sorted(set(h1) & set(h2))]
-        result[key] = {"rating": round((a["rating"] + b["rating"]) / 2, 1),
+        older = [p for p in combined_history if
+                 (date.fromisoformat(a["currentDate"]) - date.fromisoformat(p["date"])).days >= days]
+        rating_now = round((a["rating"] + b["rating"]) / 2, 1)
+        change = round(rating_now - older[-1]["rating"], 1) if older else None
+        result[key] = {"rating": rating_now,
                        "confidence": "high" if a["confidence"] == b["confidence"] == "high" else "medium",
                        "status": "rated", "platforms": {"youtube": a["rating"], "instagram": b["rating"]},
                        "platformStatus": {"youtube": a["status"], "instagram": b["status"]},
-                       "history": combined_history, "ratingChange": None,
+                       "history": combined_history, "ratingChange": change,
+                       "dimensions": {k: round((a["dimensions"][k] + b["dimensions"][k]) / 2, 1)
+                                      for k in WEIGHTS},
                        "currentDate": a["currentDate"],
                        "note": "Media editorial 50:50 YouTube/Instagram; requiere ambas."}
     return result
@@ -275,7 +282,7 @@ def build_ratings(creators, instagram_profiles):
     for days in WINDOWS:
         yt = platform_ratings(integrated, yt_names, days, "youtube")
         ig = platform_ratings(ins, ig_names, days, "instagram")
-        combined = global_ratings(yt, ig, yt_names, ig_names)
+        combined = global_ratings(yt, ig, yt_names, ig_names, days)
         output["youtube"][str(days)] = yt
         output["instagram"][str(days)] = ig
         output["combined"][str(days)] = combined

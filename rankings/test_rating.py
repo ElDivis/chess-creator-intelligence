@@ -173,6 +173,12 @@ class CreatorRatingTests(unittest.TestCase):
         self.assertIn("python rankings/test_rating.py",pipeline)
         self.assertIn("ratingChange",frontend)
         self.assertIn("dimensions",frontend)
+        for score in ("creator","trend","consistency"):
+            self.assertIn('data-score-kind="'+score+'"',template)
+        self.assertIn("subscribersGained",frontend)
+        self.assertIn("data-score-kind",frontend)
+        self.assertIn("trendRating",frontend)
+        self.assertIn("consistencyRating",frontend)
 
 if __name__=="__main__":
     unittest.main(verbosity=2)

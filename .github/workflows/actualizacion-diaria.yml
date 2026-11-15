@@ -10,6 +10,10 @@ on:
       - 'actualizar_largos.py'
       - 'creator_rankings.py'
       - 'creator_rating.py'
+      - 'vidiq_provisional.py'
+      - 'data/vidiq_backfill/**'
+      - 'rankings/vidiq.js'
+      - 'rankings/test_vidiq.py'
       - 'rankings/rating.js'
       - 'rankings/test_rating.py'
       - 'rankings/template.html'
@@ -202,8 +206,10 @@ jobs:
         run: |
           python rankings/test_rankings.py
           python rankings/test_rating.py
+          python rankings/test_vidiq.py
           node --check rankings/rankings.js
           node --check rankings/rating.js
+          node --check rankings/vidiq.js
       - name: Comprobar comparativa histórica de YouTube
         run: node comparison/tests.mjs
       - name: Comprobar informes ejecutivos
@@ -223,6 +229,7 @@ jobs:
             creator-rankings.html
             rankings/rankings.js
             rankings/rating.js
+            rankings/vidiq.js
             shortlist/shortlist.js
             compare/compare.js
             comparison/youtube.js
@@ -293,6 +300,7 @@ jobs:
           mkdir -p site/rankings
           cp rankings/rankings.js site/rankings/rankings.js
           cp rankings/rating.js site/rankings/rating.js
+          cp rankings/vidiq.js site/rankings/vidiq.js
           mkdir -p site/shortlist
           cp shortlist/shortlist.js site/shortlist/shortlist.js
           mkdir -p site/compare

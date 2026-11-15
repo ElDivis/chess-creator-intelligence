@@ -1,34 +1,49 @@
-# Creator Rating 4.0 — nota editorial reproducible 0–100
+# Creator Ratings 5.0 — Creator, Trend y Consistency
 
-Este modelo complementa Creator Impact Rankings, pero **no utiliza percentiles, número de seguidores ni el tamaño de la audiencia** para calcular su rating. El objetivo es valorar rendimiento, especialmente *progreso real*. Las notas no son predicciones de ventas ni de ROI.
+Estas tres notas editoriales son **tres preguntas distintas**: valor actual, impulso y capacidad de mantener resultados. Todas son de 0 a 100; sus escalas están fijadas en `creator_rating.py` y se aplican a todos los canales con los mismos criterios.
 
-## Fórmula (pesos editoriales)
-- **Progreso 35 %**: compara las vistas ganadas en la ventana actual y la ventana anterior del mismo tamaño. Penaliza retrocesos y premia aceleración. Denominador anterior con suelo de 1.000 para estabilizar porcentajes.
-- **Visibilidad 30 %**: escala logarítmica basada en vistas ganadas de las piezas observadas y ponderadas. En YouTube largos >180s ×3 y breves ≤180s ×1; en Instagram Reels ×1. Se convierte a una escala de 30 días para hacer comparables ventanas de 7 y 30 días.
-- **Interacción 25 %**: (likes ganados + 3×comentarios ganados), con la misma ponderación por formato en numerador y denominador, sobre vistas comparables. Escala editorial 0–12 %.
-- **Regularidad 10 %**: publicaciones observadas en el período, ajustadas a 30 días y con un ligero control de estabilidad frente al período anterior; no sustituye a las métricas de rendimiento.
-- Cada componente puntúa entre 0 y 100; el resultado es 0,35×progreso + 0,30×visibilidad + 0,25×interacción + 0,10×regularidad.
+## Creator Rating — valor actual
 
-Las escalas y anclajes están implementados explícitamente en `creator_rating.rubric`; son criterios editoriales sujetos a revisión, no valores estadísticamente validados.
+- **Visibilidad 40 %**: vistas ganadas de piezas observadas, normalizadas a 30 días mediante escala logarítmica. En YouTube vídeo largo (>3 minutos) ×3 y breve (≤3 minutos, proxy de Short) ×1; Instagram Reels ×1. El tráfico completo del canal YouTube se consulta para contraste y progreso, no se extrapola como si fuese desglosado por formatos.
+- **Engagement 35 %**: dentro de esta dimensión, el **70 %** procede de interacciones ponderadas por vista y el **30 %** procede de captación relativa de comunidad. Sobre la nota total es aproximadamente **24,5 puntos** por likes/comentarios y **10,5 puntos** por suscriptores/seguidores.
+  - Interacciones: `(likes ganados + 3 × comentarios ganados) / vistas ganadas comparables`, ponderando de la misma forma largos y breves en YouTube (3:1). Anclajes editoriales: 1 %→20/100; 2 %→35; 4 %→55; 8 %→85; 12 %→100.
+  - Captación: **variación neta de suscriptores YouTube / vistas ganadas en el canal** o **variación neta de seguidores Instagram / reproducciones ganadas de Reels observados**. Ejemplo: +200 suscriptores / 100.000 vistas = 0,2 %. Escala editorial: 0 %→0; 0,05 %→25; 0,15 %→50; 0,30 %→75; 0,60 %→100. Si el balance es negativo, la puntuación de captación es 0 y el balance negativo sigue visible.
+  - **Importante:** esto NO demuestra que esas visitas hayan causado los nuevos seguidores, ni equivale a conversiones de campañas. YouTube muestra contadores públicos de suscriptores redondeados, especialmente problemático para muestras pequeñas. Se indica como *proxy de captación*.
+- **Progreso 15 %**: crecimiento o descenso de visitas ganadas en dos ventanas consecutivas del mismo tamaño (7/30 días). No depende del total de seguidores.
+- **Regularidad 10 %**: número de publicaciones observadas normalizado a 30 días y estabilidad frente a la ventana anterior.
 
-## Evidencia obligatoria
-- Exige **tres capturas** que delimiten dos ventanas consecutivas y comparables de 7 o 30 días (tolerancia histórica de hasta dos días).
-- YouTube: para medir progreso se usan diferencias entre contadores oficiales del canal. Para valorar formatos e interacción se emplean **solo vídeos observados** en `data/youtube_video_history`. El conjunto debe representar al menos el 30 % del crecimiento del contador oficial; el score nunca se extrapola al tráfico no observado.
-- Instagram: crecimiento, engagement y publicaciones proceden de los **Reels observados en capturas oficiales**, con cobertura completa declarada; no se etiqueta como alcance total del perfil.
-- Se exige un mínimo de 1.000 vistas, 80 % de cobertura de interacción y ausencia de catálogo parcial. Si falta información se muestra **Sin nota fiable**, nunca 0.
-- El sistema distingue **rating** y **confianza**. Confianza alta: al menos 95 % de cobertura de interacciones y, en YouTube, una muestra representativa del 65 % o más del crecimiento del canal. Si supera mínimos pero no esos umbrales, confianza media. La confianza no resta puntos a la nota.
-- El corte y los tres períodos quedan vinculados al resultado. El cambio de rating exige otra evaluación separada al menos una ventana completa; no se comparan días casi idénticos con períodos solapados.
+Fórmula total: **0,40 × Visibilidad + 0,35 × Engagement + 0,15 × Progreso + 0,10 × Regularidad**.
 
-## Global
-- **Global = 50 % rating YouTube + 50 % rating Instagram**, solo con ratings verificados de ambas plataformas y fechas finales alineadas por un máximo de un día.
-- Los perfiles no identificados en ambas plataformas permanecen sin nota global. Se muestran los ratings individuales y el estado de cada fuente.
-- TikTok no entra en la fórmula por su cobertura insuficiente de creadores, aunque exista integración parcial en otras secciones. No se rellena con cifras estimadas.
-- Los componentes globales son promedios editoriales de las dimensiones ya normalizadas; **no** se suman reproducciones absolutas de distintas plataformas.
+## Trend Rating — impulso actual
 
-## Presentación
-En `/creator-rankings.html`, el modo **Creator Rating 0–100** es la vista principal, con tarjetas individuales, desglose por dimensión, progreso y confianza, más un gráfico histórico cuando hay puntos comparables. El modo anterior de rankings por métricas sigue disponible.
+**0,60 × Progreso + 0,20 × cambio de engagement + 0,15 × Visibilidad + 0,05 × Regularidad**.
 
-**Advertencia**: los nuevos archivos de vídeo comenzaron a acumularse en noviembre de 2026; por tanto el rating inicial puede aparecer como pendiente. El histórico necesario para un rating de 7 días abarca ~14 días, y para uno de 30 días ~60 días, sin contar el tiempo adicional para comparar notas anteriores.
+- Progreso: la misma escala de variación real de vistas entre dos ventanas no solapadas.
+- Cambio de engagement: diferencia en puntos porcentuales entre la tasa ponderada de interacción actual y la anterior. Anclajes: −3 pp→0, −1→25, 0→50, +1→75, +3 pp→100.
+- No confundir Trend alto con liderazgo absoluto de vistas: está diseñado para descubrir creadores emergentes.
+- Si falta el engagement de la ventana anterior, **Trend no recibe nota**, aunque Creator Rating sí pueda calcularse.
 
-## Validación
-CI comprueba los umbrales y los casos de ausencia de datos, la diferencia entre muestras de vídeo y contador completo, el requisito de ratings separados en Global, la integración visual ES/EN y el pipeline Cloudflare. No se persisten credenciales.
+## Consistency Rating — rendimiento sostenido
+
+**0,75 × Estabilidad + 0,25 × Regularidad**.
+
+- Se calcula el coeficiente de variación (desviación estándar / media) de las **vistas ganadas en tres ventanas consecutivas y no solapadas**; cuanta menor volatilidad, mayor estabilidad.
+- La escala editorial asigna 100 con volatilidad 0; 90 en CV=0,15; 70 en CV=0,30; 45 en CV=0,50; 0 en CV≥1.
+- Se exige un mínimo de **1.000 vistas en cada una de las tres ventanas** y capturas válidas. El consumo escaso no obtiene una excelente nota solo por repetirse.
+- Este indicador no es un certificado de retorno comercial. No evalúa el contenido, la demografía ni la idoneidad de la marca.
+
+## Datos, cobertura y precauciones
+
+- YouTube: vistas y suscriptores del canal tomados de `data/youtube_history`, vídeos y sus interacciones de `data/youtube_video_history`.
+- Instagram: contadores de seguidores y Reels con sus likes/comentarios de `data/instagram_history`.
+- No se atribuyen vistas de piezas antiguas que faltan en una captura base; las piezas nuevas pueden contar desde su publicación.
+- Creator requiere dos períodos comparables, Trend también necesita interacción previa completa y Consistency exige tres períodos independientes.
+- Se exigen al menos 1.000 vistas, inventarios no truncados, cobertura de interacción ≥80 % y, para YouTube, una muestra por vídeo que cubra al menos el 30 % de las vistas ganadas del canal.
+- Las puntuaciones se muestran como **ausentes (—)** cuando faltan datos; los controles no transforman ausencias en 0. La **confianza de los datos** alta/media se muestra separada de las notas.
+- **Global**: media 50:50 del rating de YouTube e Instagram cuando ambos tienen nota en la misma ventana y corte final alineado (±1 día). Lo mismo se exige por separado para Trend y Consistency. TikTok sigue sin incorporarse hasta tener suficiente cobertura homologable.
+- El usuario puede alternar los tres rankings y el histórico real en `/creator-rankings.html`; se conserva la vista anterior de rankings por métricas.
+- Se recogen y guardan datos diariamente mediante GitHub Actions; la persistencia depende del buen funcionamiento del flujo y de las API. No implica captura de absolutamente todos los vídeos de cada plataforma.
+
+## Evaluación posterior
+
+Revisar el comportamiento de los tres ratings con series reales completas y evaluar sensibilidad de pesos/editoriales. Son **puntuaciones operativas de Partnerships, no medidas científicas ni predicciones de ROI**.

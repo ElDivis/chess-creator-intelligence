@@ -5,6 +5,8 @@ on:
     paths:
       - 'creator_rankings.py'
       - 'creator_rating.py'
+      - 'vidiq_provisional.py'
+      - 'data/vidiq_backfill/**'
       - 'rankings/**'
       - 'actualizar_largos.py'
       - 'construir_panel.py'
@@ -23,15 +25,17 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compilar motor y recolector
-        run: python -m py_compile creator_rankings.py creator_rating.py actualizar_largos.py construir_panel.py
+        run: python -m py_compile creator_rankings.py creator_rating.py vidiq_provisional.py actualizar_largos.py construir_panel.py
       - name: Pruebas de ranking y casos límite
         run: |
           python rankings/test_rankings.py
           python rankings/test_rating.py
+          python rankings/test_vidiq.py
       - name: Sintaxis del frontend
         run: |
           node --check rankings/rankings.js
           node --check rankings/rating.js
+          node --check rankings/vidiq.js
       - name: Construir páginas sin credenciales externas
         run: python construir_panel.py
       - name: Comprobar HTML generado

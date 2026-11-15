@@ -310,6 +310,8 @@ def rating_timeline(snaps, key, days, platform, max_points=18):
         result = evaluate(snaps, key, days, platform, until=snapshot["date"])
         if result["rating"] is not None:
             history.append({"date": snapshot["date"], "rating": result["rating"],
+                            "trendRating": result.get("trendRating"),
+                            "consistencyRating": result.get("consistencyRating"),
                             "reach": result["reachGained"]})
     # Daily series can be longer, but cap payload and keep weekly/30-day granularity legible.
     return history[-max_points:]
@@ -328,6 +330,11 @@ def platform_ratings(snaps, keys, days, platform):
             older = [p for p in series if date.fromisoformat(p["date"]).toordinal() <= cutoff]
             if older:
                 result["ratingChange"] = round(result["rating"] - older[-1]["rating"], 1)
+                for metric in ("trendRating", "consistencyRating"):
+                    older_valid = [p for p in older if n(p.get(metric))]
+                    if n(result.get(metric)) and older_valid:
+                        result[metric.replace("Rating","Change")] = round(
+                            result[metric] - older_valid[-1][metric], 1)
         ratings[key] = result
     return ratings
 
@@ -359,10 +366,15 @@ def global_ratings(yt, ig, yt_names, ig_names, days):
                            "ratingChange": None, "platforms": {
                                "youtube": a["rating"], "instagram": b["rating"]}}
             continue
-        h1 = {p["date"]: p["rating"] for p in a["history"]}
-        h2 = {p["date"]: p["rating"] for p in b["history"]}
-        combined_history = [{"date": day, "rating": round((h1[day]+h2[day])/2, 1)}
-                            for day in sorted(set(h1) & set(h2))]
+        h1 = {p["date"]: p for p in a["history"]}
+        h2 = {p["date"]: p for p in b["history"]}
+        combined_history = []
+        for day in sorted(set(h1)&set(h2)):
+            row = {"date":day}
+            for metric in ("rating","trendRating","consistencyRating"):
+                if n(h1[day].get(metric)) and n(h2[day].get(metric)):
+                    row[metric] = round((h1[day][metric]+h2[day][metric])/2,1)
+            combined_history.append(row)
         older = [p for p in combined_history if
                  (date.fromisoformat(a["currentDate"]) - date.fromisoformat(p["date"])).days >= days]
         rating_now = round((a["rating"] + b["rating"]) / 2, 1)
@@ -371,8 +383,15 @@ def global_ratings(yt, ig, yt_names, ig_names, days):
                  if n(a.get("trendRating")) and n(b.get("trendRating")) else None)
         consistency = (round((a["consistencyRating"]+b["consistencyRating"])/2,1)
                        if n(a.get("consistencyRating")) and n(b.get("consistencyRating")) else None)
+        def metric_change(metric, now):
+            earlier = [p for p in combined_history if n(p.get(metric)) and
+                       (date.fromisoformat(a["currentDate"]) -
+                        date.fromisoformat(p["date"])).days >= days]
+            return round(now - earlier[-1][metric],1) if n(now) and earlier else None
         result[key] = {"rating": rating_now,
                        "trendRating":trend,"consistencyRating":consistency,
+                       "trendChange":metric_change("trendRating",trend),
+                       "consistencyChange":metric_change("consistencyRating",consistency),
                        "engagementBreakdown": {
                            "reactions":round((a["engagementBreakdown"]["reactions"]+
                                               b["engagementBreakdown"]["reactions"])/2,1),

@@ -9,6 +9,8 @@ on:
       - 'actualizar_api.py'
       - 'actualizar_largos.py'
       - 'creator_rankings.py'
+      - 'partnerships_radar.py'
+      - 'radar/**'
       - 'creator_rating.py'
       - 'vidiq_provisional.py'
       - 'data/vidiq_backfill/**'
@@ -207,6 +209,8 @@ jobs:
           python rankings/test_rankings.py
           python rankings/test_rating.py
           python rankings/test_vidiq.py
+          python radar/test_radar.py
+          node --check radar/radar.js
           node --check rankings/rankings.js
           node --check rankings/rating.js
           node --check rankings/vidiq.js
@@ -227,6 +231,8 @@ jobs:
             creator-compare.html
             campaign-shortlist.html
             creator-rankings.html
+            partnerships-radar.html
+            radar/radar.js
             rankings/rankings.js
             rankings/rating.js
             rankings/vidiq.js
@@ -297,6 +303,9 @@ jobs:
           cp creator-compare.html site/creator-compare.html
           cp campaign-shortlist.html site/campaign-shortlist.html
           cp creator-rankings.html site/creator-rankings.html
+          cp partnerships-radar.html site/partnerships-radar.html
+          mkdir -p site/radar
+          cp radar/radar.js site/radar/radar.js
           mkdir -p site/rankings
           cp rankings/rankings.js site/rankings/rankings.js
           cp rankings/rating.js site/rankings/rating.js

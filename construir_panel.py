@@ -158,4 +158,16 @@ if rankings_template_path.exists():
         ranking_html.replace(ranking_token, encode(ranking_payload)), encoding="utf-8"
     )
     print("Creator Impact Rankings generado (YouTube, Instagram, Global).")
+    from partnerships_radar import build_radar
+    radar_template_path = P / "radar" / "template.html"
+    if radar_template_path.exists():
+        template_radar = radar_template_path.read_text(encoding="utf-8")
+        token_radar = "/*__RADAR_DATA__*/"
+        if token_radar not in template_radar:
+            raise SystemExit("Partnerships Radar template missing RADAR_DATA marker")
+        radar_payload = build_radar(ranking_payload, data)
+        (P / "partnerships-radar.html").write_text(
+            template_radar.replace(token_radar, encode(radar_payload)), encoding="utf-8"
+        )
+        print(f"Partnerships Opportunity Radar generado: {radar_payload['creatorCount']} creadores.")
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

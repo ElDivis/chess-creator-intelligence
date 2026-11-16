@@ -11,6 +11,11 @@ on:
       - 'data/vidiq_backfill/**'
       - 'rankings/**'
       - 'tiktok/**'
+      - 'instagram/**'
+      - 'actualizar_instagram.py'
+      - 'registrar_instagram_historico.py'
+      - 'exportar_instagram_30d.py'
+      - 'capturar_meta_insights.py'
       - 'actualizar_largos.py'
       - 'construir_panel.py'
       - 'dashboard_template.html'
@@ -28,7 +33,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compilar motor y recolector
-        run: python -m py_compile creator_rankings.py creator_rating.py vidiq_provisional.py partnerships_radar.py actualizar_largos.py construir_panel.py
+        run: python -m py_compile creator_rankings.py creator_rating.py vidiq_provisional.py partnerships_radar.py actualizar_largos.py construir_panel.py actualizar_instagram.py registrar_instagram_historico.py capturar_meta_insights.py
       - name: Pruebas de ranking y casos límite
         run: |
           python rankings/test_rankings.py
@@ -58,3 +63,4 @@ jobs:
           node reports/tests.mjs
           node --check tiktok/worker.js
           node tiktok/tests.mjs
+          python instagram/test_meta.py

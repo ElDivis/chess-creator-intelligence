@@ -1,0 +1,48 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Meta Insights privados · Chess Creator Intelligence</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{font:14px system-ui,sans-serif;background:#0a1522;color:#e5f5fb;margin:0}main{max-width:1080px;margin:auto;padding:30px 18px}a{color:#70d5c5}h1{font-size:30px}p{line-height:1.55;color:#b7cedc}.card{border:1px solid #395367;border-radius:14px;background:#152839;padding:18px;margin:16px 0}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{padding:13px;background:#1d3649;border-radius:10px}.stat strong{display:block;font-size:21px;margin-top:6px}.stat span{font-size:12px;color:#b8cbd5}button{border:0;border-radius:9px;padding:11px 16px;background:#5dc9b6;color:#092523;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}table{border-collapse:collapse;width:100%}td,th{padding:10px;border-bottom:1px solid #385067;text-align:left}th{font-size:12px;color:#aac9d8}.muted{font-size:12px}#status{margin:12px 0}.warning{color:#ffcda3}.num{font-variant-numeric:tabular-nums}</style></head>
+<body><main><a href="/">← Chess Creator Intelligence</a>
+<h1>Instagram · Insights privados</h1>
+<p>Estadísticas propias de <strong>@eldivis</strong> obtenidas únicamente con permiso de la cuenta. Cifradas en Cloudflare KV. No forman parte de los datos públicos del dashboard ni de los rankings de otros creadores.</p>
+<div class="card"><button id="load" type="button">Consultar Insights protegidos</button><p id="status" role="status">Inicia sesión como administrador desde el panel principal si es necesario.</p></div>
+<div id="output" hidden>
+<section class="card"><h2>Última lectura <span id="asof"></span></h2><div class="stats" id="stats"></div><p class="muted" id="details"></p></section>
+<section class="card"><h2>Publicaciones propias con métricas autorizadas</h2><table><thead><tr><th>Fecha</th><th>Formato</th><th>Guardados</th><th>Compartidos</th><th>Visualizaciones</th></tr></thead><tbody id="media"></tbody></table><p class="muted">Los campos sin autorización se muestran como «—». Solo se muestran hasta 30 publicaciones recuperadas por la consulta actual.</p></section>
+<section class="card"><h2>Histórico de capturas</h2><table><thead><tr><th>Fecha</th><th>Estado</th><th>Métricas disponibles</th></tr></thead><tbody id="history"></tbody></table></section>
+</div>
+<p class="muted warning">Si Meta devuelve un error de permisos, no se mostrarán datos privados hasta que la cuenta autorice la aplicación correspondiente. Un «—» no representa un cero.</p>
+</main><script>
+const $=id=>document.getElementById(id);
+const fmt=n=>typeof n==="number"&&Number.isFinite(n)?new Intl.NumberFormat("es-ES").format(n):"—";
+function cell(value){const td=document.createElement("td");td.textContent=String(value??"—");return td;}
+function addRow(target,values){const tr=document.createElement("tr");for(const value of values)tr.append(cell(value));target.append(tr);}
+$("load").onclick=async()=>{
+ $("load").disabled=true;$("status").textContent="Consultando datos protegidos...";
+ try{
+  const response=await fetch("/api/meta/insights",{credentials:"same-origin",headers:{"Accept":"application/json"},cache:"no-store"});
+  if(response.status===401)throw Error("Acceso de administrador requerido. Inicia sesión primero desde TikTok Intelligence en el panel principal.");
+  if(!response.ok)throw Error("No se pudo cargar el histórico privado (HTTP "+response.status+").");
+  const data=await response.json(),records=data.snapshots||[],latest=records[0];
+  if(!latest){$("status").textContent="No hay capturas privadas almacenadas. Comprueba permisos de Meta y el workflow diario.";return;}
+  $("output").hidden=false;$("asof").textContent=latest.date;
+  $("stats").replaceChildren();
+  for(const [key,value] of Object.entries(latest.metrics||{})){
+   const box=document.createElement("div");box.className="stat";
+   const title=document.createElement("span");title.textContent=key.replaceAll("_"," ");
+   const bold=document.createElement("strong");const points=value?.values||[];
+   bold.textContent=fmt(points.length?points[points.length-1].value:null);
+   const status=document.createElement("span");status.textContent=value?.status||"sin datos";
+   box.append(title,bold,status);$("stats").append(box);
+  }
+  $("details").textContent="Estado: "+latest.status+" · Origen: "+latest.source+". Los valores pueden ser diarios, acumulados o no disponibles según el permiso de Meta.";
+  $("media").replaceChildren();for(const post of latest.media||[])addRow($("media"),[
+    post.date,post.mediaType,fmt(post.saved),fmt(post.shares),fmt(post.views)
+  ]);
+  $("history").replaceChildren();for(const r of records)addRow($("history"),[
+    r.date,r.status,Object.values(r.metrics||{}).filter(x=>(x.values||[]).length).length
+  ]);
+  $("status").textContent="Histórico privado recuperado: "+records.length+" días.";
+ }catch(error){$("status").textContent=error.message;}
+ finally{$("load").disabled=false;}
+};
+</script></body></html>

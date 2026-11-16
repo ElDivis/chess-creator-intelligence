@@ -50,8 +50,22 @@ def current_snapshot(doc):
             val = r.get(field)
             obj[field] = val if isinstance(val, int) and val >= 0 else None
         reels[str(handle) + "/" + str(rid)] = obj
+    posts = {}
+    for p in doc.get("posts", []):
+        handle = p.get("handle")
+        if handle not in profiles:
+            continue
+        media_id = p.get("mediaId")
+        if not media_id:
+            continue
+        entry = {"handle": handle, "mediaId": str(media_id),
+                 "published": p.get("date"), "mediaType": p.get("mediaType")}
+        for field in ("views", "likes", "comments"):
+            value = p.get(field)
+            entry[field] = value if isinstance(value, int) and value >= 0 else None
+        posts[handle + "/" + str(media_id)] = entry
     return {"date": doc["capturedAt"], "capturedAtUTC": doc.get("capturedAtUTC"),
-            "profiles": profiles, "reels": reels}
+            "profiles": profiles, "reels": reels, "posts": posts}
 
 
 def eligible_baseline(day, snapshots, tolerance=2):
@@ -139,7 +153,7 @@ def main():
     recent = [x for x in all_snapshots if (date.fromisoformat(snapshot["date"]) - date.fromisoformat(x["date"])).days <= 95]
     summary = trends(recent)
     save(SUMMARY, summary)
-    print(f"Instagram histórico: {len(all_snapshots)} días conservados, {len(snapshot['profiles'])} cuentas, {len(snapshot['reels'])} Reels; tendencias recalculadas.")
+    print(f"Instagram histórico: {len(all_snapshots)} días conservados, {len(snapshot['profiles'])} cuentas, {len(snapshot['reels'])} Reels, {len(snapshot['posts'])} posts de feed; tendencias recalculadas.")
 
 
 if __name__ == "__main__":

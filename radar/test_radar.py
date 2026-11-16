@@ -65,11 +65,11 @@ class OpportunityRadarTests(unittest.TestCase):
 
     def test_recent_content_is_lifetime_sample_with_safe_links(self):
         row={"id":"c","partial":False,"videos":[
-            {"id":"abcdefghijkl","kind":"long","publishedAt":"2026-11-12","views":35000,"likes":1000,"comments":30},
+            {"id":"abcdefghijk","kind":"long","publishedAt":"2026-11-12","views":35000,"likes":1000,"comments":30},
             {"id":"12345678901","kind":"brief","publishedAt":"2026-11-13","views":10000,"likes":None,"comments":None},
             {"id":"zzzzzzzzzzz","kind":"long","publishedAt":"2026-07-01","views":1000000,"likes":50000,"comments":1000},
         ]}
-        out=recent_content(row,"2026-11-15",{"abcdefghijkl":{"title":"Un final explicado"}})
+        out=recent_content(row,"2026-11-15",{"abcdefghijk":{"title":"Un final explicado"}})
         self.assertEqual(out["n"],2)
         self.assertEqual(out["totalLifetimeViews"],45000)
         self.assertEqual(out["longShare"],77.8)

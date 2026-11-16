@@ -24,6 +24,12 @@ class VidIQPreviewTests(unittest.TestCase):
             self.assertGreaterEqual(sum(isinstance(r.get("gainedViews"),int) for r in records),34)
             self.assertGreaterEqual(sum(isinstance(r.get("rating"),float) for r in records),12)
             self.assertTrue(all(r["rating"] is None or 0<=r["rating"]<=100 for r in records))
+        for record in preview["windows"]["30"]:
+            if record["rating"] is not None:
+                self.assertTrue(0 <= record["partnershipsImpact"] <= 100)
+                self.assertIn("impactDimensions",record)
+            if record.get("growth90") is not None:
+                self.assertGreaterEqual(record["growth90"]["gainedViews"],0)
         self.assertEqual(preview["coverage"]["30"]["excludedAnomalies"],1)
         self.assertGreater(preview["coverage"]["30"]["provisionalRatings"],0)
         self.assertLess(preview["coverage"]["30"]["provisionalRatings"],36)
@@ -96,6 +102,9 @@ class VidIQPreviewTests(unittest.TestCase):
         previous={"views":200000,"subs":150,"uploads":3}
         one=weight_model(sample,current,previous,30,1)
         three=weight_model(sample,current,previous,30,3)
+        self.assertTrue(0<=three["partnershipsImpact"]<=100)
+        self.assertIn("longFormCapacity",three["impactDimensions"])
+        self.assertGreater(three["momentumScore"],0)
         self.assertAlmostEqual(one["effectiveFormatMultiplier"],1.0)
         self.assertGreater(three["effectiveFormatMultiplier"],1.0)
         self.assertLess(three["effectiveFormatMultiplier"],3.0)
@@ -137,6 +146,9 @@ class VidIQPreviewTests(unittest.TestCase):
         self.assertIn('data-vidiq-sort="views"',template)
         self.assertIn('data-vidiq-sort="rating"',template)
         self.assertIn('data-vidiq-sort="progress"',template)
+        self.assertIn('data-vidiq-sort="impact"',template)
+        self.assertIn('data-vidiq-sort="momentum"',template)
+        self.assertIn("partnershipsImpact",frontend)
         self.assertIn("PROVISIONAL", (ROOT/"vidiq_provisional.py").read_text(encoding="utf8"))
         self.assertIn("vdq-health",template)
         self.assertIn("fuentes y sensibilidad",frontend)

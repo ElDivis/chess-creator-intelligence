@@ -550,6 +550,36 @@ export default {
         }
         return jsonResponse(captured,Number.isInteger(captured.status)?captured.status:200);
       }
+      if(request.method==="POST" && url.pathname==="/api/tiktok/creator/remove") {
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        let body;
+        try{const raw=await request.text();if(raw.length>600)return jsonResponse({error:"Too large"},413);
+            body=JSON.parse(raw);}catch{return jsonResponse({error:"Bad JSON"},400);}
+        const key=body?.key;
+        if(!validCreatorKey(key)||!await env.TIKTOK_STORE.get(CREATOR_PROFILE_PREFIX+key))
+          return jsonResponse({error:"Unknown creator"},404);
+        const token=await readTokens(env,CREATOR_TOKEN_PREFIX+key);
+        if(token?.access_token){
+          const res=await fetch("https://open.tiktokapis.com/v2/oauth/revoke/",{
+            method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+            body:new URLSearchParams({client_key:env.TIKTOK_CLIENT_KEY,
+              client_secret:env.TIKTOK_CLIENT_SECRET,token:token.access_token})});
+          if(!res.ok)return jsonResponse({error:"TikTok revocation failed; no local data deleted"},502);
+        }
+        await env.TIKTOK_STORE.delete(CREATOR_TOKEN_PREFIX+key);
+        await env.TIKTOK_STORE.delete(CREATOR_PROFILE_PREFIX+key);
+        await env.TIKTOK_STORE.delete("creator:backfill:"+key);
+        const prefix="creator:snapshot:"+key+":";
+        let cursor=undefined,deleted=0;
+        do{
+          const listing=await env.TIKTOK_STORE.list({prefix,limit:1000,...(cursor?{cursor}:{})});
+          for(const snapshot of listing.keys||[]){
+            await env.TIKTOK_STORE.delete(snapshot.name);deleted++;
+          }
+          cursor=listing.list_complete?undefined:listing.cursor;
+        }while(cursor);
+        return jsonResponse({removed:true,deletedSnapshots:deleted});
+      }
       if(request.method==="POST" && url.pathname==="/api/tiktok/start") {
         if(!await requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
         const state=randomString();

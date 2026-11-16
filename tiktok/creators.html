@@ -1,0 +1,60 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Invitaciones de TikTok · Admin</title>
+<style>:root{color-scheme:dark}body{font:14px/1.55 system-ui,sans-serif;background:#081522;color:#e5f4fb;margin:0}main{max-width:990px;margin:auto;padding:28px 20px 70px}a{color:#6bd5c4}h1{font-size:30px}p{color:#bdcbd6}.card{padding:18px;margin:15px 0;border:1px solid #335266;border-radius:12px;background:#15293a}button,input{font:inherit;padding:10px 13px;border-radius:8px;border:1px solid #3d5b70;color:#e5f4fb;background:#20384b}button{cursor:pointer}button.primary{background:#66d4c0;color:#072620;font-weight:bold}button:disabled{opacity:.5}input{width:min(100%,660px)}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #35506a;padding:10px;text-align:left}th{color:#b4c8d6;font-size:12px}.muted{font-size:12px}.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}</style></head><body><main>
+<a href="/">← Panel de Chess Creator Intelligence</a><h1>TikTok · Creadores autorizados</h1>
+<p>Invita creadores mediante un enlace de un solo uso, válido durante 72 horas. Cada persona debe aceptar los permisos en TikTok. Solo el administrador puede ver estadísticas y realizar capturas. Las conexiones Sandbox pueden requerir aprobación adicional en TikTok Developer Portal.</p>
+<section class="card"><div class="tools"><button id="create" class="primary">Crear invitación</button><button id="refresh">Actualizar cuentas</button></div>
+<p id="status" role="status">Inicia sesión como administrador desde el panel principal, si hace falta.</p>
+<label for="invite">Enlace de invitación para compartir</label><input id="invite" readonly value="" placeholder="Se generará tras pulsar Crear invitación"><button id="copy">Copiar enlace</button><p class="muted">Cada invitación solo se puede usar una vez. Envíala únicamente al creador al que quieras invitar.</p></section>
+<section class="card"><h2>Conexiones autorizadas</h2><table><thead><tr><th>Creador</th><th>Conectado</th><th>Última captura</th><th>Acciones</th></tr></thead><tbody id="creators"></tbody></table></section>
+<section class="card" id="details" hidden><h2>Detalle del creador</h2><div id="summary"></div></section>
+</main><script>
+const $=id=>document.getElementById(id);
+const tell=message=>$("status").textContent=message;
+async function api(path,options){
+ const response=await fetch(path,{credentials:"same-origin",cache:"no-store",...options});
+ const data=await response.json();
+ if(!response.ok)throw Error(response.status===401?"Acceso administrador necesario: inicia sesión en el panel TikTok.":(data.error||"HTTP "+response.status));
+ return data;
+}
+async function refresh(){
+ try{
+  const data=await api("/api/tiktok/creators");$("creators").replaceChildren();
+  for(const creator of data.creators){
+   const row=document.createElement("tr");
+   for(const str of [creator.displayName,creator.connectedAt?.slice(0,10)||"—",creator.lastCollection||"Pendiente"]){
+    const cell=document.createElement("td");cell.textContent=str;row.append(cell);
+   }
+   const actions=document.createElement("td");
+   for(const [label,task] of [["Capturar ahora","collect"],["Ver estadísticas","analytics"]]){
+    const button=document.createElement("button");button.textContent=label;
+    button.onclick=()=>perform(creator.key,task);actions.append(button);
+   }
+   row.append(actions);$("creators").append(row);
+  }
+  tell(data.count+" creadores autorizados actualmente.");
+ }catch(error){tell(error.message);}
+}
+async function perform(key,task){
+ try{
+  if(task==="collect"){
+   const d=await api("/api/tiktok/creator/collect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key})});
+   tell("Captura: "+d.status+" · "+d.videos+" vídeos en inventario.");await refresh();
+  }else{
+   const d=await api("/api/tiktok/creator/analytics?key="+encodeURIComponent(key));
+   $("details").hidden=false;
+   $("summary").textContent=(d.profile?.displayName||d.account||"Creador")+
+     " · Seguidores: "+(d.profile?.followers??"—")+
+     " · Vídeos: "+d.videoCount+" · Contadores actualizados hoy: "+(d.observedToday??"—")+
+     " · Histórico de capturas: "+d.historyDays+" días.";
+  }
+ }catch(error){tell(error.message);}
+}
+$("create").onclick=async()=>{
+ try{const d=await api("/api/tiktok/invites",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+ $("invite").value=d.invite_url;tell("Invitación creada. Caduca en 72 horas y es de un solo uso.");}
+ catch(error){tell(error.message);}
+};
+$("copy").onclick=()=>{if($("invite").value)navigator.clipboard.writeText($("invite").value).then(()=>tell("Enlace copiado.")).catch(()=>tell("Copia manualmente el enlace."));};
+$("refresh").onclick=refresh;
+refresh();
+</script></body></html>

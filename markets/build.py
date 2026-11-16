@@ -215,6 +215,17 @@ def build():
         raise ValueError("Creator market scope mismatch")
     write(MARKET/"datos_dashboard.json",encode(data)+"\n")
     compare=comparison_data(data["creators"],data["meta"])
+    from markets.audit import build_audit
+    from creator_rankings import archive_snapshots
+    with engine_market():
+        snapshots=archive_snapshots("youtube_video_history")
+    latest_video=snapshots[-1] if snapshots else {"channels":[],"date":None}
+    audit=build_audit(roster,ranking,radar,latest_video,data)
+    audit_template=(ROOT/"markets"/"templates"/"audit.html").read_text(encoding="utf-8")
+    if "/*__AUDIT_DATA__*/" not in audit_template:
+        raise ValueError("Audit template missing data marker")
+    write(OUT/"audit.html",site_html(audit_template.replace("/*__AUDIT_DATA__*/",encode(audit))))
+    print("EN rating audit:",audit["coverage"])
     yoy_doc={"schema":2,"market":"en","source":"vidIQ channel_stats",
              "period":"2025 vs 2026, Jan–Oct equal dates",
              "cutoff2026":"2026-10-31",

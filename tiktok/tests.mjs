@@ -123,7 +123,7 @@ globalThis.fetch=async(uri,opts={})=>{
     const body=JSON.parse(opts.body);
     const page=body.cursor==null?0:Number(body.cursor);
     const vids=Array.from({length:20},(_,i)=>
-      video(String(7700000000000000000n+BigInt(page*20+i)),(page+1)*100+version,
+      video(String(7700000000000000000n+BigInt(page*20+i)),10000-page*100+version,
             newer-(page*20+i)*500));
     return Response.json({data:{videos:vids,has_more:page<44,cursor:page+1},error:{code:"ok"}});
   }
@@ -168,7 +168,7 @@ assert.equal(deepResult.pages,5,"Once backfill is complete, only refresh a recen
 assert.equal(deepResult.videos,900);
 assert.equal(deepResult.staleVideoCount,800);
 current=JSON.parse(deepKv.store.get(dateKey));
-assert.equal(current.videos.find(v=>v.id===String(7700000000000000000n)).views,130);
+assert.equal(current.videos.find(v=>v.id===String(7700000000000000000n)).views,10030);
 const baselineDate=new Date(Date.now()-7*86400000).toISOString().slice(0,10);
 const before={...current,date:baselineDate,
   videos:current.videos.map(v=>({...v,observedAt:baselineDate,views:v.views-10}))};
@@ -176,7 +176,7 @@ deepKv.store.set("sandbox:snapshot:"+baselineDate,JSON.stringify(before));
 deep=await deepReq("/api/tiktok/analytics");
 const checked=await deep.json();
 const refreshed=checked.topAll.find(x=>x.id===String(7700000000000000000n));
-const stale=checked.topAll.find(x=>x.id===String(7700000000000000600n));
+const stale=checked.topAll.find(x=>x.id===String(7700000000000000200n));
 assert.equal(refreshed.gained["7"],10);
 assert.equal(stale.gained["7"],null,"Stale inventory must not produce a fake zero view delta");
 assert.equal(checked.inventoryComplete,true);

@@ -5,11 +5,13 @@ served at /markets/en/*, while Spanish pages keep their existing URLs.
 """
 from __future__ import annotations
 import json
+import sys
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
 MARKET=ROOT/"markets"/"en"
 OUT=MARKET
 ROSTER=MARKET/"roster.json"

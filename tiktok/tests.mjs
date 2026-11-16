@@ -58,7 +58,7 @@ assert.equal(data.connected,true);assert.equal(data.profile.followers,500);
 assert.equal(data.videoCount,2);assert.equal(data.recent30Count,1);assert.equal(data.historyDays,1);
 assert.equal(data.topAll[0].views,3000);assert.equal(data.topAll[0].gained["7"],null);
 assert.equal(data.baselines["7"],null);
-assert.equal(kv.store.size,2,"Only ciphertext tokens and a dated snapshot should be stored");
+assert.equal(kv.store.size,3,"Encrypted tokens, cursor checkpoint, and dated snapshot should be stored");
 console.log("TikTok OAuth, encryption, pagination, snapshot and private analytics: OK");
 
 // Regression check: chart rendering declares fill separately (no undefined variable).
@@ -108,3 +108,67 @@ for(const [name,html] of [["main dashboard",dashboardHtml],["TikTok details",ana
   }
 }
 
+
+
+// Backfill regression: 45 pages of videos must be captured over two runs,
+// without deleting the original 500 videos and without inventing zero deltas
+// for records not refreshed in a later snapshot.
+const deepKv=new FakeKV();
+deepKv.store.set("sandbox:el_divis",kv.store.get("sandbox:el_divis"));
+const deepEnv={...env,TIKTOK_STORE:deepKv};
+let version=0;
+globalThis.fetch=async(uri,opts={})=>{
+  const path=String(uri);
+  if(path.includes("/v2/video/list/")){
+    const body=JSON.parse(opts.body);
+    const page=body.cursor==null?0:Number(body.cursor);
+    const vids=Array.from({length:20},(_,i)=>
+      video(String(7700000000000000000n+BigInt(page*20+i)),(page+1)*100+version,
+            newer-(page*20+i)*500));
+    return Response.json({data:{videos:vids,has_more:page<44,cursor:page+1},error:{code:"ok"}});
+  }
+  if(path.includes("/v2/user/info/")){
+    return Response.json({data:{user:{display_name:"el_divis",follower_count:5000,
+      video_count:900,likes_count:70000}},error:{code:"ok"}});
+  }
+  throw Error("Unexpected request during deep test "+path);
+};
+const deepReq=(path,method="GET")=>worker.fetch(new Request(base+path,{method,headers:auth}),deepEnv);
+let deep=await deepReq("/api/tiktok/collect","POST");
+let deepResult=await deep.json();
+assert.equal(deepResult.status,"partial");
+assert.equal(deepResult.videos,500);
+assert.equal(deepResult.inventoryComplete,false);
+assert.equal(deepResult.pages,25);
+deep=await deepReq("/api/tiktok/collect","POST");
+deepResult=await deep.json();
+assert.equal(deepResult.videos,900,"Second run must retain the prior 500 and add older pages");
+assert.equal(deepResult.inventoryComplete,true,"The older-page cursor is exhausted");
+const dateKey="sandbox:snapshot:"+new Date().toISOString().slice(0,10);
+let current=JSON.parse(deepKv.store.get(dateKey));
+assert.equal(current.videos.length,900);
+assert.equal(current.observedToday,500);
+assert.equal(current.staleVideoCount,400);
+assert.equal(new Set(current.videos.map(v=>v.id)).size,900);
+assert.equal(deepKv.store.get("sandbox:backfill:fake-open").includes('"complete":true'),true);
+version=30;
+deep=await deepReq("/api/tiktok/collect","POST");
+deepResult=await deep.json();
+assert.equal(deepResult.pages,5,"Once backfill is complete, only refresh a recent window");
+assert.equal(deepResult.videos,900);
+assert.equal(deepResult.staleVideoCount,800);
+current=JSON.parse(deepKv.store.get(dateKey));
+assert.equal(current.videos.find(v=>v.id===String(7700000000000000000n)).views,130);
+const baselineDate=new Date(Date.now()-7*86400000).toISOString().slice(0,10);
+const before={...current,date:baselineDate,
+  videos:current.videos.map(v=>({...v,observedAt:baselineDate,views:v.views-10}))};
+deepKv.store.set("sandbox:snapshot:"+baselineDate,JSON.stringify(before));
+deep=await deepReq("/api/tiktok/analytics");
+const checked=await deep.json();
+const refreshed=checked.topAll.find(x=>x.id===String(7700000000000000000n));
+const stale=checked.topAll.find(x=>x.id===String(7700000000000000600n));
+assert.equal(refreshed.gained["7"],10);
+assert.equal(stale.gained["7"],null,"Stale inventory must not produce a fake zero view delta");
+assert.equal(checked.inventoryComplete,true);
+assert.equal(checked.staleVideoCount,800);
+console.log("TikTok >500 incremental backfill, freshness, and safe deltas: OK");

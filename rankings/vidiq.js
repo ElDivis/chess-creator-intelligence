@@ -96,7 +96,7 @@ function refresh(){
  const verifiedCount=Object.values(verified).filter(x=>num(x?.rating)).length;
  $("verifiedRatingArea").hidden=verifiedCount===0;
  $("vidiqTitle").textContent=text.title+" · "+days+"d";
- $("vidiqIntro").textContent=text.intro;
+ $("vidiqIntro").textContent=text.intro.replace(/\b36\b/g,String(preview.windows?.["30"]?.length??36));
  $("vidiqMethod").textContent=text.method+" "+text.source;
  $("vidiqCoverage").textContent=data.length+" "+text.coverage+" · "+data.filter(x=>num(x.rating)).length+" "+text.ratings;
  $("vidiqHealth").textContent=lang==="es"?

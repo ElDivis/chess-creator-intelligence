@@ -22,6 +22,8 @@ on:
       - 'rankings/rankings.js'
       - 'rankings/test_rankings.py'
       - 'actualizar_instagram.py'
+      - 'capturar_meta_insights.py'
+      - 'instagram/**'
       - 'actualizar_twitch.py'
       - 'data/twitch_creators.json'
       - 'registrar_instagram_historico.py'
@@ -137,6 +139,8 @@ jobs:
         run: python registrar_instagram_historico.py
       - name: Exportar los Reels de Instagram publicados en 30 días
         run: python exportar_instagram_30d.py
+      - name: Probar captura pública de Meta y acceso privado de Insights
+        run: python instagram/test_meta.py
       - name: Consultar Twitch Helix API
         env:
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
@@ -323,6 +327,7 @@ jobs:
             cp tiktok/worker.js site/_worker.js
             cp tiktok/connect.html site/tiktok-connect.html
             cp tiktok/analytics.html site/tiktok-analytics.html
+            cp instagram/meta-private.html site/meta-insights.html
           fi
           cp legal/terms.html site/terms.html
           cp legal/privacy.html site/privacy.html
@@ -342,3 +347,30 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy site --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main
+      # Los Insights privados van cifrados al Worker; nunca a la web pública.
+      - name: Guardar Meta Insights propios en almacenamiento privado
+        if: ${{ vars.TIKTOK_OAUTH_ENABLED == 'true' && vars.CLOUDFLARE_PAGES_PROJECT != '' }}
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          META_OWN_IG_TOKEN: ${{ secrets.META_OWN_IG_TOKEN }}
+          META_OWN_IG_USER_ID: ${{ vars.META_OWN_IG_USER_ID }}
+          TIKTOK_ADMIN_KEY: ${{ secrets.TIKTOK_ADMIN_KEY }}
+        shell: bash
+        run: |
+          if [[ -z "$TIKTOK_ADMIN_KEY" || ( -z "$META_ACCESS_TOKEN" && -z "$META_OWN_IG_TOKEN" ) ]]; then
+            echo "::warning title=Meta Insights propios::Sin permisos de acceso o clave privada; no se guardan métricas sensibles."
+            exit 0
+          fi
+          python capturar_meta_insights.py
+          status=$(curl --retry 2 --retry-delay 3 --connect-timeout 10 --max-time 45 \
+            -sS -o /tmp/cci-meta-insights-result.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $TIKTOK_ADMIN_KEY" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/cci-meta-insights.json \
+            'https://chess-creator-intelligence.pages.dev/api/meta/insights') || status="000"
+          rm -f /tmp/cci-meta-insights.json /tmp/cci-meta-insights-result.json
+          if [[ "$status" != "200" ]]; then
+            echo "::warning title=Meta Insights privados::Almacenamiento no disponible (HTTP $status). No se publican ni exponen los datos."
+          else
+            echo "Meta Insights propios guardados cifrados en Cloudflare KV."
+          fi

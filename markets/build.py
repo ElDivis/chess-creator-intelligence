@@ -215,6 +215,16 @@ def build():
         raise ValueError("Creator market scope mismatch")
     write(MARKET/"datos_dashboard.json",encode(data)+"\n")
     compare=comparison_data(data["creators"],data["meta"])
+    yoy_doc={"schema":2,"market":"en","source":"vidIQ channel_stats",
+             "period":"2025 vs 2026, Jan–Oct equal dates",
+             "cutoff2026":"2026-10-31",
+             "channels":[c["yoy"] for c in compare["creators"]]}
+    write(SOURCE/"youtube_yoy_2025_2026.json",encode(yoy_doc)+"\n")
+    with engine_market():
+        from creator_rankings import build_payload
+        from partnerships_radar import build_radar
+        ranking=build_payload()
+        radar=build_radar(ranking,data)
     from markets.audit import build_audit
     from creator_rankings import archive_snapshots
     with engine_market():
@@ -226,16 +236,6 @@ def build():
         raise ValueError("Audit template missing data marker")
     write(OUT/"audit.html",site_html(audit_template.replace("/*__AUDIT_DATA__*/",encode(audit))))
     print("EN rating audit:",audit["coverage"])
-    yoy_doc={"schema":2,"market":"en","source":"vidIQ channel_stats",
-             "period":"2025 vs 2026, Jan–Oct equal dates",
-             "cutoff2026":"2026-10-31",
-             "channels":[c["yoy"] for c in compare["creators"]]}
-    write(SOURCE/"youtube_yoy_2025_2026.json",encode(yoy_doc)+"\n")
-    with engine_market():
-        from creator_rankings import build_payload
-        from partnerships_radar import build_radar
-        ranking=build_payload()
-        radar=build_radar(ranking,data)
     allowed=set(ids)
     for window in ("7","30"):
         for row in ranking["youtube"][window]["all"]:

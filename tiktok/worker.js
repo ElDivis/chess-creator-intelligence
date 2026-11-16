@@ -404,8 +404,16 @@ export default {
               (x.value===null||(typeof x.value==="number"&&Number.isFinite(x.value)&&x.value>=0)))
               .map(x=>({date:x.date,value:x.value}))};
         }
+        const media=Array.isArray(data.media)?data.media.slice(0,50).filter(x=>
+          /^\\d{8,25}$/.test(String(x.id||""))).map(x=>({
+            id:String(x.id),date:/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date||"")?x.date:null,
+            mediaType:typeof x.mediaType==="string"?x.mediaType.slice(0,32):null,
+            saved:Number.isInteger(x.saved)&&x.saved>=0?x.saved:null,
+            shares:Number.isInteger(x.shares)&&x.shares>=0?x.shares:null,
+            views:Number.isInteger(x.views)&&x.views>=0?x.views:null
+          })): [];
         const stored={date:data.date,account:"eldivis",source:typeof data.source==="string"?data.source.slice(0,80):"Meta Graph API",
-          status:typeof data.status==="string"?data.status.slice(0,60):"partial",metrics};
+          status:typeof data.status==="string"?data.status.slice(0,60):"partial",metrics,media};
         await env.TIKTOK_STORE.put(prefix+data.date,await seal(stored,env));
         return jsonResponse({saved:true,date:data.date,status:stored.status,
           metricsAvailable:Object.values(metrics).filter(m=>m.values.length).length});

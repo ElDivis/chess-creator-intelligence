@@ -236,6 +236,15 @@ def build():
         raise ValueError("Audit template missing data marker")
     write(OUT/"audit.html",site_html(audit_template.replace("/*__AUDIT_DATA__*/",encode(audit))))
     print("EN rating audit:",audit["coverage"])
+    for account in audit["creators"]:
+        print("EN audited account:",json.dumps({
+            "name":account["name"],"rating30":account["creator30"],
+            "confidence":account["confidence30"],"status":account["creatorStatus30"],
+            "views30":account["gainedViews30"],"sample":account["sampleN"],
+            "formatCounts":account["recentFormats"],
+            "revisions30":account["counterRevisions30"],
+            "flags":len(account["flags"]),
+        },ensure_ascii=False))
     allowed=set(ids)
     for window in ("7","30"):
         for row in ranking["youtube"][window]["all"]:

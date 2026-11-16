@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Radar de Oportunidades · Chess Creator Intelligence</title>
+<meta name="description" content="Radar basado en el rendimiento real de creadores de ajedrez: visibilidad, tendencia, contenido reciente y cobertura de datos.">
+<style>
+:root{color-scheme:dark;--bg:#09131f;--shell:#0d1c2b;--panel:#122638;--panel2:#172e40;--line:#29475a;--text:#e8f4fa;--muted:#abc2ce;--teal:#59d3c0;--sky:#86b7ff;--warm:#ffd49c;--danger:#ffb7b3;--radius:15px}
+*{box-sizing:border-box}body{background:radial-gradient(circle at 82% 0,#16394b 0,transparent 35%),var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+a{color:var(--sky)}a:hover{color:#c6e0ff}button,input,select{font:inherit}button,select,input{background:#192f41;color:var(--text);border:1px solid #3a596c;border-radius:9px;padding:9px 12px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:hover:not(:disabled),select:hover{border-color:var(--teal)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+main{max-width:1320px;margin:auto;padding:22px 24px 72px}nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0 26px;font-size:12px}nav a{text-decoration:none}
+nav .links{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.lang{display:flex;gap:4px}.lang button{padding:7px 11px;font-size:12px}.lang button[aria-pressed=true],.tabs button[aria-pressed=true]{background:var(--teal);color:#072822;border-color:var(--teal);font-weight:850}
+.hero{padding:25px 25px 30px;background:linear-gradient(130deg,#112c3c,#142a3c 62%,#101b2c);border:1px solid #38586c;border-radius:19px;margin-bottom:17px}
+.eyebrow{color:var(--teal);text-transform:uppercase;letter-spacing:2px;font-weight:800;font-size:10px}
+h1{font-size:clamp(29px,4vw,45px);line-height:1.13;margin:8px 0 12px;letter-spacing:-1.2px}h2{font-size:19px;letter-spacing:-.4px;margin:0}h3{font-size:18px;margin:0}p{margin:0}.hero p{max-width:780px;color:#bfd3e1;font-size:14px}.hero .tag{display:inline-block;font-size:10px;border:1px solid #466b72;padding:5px 8px;border-radius:8px;margin-top:15px;color:#badfd4}
+.panel{background:var(--shell);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:17px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat strong{display:block;font-weight:850;font-size:25px;line-height:1.2}.stat span{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.flex{display:flex;align-items:center;gap:11px;flex-wrap:wrap}.space{justify-content:space-between}.muted{color:var(--muted)}.tiny{font-size:11px}.help{font-size:12px;color:var(--muted);line-height:1.5}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{font-size:12px}.filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:14px}.filter{display:grid;gap:5px}.filter label{font-size:11px;color:var(--muted)}
+.filter select{min-width:154px}.filter input{width:230px}.count{margin-left:auto;color:var(--muted);font-size:12px}
+.row-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.creator{background:linear-gradient(145deg,#132e3c,#122133);border:1px solid #315268;border-radius:15px;padding:19px;min-width:0}
+.creator.focused{border-color:var(--teal)}.card-head{display:flex;justify-content:space-between;align-items:start;gap:14px}.badge{display:inline-flex;align-items:center;gap:5px;background:#1c4150;border:1px solid #41687a;color:#d8f4ef;border-radius:7px;padding:4px 8px;font-size:10px;font-weight:800;white-space:nowrap}
+.badge.warn{background:#483c2d;border-color:#755d3c;color:#ffe4af}.badge.neutral{background:#243546;color:#cad8e7}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.metric{border-radius:9px;background:#0d2232;padding:10px;min-width:0}.metric strong{display:block;font-size:17px;font-variant-numeric:tabular-nums}.metric small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.positive{color:#72ddc6}.negative{color:#ffb3aa}.narrative{padding:12px;border-radius:10px;background:#1a3344;color:#d4e5ed;font-size:12px;line-height:1.55}
+.narrative p+p{margin-top:8px}.audit{font-size:11px;color:var(--muted);margin-top:11px}
+.details{margin-top:12px;border-top:1px solid #2b475c;padding-top:10px}.details summary{color:var(--sky);font-size:12px;font-weight:800;cursor:pointer}
+.details ul{margin:12px 0 0;padding-left:19px;line-height:1.5}.details li{margin:6px 0;font-size:12px;color:#c5dce7}
+.recommend{border-left:3px solid var(--teal);padding:8px 11px;margin:12px 0 0;background:#112e37;font-size:12px}
+.cards-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:13px}
+.cards-links a,.cards-links button{font-size:11px;padding:8px 10px;border-radius:8px;text-decoration:none;white-space:nowrap}.outline{background:transparent}.action{background:#357b75;border-color:#3b9b8a;font-weight:750}
+.top-videos{display:grid;gap:8px}.top-videos a{font-size:11px}.top-videos span{color:var(--muted);font-size:10px}
+.basket{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#142a35;border:1px solid #356a6d;border-radius:11px;padding:13px 15px}
+.basket a{background:var(--teal);color:#062822;text-decoration:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:800}.basket a[aria-disabled=true]{opacity:.48;pointer-events:none}.basket .muted{font-size:12px}
+.explain{padding:16px;border:1px solid #38576a;border-radius:13px;background:#122634;line-height:1.65}.explain p+p{margin-top:9px}
+.source-foot{padding:16px 0;color:#b5c9d7;font-size:12px;line-height:1.65}
+.empty{color:var(--muted);padding:28px;border:1px dashed #3f5766;border-radius:12px}
+@media(max-width:970px){.row-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){main{padding:13px 12px 40px}.hero{padding:21px 16px}.panel,.creator{padding:15px}.filters{align-items:stretch}.filter,.filter select,.filter input{width:100%}.metric strong{font-size:15px}.count{margin-left:0}.cards-links a,.cards-links button{flex-grow:1;text-align:center}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/">← Chess Creator Intelligence</a><div class="links"><a href="/creator-rankings.html" id="navRanks">Creator Ratings</a><a href="/campaign-shortlist.html" id="navShortlist">Campaign Shortlist</a><a href="/creator-compare.html" id="navCompare">Comparador</a><div class="lang" role="group" aria-label="Language / Idioma"><button id="es" aria-pressed="true">ES</button><button id="en" aria-pressed="false">EN</button></div></div></nav>
+<header class="hero"><div class="eyebrow">PARTNERSHIPS · MARKET INTELLIGENCE</div><h1 id="pageTitle">Radar de oportunidades</h1><p id="pageIntro">Qué creadores están creciendo, quiénes mantienen su alcance y qué contenidos recientes aportan señales útiles. Recomendaciones automáticas basadas en evidencia, no decisiones comerciales definitivas.</p><span class="tag" id="sourceTag">YouTube · históricos vidIQ + API oficial · Instagram pendiente</span></header>
+<section class="stats" aria-label="Resumen de cobertura">
+<div class="stat"><strong id="kpiCreators">—</strong><span id="kpiCreatorsLabel">Creadores analizados</span></div>
+<div class="stat"><strong id="kpiReach">—</strong><span id="kpiReachLabel">Con visitas comparables</span></div>
+<div class="stat"><strong id="kpiGrowth">—</strong><span id="kpiGrowthLabel">Creciendo en 30 días</span></div>
+<div class="stat"><strong id="kpiScores">—</strong><span id="kpiScoresLabel">Con nota provisional auditable</span></div>
+</section>
+<section class="panel">
+<div class="flex space"><div><h2 id="filtersTitle">Explorar oportunidades</h2><p class="help" id="filtersHelp">El radar no es una predicción de ROI. Las recomendaciones señalan qué conviene revisar.</p></div><div class="tabs" role="group" aria-label="Ventana"><button data-days="7" aria-pressed="false">7 días</button><button data-days="30" aria-pressed="true">30 días</button></div></div>
+<div class="filters">
+<div class="filter"><label for="search" id="searchLabel">Buscar creador</label><input id="search" type="search" placeholder="Nombre del creador"></div>
+<div class="filter"><label for="signalFilter" id="signalLabel">Oportunidad</label><select id="signalFilter"><option value="">Todos los tipos</option></select></div>
+<div class="filter"><label for="categoryFilter" id="categoryLabel">Categoría</label><select id="categoryFilter"><option value="">Todas</option></select></div>
+<div class="filter"><label for="sort" id="sortLabel">Ordenar</label><select id="sort"></select></div>
+<div class="count" id="resultCount">—</div>
+</div>
+</section>
+<section class="panel" aria-label="Shortlist"><div class="basket"><div><strong id="basketTitle">Candidatos para Campaign Shortlist</strong><p class="muted" id="basketHelp">Selecciona de 3 a 5 creadores para compararlos.</p></div><span class="badge" id="basketCount">0/5</span><a id="basketLink" aria-disabled="true" href="/campaign-shortlist.html">Abrir shortlist</a><button id="basketClear" class="outline" type="button">Limpiar selección</button></div></section>
+<section class="row-grid" id="radarCards" aria-live="polite"></section>
+<section class="panel" id="explanationPanel"><h2 id="methodTitle">Cómo interpretar este radar</h2><div class="explain" id="methodBody"></div></section>
+<footer class="source-foot" id="footerSources">Datos públicos de canales YouTube, históricas de vidIQ y capturas de YouTube Data API. Los likes/comentarios de vídeos recientes son acumulados, no incrementos del período. Instagram continúa recogiendo histórico. La página es públicamente accesible salvo que se active Cloudflare Access.</footer>
+</main>
+<script>const RADAR_DATA=/*__RADAR_DATA__*/;</script>
+<script src="/radar/radar.js" defer></script>
+</body></html>

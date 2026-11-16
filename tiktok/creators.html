@@ -25,7 +25,7 @@ async function refresh(){
     const cell=document.createElement("td");cell.textContent=str;row.append(cell);
    }
    const actions=document.createElement("td");
-   for(const [label,task] of [["Capturar ahora","collect"],["Ver estadísticas","analytics"]]){
+   for(const [label,task] of [["Capturar ahora","collect"],["Ver estadísticas","analytics"],["Revocar y borrar","remove"]]){
     const button=document.createElement("button");button.textContent=label;
     button.onclick=()=>perform(creator.key,task);actions.append(button);
    }
@@ -39,6 +39,12 @@ async function perform(key,task){
   if(task==="collect"){
    const d=await api("/api/tiktok/creator/collect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key})});
    tell("Captura: "+d.status+" · "+d.videos+" vídeos en inventario.");await refresh();
+  }else if(task==="remove"){
+   if(!confirm("¿Revocar la autorización de este creador y borrar permanentemente sus capturas?"))return;
+   const d=await api("/api/tiktok/creator/remove",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify({key})});
+   tell("Cuenta desconectada y "+d.deletedSnapshots+" capturas eliminadas.");
+   await refresh();
   }else{
    const d=await api("/api/tiktok/creator/analytics?key="+encodeURIComponent(key));
    $("details").hidden=false;

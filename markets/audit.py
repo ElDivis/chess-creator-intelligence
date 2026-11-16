@@ -5,7 +5,7 @@ calculation caveats. Never fill missing ratings or infer partnership ROI.
 """
 from __future__ import annotations
 from datetime import date, timedelta
-from markets.history import load_series
+from markets.history import load_series, counter_pair
 
 
 def number(x):
@@ -47,7 +47,12 @@ def build_audit(roster, ranking, radar, snapshot, market_data):
         radar_row=radar_by_id.get(cid,{})
         consistency=radar_row.get("consistency") or {}
         series=historical.get(cid,{})
-        end=p30.get("asOf")
+        end=p30.get("asOf") or max(series.get("dates",{}),default=None)
+        def benchmark_window(days, latest=end):
+            return counter_pair(series,(date.fromisoformat(latest)-timedelta(days=days)).isoformat(),
+                                latest,with_tolerance=True) if latest else None
+        fallback30=benchmark_window(30) if c.get("benchmark") else None
+        fallback7=benchmark_window(7) if c.get("benchmark") else None
         recent_changes=count_revisions(series,30,end)
         total_changes=count_revisions(series,687,end)
         flags=[]
@@ -98,12 +103,12 @@ def build_audit(roster, ranking, radar, snapshot, market_data):
         row={
             "id":cid,"name":c["name"],"benchmark":bool(c.get("benchmark")),
             "url":c.get("url"),"sourceDate":end,
-            "gainedViews7":p7.get("gainedViews"),
-            "gainedViews30":p30.get("gainedViews"),
+            "gainedViews7":p7.get("gainedViews") if not c.get("benchmark") else (fallback7 or {}).get("views"),
+            "gainedViews30":p30.get("gainedViews") if not c.get("benchmark") else (fallback30 or {}).get("views"),
             "previousViews30":p30.get("previousViews"),
             "progress30":p30.get("progressPct"),
-            "subscribersGained30":p30.get("subscribersGained"),
-            "videoCountNet30":p30.get("uploads"),
+            "subscribersGained30":p30.get("subscribersGained") if not c.get("benchmark") else (fallback30 or {}).get("subs"),
+            "videoCountNet30":p30.get("uploads") if not c.get("benchmark") else (fallback30 or {}).get("uploads"),
             "creator7":p7.get("rating"),"creator30":p30.get("rating"),
             "creatorStatus7":p7.get("status"),"creatorStatus30":p30.get("status"),
             "confidence30":p30.get("confidence"),

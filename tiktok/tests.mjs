@@ -140,6 +140,12 @@ assert.equal(deepResult.status,"partial");
 assert.equal(deepResult.videos,500);
 assert.equal(deepResult.inventoryComplete,false);
 assert.equal(deepResult.pages,25);
+// Simulate a new day of collection without changing the Node test clock.
+const snapshotKey="sandbox:snapshot:"+new Date().toISOString().slice(0,10);
+const oldDay=new Date(Date.now()-86400000).toISOString().slice(0,10);
+const prior=JSON.parse(deepKv.store.get(snapshotKey));
+prior.videos.forEach(v=>{v.observedAt=oldDay;});
+deepKv.store.set(snapshotKey,JSON.stringify(prior));
 deep=await deepReq("/api/tiktok/collect","POST");
 deepResult=await deep.json();
 assert.equal(deepResult.videos,900,"Second run must retain the prior 500 and add older pages");
@@ -152,6 +158,10 @@ assert.equal(current.staleVideoCount,400);
 assert.equal(new Set(current.videos.map(v=>v.id)).size,900);
 assert.equal(deepKv.store.get("sandbox:backfill:fake-open").includes('"complete":true'),true);
 version=30;
+// Simulate advancing to another day: older stored counters are stale again.
+const prior3=JSON.parse(deepKv.store.get(dateKey));
+prior3.videos.forEach(v=>{v.observedAt=oldDay;});
+deepKv.store.set(dateKey,JSON.stringify(prior3));
 deep=await deepReq("/api/tiktok/collect","POST");
 deepResult=await deep.json();
 assert.equal(deepResult.pages,5,"Once backfill is complete, only refresh a recent window");

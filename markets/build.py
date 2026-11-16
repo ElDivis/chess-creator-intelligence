@@ -225,6 +225,26 @@ def build():
         from partnerships_radar import build_radar
         ranking=build_payload()
         radar=build_radar(ranking,data)
+    from markets.audit import build_audit
+    from creator_rankings import archive_snapshots
+    with engine_market():
+        snapshots=archive_snapshots("youtube_video_history")
+    latest_video=snapshots[-1] if snapshots else {"channels":[],"date":None}
+    audit=build_audit(roster,ranking,radar,latest_video,data)
+    audit_template=(ROOT/"markets"/"templates"/"audit.html").read_text(encoding="utf-8")
+    if "/*__AUDIT_DATA__*/" not in audit_template:
+        raise ValueError("Audit template missing data marker")
+    write(OUT/"audit.html",site_html(audit_template.replace("/*__AUDIT_DATA__*/",encode(audit))))
+    print("EN rating audit:",audit["coverage"])
+    for account in audit["creators"]:
+        print("EN audited account:",json.dumps({
+            "name":account["name"],"rating30":account["creator30"],
+            "confidence":account["confidence30"],"status":account["creatorStatus30"],
+            "views30":account["gainedViews30"],"sample":account["sampleN"],
+            "formatCounts":account["recentFormats"],
+            "revisions30":account["counterRevisions30"],
+            "flags":len(account["flags"]),
+        },ensure_ascii=False))
     allowed=set(ids)
     for window in ("7","30"):
         for row in ranking["youtube"][window]["all"]:

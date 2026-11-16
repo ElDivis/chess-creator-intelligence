@@ -134,7 +134,7 @@ class MarketTests(unittest.TestCase):
         build.build()
         expected=["index.html","creator-rankings.html","partnerships-radar.html",
                   "creator-compare.html","campaign-shortlist.html","reports.html",
-                  "youtube-comparison.html"]
+                  "youtube-comparison.html","audit.html"]
         for path in expected:
             content=(build.OUT/path).read_text(encoding="utf-8")
             self.assertIn('markets/switch.js',content)
@@ -149,6 +149,43 @@ class MarketTests(unittest.TestCase):
         self.assertIn("GothamChess",html)
         self.assertNotIn("UCyXPeJgcUAnyvqHhXClVu5g",html)
         self.assertIn('"creatorCount":11',html)
+
+    def test_all_english_accounts_have_explicit_evidence_audit(self):
+        import re
+        build.build()
+        html=(build.OUT/"audit.html").read_text(encoding="utf-8")
+        match=re.search(r'const MARKET_AUDIT=(\{.*?\});</script>',html,re.DOTALL)
+        self.assertIsNotNone(match)
+        audit=json.loads(match.group(1))
+        c=audit["coverage"]
+        self.assertEqual(c["channels"],12)
+        self.assertEqual(c["creatorChannels"],11)
+        self.assertEqual(c["benchmarks"],1)
+        self.assertGreaterEqual(c["withDatedReach30"],10)
+        self.assertEqual(c["verified30"],0,
+                         "One dated video snapshot must not be mistaken for a verified rating")
+        rows=audit["creators"]
+        self.assertEqual(len({x["id"] for x in rows}),12)
+        for x in rows:
+            self.assertGreaterEqual(x["gainedViews30"] or 0,0)
+            self.assertGreater(len(x["flags"]),0)
+            self.assertIsNone(x["verifiedTrend30"])
+            self.assertIsNone(x["verifiedConsistency30"])
+            if x["benchmark"] or x["inventoryPartial"]:
+                self.assertIsNone(x["creator30"])
+            if x["creator30"] is not None:
+                self.assertIn(x["confidence30"],("low","medium"))
+                self.assertIn("visibility",x["dimensions30"])
+                self.assertIsNotNone(x["sensitivity30"])
+        self.assertIn("GothamChess",html)
+        self.assertIn("Chess Talk",html)
+        self.assertIn("ChessBase India",html)
+        self.assertIn("Creator Rating",html)
+        self.assertNotIn("UCyXPeJgcUAnyvqHhXClVu5g",html)
+
+    def test_more_upload_pages_mitigates_truncation(self):
+        self.assertGreaterEqual(collect.MAX_UPLOAD_PAGES,12)
+        self.assertGreaterEqual(collect.MAX_UPLOAD_PAGES*50,600)
 
     def test_site_and_cicd_integration(self):
         daily=(ROOT/".github/workflows/actualizacion-diaria.yml").read_text()

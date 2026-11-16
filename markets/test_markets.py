@@ -91,11 +91,17 @@ class MarketTests(unittest.TestCase):
         doc=build.read(build.SOURCE/"youtube_video_history"/"2026-11.json",{})
         snap=doc["snapshots"][-1]
         by_id={x["id"]:x for x in snap["channels"]}
-        hikaru=by_id["UCweCc7bSMX5J4jEH7HFImng"]
-        india=by_id["UCIsEhwBMPkRHsEgqYAPQHsA"]
+        # The collector now fetches up to 750 videos. Reproduce the old
+        # 250-video 65d page cap independently of newer captures.
+        hikaru={**by_id["UCweCc7bSMX5J4jEH7HFImng"],
+                "partial":True,
+                "videos":by_id["UCweCc7bSMX5J4jEH7HFImng"]["videos"][:250]}
+        india={**by_id["UCIsEhwBMPkRHsEgqYAPQHsA"],
+               "partial":True,
+               "videos":by_id["UCIsEhwBMPkRHsEgqYAPQHsA"]["videos"][:250]}
         talk=by_id["UC6HDXr-sNPnWLF_Q-y3KduA"]
-        self.assertTrue(hikaru["partial"])
-        self.assertTrue(india["partial"])
+        self.assertEqual(len(hikaru["videos"]),250)
+        self.assertEqual(len(india["videos"]),250)
         with build.engine_market():
             self.assertTrue(recent_inventory_complete(hikaru,snap["date"]))
             self.assertTrue(recent_inventory_complete(india,snap["date"]))

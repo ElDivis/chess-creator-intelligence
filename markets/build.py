@@ -45,6 +45,8 @@ def site_html(content,title=None,missing_notice=False):
         content=content.replace("<body>", "<body>"+badge,1)
     if title:
         content=content.replace("<title>", "<title>"+title+" · ",1)
+    if 'src="/markets/switch.js"' in content:
+        return content
     return content.replace("</body>",'<script src="/markets/switch.js" defer></script></body>',1)
 
 

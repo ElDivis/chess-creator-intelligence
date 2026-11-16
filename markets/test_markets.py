@@ -121,7 +121,8 @@ class MarketTests(unittest.TestCase):
             self.assertEqual(len(rows),11,"Corporate Chess.com benchmark excluded")
             self.assertEqual(sum(r["rating"] is not None for r in rows.values()),10)
             for cid in ("UCweCc7bSMX5J4jEH7HFImng","UCIsEhwBMPkRHsEgqYAPQHsA"):
-                self.assertTrue(rows[cid]["paginationRecovered30d"])
+                self.assertTrue(rows[cid]["recent30InventoryComplete"])
+                self.assertEqual(rows[cid]["paginationRecovered30d"],bool(by_id[cid]["partial"]))
                 self.assertEqual(rows[cid]["status"],"provisional")
             self.assertEqual(rows["UC6HDXr-sNPnWLF_Q-y3KduA"]["status"],
                              "missing_engagement_sample")

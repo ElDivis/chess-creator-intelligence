@@ -95,9 +95,43 @@ def window(points, sources, last, days):
             "start":base,"end":last,
             "sources":[sources.get(base),sources.get(last)]}
 
+EN_UPLOAD_PAGE_CAP = 250  # 5 upload-playlist pages x 50 items (markets/collect_en.py)
+
+
+def recent_inventory_complete(sample_row, at):
+    """Is the *30-day* EN scoring window complete despite a 65-day page cap?
+
+    English collection fetches 65 days. A 250-item cap can mark that entire
+    inventory partial even if all videos in the latest 30 days were fetched.
+    Recover ONLY when exactly 250 unique, dated and successfully parsed videos
+    are present and the oldest fetched upload predates the scoring cutoff.
+    Any missing/invalid video (fewer than 250 returned), or a page cap reached
+    within the 30-day window, remains incomplete. Spanish behavior unchanged.
+    """
+    if not sample_row:
+        return False
+    if not sample_row.get("partial"):
+        return True
+    if ROOT.name != "en":
+        return False
+    videos=sample_row.get("videos",[])
+    if not isinstance(videos,list) or len(videos)!=EN_UPLOAD_PAGE_CAP:
+        return False
+    if len({v.get("id") for v in videos if isinstance(v,dict)})!=len(videos):
+        return False
+    dates=[v.get("publishedAt") for v in videos]
+    if any(not isinstance(day,str) or len(day)<10 for day in dates):
+        return False
+    try:
+        cutoff=(date.fromisoformat(at)-timedelta(days=30)).isoformat()
+    except (ValueError,TypeError):
+        return False
+    return min(day[:10] for day in dates)<cutoff
+
+
 def recent_engagement(sample_row, at):
     """Cumulative 30-day upload sample, with explicit missing-metric coverage."""
-    if not sample_row or sample_row.get("partial"):
+    if not recent_inventory_complete(sample_row, at):
         return None
     since=(date.fromisoformat(at)-timedelta(days=30)).isoformat()
     seen=[]
@@ -269,6 +303,8 @@ def build_previews(creators):
             if prev and n(prev.get("views")):
                 row["progressPct"]=round(100*(cur["views"]-prev["views"])/
                                          max(prev["views"],1000),1)
+            row["recent30InventoryComplete"]=recent_inventory_complete(videos.get(cid),recent.get("date") or end)
+            row["paginationRecovered30d"]=bool(videos.get(cid,{}).get("partial") and row["recent30InventoryComplete"])
             observed=recent_engagement(videos.get(cid),recent.get("date") or end)
             if observed:
                 ref=thirty.get("views") if thirty and n(thirty.get("views")) else None

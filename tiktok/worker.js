@@ -572,6 +572,7 @@ export default {
         diagnosticStage = "token_exchange";
         const token=await tokenPost({client_key:env.TIKTOK_CLIENT_KEY,client_secret:env.TIKTOK_CLIENT_SECRET,
           code,grant_type:"authorization_code",redirect_uri:redirectUri(url.origin)});
+        const state=url.searchParams.get("state");
         const pending=await env.TIKTOK_STORE.get(CREATOR_PENDING_PREFIX+state,"json");
         if(pending){
           const invite=await env.TIKTOK_STORE.get(CREATOR_INVITE_PREFIX+pending.hash,"json");

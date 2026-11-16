@@ -10,6 +10,7 @@ on:
       - 'vidiq_provisional.py'
       - 'data/vidiq_backfill/**'
       - 'rankings/**'
+      - 'markets/**'
       - 'tiktok/**'
       - 'instagram/**'
       - 'actualizar_instagram.py'
@@ -33,7 +34,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compilar motor y recolector
-        run: python -m py_compile creator_rankings.py creator_rating.py vidiq_provisional.py partnerships_radar.py actualizar_largos.py construir_panel.py actualizar_instagram.py registrar_instagram_historico.py capturar_meta_insights.py
+        run: python -m py_compile creator_rankings.py creator_rating.py vidiq_provisional.py partnerships_radar.py actualizar_largos.py construir_panel.py actualizar_instagram.py registrar_instagram_historico.py capturar_meta_insights.py markets/build.py markets/collect_en.py
       - name: Pruebas de ranking y casos límite
         run: |
           python rankings/test_rankings.py
@@ -46,8 +47,14 @@ jobs:
           node --check rankings/rating.js
           node --check rankings/vidiq.js
           node --check radar/radar.js
+          node --check markets/switch.js
       - name: Construir páginas sin credenciales externas
         run: python construir_panel.py
+      - name: Construir el mercado inglés sin API externa
+        run: |
+          python markets/build.py
+          python markets/test_markets.py
+          node markets/tests.mjs
       - name: Comprobar HTML generado
         run: |
           test -s creator-rankings.html

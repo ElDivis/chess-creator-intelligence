@@ -346,7 +346,7 @@ function buildTikTokAnalytics(records) {
 export default {
   async fetch(request,env) {
     const url=new URL(request.url);
-    if(!url.pathname.startsWith("/api/tiktok/")) return env.ASSETS.fetch(request);
+    if(!url.pathname.startsWith("/api/tiktok/") && !url.pathname.startsWith("/api/meta/")) return env.ASSETS.fetch(request);
     if(request.method==="GET" && url.pathname==="/api/tiktok/health") return jsonResponse({service:"tiktok-sandbox",configured:configOk(env),storage:!!env.TIKTOK_STORE});
     if(!configOk(env)) return jsonResponse({error:"Cloudflare TikTok secrets or KV binding not configured"},503);
     // Session endpoints: login once per browser, auto-expire after 14 days.
@@ -377,6 +377,53 @@ export default {
     const adminBearer=!!env.TIKTOK_ADMIN_KEY && safeEqual(bearer,"Bearer "+env.TIKTOK_ADMIN_KEY);
     if(request.method==="POST" && !validPostOrigin(request) && !adminBearer)
       return jsonResponse({error:"Invalid origin"},403);
+    // Private Meta owner Insights. Never publish or expose these through
+    // public ranking JSON or static assets. Access requires the same admin
+    // session / bearer and the payload is AES-GCM encrypted in Cloudflare KV.
+    if(url.pathname==="/api/meta/insights"){
+      if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+      const prefix="cci:meta:own-insights:";
+      if(request.method==="POST"){
+        if(!request.headers.get("Content-Type")?.startsWith("application/json"))
+          return jsonResponse({error:"JSON required"},415);
+        const bodyText=await request.text();
+        if(bodyText.length>30000)return jsonResponse({error:"Payload too large"},413);
+        let data;
+        try{data=JSON.parse(bodyText);}catch{return jsonResponse({error:"Bad JSON"},400);}
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(data?.date||"")||data?.account!=="eldivis")
+          return jsonResponse({error:"Bad account or date"},400);
+        const allowed=["reach","views","accounts_engaged","total_interactions","shares","saves"];
+        const metrics={};
+        for(const key of allowed){
+          const val=data.metrics?.[key];
+          // Keep a compact, validated metric summary rather than raw Meta JSON.
+          if(!val||typeof val!=="object")continue;
+          const records=Array.isArray(val.values)?val.values.slice(-8):[];
+          metrics[key]={status:typeof val.status==="string"?val.status.slice(0,40):"unavailable",
+            values:records.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")&&
+              (x.value===null||(typeof x.value==="number"&&Number.isFinite(x.value)&&x.value>=0)))
+              .map(x=>({date:x.date,value:x.value}))};
+        }
+        const stored={date:data.date,account:"eldivis",source:typeof data.source==="string"?data.source.slice(0,80):"Meta Graph API",
+          status:typeof data.status==="string"?data.status.slice(0,60):"partial",metrics};
+        await env.TIKTOK_STORE.put(prefix+data.date,await seal(stored,env));
+        return jsonResponse({saved:true,date:data.date,status:stored.status,
+          metricsAvailable:Object.values(metrics).filter(m=>m.values.length).length});
+      }
+      if(request.method==="GET"){
+        const listing=await env.TIKTOK_STORE.list({prefix,limit:1000});
+        const keys=(listing.keys||[]).map(x=>x.name).filter(x=>
+          /^\d{4}-\d{2}-\d{2}$/.test(x.slice(prefix.length))).sort().reverse().slice(0,30);
+        const rows=[];
+        for(const key of keys){
+          const value=await env.TIKTOK_STORE.get(key);
+          if(!value)continue;
+          try{rows.push(await unseal(value,env));}catch(_err){/*skip damaged entry*/}
+        }
+        return jsonResponse({private:true,account:"eldivis",snapshots:rows});
+      }
+      return jsonResponse({error:"Method not allowed"},405);
+    }
     let diagnosticStage = "routing";
     try {
       if(request.method==="GET" && url.pathname==="/api/tiktok/client-check") {

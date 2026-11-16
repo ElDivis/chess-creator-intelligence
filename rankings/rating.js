@@ -23,7 +23,7 @@ const scoreInfo={
  es:{
   creator:{label:"Creator Rating",summary:"Valor actual: 40 % visibilidad, 35 % engagement (70 % reacción y 30 % captación dentro del engagement), 15 % progreso y 10 % regularidad.",
    detail:"Engagement combina likes + 3×comentarios por vista con seguidores netos ganados por visita. YouTube muestra seguidores redondeados; son indicadores, no atribución de altas."},
-  trend:{label:"Trend Rating",summary:"Quién está de moda y acelera: 60 % progreso de visitas, 20 % cambio del engagement, 15 % visibilidad y 5 % regularidad.",
+  trend:{label:"Trend Rating",summary:"Quién está de moda y acelera: 40 % progreso relativo, 20 % crecimiento absoluto, 20 % cambio del engagement, 15 % visibilidad y 5 % regularidad.",
    detail:"Comparación de dos ventanas consecutivas; el cambio del engagement requiere interacciones válidas también en la ventana anterior."},
   consistency:{label:"Consistency Rating",summary:"Quién mantiene resultados: 75 % estabilidad de vistas en tres ventanas independientes y 25 % regularidad editorial.",
    detail:"Necesita tres períodos completos de 7 o 30 días sin solapamientos. La nota no se inventa cuando falta histórico."}
@@ -31,7 +31,7 @@ const scoreInfo={
  en:{
   creator:{label:"Creator Rating",summary:"Current performance: 40% visibility, 35% engagement (70% reactions + 30% community growth within engagement), 15% progress and 10% regularity.",
    detail:"Engagement combines (likes + 3×comments) per view and net new subscribers per view. Public YouTube counts are rounded; this is a proxy, not attributed signups."},
-  trend:{label:"Trend Rating",summary:"What's gaining momentum: 60% reach growth, 20% engagement acceleration, 15% visibility and 5% regularity.",
+  trend:{label:"Trend Rating",summary:"What's gaining momentum: 40% relative growth, 20% absolute acceleration, 20% engagement acceleration, 15% visibility and 5% regularity.",
    detail:"Compares consecutive non-overlapping windows; prior-window interaction coverage is required."},
   consistency:{label:"Consistency Rating",summary:"Who delivers reliably: 75% view stability over three independent windows, 25% publishing regularity.",
    detail:"Requires three full non-overlapping 7- or 30-day windows; insufficient history never creates a score."}
@@ -71,11 +71,11 @@ function card(row,entry){
  (diff>0?"+":"")+fmt(diff)+' '+tr.change+'</span>':'<span class="tiny">'+tr.no_history+'</span>';
  const dims=rated?detailsFor(entry):null;
  const titles=state.score==="trend"?
-  [tr.progress,state.lang==="es"?"Aceleración de interacción":"Engagement momentum",tr.visibility,tr.regularity]:
+  [tr.progress,state.lang==="es"?"Crecimiento absoluto":"Absolute growth",state.lang==="es"?"Aceleración de interacción":"Engagement momentum",tr.visibility,tr.regularity]:
   state.score==="consistency"?
   [state.lang==="es"?"Estabilidad":"Stability",tr.regularity]:
   [tr.progress,tr.visibility,tr.engagement,tr.regularity];
- const names=state.score==="trend"?["progress","engagementTrend","visibility","regularity"]:
+ const names=state.score==="trend"?["progress","absoluteGrowth","engagementTrend","visibility","regularity"]:
   state.score==="consistency"?["stability","regularity"]:["progress","visibility","engagement","regularity"];
  const stats=dims?'<div class="rating-details">'+names.map((k,i)=>valid(dims[k])?bar(titles[i],dims[k]):"").join("")+'</div>':"";
  const confidenceLabel='<span class="badge '+(rated&&entry.confidence==="high"?"":"warn")+'">'+tr.confidence+': '+confidence+'</span>';

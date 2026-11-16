@@ -44,7 +44,7 @@ async function authorizedCreators(env) {
   }while(cursor&&out.length<CREATOR_MAX+2);
   return out;
 }
-const SESSION_COOKIE="cci_tiktok_session";
+const SESSION_COOKIE="cci_admin_session";
 const SESSION_SECONDS=14*86400;
 const SESSION_MAX_AGE=SESSION_SECONDS;
 const encoder=new TextEncoder();
@@ -83,7 +83,7 @@ async function requireAdmin(request,env) {
   return sessionValid(request,env);
 }
 function sessionCookie(value,maxAge) {
-  return SESSION_COOKIE+"="+value+"; Path=/api/tiktok; HttpOnly; Secure; SameSite=Strict; Max-Age="+maxAge;
+  return SESSION_COOKIE+"="+value+"; Path=/api/; HttpOnly; Secure; SameSite=Strict; Max-Age="+maxAge;
 }
 function validPostOrigin(request) {
   const origin=request.headers.get("Origin");

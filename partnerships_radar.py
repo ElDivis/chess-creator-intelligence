@@ -241,15 +241,21 @@ def build_radar(rankings_payload, roster):
         content=recent_content(observed.get(cid),last["date"],title_map) if last["date"] else {
             "status":"missing_or_partial","n":0,"formats":[],"topVideos":[]}
         category=classify(p7,p30,weekly)
-        verified30=verified.get("30",{}).get(cid,{})
-        provisional={
-            "rating":p30.get("rating"),
-            "confidence":p30.get("confidence","insufficient"),
-            "status":p30.get("status"),
-            "engagementRate":p30.get("engagementRate"),
-            "contributions":p30.get("contributions"),
-            "communityConversionPercent":p30.get("communityConversionPercent"),
-            "sample":p30.get("observedEngagement"),
+        provisional_by_period={
+            str(d):{
+                "rating":by_days[d].get(cid,{}).get("rating"),
+                "confidence":by_days[d].get(cid,{}).get("confidence","insufficient"),
+                "status":by_days[d].get(cid,{}).get("status"),
+                "engagementRate":by_days[d].get(cid,{}).get("engagementRate"),
+                "contributions":by_days[d].get(cid,{}).get("contributions"),
+                "communityConversionPercent":by_days[d].get(cid,{}).get("communityConversionPercent"),
+                "sample":by_days[d].get(cid,{}).get("observedEngagement"),
+            } for d in DAYS
+        }
+        verified_by_period={
+            str(d):{k:verified.get(str(d),{}).get(cid,{}).get(k)
+                    for k in ("rating","trendRating","consistencyRating","status","confidence")}
+            for d in DAYS
         }
         item={
             "id":cid,"name":creator["name"],"category":creator.get("category"),
@@ -263,8 +269,10 @@ def build_radar(rankings_payload, roster):
                 for d in DAYS
             },
             "scores":{
-                "creator":provisional,
-                "verified":{k:verified30.get(k) for k in ("rating","trendRating","consistencyRating","status","confidence")},
+                "creator":provisional_by_period["30"],
+                "byPeriod":provisional_by_period,
+                "verified":verified_by_period["30"],
+                "verifiedByPeriod":verified_by_period,
             },
             "consistency":{"7":weekly,"30":monthly},
             "content":content,

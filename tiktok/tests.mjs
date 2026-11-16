@@ -182,3 +182,33 @@ assert.equal(stale.gained["7"],null,"Stale inventory must not produce a fake zer
 assert.equal(checked.inventoryComplete,true);
 assert.equal(checked.staleVideoCount,800);
 console.log("TikTok >500 incremental backfill, freshness, and safe deltas: OK");
+
+
+// Meta private storage shares an admin session but never publishes Insights.
+const privateDate=new Date().toISOString().slice(0,10);
+const insightPayload={date:privateDate,account:"eldivis",source:"Meta Graph API",
+  status:"available",metrics:{reach:{status:"available",values:[{date:privateDate,value:1234}]},
+   saves:{status:"permissions_required",values:[]}},
+  media:[{id:"17910000000000001",date:privateDate,mediaType:"REELS",
+          saved:22,shares:7,views:5000}]};
+let metaResponse=await req("/api/meta/insights");
+assert.equal(metaResponse.status,401,"Public visitors must not read owner Insights");
+metaResponse=await worker.fetch(new Request(base+"/api/meta/insights",{
+ method:"POST",headers:{"Content-Type":"application/json",...auth},
+ body:JSON.stringify(insightPayload)
+}),env);
+assert.equal(metaResponse.status,200);
+const privateStored=kv.store.get("cci:meta:own-insights:"+privateDate);
+assert.ok(privateStored && !privateStored.includes("1234"),
+          "Owner statistics must be AES encrypted in KV");
+metaResponse=await req("/api/meta/insights","GET",auth);
+const privateHistory=await metaResponse.json();
+assert.equal(privateHistory.private,true);
+assert.equal(privateHistory.snapshots[0].metrics.reach.values[0].value,1234);
+assert.equal(privateHistory.snapshots[0].media[0].saved,22);
+metaResponse=await worker.fetch(new Request(base+"/api/meta/insights",{
+ method:"POST",headers:{"Content-Type":"application/json",...auth},
+ body:JSON.stringify({...insightPayload,account:"not-authorized"})
+}),env);
+assert.equal(metaResponse.status,400,"Reject unverified account write attempts");
+console.log("Private Meta Insights: admin-only, encrypted, and validated: OK");

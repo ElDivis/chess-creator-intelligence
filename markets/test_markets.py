@@ -129,6 +129,26 @@ class MarketTests(unittest.TestCase):
         # Spanish market must not relax its conservative partial-inventory rule.
         self.assertFalse(recent_inventory_complete(hikaru,snap["date"]))
 
+    def test_gotham_vs_hikaru_calibration_30d_and_90d(self):
+        from vidiq_provisional import build_previews
+        creators=build.data_for_market()[0]["creators"]
+        with build.engine_market():
+            preview=build_previews(creators)
+        rows={r["name"]:r for r in preview["windows"]["30"]}
+        gotham,hikaru=rows["GothamChess"],rows["GMHikaru"]
+        self.assertGreater(gotham["gainedViews"],hikaru["gainedViews"])
+        self.assertIsNotNone(gotham["growth90"])
+        self.assertIsNotNone(hikaru["growth90"])
+        self.assertGreater(gotham["dimensions"]["visibility"],
+                           hikaru["dimensions"]["visibility"])
+        self.assertGreater(gotham["partnershipsImpact"],hikaru["partnershipsImpact"])
+        self.assertTrue(all(0<=r["momentumScore"]<=100 for r in (gotham,hikaru)))
+        print("Recalibration check (30d):",{
+            name:{"creator":row["rating"],"impact":row["partnershipsImpact"],
+                  "reach":row["gainedViews"],"momentum":row["momentumScore"],
+                  "growth90":row["growth90"]["progressPct"]}
+            for name,row in (("GothamChess",gotham),("GMHikaru",hikaru))})
+
     def test_archive_and_view_deltas_use_comparable_official_captures(self):
         original=collect.DATA
         with tempfile.TemporaryDirectory() as tmp:

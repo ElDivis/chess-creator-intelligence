@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'creator_rankings.py'
+      - 'partnerships_radar.py'
+      - 'radar/**'
       - 'creator_rating.py'
       - 'vidiq_provisional.py'
       - 'data/vidiq_backfill/**'
@@ -25,22 +27,26 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compilar motor y recolector
-        run: python -m py_compile creator_rankings.py creator_rating.py vidiq_provisional.py actualizar_largos.py construir_panel.py
+        run: python -m py_compile creator_rankings.py creator_rating.py vidiq_provisional.py partnerships_radar.py actualizar_largos.py construir_panel.py
       - name: Pruebas de ranking y casos límite
         run: |
           python rankings/test_rankings.py
           python rankings/test_rating.py
           python rankings/test_vidiq.py
+          python radar/test_radar.py
       - name: Sintaxis del frontend
         run: |
           node --check rankings/rankings.js
           node --check rankings/rating.js
           node --check rankings/vidiq.js
+          node --check radar/radar.js
       - name: Construir páginas sin credenciales externas
         run: python construir_panel.py
       - name: Comprobar HTML generado
         run: |
           test -s creator-rankings.html
+          test -s partnerships-radar.html
+          ! grep -q '/\*__RADAR_DATA__\*/' partnerships-radar.html
           ! grep -q '/\*__RANKINGS_DATA__\*/' creator-rankings.html
       - name: Regresiones de etapas existentes
         run: |

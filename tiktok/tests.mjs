@@ -227,7 +227,7 @@ globalThis.fetch=async(uri,opts={})=>{
  return previousFetch(uri,opts);
 };
 let invited=await req("/api/tiktok/invites","POST");
-assert.equal(invited.status,401,"Only admin may issue creator invitations");
+assert.equal(invited.status,403,"Unauthenticated cross-origin-style requests are rejected before auth");
 invited=await req("/api/tiktok/invites","POST",{...auth,Origin:base});
 assert.equal(invited.status,200);
 const invitation=await invited.json();

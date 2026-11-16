@@ -51,9 +51,19 @@ class CreatorRatingTests(unittest.TestCase):
         values=rubric(100_000,50_000,.04,4,3,7,weighted_views=300_000,community_rate=.003)
         self.assertTrue(all(0<=x<=100 for x in values.values()))
         self.assertEqual(values["progress"],100)
-        self.assertGreater(values["visibility"],60)
+        self.assertGreater(values["visibility"],45)
         self.assertGreater(values["engagement"],35)
         # Subscriber counts are not an argument to the score, by design.
+
+    def test_large_youtube_reach_no_longer_saturates_at_15m(self):
+        low=rubric(15_000_000,10_000_000,.04,10,10,30,
+                   weighted_views=15_000_000,community_rate=.001)
+        high=rubric(391_000_000,300_000_000,.04,10,10,30,
+                    weighted_views=391_000_000,community_rate=.001)
+        self.assertGreater(high["visibility"],low["visibility"]+15)
+        self.assertLess(high["visibility"],100)
+        self.assertAlmostEqual(sum(TREND_WEIGHTS.values()),1)
+        self.assertIn("absoluteGrowth",TREND_WEIGHTS)
 
     def test_youtube_score_requires_comparable_progress(self):
         snaps=sample()

@@ -405,8 +405,8 @@ export default {
               .map(x=>({date:x.date,value:x.value}))};
         }
         const media=Array.isArray(data.media)?data.media.slice(0,50).filter(x=>
-          /^\\d{8,25}$/.test(String(x.id||""))).map(x=>({
-            id:String(x.id),date:/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date||"")?x.date:null,
+          /^\d{8,25}$/.test(String(x.id||""))).map(x=>({
+            id:String(x.id),date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")?x.date:null,
             mediaType:typeof x.mediaType==="string"?x.mediaType.slice(0,32):null,
             saved:Number.isInteger(x.saved)&&x.saved>=0?x.saved:null,
             shares:Number.isInteger(x.shares)&&x.shares>=0?x.shares:null,

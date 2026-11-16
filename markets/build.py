@@ -9,9 +9,11 @@ import sys
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
+from datetime import timedelta
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
+from markets.history import load_series, counter_pair, yoy_entry
 MARKET=ROOT/"markets"/"en"
 OUT=MARKET
 ROSTER=MARKET/"roster.json"
@@ -42,7 +44,7 @@ def site_html(content,title=None,missing_notice=False):
     """Add selector at runtime and make the market origin explicit."""
     if "</body>" not in content:
         raise ValueError("Template without body")
-    badge='<div style="border:1px solid #477065;border-radius:9px;background:#153a39;color:#caf6e9;padding:8px 12px;margin:12px auto;max-width:1260px;font:600 12px system-ui">English market pilot · Only English-market creators · YouTube history is growing from real daily snapshots. Missing ratings and comparisons are not zero.</div>'
+    badge='<div style="border:1px solid #477065;border-radius:9px;background:#153a39;color:#caf6e9;padding:8px 12px;margin:12px auto;max-width:1260px;font:600 12px system-ui">English market · Dated vidIQ history (2025–2026) plus official YouTube captures. Verified Creator Ratings require video evidence; missing ratings are not zero.</div>'
     if missing_notice:
         content=content.replace("<body>", "<body>"+badge,1)
     if title:
@@ -63,44 +65,100 @@ def data_for_market():
     captures=read(SOURCE/"api_rolling.json",[])
     latest=captures[-1] if captures else None
     official={c["id"]:c for c in (latest or {}).get("channels",[])}
+    historical=load_series(SOURCE,{c["id"] for c in roster["channels"]})
+    video_history=read(SOURCE/"youtube_video_history"/(
+        (latest or {}).get("date",date.today().isoformat())[:7]+".json"),{})
+    video_snaps=video_history.get("snapshots",[])
+    latest_videos=video_snaps[-1] if video_snaps else None
+    video_by_id={v["id"]:v for v in (latest_videos or {}).get("channels",[])}
     creators=[]
     for src in roster["channels"]:
         cid=src["id"]
         current=official.get(cid)
-        d7=channel_moving(series,7,cid)
-        d30=channel_moving(series,30,cid)
-        # The discovery-indexed subscribers and views are point-in-time
-        # references, never used as a historic baseline for channel deltas.
+        hist=historical.get(cid,{"dates":{},"sources":{}})
+        dates=sorted(hist.get("dates",{}))
+        end=dates[-1] if dates else None
+        def gain(days):
+            if not end:
+                return None
+            return counter_pair(hist,(date.fromisoformat(end)-timedelta(days=days)).isoformat(),
+                                end,with_tolerance=True)
+        d7,d30=gain(7),gain(30)
+        yearly=yoy_entry(cid,src["name"],hist)
+        m2026=yearly["months2026"]
+        def total(field):
+            return sum(row[field] for row in m2026) if all(
+                type(row.get(field)) is int for row in m2026) else None
+        observed=video_by_id.get(cid) or {}
+        window_start=(date.fromisoformat(latest_videos["date"])-timedelta(days=30)).isoformat() if latest_videos else None
+        observed_videos=[v for v in observed.get("videos",[]) if
+                         v.get("publishedAt","")>=window_start] if window_start else []
+        fresh_formats={}
+        if observed_videos and latest_videos:
+            for kind in ("long","brief","live"):
+                subset=[v for v in observed_videos if v.get("kind")==kind]
+                fresh_formats["short" if kind=="brief" else kind]={
+                    "uploads":len(subset),
+                    "views":sum(v["views"] for v in subset if type(v.get("views")) is int),
+                    "partial":bool(observed.get("partial")),
+                }
+        f_long=fresh_formats.get("long")
+        f_short=fresh_formats.get("short")
+        sum_formats=sum(x.get("views") or 0 for x in (f_long or {},f_short or {}))
+        oct_views=m2026[9]["views"]
+        sept_views=m2026[8]["views"]
         obj={
             "id":cid,"name":src["name"],"handle":src["handle"],
             "url":src["url"],"category":src["category"],"style":src["style"],
             "country":src["country"],"benchmark":bool(src.get("benchmark")),
-            "views":current.get("views") if current else src.get("views"),
-            "subs":current.get("subs") if current else src.get("subs"),
-            "videos":current.get("videos") if current else None,
-            "months":[None]*10,"subsM":[None]*10,"videosM":[None]*10,
+            "views":current.get("views") if current else
+                    hist["dates"].get(end,{}).get("views") if end else src.get("views"),
+            "subs":current.get("subs") if current else
+                   hist["dates"].get(end,{}).get("subs") if end else src.get("subs"),
+            "videos":current.get("videos") if current else
+                     hist["dates"].get(end,{}).get("videos") if end else None,
+            "months":[m.get("views") for m in m2026],
+            "subsM":[m.get("subs") for m in m2026],
+            "videosM":[m.get("uploads") for m in m2026],
             "v7":d7.get("views") if d7 else None,
             "v30":d30.get("views") if d30 else None,
             "subs7":d7.get("subs") if d7 else None,
             "subs30":d30.get("subs") if d30 else None,
-            "long30":None,"short30":None,"shareShorts30":None,
-            "ytd":None,"uploadsytd":None,"subsYtd":None,
-            "oct":None,"sept":None,"monthOverMonth":None,
-            "issues":[],"dataEnd":latest.get("date") if latest else None,
-            "growthAsOf":series.get("capturedAt"),
-            "formatFresh":None,
-            "seedSource":"YouTube Data API v3" if current else "vidIQ channel discovery snapshot 2026-11-16",
+            "long30":f_long.get("views") if f_long else None,
+            "short30":f_short.get("views") if f_short else None,
+            "shareShorts30":round(100*f_short["views"]/sum_formats,1) if
+                sum_formats and f_short else None,
+            "ytd":total("views"),"uploadsytd":total("uploads"),
+            "subsYtd":total("subs"),
+            "oct":oct_views,"sept":sept_views,
+            "monthOverMonth":round(100*(oct_views/sept_views-1),1) if
+                type(oct_views) is int and type(sept_views) is int and sept_views>0 else None,
+            "issues":(["Historical public view counter revisions observed: "+str(yearly["revisionCount"])]
+                      if yearly["revisionCount"] else []),
+            "dataEnd":end,
+            "growthAsOf":end,
+            "formatFresh":{"capturedAt":latest_videos["date"],
+                "windowStart":(date.fromisoformat(latest_videos["date"])-timedelta(days=30)).isoformat(),
+                "basis":"Current lifetime counters of recently published observed videos; NOT views gained in a month",
+                **fresh_formats} if latest_videos and observed_videos else None,
+            "seedSource":"Dated vidIQ channel_stats + YouTube Data API v3" if end
+                else "vidIQ creator discovery snapshot",
+            "historicalSeries":{ "first":dates[0] if dates else None,
+                "last":end,"observedDates":len(dates),
+                "sourceLast":hist["sources"].get(end) if end else None,
+                "yearOverYear":yearly["viewsYoY"]},
         }
         creators.append(obj)
     return {
         "meta":{
-            "market":"en","language":"en","through":series.get("capturedAt") or roster.get("seedDate"),
-            "growthAsOf":series.get("capturedAt"),"source":"YouTube Data API v3",
-            "pilot":True,"historicalCoverage":series.get("availableDays",0),
-            "historyNote":"English pilot. 7/30-day views require real dated official baselines. "
-                          "The 2025 YoY history has not been imported for this market.",
+            "market":"en","language":"en","through":"2026-10-31",
+            "growthAsOf":max((c["growthAsOf"] for c in creators if c["growthAsOf"]),default=None),
+            "source":"vidIQ channel_stats / YouTube Data API v3",
+            "pilot":True,"historicalCoverage":min((c["historicalSeries"]["observedDates"] for c in creators),default=0),
+            "historyNote":"Measured public channel counter history from 2024-12-30 through 2026-11-16 (vidIQ), then official API daily captures. 2025 vs Jan–Oct 2026 comparable data are available; no 2022–2024 annual backfill. Ratings based on historical reactions still require matched video samples.",
         },
-        "creators":creators,"videos":[],"outliers":[],"topicResearch":{"topics":[],"trendingExamples":[]},
+        "creators":creators,"videos":[],"outliers":[],
+        "topicResearch":{"topics":[],"trendingExamples":[]},
     },captures,series
 
 
@@ -119,23 +177,30 @@ def engine_market():
 
 
 def comparison_data(creators,source):
-    """No 2025 YoY estimates. Explicit nulls in shared comparison components."""
-    months=lambda:[{"month":m,"views":None,"subs":None,"uploads":None,
-                     "coverage":"no_historical_coverage"} for m in range(1,11)]
-    return {"version":1,"market":"en",
-      "through":source.get("through"),
-      "growthAsOf":source.get("growthAsOf"),
-      "source":"YouTube Data API v3",
-      "creators":[{
-          "id":c["id"],"name":c["name"],"avatarUrl":None,"avatarAsOf":None,
-          "category":c["category"],"style":c["style"],"benchmark":c["benchmark"],
-          "url":c["url"],"subs":c["subs"],"views":c["views"],
-          "v30":c["v30"],"subs30":c["subs30"],
-          "formatFresh":None,
-          "yoy":{"comparability":"no_historical_coverage",
-                 "months2025":months(),"months2026":months()},
-      } for c in creators],
-    }
+    """2025–2026 measured year-over-year samples for the selected market."""
+    series=load_series(SOURCE,{c["id"] for c in creators})
+    official=read(SOURCE/"api_rolling.json",[])
+    latest={c["id"]:c for c in (official[-1] if official else {}).get("channels",[])}
+    entries=[]
+    for creator in creators:
+        s=series.get(creator["id"],{"dates":{},"sources":{}})
+        y=yoy_entry(creator["id"],creator["name"],s)
+        entries.append({
+          "id":creator["id"],"name":creator["name"],
+          "avatarUrl":latest.get(creator["id"],{}).get("avatarUrl"),
+          "avatarAsOf":official[-1]["date"] if official else None,
+          "category":creator["category"],"style":creator["style"],
+          "benchmark":creator["benchmark"],"url":creator["url"],
+          "subs":creator["subs"],"views":creator["views"],
+          "v30":creator["v30"],"subs30":creator["subs30"],
+          "formatFresh":creator.get("formatFresh"),
+          "yoy":y,
+        })
+    return {"version":2,"market":"en","through":source.get("through"),
+            "growthAsOf":source.get("growthAsOf"),
+            "source":"vidIQ channel_stats + YouTube Data API v3",
+            "comparisonPeriod":"Jan–Oct 2025 vs Jan–Oct 2026",
+            "creators":entries}
 
 
 def build():
@@ -150,6 +215,11 @@ def build():
         raise ValueError("Creator market scope mismatch")
     write(MARKET/"datos_dashboard.json",encode(data)+"\n")
     compare=comparison_data(data["creators"],data["meta"])
+    yoy_doc={"schema":2,"market":"en","source":"vidIQ channel_stats",
+             "period":"2025 vs 2026, Jan–Oct equal dates",
+             "cutoff2026":"2026-10-31",
+             "channels":[c["yoy"] for c in compare["creators"]]}
+    write(SOURCE/"youtube_yoy_2025_2026.json",encode(yoy_doc)+"\n")
     with engine_market():
         from creator_rankings import build_payload
         from partnerships_radar import build_radar
@@ -178,7 +248,7 @@ def build():
     seed={"market":"en","creators":data["creators"],"meta":data["meta"],
           "captureDate":(captures[-1]["date"] if captures else None),
           "officialSnapshots":len(captures),"trends":trends,
-          "radar":radar}
+          "radar":radar,"yoy":compare}
     main=(ROOT/"markets"/"templates"/"home.html").read_text(encoding="utf-8")
     if "/*__MARKET_DATA__*/" not in main:
         raise ValueError("Missing home market marker")
@@ -188,7 +258,10 @@ def build():
         raise ValueError("Missing report market marker")
     write(OUT/"reports.html",site_html(report.replace("/*__MARKET_DATA__*/",encode(seed))))
     comparison=(ROOT/"markets"/"templates"/"historical.html").read_text(encoding="utf-8")
-    write(OUT/"youtube-comparison.html",site_html(comparison))
+    token="/*__MARKET_DATA__*/"
+    if token not in comparison:
+        raise ValueError("English historical template missing market data marker")
+    write(OUT/"youtube-comparison.html",site_html(comparison.replace(token,encode(seed))))
     print("English market built:",len(data["creators"]),"channels,",
           len(captures),"official snapshots, 7 independent pages,",
           sum(r.get("rating") is not None for r in ranking["vidiqPreview"]["windows"]["30"]),

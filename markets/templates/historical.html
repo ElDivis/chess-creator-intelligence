@@ -1,1 +1,91 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>English Market · Historical Comparison</title><style>:root{color-scheme:dark}body{font:15px/1.7 system-ui,sans-serif;background:#081522;color:#e8f6fb;margin:0}main{max-width:800px;margin:10vh auto;padding:30px;border:1px solid #36556a;background:#153044;border-radius:16px}a{color:#6bdac4}h1{font-size:32px}p{color:#c1d5df}.notice{background:#204156;padding:16px;border-radius:11px}</style></head><body><main><a href="/">← Chess Creator Intelligence</a><p>ENGLISH MARKET PILOT</p><h1>Year-over-year performance</h1><p class="notice"><strong>Historical comparisons are not yet available for this market.</strong> We have not imported an audited 2025–2026 series for the selected English channels. We will not reuse Spanish-market benchmarks or treat missing data as zero.</p><p>Use <a href="/creator-compare.html">Creator Comparison</a>, <a href="/creator-rankings.html">Creator Ratings</a> and <a href="/partnerships-radar.html">Partnerships Radar</a> to work with English-market creators and their measured data. The shared historical comparison engine can be enabled when we validate English-channel historical coverage.</p></main></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>English Market · Historical Comparison</title>
+<style>
+:root{color-scheme:dark;--bg:#081522;--panel:#142a3b;--line:#335469;--text:#e8f4f9;--muted:#b1c8d4;--a:#64ddc8;--b:#8daaf8}
+*{box-sizing:border-box}body{font:14px/1.6 system-ui,sans-serif;background:radial-gradient(ellipse at 75% 0,#123b49 0,transparent 40%),var(--bg);color:var(--text);margin:0}
+main{max-width:1240px;margin:auto;padding:28px 20px 70px}a{color:var(--a)}h1{font-size:clamp(30px,4vw,46px);line-height:1.2;margin:8px 0}
+.eyebrow{color:var(--a);font-weight:850;font-size:11px;letter-spacing:2px}.lede{color:var(--muted);font-size:15px;max-width:920px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;margin:18px 0}
+.controls{display:flex;flex-wrap:wrap;gap:15px;align-items:flex-end}.controls label{display:grid;gap:6px;font-size:12px;color:var(--muted);min-width:165px}
+select,button{font:inherit;color:var(--text);background:#203849;padding:10px 12px;border:1px solid #548295;border-radius:8px}button{cursor:pointer;background:#245a5d}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{border:1px solid #386272;background:#1b3949;border-radius:10px;padding:14px}.stat strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--muted)}.small{font-size:12px;color:var(--muted)}.warning{border-left:3px solid #e8b675;background:#3b3027;padding:10px 12px;border-radius:3px}
+.legend{display:flex;gap:15px;margin:10px 0;color:var(--muted)}.dot{display:inline-block;border-radius:3px;width:11px;height:11px;margin-right:6px}.a{background:var(--a)}.b{background:var(--b)}
+.bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:9px;min-height:245px;margin-top:18px}
+.month{min-width:0;text-align:center}.chart{display:flex;height:185px;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid #416577}
+.bar{min-width:9px;width:36%;border-radius:5px 5px 0 0;position:relative}.monthLabel{display:block;margin-top:8px;font-size:11px;color:var(--muted)}.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #31536a;padding:9px;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}.tablewrap{overflow-x:auto}
+@media(max-width:650px){main{padding:18px 11px 50px}.grid{grid-template-columns:1fr 1fr}.bars{gap:3px}.chart{height:130px}.bar{min-width:5px}.monthLabel{font-size:10px}.panel{padding:14px}}
+</style></head><body><main><a href="/">← Chess Creator Intelligence</a>
+<div class="eyebrow">ENGLISH MARKET · VERIFIED TIME SERIES</div><h1>Historical YouTube performance</h1>
+<p class="lede">Reconstructed from vidIQ public channel counters, dated daily between 30 December 2024 and 16 November 2026, with official YouTube API updates from then onward. Compare equal January–October windows in 2025 and 2026. Figures are <strong>net changes in channel counters, not estimated monthly views or unique viewers</strong>.</p>
+<div class="panel"><div class="controls">
+<label>Creator<select id="creator"></select></label><label>Metric<select id="metric"><option value="views">Views gained</option><option value="subs">Net subscribers</option><option value="uploads">Net video count change</option></select></label>
+<button id="csv">Export CSV</button></div><p class="small" id="status"></p></div>
+<div class="grid" id="stats"></div>
+<div class="panel"><h2 id="chartTitle">Monthly comparison · January–October</h2><div class="legend"><span><i class="dot a"></i>2025</span><span><i class="dot b"></i>2026</span></div><div class="bars" id="bars"></div>
+<p class="small">Bars are scaled within the selected creator. When a period has no validated data or a counter decreased overall, no gain is displayed.</p></div>
+<div class="panel"><h2>Source-audited monthly values</h2><div class="tablewrap"><table><thead><tr><th>Month</th><th>2025</th><th>2026</th><th>Change</th><th>Coverage / caveats</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="panel"><h2>Reading this comparison</h2><p class="small">The 2025 calendar year has a complete observed baseline where indicated. 2026 is compared strictly through <strong>31 October</strong>, never against the full 2025 year. YouTube's public subscriber counters may be rounded. Video-count deltas can reflect deleted/private uploads and must not be interpreted as exact publishing frequency. Negative revisions inside a period are flagged; if its final counter is lower than its baseline, the gain is unavailable rather than fabricated. Engagement and the verified Creator Rating still require comparable dated per-video engagement captures; this historical backfill does not invent them.</p></div>
+</main><script>const MARKET_DATA=/*__MARKET_DATA__*/;</script><script>
+(()=>{"use strict";
+const $=x=>document.getElementById(x),d=MARKET_DATA,
+ creators=(d.yoy?.creators||[]).filter(x=>!x.benchmark);
+const valid=n=>typeof n==="number"&&Number.isFinite(n);
+const fmt=n=>valid(n)?new Intl.NumberFormat("en-US",{maximumFractionDigits:0,signDisplay:"auto"}).format(n):"—";
+const signed=n=>valid(n)?new Intl.NumberFormat("en-US",{maximumFractionDigits:1,signDisplay:"exceptZero"}).format(n)+"%":"—";
+const month=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct"];
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("creator").innerHTML=creators.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+'</option>').join("");
+const q=new URLSearchParams(location.search);
+if(creators.some(c=>c.id===q.get("creator")))$("creator").value=q.get("creator");
+function monthArray(c,yr){return c.yoy?.["months"+yr]||[];}
+function full(rows,metric){return rows.length===10&&rows.every(r=>valid(r[metric]));}
+function total(rows,metric){return full(rows,metric)?rows.reduce((s,r)=>s+r[metric],0):null;}
+function render(){
+ const c=creators.find(c=>c.id===$("creator").value)||creators[0],metric=$("metric").value;
+ if(!c)return;
+ const a=monthArray(c,2025),b=monthArray(c,2026),vA=total(a,metric),vB=total(b,metric),
+ delta=valid(vA)&&vA>0&&valid(vB)?100*(vB/vA-1):null;
+ $("stats").innerHTML=[
+ ["Jan–Oct 2025",fmt(vA)],["Jan–Oct 2026",fmt(vB)],["Year-over-year",signed(delta)],
+ ["Observed daily dates",fmt(d.creators.find(x=>x.id===c.id)?.historicalSeries?.observedDates)]
+ ].map(([label,value])=>'<div class="stat"><strong>'+safe(value)+'</strong><span>'+safe(label)+'</span></div>').join("");
+ $("chartTitle").textContent=c.name+" · "+({views:"Views gained",subs:"Net subscriber change",uploads:"Net video count change"}[metric]);
+ const values=[...a,...b].map(x=>x[metric]).filter(x=>valid(x)&&x>0),max=Math.max(1,...values);
+ $("bars").innerHTML=month.map((label,i)=>{
+  const x=a[i]?.[metric],y=b[i]?.[metric];
+  const bar=(v,type)=>valid(v)&&v>0?
+   '<div class="bar '+type+'" title="'+safe(label+" "+(type==="a"?"2025":"2026")+": "+fmt(v))+'" style="height:'+Math.max(2,Math.round(v/max*100))+'%"></div>':
+   '<div class="bar" style="height:1px;background:#385368" title="Unscored or nonpositive"></div>';
+  return '<div class="month"><div class="chart">'+bar(x,"a")+bar(y,"b")+'</div><span class="monthLabel">'+label+'</span></div>';
+ }).join("");
+ $("rows").innerHTML=month.map((label,i)=>{
+  const x=a[i],y=b[i],v1=x?.[metric],v2=y?.[metric];
+  const comp=valid(v1)&&v1>0&&valid(v2)?100*(v2/v1-1):null;
+  const notices=[x?.coverage,y?.coverage].filter(x=>x&&x!=="complete");
+  const revisions=(x?.revisions||0)+(y?.revisions||0);
+  if(revisions)notices.push(revisions+" counter revision(s)");
+  return '<tr><td>'+label+'</td><td>'+fmt(v1)+'</td><td>'+fmt(v2)+'</td><td>'+signed(comp)+'</td><td class="small">'+safe(notices.join("; ")||"Complete")+'</td></tr>';
+ }).join("");
+ const all=[...a,...b],bad=all.filter(x=>x.coverage!=="complete").length;
+ const revised=all.reduce((n,x)=>n+(x.revisions||0),0);
+ $("status").textContent="Source: "+c.yoy.source+" · "+
+  (bad?bad+" months with data caveats":"20 month windows with complete start and end counters")+
+  (revised?" · "+revised+" internal counter revisions identified":"")+
+  " · Jan–Oct 2025 and Jan–Oct 2026.";
+ const u=new URL(location.href);u.searchParams.set("creator",c.id);history.replaceState(null,"",u);
+}
+$("creator").onchange=render;$("metric").onchange=render;render();
+$("csv").onclick=()=>{
+ const c=creators.find(c=>c.id===$("creator").value),k=$("metric").value,a=monthArray(c,2025),b=monthArray(c,2026);
+ const escCSV=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
+ const lines=[["Creator","Month","Metric","2025","2026","Source","2025 coverage","2026 coverage"],...month.map((label,i)=>
+  [c.name,label,k,a[i]?.[k],b[i]?.[k],"vidIQ channel_stats",a[i]?.coverage,b[i]?.coverage])];
+ const file=new Blob([lines.map(row=>row.map(escCSV).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const link=document.createElement("a");link.href=URL.createObjectURL(file);link.download="english-chess-2025-2026-"+k+".csv";
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),0);
+};
+})();
+</script></body></html>

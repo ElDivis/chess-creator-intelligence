@@ -29,19 +29,62 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(sum(c.get("benchmark",False) for c in english),1)
         self.assertIn("GothamChess",[c["name"] for c in english])
 
-    def test_missing_baselines_are_null_not_zeros_or_estimates(self):
+    def test_all_12_channels_have_dated_historical_vidiq(self):
+        from markets.history import load_series, date_range, month_rows, counter_pair
+        ids={c["id"] for c in self.roster["channels"]}
+        series=load_series(ids=ids)
+        self.assertEqual(set(series),ids)
+        for cid,entry in series.items():
+            dates=date_range(entry)
+            self.assertLessEqual(dates["first"],"2024-12-31")
+            self.assertGreaterEqual(dates["last"],"2026-11-16")
+            self.assertGreaterEqual(dates["observations"],680)
+            self.assertEqual(len(month_rows(entry,2025)),10)
+            self.assertEqual(len(month_rows(entry,2026)),10)
+            self.assertTrue(all(k in entry["sources"] for k in entry["dates"]))
+        gotham=series["UCQHX6ViZmPsWiYSFAyS0a3Q"]
+        self.assertGreater(counter_pair(gotham,"2025-01-31","2025-02-28")["views"],0)
+
+    def test_historical_months_and_7_30_day_metrics_are_derived_not_guessed(self):
+        from markets.history import yoy_entry, load_series, counter_pair
         data,captures,trend=build.data_for_market()
         self.assertEqual(data["meta"]["market"],"en")
         self.assertEqual(len(data["creators"]),len(self.roster["channels"]))
+        series=load_series(ids={c["id"] for c in self.roster["channels"]})
+        self.assertGreaterEqual(data["meta"]["historicalCoverage"],680)
         for row in data["creators"]:
-            self.assertEqual(row["months"],[None]*10)
-            self.assertEqual(row["subsM"],[None]*10)
-            self.assertEqual(row["videosM"],[None]*10)
-            self.assertEqual(row["ytd"],None)
-            d7=build.channel_moving(trend,7,row["id"])
-            d30=build.channel_moving(trend,30,row["id"])
-            self.assertEqual(row["v7"],d7.get("views") if d7 else None)
-            self.assertEqual(row["v30"],d30.get("views") if d30 else None)
+            entry=series[row["id"]]
+            yoy=yoy_entry(row["id"],row["name"],entry)
+            self.assertEqual(row["months"],[x["views"] for x in yoy["months2026"]])
+            self.assertEqual(row["subsM"],[x["subs"] for x in yoy["months2026"]])
+            self.assertEqual(row["videosM"],[x["uploads"] for x in yoy["months2026"]])
+            self.assertEqual(row["ytd"],yoy["views2026"])
+            end=max(entry["dates"])
+            start=(date.fromisoformat(end)-__import__("datetime").timedelta(days=30)).isoformat()
+            period=counter_pair(entry,start,end,with_tolerance=True)
+            self.assertEqual(row["v30"],period["views"] if period else None)
+            self.assertTrue(row["v30"] is None or row["v30"]>=0)
+        self.assertGreater(sum(type(x["v30"]) is int for x in data["creators"]),9)
+
+    def test_missing_history_remains_null_and_negative_revisions_flagged(self):
+        from markets.history import month_rows,counter_pair
+        missing={"dates":{},"sources":{}}
+        self.assertTrue(all(x["views"] is None for x in month_rows(missing,2025)))
+        series={"dates":{
+            "2024-12-31":{"views":100,"subs":500,"videos":10},
+            "2025-01-15":{"views":90,"subs":505,"videos":11},
+            "2025-01-31":{"views":160,"subs":510,"videos":12}},
+            "sources":{"2024-12-31":"vidIQ channel_stats",
+                       "2025-01-15":"vidIQ channel_stats",
+                       "2025-01-31":"vidIQ channel_stats"}}
+        month=month_rows(series,2025)[0]
+        self.assertEqual(month["views"],60,"Net change from observed counters, not sum of positives")
+        self.assertEqual(month["coverage"],"revised_counters")
+        self.assertEqual(month["revisions"],1)
+        series["dates"]["2025-01-31"]["views"]=80
+        period=counter_pair(series,"2024-12-31","2025-01-31")
+        self.assertIsNone(period["views"],"Overall counter decline cannot be described as positive growth")
+        self.assertEqual(period["status"],"counter_decrease")
 
     def test_archive_and_view_deltas_use_comparable_official_captures(self):
         original=collect.DATA
@@ -117,6 +160,8 @@ class MarketTests(unittest.TestCase):
         self.assertIn("cp markets/en/*.html site/markets/en/",daily)
         self.assertIn("markets/**",pr)
         self.assertIn("markets/tests.mjs",pr)
+        self.assertTrue((ROOT/"markets/en/data/vidiq_backfill").exists())
+        self.assertIn("markets/build.py",daily)
 
 if __name__=="__main__":
     unittest.main(verbosity=2)

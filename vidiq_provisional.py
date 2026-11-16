@@ -24,6 +24,10 @@ EDITORIAL_LONG_WEIGHT = 3
 
 def daily_backfill():
     channels={}
+    # Each language market defines a distinct eligible cohort. Do not append
+    # corporate benchmarks or channels from another market to this series.
+    eligible={c["id"] for c in read(ROOT/"datos_dashboard.json",{}).get("creators",[])
+              if not c.get("benchmark") and c.get("id")}
     for filename in sorted((ROOT/"data"/"vidiq_backfill").glob("*.json")):
         doc=read(filename,{})
         if doc.get("source") != "vidIQ channel_stats":
@@ -32,7 +36,7 @@ def daily_backfill():
             if not isinstance(record.get("dailyStats"),list):
                 continue
             cid=record.get("id")
-            if not cid:
+            if not cid or (eligible and cid not in eligible):
                 continue
             rows=channels.setdefault(cid,{"name":record.get("name"),
                                           "dates":{},"sources":{}})
@@ -55,8 +59,12 @@ def daily_backfill():
     for snap in archive_snapshots("youtube_history"):
         for row in snap.get("channels", []):
             cid=row.get("id")
-            if cid not in channels or not n(row.get("views")):
+            if not n(row.get("views")) or (eligible and cid not in eligible):
                 continue
+            # New language markets start with official snapshots only, before
+            # any vidIQ historical backfill. Seed the series instead of dropping
+            # perfectly measured YouTube Data API counters.
+            channels.setdefault(cid, {"name": row.get("title"), "dates": {}, "sources": {}})
             channels[cid]["dates"][snap["date"]]={
                 "views":row["views"],"subs":row.get("subs"),"videos":row.get("videos")}
             channels[cid]["sources"][snap["date"]]="YouTube Data API v3"

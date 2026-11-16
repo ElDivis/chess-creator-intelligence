@@ -1,0 +1,153 @@
+{
+  "code": "en",
+  "name": "English",
+  "description": "English-language chess market pilot",
+  "rosterSource": "vidIQ creator search, channel ID verified",
+  "seedDate": "2026-11-16",
+  "channels": [
+    {
+      "name": "GothamChess",
+      "id": "UCQHX6ViZmPsWiYSFAyS0a3Q",
+      "handle": "gothamchess",
+      "subs": 8630000,
+      "views": 6744912817,
+      "category": "Entertainment",
+      "style": "Mixed",
+      "country": "US",
+      "url": "https://www.youtube.com/channel/UCQHX6ViZmPsWiYSFAyS0a3Q",
+      "benchmark": false
+    },
+    {
+      "name": "GMHikaru",
+      "id": "UCweCc7bSMX5J4jEH7HFImng",
+      "handle": "gmhikaru",
+      "subs": 3310000,
+      "views": 1479243349,
+      "category": "Streaming & commentary",
+      "style": "Mixed",
+      "country": "US",
+      "url": "https://www.youtube.com/channel/UCweCc7bSMX5J4jEH7HFImng",
+      "benchmark": false
+    },
+    {
+      "name": "BotezLive",
+      "id": "UCAn8NrZ-J4CRfwodajqFYoQ",
+      "handle": "botezlive",
+      "subs": 2000000,
+      "views": 1291670352,
+      "category": "Entertainment",
+      "style": "Mixed",
+      "country": "US",
+      "url": "https://www.youtube.com/channel/UCAn8NrZ-J4CRfwodajqFYoQ",
+      "benchmark": false
+    },
+    {
+      "name": "Anna Cramling",
+      "id": "UCOVfq3NNYjlYCz1iou69FwQ",
+      "handle": "annacramling",
+      "subs": 1680000,
+      "views": 899353502,
+      "category": "Entertainment",
+      "style": "Mixed",
+      "country": "SE",
+      "url": "https://www.youtube.com/channel/UCOVfq3NNYjlYCz1iou69FwQ",
+      "benchmark": false
+    },
+    {
+      "name": "agadmator's Chess Channel",
+      "id": "UCL5YbN5WLFD8dLIegT5QAbA",
+      "handle": "agadmator",
+      "subs": 1350000,
+      "views": null,
+      "category": "Games analysis",
+      "style": "Long-form",
+      "country": "HR",
+      "url": "https://www.youtube.com/channel/UCL5YbN5WLFD8dLIegT5QAbA",
+      "benchmark": false
+    },
+    {
+      "name": "Eric Rosen",
+      "id": "UCXy10-NEFGxQ3b4NVrzHw1Q",
+      "handle": "eric-rosen",
+      "subs": 708000,
+      "views": null,
+      "category": "Education",
+      "style": "Long-form",
+      "country": "US",
+      "url": "https://www.youtube.com/channel/UCXy10-NEFGxQ3b4NVrzHw1Q",
+      "benchmark": false
+    },
+    {
+      "name": "chessbrah",
+      "id": "UCvXxdkt1d8Uu08NAQP2IUTw",
+      "handle": "chessbrah",
+      "subs": 418000,
+      "views": null,
+      "category": "Streaming & commentary",
+      "style": "Mixed",
+      "country": "CA",
+      "url": "https://www.youtube.com/channel/UCvXxdkt1d8Uu08NAQP2IUTw",
+      "benchmark": false
+    },
+    {
+      "name": "ChessBase India",
+      "id": "UCIsEhwBMPkRHsEgqYAPQHsA",
+      "handle": "chessbaseindiachannel",
+      "subs": 3060000,
+      "views": 3737430686,
+      "category": "Chess news & coverage",
+      "style": "Mixed",
+      "country": "IN",
+      "url": "https://www.youtube.com/channel/UCIsEhwBMPkRHsEgqYAPQHsA",
+      "benchmark": false
+    },
+    {
+      "name": "Magnus Carlsen",
+      "id": "UCbdcpQ5uPPymv7Ea0nnFfOw",
+      "handle": "themagnuscarlsen",
+      "subs": 1650000,
+      "views": 219306337,
+      "category": "Elite chess",
+      "style": "Mixed",
+      "country": "NO",
+      "url": "https://www.youtube.com/channel/UCbdcpQ5uPPymv7Ea0nnFfOw",
+      "benchmark": false
+    },
+    {
+      "name": "Remote Chess Academy",
+      "id": "UCsKZ2yOsgfNxln8xH5WkGvg",
+      "handle": "gmigorsmirnov",
+      "subs": 1000000,
+      "views": 462207390,
+      "category": "Education",
+      "style": "Mixed",
+      "country": "US",
+      "url": "https://www.youtube.com/channel/UCsKZ2yOsgfNxln8xH5WkGvg",
+      "benchmark": false
+    },
+    {
+      "name": "Chess Talk",
+      "id": "UC6HDXr-sNPnWLF_Q-y3KduA",
+      "handle": "chesstalk",
+      "subs": 1750000,
+      "views": 269525703,
+      "category": "Education",
+      "style": "Mixed",
+      "country": "IN",
+      "url": "https://www.youtube.com/channel/UC6HDXr-sNPnWLF_Q-y3KduA",
+      "benchmark": false
+    },
+    {
+      "name": "Chess.com",
+      "id": "UC5kS0l76kC0xOzMPtOmSFGw",
+      "handle": "chess",
+      "subs": 2980000,
+      "views": 1885360441,
+      "category": "Benchmark / brand",
+      "style": "Mixed",
+      "country": "US",
+      "benchmark": true,
+      "url": "https://www.youtube.com/channel/UC5kS0l76kC0xOzMPtOmSFGw"
+    }
+  ]
+}

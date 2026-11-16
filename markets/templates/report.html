@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Executive Reports · English Market · Chess Creator Intelligence</title>
+<style>:root{--ink:#152d39;--accent:#077d6c;--line:#cfdbdf}*{box-sizing:border-box}body{font:14px/1.65 system-ui,sans-serif;background:#eaf1f3;color:var(--ink);margin:0}
+main{max-width:1100px;margin:auto;padding:27px 21px 70px}a{color:var(--accent)}.header{display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between}.header h1{font-size:29px;margin:5px 0}button,select{font:inherit;padding:9px 13px;border:1px solid #8ea9b1;border-radius:9px;background:white;color:var(--ink)}button{cursor:pointer}button.primary{background:#0d8b76;color:white;border:0;font-weight:800}.controls{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;display:flex;flex-wrap:wrap;gap:10px;margin:20px 0;align-items:center}
+.report{background:white;border:1px solid var(--line);padding:36px;margin:16px 0;border-radius:14px;box-shadow:0 4px 18px #24354511}.eyebrow{color:var(--accent);font-size:10px;font-weight:900;letter-spacing:2px}.report h2{font-size:31px;line-height:1.2}.report h3{font-size:17px;margin-top:26px;border-bottom:1px solid var(--line);padding-bottom:8px}.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#eef6f6;padding:15px;border-radius:10px}.stat strong{font-size:20px;display:block}.stat small{font-size:11px;color:#516977}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;text-align:left;border-bottom:1px solid #dce6e7}th{color:#536d75;font-size:11px}.muted{color:#56707a;font-size:12px}.warning{background:#fbf6ea;border-left:3px solid #bd8227;padding:12px 15px;font-size:12px}.recommend{background:#e4f2ee;padding:12px 14px;border-left:3px solid var(--accent)}
+@media(max-width:760px){.statgrid{grid-template-columns:repeat(2,1fr)}.report{padding:19px}}
+@media print{body{background:white}main{padding:0;max-width:100%}.controls,.header a,.header button{display:none!important}.report{border:0;box-shadow:none;padding:0;margin:0}h3{break-after:avoid}}
+</style></head><body><main><header class="header"><div><a href="/">← Back to Chess Creator Intelligence</a><div class="eyebrow">PARTNERSHIPS · ENGLISH MARKET</div><h1>Executive Intelligence Reports</h1><p>Independent English-market performance summaries · verified data only</p></div></header>
+<div class="controls"><label for="type">Report</label><select id="type"><option value="market">Market landscape</option><option value="creator">Creator profile</option></select>
+<label for="creator">Creator</label><select id="creator"></select><button class="primary" id="generate">Generate report</button><button id="print">Print / Save PDF</button></div><article class="report" id="report"></article></main>
+<script>const MARKET_DATA=/*__MARKET_DATA__*/;</script><script>
+(()=>{"use strict";const d=MARKET_DATA,$=id=>document.getElementById(id);
+const valid=x=>typeof x==="number"&&Number.isFinite(x);
+const fmt=x=>valid(x)?new Intl.NumberFormat("en-US").format(x):"Not yet comparable";
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const items=d.creators.filter(c=>!c.benchmark),radar=new Map(d.radar.creators.map(x=>[x.id,x]));
+$("creator").innerHTML=items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+const params=new URLSearchParams(location.search);
+if(items.some(x=>x.id===params.get("creator"))){$("creator").value=params.get("creator");$("type").value="creator";}
+$("creator").onchange=()=>{$("type").value="creator";};
+function creatorReport(c){
+ const r=radar.get(c.id),p7=r?.metrics?.["7"]||{},p30=r?.metrics?.["30"]||{},
+  score=r?.scores?.byPeriod?.["30"],week=r?.consistency?.["7"];
+ const phrases=r?.evidence?.en||[];
+ return '<div class="eyebrow">CREATOR ASSESSMENT · ENGLISH MARKET</div><h2>'+esc(c.name)+'</h2>'+
+ '<p class="muted">Source: '+esc(c.seedSource)+' · Last official capture '+esc(d.captureDate||"pending")+' · Financial and brand fit require human review.</p>'+
+ '<div class="statgrid">'+
+ [['Subscribers',fmt(c.subs)],['Views · 7d',fmt(p7.gainedViews)],['Views · 30d',fmt(p30.gainedViews)],
+ ['Creator Rating',valid(score?.rating)?score.rating.toFixed(1)+'/100 · provisional':"History pending"]]
+ .map(([label,value])=>'<div class="stat"><strong>'+esc(value)+'</strong><small>'+esc(label)+'</small></div>').join("")+
+ '</div><h3>What the data supports</h3><ul>'+
+ phrases.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><h3>Partnerships triage</h3>'+
+ '<p class="recommend">'+esc(r?.recommendation?.en||"Continue monitoring this creator and review manually.")+'</p>'+
+ '<h3>Weekly consistency</h3><p>'+esc(week?.status==="observed"?
+  "Three independent weeks: "+week.pattern+"; CV "+(week.coefficientOfVariation*100).toFixed(1)+"%.":"Insufficient independent weeks for consistency analysis.")+
+ '</p><div class="warning">No historical 2025 comparison, audience geo-demographics, contract values or media kit has been validated for this market. Missing data are not zero.</div>'+
+ '<p><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Open YouTube channel</a></p>';
+}
+function marketReport(){
+ const with30=items.filter(c=>valid(c.v30)),leader=[...with30].sort((a,b)=>b.v30-a.v30).slice(0,6);
+ return '<div class="eyebrow">MARKET LANDSCAPE · ENGLISH</div><h2>English Chess Creator Landscape</h2>'+
+ '<p>Market pilot with <strong>'+items.length+'</strong> creator channels, excluding the corporate benchmark. Last official capture: '+esc(d.captureDate||"pending")+'.</p>'+
+ '<div class="statgrid">'+
+ [['Monitored creators',items.length],['Daily snapshots',d.officialSnapshots],['Comparable 7d',items.filter(x=>valid(x.v7)).length],['Comparable 30d',with30.length]]
+ .map(([label,value])=>'<div class="stat"><strong>'+fmt(value)+'</strong><small>'+esc(label)+'</small></div>').join("")+'</div>'+
+ '<h3>Leading measured 30-day channel reach</h3>'+
+ (leader.length?'<table><thead><tr><th>Channel</th><th>Views gained · 30d</th><th>Subscribers</th></tr></thead><tbody>'+
+ leader.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.v30)+'</td><td>'+fmt(x.subs)+'</td></tr>').join("")+'</tbody></table>':
+ '<p>No 30-day baseline yet. The first official snapshot does not establish period growth.</p>')+
+ '<h3>Candidate research list</h3><p>'+items.map(x=>esc(x.name)).join(" · ")+'</p>'+
+ '<h3>Partnership opportunity</h3><p>Run Creator Ratings, Partnerships Radar and Campaign Shortlist inside the same English market scope to identify candidates as history becomes available.</p>'+
+ '<div class="warning">Provisional launch: historical vidIQ 2025 and Instagram/TikTok creator-wide coverage have not been imported. Visibility and engagement must be supported by actual dated snapshots; no numeric ratings are inferred from lifetime totals.</div>';
+}
+function render(){
+ const c=items.find(x=>x.id===$("creator").value)||items[0];
+ $("report").innerHTML=$("type").value==="creator"&&c?creatorReport(c):marketReport();
+ const u=new URL(location.href);if($("type").value==="creator")u.searchParams.set("creator",c.id);else u.searchParams.delete("creator");
+ history.replaceState(null,"",u);
+}
+$("generate").onclick=render;$("type").onchange=render;$("print").onclick=()=>window.print();render();
+})();
+</script></body></html>

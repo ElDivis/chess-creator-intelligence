@@ -85,6 +85,32 @@ def normalize(item, profile):
     }
 
 
+def normalize_post(item, profile):
+    """Separate public feed media from Reels; do not invent photo views."""
+    if item.get("media_product_type") == "REELS":
+        return None
+    media_type = item.get("media_type")
+    if media_type not in ("IMAGE", "CAROUSEL_ALBUM", "VIDEO"):
+        return None
+    url = str(item.get("permalink") or "")
+    timestamp = str(item.get("timestamp") or "")
+    if not url.startswith("https://www.instagram.com/") or not timestamp:
+        return None
+    media_id = str(item.get("id") or "")
+    if not media_id:
+        return None
+    return {
+        "mediaId": media_id, "handle": profile["handle"], "name": profile["name"],
+        "url": url, "date": timestamp[:10], "timestamp": timestamp,
+        "mediaType": media_type,
+        "views": item.get("view_count") if media_type == "VIDEO" else None,
+        "likes": item.get("like_count"), "comments": item.get("comments_count"),
+        "caption": str(item.get("caption") or "")[:500],
+        "benchmark": profile["benchmark"], "source": "Meta Graph API",
+        "metricScope": "public_content_counter",
+    }
+
+
 def discovery(profile):
     handle = profile["handle"]
     fields = (
@@ -163,11 +189,15 @@ def main():
         return 1
     previous = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else None
     previous_by_handle = {p["handle"]: p for p in (previous or {}).get("profiles", [])}
+    previous_posts = {}
+    for post in (previous or {}).get("posts", []):
+        previous_posts.setdefault(post.get("handle"), []).append(post)
     previous_reels = {}
     for r in (previous or {}).get("reels", []):
         previous_reels.setdefault(r.get("handle"), []).append(r)
     profiles = []
     reels = []
+    posts = []
     successes = 0
     rate_limited = False
     # Rotar el orden a diario para no dejar siempre las mismas cuentas al final.
@@ -202,6 +232,9 @@ def main():
             records = [normalize(i, p) for i in result["items"]]
             records = [r for r in records if r and r["date"] >= CUTOFF.date().isoformat()]
             unique = {r["id"]: r for r in records}
+            new_posts = [normalize_post(i, p) for i in result["items"]]
+            new_posts = [item for item in new_posts if item and item["date"] >= CUTOFF.date().isoformat()]
+            unique_posts = {item["mediaId"]: item for item in new_posts}
             oldp = previous_by_handle.get(p["handle"]) or {}
             profile = dict(p)
             profile.update({
@@ -209,6 +242,7 @@ def main():
                 "followersApprox": result["followers"] or oldp.get("followers") or p["followersApprox"],
                 "mediaCount": result["media_count"],
                 "observedReels": len(unique),
+                "observedPosts": len(unique_posts),
                 "completeWindow": result["completeWindow"],
                 "windowDays": WINDOW_DAYS,
                 "stale": False,
@@ -216,8 +250,9 @@ def main():
             })
             profiles.append(profile)
             reels.extend(unique.values())
+            posts.extend(unique_posts.values())
             successes += 1
-            print(f"Instagram @{p['handle']}: {len(unique)} reels en {WINDOW_DAYS}d; {result['pages']} páginas.")
+            print(f"Instagram @{p['handle']}: {len(unique)} reels, {len(unique_posts)} publicaciones de feed en {WINDOW_DAYS}d; {result['pages']} páginas.")
         except MetaRateLimited as exc:
             print(f"Instagram: límite de Meta alcanzado ({exc}). Parando consultas.")
             rate_limited = True
@@ -230,8 +265,10 @@ def main():
             old["completeWindow"] = False
             old["windowDays"] = WINDOW_DAYS
             old["observedReels"] = len(previous_reels.get(p["handle"], []))
+            old["observedPosts"] = len(previous_posts.get(p["handle"], []))
             profiles.append(old)
             reels.extend(r for r in previous_reels.get(p["handle"], []) if r.get("date", "") >= CUTOFF.date().isoformat())
+            posts.extend(r for r in previous_posts.get(p["handle"], []) if r.get("date", "") >= CUTOFF.date().isoformat())
     if rate_limited:
         # Recuperar la captura anterior, si existe, para las cuentas no consultadas.
         # Nunca confundir el dato anterior con una lectura fresca.
@@ -246,6 +283,7 @@ def main():
             old["observedReels"] = len(previous_reels.get(p["handle"], []))
             profiles.append(old)
             reels.extend(r for r in previous_reels.get(p["handle"], []) if r.get("date", "") >= CUTOFF.date().isoformat())
+            posts.extend(r for r in previous_posts.get(p["handle"], []) if r.get("date", "") >= CUTOFF.date().isoformat())
         print(f"Instagram: cuota agotada; conservando {successes} cuentas frescas y marcando el resto como stale.")
     if successes == 0:
         print("Instagram: sin consultas válidas. No se reemplaza el archivo de datos.")
@@ -263,12 +301,14 @@ def main():
         "methodology": f"Reels publicados en los últimos {WINDOW_DAYS} días por cuentas profesionales accesibles vía Meta. Reproducciones acumuladas hasta la captura, no reproducciones conseguidas en el período. Algunos creadores pueden tener muestra incompleta; consulte completeWindow y stale. No mezclar con vidIQ.",
         "profiles": profiles,
         "reels": reels,
+        "posts": posts,
+        "postMethodology": "Posts IMAGE, CAROUSEL_ALBUM and non-Reels VIDEO are tracked separately from Reels. Image and carousel views are unavailable (null), not zero. Story insights require authorized owner access.",
     }
     OUT.parent.mkdir(exist_ok=True, parents=True)
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(OUT)
-    print(f"Instagram Meta: {successes}/{len(PROFILES)} cuentas verificadas, {len(reels)} Reels; sin credenciales en archivos.")
+    print(f"Instagram Meta: {successes}/{len(PROFILES)} cuentas verificadas, {len(reels)} Reels, {len(posts)} posts; sin credenciales en archivos.")
     return 2 if rate_limited else 0
 
 

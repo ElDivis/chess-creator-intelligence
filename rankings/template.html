@@ -69,7 +69,7 @@ select,button{color:var(--text);font:inherit;background:#193443;border:1px solid
 <div class="flex"><h2 class="h2" id="ratingModeTitle">Evaluación editorial de creadores</h2><div class="rating-modes" role="group">
 <button type="button" data-ranking-mode="rating" aria-pressed="true">Creator Rating · 0–100</button>
 <button type="button" data-ranking-mode="metrics" aria-pressed="false">Rankings de métricas</button>
-</div></div><p class="muted" id="ratingModeNote">Una puntuación editorial reproducible: progreso 35 %, visibilidad 30 %, interacción 25 % y regularidad 10 %. La confianza de los datos se muestra aparte.</p>
+</div></div><p class="muted" id="ratingModeNote">Evaluación editorial de creadores y potencial observado para Partnerships; métricas diferenciadas, sin predicción de ROI. La confianza de los datos se muestra aparte.</p>
 </section>
 <section id="ratingPanel" class="stack" aria-label="Creator Rating">
 <section class="panel stack" aria-label="Elegir evaluación">
@@ -87,9 +87,11 @@ select,button{color:var(--text);font:inherit;background:#193443;border:1px solid
 <div class="vdq-switch" role="group" aria-label="Orden del ranking">
 <button type="button" data-vidiq-sort="views" aria-pressed="true">Visitas reales</button>
 <button type="button" data-vidiq-sort="rating" aria-pressed="false">Creator estimado /100</button>
+<button type="button" data-vidiq-sort="impact" aria-pressed="false">Partnerships Impact /100</button>
+<button type="button" data-vidiq-sort="momentum" aria-pressed="false">Momentum</button>
 <button type="button" data-vidiq-sort="progress" aria-pressed="false">Progreso / Trend</button>
 </div>
-<div class="vdq-row vdq-head"><span>#</span><span id="vidiqHCreator">Creador</span><span id="vidiqHViews">Visitas ganadas</span><span class="vdq-previous" id="vidiqHPrev">Período anterior</span><span id="vidiqHProgress">Crecimiento</span><span class="vdq-subs" id="vidiqHSubs">Suscriptores</span><span id="vidiqHScore">Creator /100</span></div>
+<div class="vdq-row vdq-head"><span>#</span><span id="vidiqHCreator">Creador</span><span id="vidiqHViews">Visitas ganadas</span><span class="vdq-previous" id="vidiqHPrev">Período anterior</span><span id="vidiqHProgress">Crecimiento</span><span class="vdq-subs" id="vidiqHSubs">Suscriptores</span><span id="vidiqHScore">Creator / Partnerships</span></div>
 <div id="vidiqRows" class="vdq-table" aria-live="polite"></div>
 <p class="rating-explainer" id="vidiqMethod"></p>
 </section>

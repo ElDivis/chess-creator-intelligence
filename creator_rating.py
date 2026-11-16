@@ -16,13 +16,24 @@ WEIGHTS = {"progress": .15, "visibility": .40, "engagement": .35, "regularity": 
 # The 35% engagement component includes observable reactions (70%) and
 # a community-acquisition proxy (30%), i.e. 24.5/10.5 points of total rating.
 ENGAGEMENT_PARTS = {"reactions": .70, "community": .30}
-TREND_WEIGHTS = {"progress": .60, "engagementTrend": .20,
-                 "visibility": .15, "regularity": .05}
+TREND_WEIGHTS = {"progress": .40, "absoluteGrowth": .20,
+                 "engagementTrend": .20, "visibility": .15, "regularity": .05}
 CONSISTENCY_WEIGHTS = {"stability": .75, "regularity": .25}
 MIN_INTERACTION_COVERAGE = .80
 MIN_OBSERVED_VIEWS = 1000
 MIN_YT_TRAFFIC_COVERAGE = .30
 WINDOWS = (7, 30)
+# YouTube requires a higher ceiling than 15M weighted monthly views; Instagram
+# retains its separate Reels scale. No cohort percentiles or follower-size bonus.
+YT_REACH_ANCHORS = [(0,0),(1_000,12),(10_000,28),(100_000,42),
+                    (1_000_000,58),(5_000_000,68),(15_000_000,77),
+                    (50_000_000,84),(150_000_000,92),(500_000_000,98),
+                    (1_000_000_000,100)]
+IG_REACH_ANCHORS = [(0,0),(1_000,15),(10_000,35),(100_000,60),
+                    (1_000_000,82),(5_000_000,94),(15_000_000,100)]
+ABSOLUTE_GROWTH_ANCHORS = [(0,0),(1_000,12),(10_000,25),
+                           (100_000,45),(1_000_000,65),(10_000_000,83),
+                           (100_000_000,98),(300_000_000,100)]
 
 
 def interpolate(value, anchors):
@@ -35,7 +46,7 @@ def interpolate(value, anchors):
 
 
 def rubric(views, previous, eng_rate, uploads, prior_uploads, days,
-           weighted_views=None, community_rate=None):
+           weighted_views=None, community_rate=None, platform="youtube"):
     """Return four editorial dimensions, each 0–100, or None on missing data."""
     if not all(n(x) for x in (views, previous, eng_rate, uploads, prior_uploads)):
         return None
@@ -44,11 +55,9 @@ def rubric(views, previous, eng_rate, uploads, prior_uploads, days,
     progress = interpolate(relative, [(-.5, 0), (-.2, 25), (0, 50),
                                      (.25, 70), (.5, 85), (1, 100)])
     month_equivalent = (weighted_views if n(weighted_views) else views) * 30 / days
-    reach = interpolate(math.log10(1 + month_equivalent), [
-        (0, 0), (math.log10(1001), 15), (math.log10(10001), 35),
-        (math.log10(100001), 60), (math.log10(1000001), 82),
-        (math.log10(5000001), 94), (math.log10(15000001), 100),
-    ])
+    anchors = YT_REACH_ANCHORS if platform == "youtube" else IG_REACH_ANCHORS
+    reach = interpolate(math.log10(1 + month_equivalent),
+                        [(math.log10(1 + v), score) for v, score in anchors])
     reaction = interpolate(eng_rate * 100, [(0, 0), (1, 20), (2, 35),
                                            (4, 55), (8, 85), (12, 100)])
     # community_rate is subscribers/followers NET gained divided by channel
@@ -91,7 +100,27 @@ def people_delta(a, b, key, platform):
     return new-old if n(old) and n(new) else None
 
 
-def trend_rubric(dimensions, current_rate, previous_rate):
+def absolute_growth_score(current, previous, days):
+    """Absolute acceleration in views, normalized to a 30-day window."""
+    if not n(current) or not n(previous) or days <= 0:
+        return None
+    accelerated = max(0, current - previous) * 30 / days
+    return round(interpolate(math.log10(1 + accelerated),
+        [(math.log10(1 + v), score) for v, score in ABSOLUTE_GROWTH_ANCHORS]), 1)
+
+
+def reach_momentum_score(current, previous, days):
+    """Reach-only signal: 60% relative acceleration, 40% absolute acceleration."""
+    if not n(current) or not n(previous) or days <= 0:
+        return None
+    relative = (current - previous) / max(previous, 1000)
+    progress = interpolate(relative, [(-.5, 0),(-.2,25),(0,50),
+                                       (.25,70),(.5,85),(1,100)])
+    absolute = absolute_growth_score(current, previous, days)
+    return round(.60 * progress + .40 * absolute, 1)
+
+
+def trend_rubric(dimensions, current_rate, previous_rate, current_reach, previous_reach, days):
     """A separate 0–100 score for momentum, never used in Creator Rating."""
     if (not n(current_rate) or not n(previous_rate) or
             any(not n(dimensions.get(k)) for k in ("progress","visibility","regularity"))):
@@ -99,7 +128,11 @@ def trend_rubric(dimensions, current_rate, previous_rate):
     rate_change_pp = (current_rate - previous_rate) * 100
     engagement_trend = interpolate(rate_change_pp, [
         (-3, 0), (-1, 25), (0, 50), (1, 75), (3, 100)])
+    absolute = absolute_growth_score(current_reach, previous_reach, days)
+    if absolute is None:
+        return None
     trend_dimensions = {"progress": dimensions["progress"],
+                        "absoluteGrowth": absolute,
                         "engagementTrend": round(engagement_trend, 1),
                         "visibility": dimensions["visibility"],
                         "regularity": dimensions["regularity"]}
@@ -265,7 +298,8 @@ def evaluate(snaps, key, days, platform, until=None):
     prior_posts = count_posts(base_videos, historical["date"], recent["date"])
     dimensions = rubric(current_reach, previous_reach, interaction_rate,
                         recent_posts, prior_posts, days,
-                        weighted_views=cur["weightedViews"],community_rate=community_rate)
+                        weighted_views=cur["weightedViews"],community_rate=community_rate,
+                        platform=platform)
     if dimensions is None or any(x is None for x in dimensions.values()):
         return status("missing_evidence", end, recent["date"])
     prior_rate = (prior["interactions"]/prior["engagementDenominator"]
@@ -273,7 +307,8 @@ def evaluate(snaps, key, days, platform, until=None):
                      n(prior["engagementCoverage"]) and
                      prior["engagementCoverage"] >= MIN_INTERACTION_COVERAGE
                   else None)
-    trend = trend_rubric(dimensions,interaction_rate,prior_rate)
+    trend = trend_rubric(dimensions,interaction_rate,prior_rate,
+                         current_reach,previous_reach,days)
     consistency = consistency_for(eligible,key,days,platform,dimensions)
     rating = round(sum(dimensions[k] * w for k, w in WEIGHTS.items()), 1)
     # Confidence is independent from quality/performance. Never subtract from rating.
@@ -294,6 +329,8 @@ def evaluate(snaps, key, days, platform, until=None):
             "communityConversionPercent": round(community_rate*100,3),
             "engagementBreakdown": {"reactions":round(reaction_points,1),
                                     "community":round(community_points,1)},
+            "reachMomentum": reach_momentum_score(current_reach,previous_reach,days),
+            "absoluteGrowthScore": absolute_growth_score(current_reach,previous_reach,days),
             "trendRating": trend["rating"] if trend else None,
             "trendDimensions": trend["dimensions"] if trend else None,
             "engagementChangePP": trend["engagementChangePP"] if trend else None,
@@ -442,7 +479,7 @@ def build_ratings(creators, instagram_profiles):
     yt_names = {c["id"]: c["name"] for c in creators if not c.get("benchmark")}
     ig_names = {p["handle"]: p["name"] for p in instagram_profiles if not p.get("benchmark")}
     output = {"youtube": {}, "instagram": {}, "combined": {},
-              "method": "Creator Rating = 40% visibility, 35% engagement (70% likes/comments interaction, 30% net community acquisition per view), 15% progress, 10% regularity. Trend = 60% progress, 20% engagement acceleration, 15% visibility, 5% regularity. Consistency requires three separate comparable windows. Ratings require real dated data, not percentiles or audience size.",
+              "method": "Creator Rating = 40% visibility (YT scale to 1B weighted monthly views; IG retains Reels anchors), 35% engagement (70% likes/comments interaction, 30% net community acquisition per view), 15% progress, 10% regularity. Trend = 40% relative progress, 20% absolute view acceleration, 20% engagement acceleration, 15% visibility, 5% regularity. Consistency requires three separate comparable windows. Ratings require real dated data, not percentiles or audience size.",
               "engagementParts": ENGAGEMENT_PARTS,
               "trendWeights": TREND_WEIGHTS,
               "consistencyWeights": CONSISTENCY_WEIGHTS,

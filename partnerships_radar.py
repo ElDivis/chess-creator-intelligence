@@ -244,6 +244,9 @@ def build_radar(rankings_payload, roster):
         provisional_by_period={
             str(d):{
                 "rating":by_days[d].get(cid,{}).get("rating"),
+                "impact":by_days[d].get(cid,{}).get("partnershipsImpact"),
+                "impactDimensions":by_days[d].get(cid,{}).get("impactDimensions"),
+                "momentumScore":by_days[d].get(cid,{}).get("momentumScore"),
                 "confidence":by_days[d].get(cid,{}).get("confidence","insufficient"),
                 "status":by_days[d].get(cid,{}).get("status"),
                 "engagementRate":by_days[d].get(cid,{}).get("engagementRate"),
@@ -268,6 +271,7 @@ def build_radar(rankings_payload, roster):
                     "status","sourceStart","sourceEnd")}
                 for d in DAYS
             },
+            "metrics90":p30.get("growth90"),
             "scores":{
                 "creator":provisional_by_period["30"],
                 "byPeriod":provisional_by_period,
@@ -292,4 +296,5 @@ def build_radar(rankings_payload, roster):
         "historicalConsistencyRequiredDays":{"7":21,"30":90},
         "creatorCount":len(items),"categories":counts,
         "creators":items,
+        "partnershipsImpactMethod":"Observed potential: 50% weighted reach, 25% absolute/relative momentum, 15% sampled reactions, 10% observed long-form mix. Not ROI or brand fit.",
     }

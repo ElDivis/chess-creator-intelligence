@@ -17,7 +17,7 @@ es:{
  creatorLabel:"Creadores analizados",reachLabel:"Con visitas comparables",growthLabel:"Creciendo en 30 días",scoresLabel:"Con rating provisional auditable",
  filtersTitle:"Explorar oportunidades",filtersHelp:"Las recomendaciones priorizan una revisión humana. No predicen ROI, encaje de marca ni disponibilidad.",
  searchLabel:"Buscar creador",searchPlace:"Nombre del creador",signalLabel:"Oportunidad",categoryLabel:"Categoría",sortLabel:"Ordenar",allTypes:"Todos los tipos",allCategories:"Todas",
- prioritySort:"Prioridad de revisión",reachSort:"Visitas ganadas",progressSort:"Mayor progreso",ratingSort:"Mayor Creator Rating",stabilitySort:"Mayor estabilidad semanal",
+ prioritySort:"Prioridad de revisión",reachSort:"Visitas ganadas",progressSort:"Mayor progreso",ratingSort:"Mayor Creator Rating",impactSort:"Mayor Partnerships Impact",stabilitySort:"Mayor estabilidad semanal",
  results:"resultados de",basketTitle:"Candidatos para Campaign Shortlist",basketHelp:"Selecciona entre 3 y 5 creadores; se abrirán precargados en la comparativa.",basketOpen:"Abrir shortlist",basketClear:"Limpiar selección",
  tags:{explore:"Explorar colaboración",validate:"Validar engagement",momentum:"En aceleración",stable:"Alcance sostenido",watch:"En observación",review_data:"Revisar datos"},
  days7:"7 días",days30:"30 días",growth:"Crecimiento",views:"Visitas ganadas",subscribers:"Nuevos subs. netos",rating:"Creator Rating",estimate:"Provisional",noScore:"No evaluable",
@@ -28,7 +28,7 @@ es:{
  recommended:"Siguiente acción",add:"Añadir a shortlist",remove:"Quitar de shortlist",profile:"Abrir canal",comparison:"Comparador",noResults:"Ningún creador coincide con estos filtros.",
  methodTitle:"Cómo interpretar el radar",
  method1:"Las visitas y los cambios de 7/30 días proceden de diferencias de contadores históricos vidIQ y YouTube Data API. Cada ficha muestra su fecha de corte.",
- method2:"La nota Creator es provisional cuando depende de likes/comentarios acumulados de vídeos recientes y de un mix de formatos estimado. Si la muestra es insuficiente, no se asigna cero: se deja la nota pendiente.",
+ method2:"Creator Rating y Partnerships Impact se calculan de forma independiente; el segundo valora potencial observable, no ROI ni encaje de marca. La nota Creator es provisional cuando depende de likes/comentarios acumulados de vídeos recientes y de un mix de formatos estimado. Si la muestra es insuficiente, no se asigna cero: se deja la nota pendiente.",
  method3:"La estabilidad observada compara tres semanas consecutivas SIN solapamiento. La valoración de consistencia de tres períodos de 30 días requiere al menos 90 días de datos; no la simulamos.",
  method4:"Las recomendaciones son reglas transparentes para priorizar revisión. No significan que exista contacto comercial, consentimiento, afinidad de marca, calidad editorial verificada, disponibilidad o ROI. La decisión requiere revisión humana.",
  footer:"Fuentes: vidIQ (series históricas) y YouTube Data API (capturas diarias). El engagement de vídeos recientes refleja contadores acumulados, no incrementos de 7/30 días. Instagram continúa reuniendo histórico. El sitio solo está protegido si se configura Cloudflare Access; noindex no es autenticación.",
@@ -41,7 +41,7 @@ en:{
  creatorLabel:"Creators analyzed",reachLabel:"With comparable reach",growthLabel:"Growing over 30 days",scoresLabel:"With auditable provisional score",
  filtersTitle:"Explore opportunities",filtersHelp:"Suggestions prioritize human review, not predicted ROI, brand fit, or availability.",
  searchLabel:"Find a creator",searchPlace:"Creator name",signalLabel:"Opportunity",categoryLabel:"Category",sortLabel:"Sort by",allTypes:"All signals",allCategories:"All",
- prioritySort:"Review priority",reachSort:"Views gained",progressSort:"Fastest growth",ratingSort:"Highest Creator Rating",stabilitySort:"Steadiest weekly reach",
+ prioritySort:"Review priority",reachSort:"Views gained",progressSort:"Fastest growth",ratingSort:"Highest Creator Rating",impactSort:"Highest Partnerships Impact",stabilitySort:"Steadiest weekly reach",
  results:"results out of",basketTitle:"Campaign Shortlist candidates",basketHelp:"Select 3–5 creators to open a prefilled comparison.",basketOpen:"Open shortlist",basketClear:"Clear selection",
  tags:{explore:"Explore partnership",validate:"Validate engagement",momentum:"Accelerating",stable:"Sustained reach",watch:"Watchlist",review_data:"Review data"},
  days7:"7 days",days30:"30 days",growth:"Growth",views:"Views gained",subscribers:"Net subscribers gained",rating:"Creator Rating",estimate:"Provisional",noScore:"Not rateable",
@@ -52,7 +52,7 @@ en:{
  recommended:"Suggested next step",add:"Add to shortlist",remove:"Remove from shortlist",profile:"Open channel",comparison:"Creator comparison",noResults:"No creators match these filters.",
  methodTitle:"How to interpret this radar",
  method1:"7/30-day reach and growth come from dated vidIQ and YouTube Data API channel-counter differences. Each profile displays its reporting cutoff.",
- method2:"Creator Rating is provisional when it relies on lifetime reactions of recently published videos and an inferred format mix. Missing evidence produces no score, never zero.",
+ method2:"Creator Rating and Partnerships Impact are independent; the latter measures observable potential, not ROI or brand fit. Creator Rating is provisional when it relies on lifetime reactions of recently published videos and an inferred format mix. Missing evidence produces no score, never zero.",
  method3:"Observed stability compares three NON-overlapping seven-day windows. Three separate 30-day windows require at least 90 days of history, and are not fabricated.",
  method4:"Recommendations are transparent triage rules, not verified ROI, contact consent, brand fit, editorial safety, availability, or commercial interest. Humans must review.",
  footer:"Sources: vidIQ historical series and YouTube Data API daily snapshots. Recent-video engagement uses cumulative counters, not 7/30-day gains. Instagram remains pending. The site is private only with effective Cloudflare Access; noindex is not authentication.",
@@ -73,12 +73,14 @@ function metricFor(c,field){
   return official?.status==="rated"&&valid(official.rating)?
    official.rating:c.scores.byPeriod?.[state.days]?.rating;
  }
+ if(field==="impact")return c.scores.byPeriod?.[state.days]?.impact;
  if(field==="stability")return c.consistency["7"].status==="observed"?c.consistency["7"].stability:null;
  return c.metrics[state.days][field];
 }
 const priority={explore:0,validate:1,momentum:2,stable:3,watch:4,review_data:5};
 function sorter(a,b){
  let field=state.sort==="progress"?"progressPct":state.sort==="rating"?"rating":
+  state.sort==="impact"?"impact":
   state.sort==="stability"?"stability":"gainedViews";
  if(state.sort==="priority" && priority[a.signal]!==priority[b.signal])
   return priority[a.signal]-priority[b.signal];
@@ -91,6 +93,7 @@ function sorter(a,b){
 function card(c){
  const t=vocab[state.lang],m=c.metrics[state.days],hasRating=valid(metricFor(c,"rating"));
  const rating=metricFor(c,"rating");
+ const impact=metricFor(c,"impact");
  const official=c.scores.verifiedByPeriod?.[state.days];
  const periodScore=c.scores.byPeriod?.[state.days]||c.scores.creator;
  const confirmed=official?.status==="rated"&&valid(official.rating);
@@ -135,11 +138,15 @@ function card(c){
  '<div class="metrics">'+
  '<div class="metric"><strong>'+fmt(m.gainedViews)+'</strong><small>'+t.views+' · '+state.days+'d</small></div>'+
  '<div class="metric"><strong>'+growth(m.progressPct)+'</strong><small>'+t.growth+' · '+state.days+'d</small></div>'+
- '<div class="metric"><strong>'+fixed(rating)+'/100</strong><small>'+t.rating+' · '+state.days+'d · '+ratedHint+'</small></div></div>'+
+ '<div class="metric"><strong>'+fixed(rating)+'/100</strong><small>'+t.rating+' · '+state.days+'d · '+ratedHint+'</small>'+ 
+ '<small>Partnerships Impact: '+fixed(impact)+'/100 · '+t.estimate+'</small></div></div>'+
  '<div class="narrative"><p>'+esc(previewNarrative[0]||"")+'</p>'+
  (previewNarrative[1]?'<p>'+esc(previewNarrative[1])+'</p>':"")+
  '</div><div class="audit">'+t.sourceAsOf+': '+esc(latest)+' · '+t.weekly+': '+esc(consistency)+'</div>'+
- weeklyNote+'<div class="audit">'+esc(months)+'</div>'+rate+
+ weeklyNote+'<div class="audit">'+esc(months)+'</div>'+ 
+ (c.metrics90?'<div class="audit">90d · '+fmt(c.metrics90.gainedViews)+' '+t.views+
+ ' · '+t.growth+': '+(valid(c.metrics90.progressPct)?fixed(c.metrics90.progressPct)+' %':'—')+
+ ' · Momentum '+fixed(c.metrics90.momentumScore)+'/100</div>':'')+rate+
  '<div class="recommend"><strong>'+t.recommended+':</strong> '+esc(c.recommendation[state.lang])+'</div>'+
  '<details class="details"><summary>'+t.evidence+' · '+t.content+'</summary>'+
  '<ul>'+evidence+'</ul><div style="padding:9px 0"><strong class="tiny">'+t.topVideos+'</strong>'+
@@ -191,7 +198,7 @@ function render(){
  $("signalFilter").innerHTML=options.map(([v,label])=>'<option value="'+esc(v)+'"'+(v===state.signal?" selected":"")+'>'+esc(label)+'</option>').join("");
  const cats=[...new Set(DATA.creators.map(c=>c.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,locale()));
  $("categoryFilter").innerHTML=[["",t.allCategories],...cats.map(x=>[x,x])].map(([v,label])=>'<option value="'+esc(v)+'"'+(v===state.category?" selected":"")+'>'+esc(label)+'</option>').join("");
- const sorts=[["priority",t.prioritySort],["reach",t.reachSort],["progress",t.progressSort],["rating",t.ratingSort],["stability",t.stabilitySort]];
+ const sorts=[["priority",t.prioritySort],["reach",t.reachSort],["progress",t.progressSort],["rating",t.ratingSort],["impact",t.impactSort],["stability",t.stabilitySort]];
  $("sort").innerHTML=sorts.map(([v,label])=>'<option value="'+v+'"'+(v===state.sort?" selected":"")+'>'+esc(label)+'</option>').join("");
  const q=state.search.trim().toLocaleLowerCase(locale());
  const records=DATA.creators.filter(c=>

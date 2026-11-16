@@ -10,7 +10,8 @@ from __future__ import annotations
 from datetime import date, timedelta
 import math
 from pathlib import Path
-from creator_rating import rubric, WEIGHTS, interpolate, community_score
+from creator_rating import (rubric, WEIGHTS, interpolate, community_score,
+                            absolute_growth_score, reach_momentum_score)
 from creator_rankings import archive_snapshots, n, read
 
 ROOT = Path(__file__).resolve().parent
@@ -230,8 +231,21 @@ def weight_model(sample,current,previous,days,factor):
     reaction_points=interpolate(rate*100,[
         (0,0),(1,20),(2,35),(4,55),(8,85),(12,100)])
     community_points=community_score(community)
+    # Separate evidence-based reach/engagement potential, NOT brand fit or ROI.
+    momentum=reach_momentum_score(current["views"],previous["views"],days)
+    long_capacity=interpolate(sample["longShare"] or 0,[(0,35),(.2,55),
+                           (.4,70),(.6,85),(.8,95),(1,100)])
+    impact_dimensions={"reach":dimensions["visibility"],
+                       "momentum":momentum,"reactions":round(reaction_points,1),
+                       "longFormCapacity":round(long_capacity,1)}
+    impact=round(.50*impact_dimensions["reach"]+.25*impact_dimensions["momentum"]+
+                 .15*impact_dimensions["reactions"]+.10*impact_dimensions["longFormCapacity"],1)
     return {
         "rating":round(sum(contributions.values()),1),
+        "partnershipsImpact":impact,
+        "impactDimensions":impact_dimensions,
+        "momentumScore":momentum,
+        "absoluteGrowthScore":absolute_growth_score(current["views"],previous["views"],days),
         "dimensions":dimensions,"contributions":contributions,
         "reactionContribution":round(WEIGHTS["engagement"]*.7*reaction_points,2),
         "communityContribution":round(WEIGHTS["engagement"]*.3*community_points,2),
@@ -259,6 +273,10 @@ def build_previews(creators):
             "uses lifetime views and is NOT measured reach coverage. "
             "Unobserved channel traffic does not automatically inherit a 3x multiplier."
         ),
+        "partnershipsImpactMethod":("Observed potential only: 50% evidence-discounted weighted reach, "
+            "25% acceleration blending relative and absolute views, 15% sampled "
+            "reactions, 10% observed recent long-form mix. NOT audience geography, "
+            "brand fit, unique viewers, ad inventory, conversion or ROI."),
         "qualityRules":{
             "minimumVideoCount":MIN_OBSERVED_VIDEOS,
             "minimumWeightedSampleViews":MIN_REACTION_VIEWS,
@@ -292,6 +310,18 @@ def build_previews(creators):
                 continue
             prev=window(item["dates"],item["sources"],cur["start"],days)
             thirty=window(item["dates"],item["sources"],end,REFERENCE_WINDOW)
+            ninety=window(item["dates"],item["sources"],end,90)
+            older90=(window(item["dates"],item["sources"],ninety["start"],90)
+                     if ninety and ninety.get("start") else None)
+            row["growth90"]=(dict(gainedViews=ninety["views"],
+                previousViews=older90["views"] if older90 and n(older90.get("views")) else None,
+                fromDate=ninety["start"],toDate=ninety["end"],
+                progressPct=round(100*(ninety["views"]-older90["views"])/max(older90["views"],1000),1)
+                    if older90 and n(older90.get("views")) else None,
+                momentumScore=reach_momentum_score(ninety["views"],older90["views"],90)
+                    if older90 and n(older90.get("views")) else None,
+                sourceStart=ninety["sources"][0],sourceEnd=ninety["sources"][1])
+                if ninety and n(ninety.get("views")) else None)
             row.update(
                 status="visibility_only",asOf=end,fromDate=cur["start"],toDate=end,
                 gainedViews=cur["views"],subscribersGained=cur["subs"],
@@ -303,6 +333,9 @@ def build_previews(creators):
             if prev and n(prev.get("views")):
                 row["progressPct"]=round(100*(cur["views"]-prev["views"])/
                                          max(prev["views"],1000),1)
+                row["momentumScore"]=reach_momentum_score(cur["views"],prev["views"],days)
+                row["absoluteGrowthScore"]=absolute_growth_score(cur["views"],prev["views"],days)
+                row["absoluteAccelerationViews"]=cur["views"]-prev["views"]
             row["recent30InventoryComplete"]=recent_inventory_complete(videos.get(cid),recent.get("date") or end)
             row["paginationRecovered30d"]=bool(videos.get(cid,{}).get("partial") and row["recent30InventoryComplete"])
             observed=recent_engagement(videos.get(cid),recent.get("date") or end)
@@ -339,6 +372,8 @@ def build_previews(creators):
                         else "low")
             row.update(
                 status="provisional",rating=chosen["rating"],
+                partnershipsImpact=chosen["partnershipsImpact"],
+                impactDimensions=chosen["impactDimensions"],
                 confidence=confidence,dimensions=chosen["dimensions"],
                 contributions=chosen["contributions"],
                 reactionContribution=chosen["reactionContribution"],
@@ -349,6 +384,8 @@ def build_previews(creators):
                 formatEvidenceStrength=chosen["formatEvidenceStrength"],
                 estimatedWeightedViews=chosen["estimatedWeightedViews"],
                 engagementRate=chosen["engagementRate"],
+                momentumScore=chosen["momentumScore"],
+                absoluteGrowthScore=chosen["absoluteGrowthScore"],
                 communityConversionPercent=round(100*cur["subs"]/
                                                  max(cur["views"],1000),3),
                 weightSensitivity={k:{

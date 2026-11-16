@@ -55,8 +55,12 @@ def daily_backfill():
     for snap in archive_snapshots("youtube_history"):
         for row in snap.get("channels", []):
             cid=row.get("id")
-            if cid not in channels or not n(row.get("views")):
+            if not n(row.get("views")):
                 continue
+            # New language markets start with official snapshots only, before
+            # any vidIQ historical backfill. Seed the series instead of dropping
+            # perfectly measured YouTube Data API counters.
+            channels.setdefault(cid, {"name": row.get("title"), "dates": {}, "sources": {}})
             channels[cid]["dates"][snap["date"]]={
                 "views":row["views"],"subs":row.get("subs"),"videos":row.get("videos")}
             channels[cid]["sources"][snap["date"]]="YouTube Data API v3"

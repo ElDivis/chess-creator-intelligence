@@ -212,3 +212,71 @@ metaResponse=await worker.fetch(new Request(base+"/api/meta/insights",{
 }),env);
 assert.equal(metaResponse.status,400,"Reject unverified account write attempts");
 console.log("Private Meta Insights: admin-only, encrypted, and validated: OK");
+
+
+// Invite-only creator OAuth: independent credentials, collection and revocation.
+const previousFetch=globalThis.fetch;
+globalThis.fetch=async(uri,opts={})=>{
+ const path=String(uri);
+ if(path.endsWith("/v2/oauth/token/"))
+  return Response.json({access_token:"creator-secret-access",
+    refresh_token:"creator-secret-refresh",expires_in:86400,
+    refresh_expires_in:31536000,open_id:"creator-open-1",
+    scope:"user.info.basic,user.info.stats,video.list"});
+ if(path.endsWith("/v2/oauth/revoke/"))return Response.json({success:true});
+ return previousFetch(uri,opts);
+};
+let invited=await req("/api/tiktok/invites","POST");
+assert.equal(invited.status,403,"Unauthenticated cross-origin-style requests are rejected before auth");
+invited=await req("/api/tiktok/invites","POST",{...auth,Origin:base});
+assert.equal(invited.status,200);
+const invitation=await invited.json();
+assert.equal(invitation.oneTime,true);
+const invitationUrl=new URL(invitation.invite_url);
+const invitationCode=invitationUrl.searchParams.get("invite");
+assert.match(invitationCode,/^[a-f0-9]{64}$/);
+let connected=await worker.fetch(new Request(base+"/api/tiktok/creator/start",{
+ method:"POST",headers:{"Content-Type":"application/json",Origin:base},
+ body:JSON.stringify({invite:invitationCode})
+}),env);
+assert.equal(connected.status,200);
+const creatorCookie=connected.headers.get("set-cookie").split(";")[0];
+const creatorAuth=new URL((await connected.json()).authorize_url);
+const creatorState=creatorAuth.searchParams.get("state");
+connected=await req("/api/tiktok/callback?code=creator-code&state="+creatorState,"GET",{Cookie:creatorCookie});
+assert.equal(connected.status,303);
+assert.equal(connected.headers.get("location"),"/tiktok-join.html?connected=1");
+assert.equal(kv.store.has("sandbox:el_divis"),true,"Owner token must remain intact");
+let roster=await req("/api/tiktok/creators","GET",auth);
+let rosterData=await roster.json();
+assert.equal(rosterData.count,1);
+const key=rosterData.creators[0].key;
+assert.match(key,/^[a-f0-9]{64}$/);
+assert.equal(kv.store.get("cci:creator:token:"+key).includes("creator-secret-access"),false);
+connected=await worker.fetch(new Request(base+"/api/tiktok/creator/start",{
+ method:"POST",headers:{"Content-Type":"application/json",Origin:base},
+ body:JSON.stringify({invite:invitationCode})
+}),env);
+assert.equal(connected.status,403,"A used invitation must not be reusable");
+let creatorResp=await worker.fetch(new Request(base+"/api/tiktok/creator/collect",{
+ method:"POST",headers:{...auth,Origin:base,"Content-Type":"application/json"},
+ body:JSON.stringify({key})
+}),env);
+assert.equal(creatorResp.status,200);
+const creatorCollection=await creatorResp.json();
+assert.equal(creatorCollection.videos,500);
+assert.equal(kv.store.has("creator:snapshot:"+key+":"+new Date().toISOString().slice(0,10)),true);
+creatorResp=await req("/api/tiktok/creator/analytics?key="+key,"GET",auth);
+const creatorAnalytics=await creatorResp.json();
+assert.equal(creatorAnalytics.connected,true);
+assert.equal(creatorAnalytics.videoCount,500);
+assert.equal(creatorAnalytics.account,"creator:"+key);
+creatorResp=await worker.fetch(new Request(base+"/api/tiktok/creator/remove",{
+ method:"POST",headers:{...auth,Origin:base,"Content-Type":"application/json"},
+ body:JSON.stringify({key})
+}),env);
+assert.equal(creatorResp.status,200);
+assert.equal((await creatorResp.json()).removed,true);
+assert.equal(kv.store.has("cci:creator:token:"+key),false);
+assert.equal(kv.store.has("sandbox:el_divis"),true,"Removing a creator must not revoke the owner's token");
+console.log("TikTok creator invites, OAuth isolation, collection and revoke/delete: OK");

@@ -21,6 +21,29 @@ const safeEqual = (a,b) => {
 };
 // Session cookie is scoped to /api/tiktok and never accessible to page JavaScript.
 // Bearer auth remains supported for the GitHub Actions collector.
+const CREATOR_TOKEN_PREFIX="cci:creator:token:";
+const CREATOR_PROFILE_PREFIX="cci:creator:profile:";
+const CREATOR_INVITE_PREFIX="cci:creator:invite:";
+const CREATOR_PENDING_PREFIX="cci:creator:pending:";
+const CREATOR_MAX=30;
+const INVITE_SECONDS=72*3600;
+async function sha256hex(input) {
+  const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(input)));
+  return [...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function validCreatorKey(value){return typeof value==="string" && /^[a-f0-9]{64}$/.test(value);}
+async function authorizedCreators(env) {
+  const out=[];let cursor=undefined;
+  do {
+    const list=await env.TIKTOK_STORE.list({prefix:CREATOR_PROFILE_PREFIX,limit:1000,...(cursor?{cursor}:{})});
+    for(const item of list.keys||[]){
+      const v=await env.TIKTOK_STORE.get(item.name,"json");
+      if(v?.key&&validCreatorKey(v.key))out.push(v);
+    }
+    cursor=list.list_complete?undefined:list.cursor;
+  }while(cursor&&out.length<CREATOR_MAX+2);
+  return out;
+}
 const SESSION_COOKIE="cci_tiktok_session";
 const SESSION_SECONDS=14*86400;
 const SESSION_MAX_AGE=SESSION_SECONDS;
@@ -104,27 +127,27 @@ async function tokenPost(body) {
   }
   return data;
 }
-async function readTokens(env) {
-  const encrypted=await env.TIKTOK_STORE.get(TOKEN_KEY);
+async function readTokens(env,key=TOKEN_KEY) {
+  const encrypted=await env.TIKTOK_STORE.get(key);
   return encrypted ? unseal(encrypted,env) : null;
 }
-async function saveTokens(data,env) {
+async function saveTokens(data,env,key=TOKEN_KEY) {
   const now=Date.now();
   const record={open_id:data.open_id,scope:data.scope,access_token:data.access_token,refresh_token:data.refresh_token,
     access_expires_at:now+Number(data.expires_in||0)*1000,
     refresh_expires_at:now+Number(data.refresh_expires_in||0)*1000,
     updated_at:new Date(now).toISOString()};
-  await env.TIKTOK_STORE.put(TOKEN_KEY,await seal(record,env));
+  await env.TIKTOK_STORE.put(key,await seal(record,env));
   return record;
 }
-async function currentTokens(env) {
-  let data=await readTokens(env);
+async function currentTokens(env,key=TOKEN_KEY) {
+  let data=await readTokens(env,key);
   if(!data) return null;
   if(data.access_expires_at>Date.now()+300000) return data;
   if(!data.refresh_token || data.refresh_expires_at < Date.now()+60000) throw new Error("TikTok refresh token expired; reconnect");
   const refreshed=await tokenPost({client_key:env.TIKTOK_CLIENT_KEY,client_secret:env.TIKTOK_CLIENT_SECRET,
     grant_type:"refresh_token",refresh_token:data.refresh_token});
-  return saveTokens(refreshed,env); // Replace rotated refresh token immediately.
+  return saveTokens({...refreshed,open_id:data.open_id},env,key); // Replace rotated refresh token immediately.
 }
 async function getVideos(token) {
   const response=await fetch("https://open.tiktokapis.com/v2/video/list/?fields=id,create_time,title,video_description,share_url,view_count,like_count,comment_count,share_count,duration",{
@@ -178,24 +201,28 @@ async function fetchProfile(accessToken) {
     followers:nonNegative(user.follower_count),following:nonNegative(user.following_count),
     likes:nonNegative(user.likes_count),videoCount:nonNegative(user.video_count)};
 }
-function cleanVideo(v) {
+function cleanVideo(v,ownerHandle="el_divis") {
   const id=String(v.id||"");
   if(!/^\d{8,25}$/.test(id))return null;
   const url=String(v.share_url||"");
-  const link=/^https:\/\/www\.tiktok\.com\//.test(url) ? url.split("?")[0] : "https://www.tiktok.com/@el_divis/video/"+id;
+  const link=/^https:\/\/www\.tiktok\.com\//.test(url) ? url.split("?")[0] :
+    ownerHandle ? "https://www.tiktok.com/@"+ownerHandle+"/video/"+id : null;
   return {id,title:String(v.title||v.video_description||"Sin título").slice(0,260),
     createdAt:nonNegative(v.create_time),duration:nonNegative(v.duration),url:link,
     views:nonNegative(v.view_count),likes:nonNegative(v.like_count),
     comments:nonNegative(v.comment_count),shares:nonNegative(v.share_count)};
 }
-async function captureTikTok(env) {
-  const credentials=await currentTokens(env);
+async function captureTikTok(env,creatorKey=null) {
+  const external=creatorKey!==null;
+  const tokenKey=external?CREATOR_TOKEN_PREFIX+creatorKey:TOKEN_KEY;
+  const snapshotPrefix=external?"creator:snapshot:"+creatorKey+":":SNAP_PREFIX;
+  const credentials=await currentTokens(env,tokenKey);
   if(!credentials)return {error:"not_connected",status:409};
   const now=new Date().toISOString(),day=now.slice(0,10);
-  const existing=(await dailyRecords(env,1))[0];
+  const existing=(await dailyRecords(env,1,snapshotPrefix))[0];
   const previous=existing?.openId===credentials.open_id?existing:null;
   const seen=new Map((previous?.videos||[]).map(v=>[v.id,v]));
-  const progressKey=BACKFILL_PREFIX+credentials.open_id;
+  const progressKey=external?"creator:backfill:"+creatorKey:BACKFILL_PREFIX+credentials.open_id;
   const stored=await env.TIKTOK_STORE.get(progressKey,"json");
   const progress=stored?.openId===credentials.open_id?stored:null;
   const finished=progress?.complete===true;
@@ -209,7 +236,7 @@ async function captureTikTok(env) {
         const page=await fetchPage(credentials.access_token,current);
         pages++;
         for(const video of page.videos||[]){
-          const clean=cleanVideo(video);
+          const clean=cleanVideo(video,external?null:"el_divis");
           if(clean){
             clean.observedAt=day;
             seen.set(clean.id,clean);
@@ -253,31 +280,32 @@ async function captureTikTok(env) {
   catch(_err){partial=true;failures.push("profile_unavailable");}
   const stale=[...seen.values()].filter(v=>v.observedAt!==day).length;
   partial=partial||hasMore||stale>0||!complete;
-  const record={schemaVersion:2,date:day,capturedAt:now,account:"el_divis",openId:credentials.open_id,
+  const record={schemaVersion:2,date:day,capturedAt:now,
+    account:external?"creator:"+creatorKey:"el_divis",openId:credentials.open_id,
     profile,videos:[...seen.values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)),
     status:partial?"partial":"fresh",pages,hasMore:!complete,
     issues:failures,coverageLimit:MAX_PAGES*PAGE_SIZE,
     inventoryComplete:complete,observedToday:recentlyCaptured.size,
     staleVideoCount:stale,backfillInProgress:!complete};
-  const sameDay=await env.TIKTOK_STORE.get(SNAP_PREFIX+day,"json");
+  const sameDay=await env.TIKTOK_STORE.get(snapshotPrefix+day,"json");
   if(sameDay?.openId===credentials.open_id&&sameDay.videos?.length>record.videos.length){
     return {date:day,status:"partial",preservedPrevious:true,videos:sameDay.videos.length,
       inventoryComplete:sameDay.inventoryComplete??false,issues:failures};
   }
-  await env.TIKTOK_STORE.put(SNAP_PREFIX+day,JSON.stringify(record));
+  await env.TIKTOK_STORE.put(snapshotPrefix+day,JSON.stringify(record));
   await env.TIKTOK_STORE.put(progressKey,JSON.stringify({openId:credentials.open_id,
     cursor:complete?null:nextCursor,complete,updatedAt:now,totalVideos:record.videos.length}));
   return {date:day,status:record.status,videos:record.videos.length,pages,
     observedToday:record.observedToday,staleVideoCount:stale,
     inventoryComplete:complete,hasMore:record.hasMore,issues:failures};
 }
-async function dailyRecords(env,limit=100) {
+async function dailyRecords(env,limit=100,prefix=SNAP_PREFIX) {
   const snapshots=[];
   let cursor=undefined;
   do {
-    const result=await env.TIKTOK_STORE.list({prefix:SNAP_PREFIX,limit:1000,...(cursor?{cursor}:{})});
+    const result=await env.TIKTOK_STORE.list({prefix,limit:1000,...(cursor?{cursor}:{})});
     for(const key of result.keys||[]) {
-      const date=key.name.slice(SNAP_PREFIX.length);
+      const date=key.name.slice(prefix.length);
       if(/^\d{4}-\d{2}-\d{2}$/.test(date)) snapshots.push({date,key:key.name});
     }
     cursor=result.list_complete ? undefined : result.cursor;
@@ -328,7 +356,7 @@ function buildTikTokAnalytics(records) {
   }
   const monthStart=Date.parse(current.date+"T00:00:00Z")-30*86400000;
   const recent=entries.filter(v=>v.createdAt && v.createdAt*1000>=monthStart);
-  return {connected:true,account:"el_divis",date:current.date,capturedAt:current.capturedAt,
+  return {connected:true,account:current.account||"el_divis",date:current.date,capturedAt:current.capturedAt,
     status:current.status,issues:current.issues,historyDays:records.length,hasMore:current.hasMore,
     pages:current.pages,coverageLimit:current.coverageLimit,
     inventoryComplete:current.inventoryComplete??false,
@@ -451,6 +479,107 @@ export default {
           note:"Use Compare Secret in the test page; it hashes the Sandbox Secret locally in your browser, without sending it to Cloudflare."
         });
       }
+      // Invitation-only creator onboarding. No unauthenticated access to other
+      // creators' data; a single-use invitation only starts provider OAuth.
+      if(request.method==="POST" && url.pathname==="/api/tiktok/invites") {
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        const creators=await authorizedCreators(env);
+        if(creators.length>=CREATOR_MAX)return jsonResponse({error:"Account limit reached"},409);
+        const token=randomString(),hash=await sha256hex(token),expiresAt=Date.now()+INVITE_SECONDS*1000;
+        await env.TIKTOK_STORE.put(CREATOR_INVITE_PREFIX+hash,
+          JSON.stringify({expiresAt,used:false}),{expirationTtl:INVITE_SECONDS});
+        return jsonResponse({invite_url:url.origin+"/tiktok-join.html?invite="+token,
+          expiresInHours:72,oneTime:true});
+      }
+      if(request.method==="POST" && url.pathname==="/api/tiktok/creator/start") {
+        if(!request.headers.get("Content-Type")?.startsWith("application/json"))
+          return jsonResponse({error:"JSON required"},415);
+        let body;
+        try {const raw=await request.text();if(raw.length>600)return jsonResponse({error:"Too large"},413);
+             body=JSON.parse(raw);}catch{return jsonResponse({error:"Bad JSON"},400);}
+        const invite=body?.invite;
+        if(typeof invite!=="string"||!/^[a-f0-9]{64}$/.test(invite))
+          return jsonResponse({error:"Invitation invalid"},403);
+        const hash=await sha256hex(invite);
+        const entry=await env.TIKTOK_STORE.get(CREATOR_INVITE_PREFIX+hash,"json");
+        if(!entry||entry.used||entry.expiresAt<Date.now())
+          return jsonResponse({error:"Invitation expired or already used"},403);
+        const state=randomString();
+        await env.TIKTOK_STORE.put(CREATOR_PENDING_PREFIX+state,
+          JSON.stringify({hash,expiresAt:Date.now()+600000}),{expirationTtl:600});
+        const authorize=new URL("https://www.tiktok.com/v2/auth/authorize/");
+        authorize.searchParams.set("client_key",env.TIKTOK_CLIENT_KEY);
+        authorize.searchParams.set("response_type","code");
+        authorize.searchParams.set("scope",SCOPES);
+        authorize.searchParams.set("redirect_uri",redirectUri(url.origin));
+        authorize.searchParams.set("state",state);
+        const cookie=COOKIE_NAME+"="+state+"; Path=/api/tiktok; HttpOnly; Secure; SameSite=Lax; Max-Age=600";
+        return new Response(JSON.stringify({authorize_url:authorize.toString()}),
+          {headers:{...JSON_HEADERS,"Set-Cookie":cookie}});
+      }
+      if(request.method==="GET" && url.pathname==="/api/tiktok/creators") {
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        const list=await authorizedCreators(env);
+        return jsonResponse({count:list.length,creators:list.map(x=>({
+          key:x.key,displayName:x.displayName||"Connected creator",
+          connectedAt:x.connectedAt,lastCollection:x.lastCollection||null,
+          status:x.status||"connected"}))});
+      }
+      if(request.method==="GET" && url.pathname==="/api/tiktok/creator/analytics") {
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        const key=url.searchParams.get("key");
+        if(!validCreatorKey(key)||!await env.TIKTOK_STORE.get(CREATOR_PROFILE_PREFIX+key))
+          return jsonResponse({error:"Unknown creator"},404);
+        const records=await dailyRecords(env,100,"creator:snapshot:"+key+":");
+        return jsonResponse(buildTikTokAnalytics(records));
+      }
+      if(request.method==="POST" && url.pathname==="/api/tiktok/creator/collect") {
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        let body;
+        try{const raw=await request.text();if(raw.length>1000)return jsonResponse({error:"Too large"},413);
+            body=JSON.parse(raw);}catch{return jsonResponse({error:"Bad JSON"},400);}
+        const key=body?.key;
+        const meta=validCreatorKey(key)?
+          await env.TIKTOK_STORE.get(CREATOR_PROFILE_PREFIX+key,"json"):null;
+        if(!meta)return jsonResponse({error:"Unknown creator"},404);
+        const captured=await captureTikTok(env,key);
+        if(captured?.date){
+          meta.lastCollection=captured.date;
+          meta.status=captured.status;
+          await env.TIKTOK_STORE.put(CREATOR_PROFILE_PREFIX+key,JSON.stringify(meta));
+        }
+        return jsonResponse(captured,Number.isInteger(captured.status)?captured.status:200);
+      }
+      if(request.method==="POST" && url.pathname==="/api/tiktok/creator/remove") {
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        let body;
+        try{const raw=await request.text();if(raw.length>600)return jsonResponse({error:"Too large"},413);
+            body=JSON.parse(raw);}catch{return jsonResponse({error:"Bad JSON"},400);}
+        const key=body?.key;
+        if(!validCreatorKey(key)||!await env.TIKTOK_STORE.get(CREATOR_PROFILE_PREFIX+key))
+          return jsonResponse({error:"Unknown creator"},404);
+        const token=await readTokens(env,CREATOR_TOKEN_PREFIX+key);
+        if(token?.access_token){
+          const res=await fetch("https://open.tiktokapis.com/v2/oauth/revoke/",{
+            method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+            body:new URLSearchParams({client_key:env.TIKTOK_CLIENT_KEY,
+              client_secret:env.TIKTOK_CLIENT_SECRET,token:token.access_token})});
+          if(!res.ok)return jsonResponse({error:"TikTok revocation failed; no local data deleted"},502);
+        }
+        await env.TIKTOK_STORE.delete(CREATOR_TOKEN_PREFIX+key);
+        await env.TIKTOK_STORE.delete(CREATOR_PROFILE_PREFIX+key);
+        await env.TIKTOK_STORE.delete("creator:backfill:"+key);
+        const prefix="creator:snapshot:"+key+":";
+        let cursor=undefined,deleted=0;
+        do{
+          const listing=await env.TIKTOK_STORE.list({prefix,limit:1000,...(cursor?{cursor}:{})});
+          for(const snapshot of listing.keys||[]){
+            await env.TIKTOK_STORE.delete(snapshot.name);deleted++;
+          }
+          cursor=listing.list_complete?undefined:listing.cursor;
+        }while(cursor);
+        return jsonResponse({removed:true,deletedSnapshots:deleted});
+      }
       if(request.method==="POST" && url.pathname==="/api/tiktok/start") {
         if(!await requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
         const state=randomString();
@@ -473,6 +602,36 @@ export default {
         diagnosticStage = "token_exchange";
         const token=await tokenPost({client_key:env.TIKTOK_CLIENT_KEY,client_secret:env.TIKTOK_CLIENT_SECRET,
           code,grant_type:"authorization_code",redirect_uri:redirectUri(url.origin)});
+        const state=url.searchParams.get("state");
+        const pending=await env.TIKTOK_STORE.get(CREATOR_PENDING_PREFIX+state,"json");
+        if(pending){
+          const invite=await env.TIKTOK_STORE.get(CREATOR_INVITE_PREFIX+pending.hash,"json");
+          if(pending.expiresAt<Date.now()||!invite||invite.used||invite.expiresAt<Date.now())
+            return jsonResponse({error:"Invitation expired or used"},403);
+          const scopes=new Set(String(token.scope||"").split(","));
+          if(!scopes.has("video.list")||!scopes.has("user.info.basic"))
+            return jsonResponse({error:"Required scopes not granted"},400);
+          if(!token.open_id||typeof token.open_id!=="string")
+            return jsonResponse({error:"TikTok account ID missing"},400);
+          const owner=await readTokens(env);
+          if(owner?.open_id===token.open_id)
+            return jsonResponse({error:"Owner account is already linked"},409);
+          const key=await sha256hex(token.open_id);
+          await saveTokens(token,env,CREATOR_TOKEN_PREFIX+key);
+          let displayName="Connected creator";
+          try{const profile=await fetchProfile(token.access_token);
+              displayName=profile.displayName||displayName;}catch(_err){}
+          await env.TIKTOK_STORE.put(CREATOR_PROFILE_PREFIX+key,JSON.stringify({
+            key,displayName,connectedAt:new Date().toISOString(),
+            status:"connected",lastCollection:null,consent:"TikTok OAuth"
+          }));
+          invite.used=true;
+          await env.TIKTOK_STORE.put(CREATOR_INVITE_PREFIX+pending.hash,JSON.stringify(invite));
+          await env.TIKTOK_STORE.delete(CREATOR_PENDING_PREFIX+state);
+          return new Response(null,{status:303,headers:{"Location":"/tiktok-join.html?connected=1",
+            "Set-Cookie":COOKIE_NAME+"="+clearCookie,
+            "Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
+        }
         // Prevent accidental mixing of data if another test user authorizes the app.
         const existing=await readTokens(env);
         if(existing?.open_id && existing.open_id!==token.open_id) return jsonResponse({error:"Different account; disconnect the previous Sandbox user before connecting another."},409);

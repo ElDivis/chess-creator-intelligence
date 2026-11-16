@@ -78,6 +78,7 @@ assert.equal(browserLogin.status,200,"Valid same-origin admin login should succe
 const sessionCookie=browserLogin.headers.get("set-cookie");
 assert.match(sessionCookie,/HttpOnly/);assert.match(sessionCookie,/SameSite=Strict/);
 assert.match(sessionCookie,/Secure/);assert.match(sessionCookie,/Max-Age=1209600/);
+assert.match(sessionCookie,/Path=\/api\//,"Admin cookie must also reach the protected Meta API");
 const clientCookie=sessionCookie.split(";")[0];
 let sessionResponse=await req("/api/tiktok/session","GET",{Cookie:clientCookie});
 assert.equal((await sessionResponse.json()).authenticated,true);
@@ -201,6 +202,8 @@ assert.equal(metaResponse.status,200);
 const privateStored=kv.store.get("cci:meta:own-insights:"+privateDate);
 assert.ok(privateStored && !privateStored.includes("1234"),
           "Owner statistics must be AES encrypted in KV");
+metaResponse=await req("/api/meta/insights","GET",{Cookie:clientCookie});
+assert.equal(metaResponse.status,200,"Admin session must authorize own Meta Insights");
 metaResponse=await req("/api/meta/insights","GET",auth);
 const privateHistory=await metaResponse.json();
 assert.equal(privateHistory.private,true);

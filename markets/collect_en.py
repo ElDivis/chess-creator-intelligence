@@ -16,6 +16,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0,str(ROOT.parent))
 ROSTER = ROOT / "en" / "roster.json"
 DATA = ROOT / "en" / "data"
 API = "https://www.googleapis.com/youtube/v3/"

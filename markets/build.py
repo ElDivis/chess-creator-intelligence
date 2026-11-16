@@ -10,10 +10,10 @@ from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 from datetime import timedelta
-from markets.history import load_series, counter_pair, month_rows, yoy_entry, market_audit
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
+from markets.history import load_series, counter_pair, yoy_entry
 MARKET=ROOT/"markets"/"en"
 OUT=MARKET
 ROSTER=MARKET/"roster.json"
@@ -90,7 +90,9 @@ def data_for_market():
             return sum(row[field] for row in m2026) if all(
                 type(row.get(field)) is int for row in m2026) else None
         observed=video_by_id.get(cid) or {}
-        observed_videos=observed.get("videos",[])
+        window_start=(date.fromisoformat(latest_videos["date"])-timedelta(days=30)).isoformat() if latest_videos else None
+        observed_videos=[v for v in observed.get("videos",[]) if
+                         v.get("publishedAt","")>=window_start] if window_start else []
         fresh_formats={}
         if observed_videos and latest_videos:
             for kind in ("long","brief","live"):

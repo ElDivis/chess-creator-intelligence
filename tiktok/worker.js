@@ -479,6 +479,77 @@ export default {
           note:"Use Compare Secret in the test page; it hashes the Sandbox Secret locally in your browser, without sending it to Cloudflare."
         });
       }
+      // Invitation-only creator onboarding. No unauthenticated access to other
+      // creators' data; a single-use invitation only starts provider OAuth.
+      if(request.method==="POST" && url.pathname==="/api/tiktok/invites") {
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        const creators=await authorizedCreators(env);
+        if(creators.length>=CREATOR_MAX)return jsonResponse({error:"Account limit reached"},409);
+        const token=randomString(),hash=await sha256hex(token),expiresAt=Date.now()+INVITE_SECONDS*1000;
+        await env.TIKTOK_STORE.put(CREATOR_INVITE_PREFIX+hash,
+          JSON.stringify({expiresAt,used:false}),{expirationTtl:INVITE_SECONDS});
+        return jsonResponse({invite_url:url.origin+"/tiktok-join.html?invite="+token,
+          expiresInHours:72,oneTime:true});
+      }
+      if(request.method==="POST" && url.pathname==="/api/tiktok/creator/start") {
+        if(!request.headers.get("Content-Type")?.startsWith("application/json"))
+          return jsonResponse({error:"JSON required"},415);
+        let body;
+        try {const raw=await request.text();if(raw.length>600)return jsonResponse({error:"Too large"},413);
+             body=JSON.parse(raw);}catch{return jsonResponse({error:"Bad JSON"},400);}
+        const invite=body?.invite;
+        if(typeof invite!=="string"||!/^[a-f0-9]{64}$/.test(invite))
+          return jsonResponse({error:"Invitation invalid"},403);
+        const hash=await sha256hex(invite);
+        const entry=await env.TIKTOK_STORE.get(CREATOR_INVITE_PREFIX+hash,"json");
+        if(!entry||entry.used||entry.expiresAt<Date.now())
+          return jsonResponse({error:"Invitation expired or already used"},403);
+        const state=randomString();
+        await env.TIKTOK_STORE.put(CREATOR_PENDING_PREFIX+state,
+          JSON.stringify({hash,expiresAt:Date.now()+600000}),{expirationTtl:600});
+        const authorize=new URL("https://www.tiktok.com/v2/auth/authorize/");
+        authorize.searchParams.set("client_key",env.TIKTOK_CLIENT_KEY);
+        authorize.searchParams.set("response_type","code");
+        authorize.searchParams.set("scope",SCOPES);
+        authorize.searchParams.set("redirect_uri",redirectUri(url.origin));
+        authorize.searchParams.set("state",state);
+        const cookie=COOKIE_NAME+"="+state+"; Path=/api/tiktok; HttpOnly; Secure; SameSite=Lax; Max-Age=600";
+        return new Response(JSON.stringify({authorize_url:authorize.toString()}),
+          {headers:{...JSON_HEADERS,"Set-Cookie":cookie}});
+      }
+      if(request.method==="GET" && url.pathname==="/api/tiktok/creators") {
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        const list=await authorizedCreators(env);
+        return jsonResponse({count:list.length,creators:list.map(x=>({
+          key:x.key,displayName:x.displayName||"Connected creator",
+          connectedAt:x.connectedAt,lastCollection:x.lastCollection||null,
+          status:x.status||"connected"}))});
+      }
+      if(request.method==="GET" && url.pathname==="/api/tiktok/creator/analytics") {
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        const key=url.searchParams.get("key");
+        if(!validCreatorKey(key)||!await env.TIKTOK_STORE.get(CREATOR_PROFILE_PREFIX+key))
+          return jsonResponse({error:"Unknown creator"},404);
+        const records=await dailyRecords(env,100,"creator:snapshot:"+key+":");
+        return jsonResponse(buildTikTokAnalytics(records));
+      }
+      if(request.method==="POST" && url.pathname==="/api/tiktok/creator/collect") {
+        if(!await requireAdmin(request,env))return jsonResponse({error:"Unauthorized"},401);
+        let body;
+        try{const raw=await request.text();if(raw.length>1000)return jsonResponse({error:"Too large"},413);
+            body=JSON.parse(raw);}catch{return jsonResponse({error:"Bad JSON"},400);}
+        const key=body?.key;
+        const meta=validCreatorKey(key)?
+          await env.TIKTOK_STORE.get(CREATOR_PROFILE_PREFIX+key,"json"):null;
+        if(!meta)return jsonResponse({error:"Unknown creator"},404);
+        const captured=await captureTikTok(env,key);
+        if(captured?.date){
+          meta.lastCollection=captured.date;
+          meta.status=captured.status;
+          await env.TIKTOK_STORE.put(CREATOR_PROFILE_PREFIX+key,JSON.stringify(meta));
+        }
+        return jsonResponse(captured,Number.isInteger(captured.status)?captured.status:200);
+      }
       if(request.method==="POST" && url.pathname==="/api/tiktok/start") {
         if(!await requireAdmin(request,env)) return jsonResponse({error:"Unauthorized"},401);
         const state=randomString();
@@ -501,6 +572,35 @@ export default {
         diagnosticStage = "token_exchange";
         const token=await tokenPost({client_key:env.TIKTOK_CLIENT_KEY,client_secret:env.TIKTOK_CLIENT_SECRET,
           code,grant_type:"authorization_code",redirect_uri:redirectUri(url.origin)});
+        const pending=await env.TIKTOK_STORE.get(CREATOR_PENDING_PREFIX+state,"json");
+        if(pending){
+          const invite=await env.TIKTOK_STORE.get(CREATOR_INVITE_PREFIX+pending.hash,"json");
+          if(pending.expiresAt<Date.now()||!invite||invite.used||invite.expiresAt<Date.now())
+            return jsonResponse({error:"Invitation expired or used"},403);
+          const scopes=new Set(String(token.scope||"").split(","));
+          if(!scopes.has("video.list")||!scopes.has("user.info.basic"))
+            return jsonResponse({error:"Required scopes not granted"},400);
+          if(!token.open_id||typeof token.open_id!=="string")
+            return jsonResponse({error:"TikTok account ID missing"},400);
+          const owner=await readTokens(env);
+          if(owner?.open_id===token.open_id)
+            return jsonResponse({error:"Owner account is already linked"},409);
+          const key=await sha256hex(token.open_id);
+          await saveTokens(token,env,CREATOR_TOKEN_PREFIX+key);
+          let displayName="Connected creator";
+          try{const profile=await fetchProfile(token.access_token);
+              displayName=profile.displayName||displayName;}catch(_err){}
+          await env.TIKTOK_STORE.put(CREATOR_PROFILE_PREFIX+key,JSON.stringify({
+            key,displayName,connectedAt:new Date().toISOString(),
+            status:"connected",lastCollection:null,consent:"TikTok OAuth"
+          }));
+          invite.used=true;
+          await env.TIKTOK_STORE.put(CREATOR_INVITE_PREFIX+pending.hash,JSON.stringify(invite));
+          await env.TIKTOK_STORE.delete(CREATOR_PENDING_PREFIX+state);
+          return new Response(null,{status:303,headers:{"Location":"/tiktok-join.html?connected=1",
+            "Set-Cookie":COOKIE_NAME+"="+clearCookie,
+            "Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
+        }
         // Prevent accidental mixing of data if another test user authorizes the app.
         const existing=await readTokens(env);
         if(existing?.open_id && existing.open_id!==token.open_id) return jsonResponse({error:"Different account; disconnect the previous Sandbox user before connecting another."},409);

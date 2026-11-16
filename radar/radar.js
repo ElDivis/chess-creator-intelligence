@@ -68,8 +68,11 @@ const urlSafe=raw=>{
   (u.hostname==="www.youtube.com"||u.hostname==="youtube.com")?u.href:null;}catch{return null;}
 };
 function metricFor(c,field){
- if(field==="rating")return c.scores.verified?.status==="rated"&&valid(c.scores.verified.rating)?
-  c.scores.verified.rating:c.scores.creator.rating;
+ if(field==="rating"){
+  const official=c.scores.verifiedByPeriod?.[state.days];
+  return official?.status==="rated"&&valid(official.rating)?
+   official.rating:c.scores.byPeriod?.[state.days]?.rating;
+ }
  if(field==="stability")return c.consistency["7"].status==="observed"?c.consistency["7"].stability:null;
  return c.metrics[state.days][field];
 }
@@ -88,7 +91,9 @@ function sorter(a,b){
 function card(c){
  const t=vocab[state.lang],m=c.metrics[state.days],hasRating=valid(metricFor(c,"rating"));
  const rating=metricFor(c,"rating");
- const confirmed=c.scores.verified?.status==="rated"&&valid(c.scores.verified.rating);
+ const official=c.scores.verifiedByPeriod?.[state.days];
+ const periodScore=c.scores.byPeriod?.[state.days]||c.scores.creator;
+ const confirmed=official?.status==="rated"&&valid(official.rating);
  const weekly=c.consistency["7"],monthly=c.consistency["30"],sample=c.content;
  const thumb=(c.signal==="review_data"||c.signal==="validate")?"warn":"neutral";
  const url=urlSafe(c.url);
@@ -103,9 +108,9 @@ function card(c){
  const fmts=sample.status==="observed"?
   '<p class="help">'+sample.n+' '+(state.lang==="es"?"vídeos":"videos")+
   ' · '+t.long+': '+fixed(sample.longShare)+' % · '+t.short+': '+fixed(sample.briefShare)+' %</p>':'';
- const rate=hasRating&&c.scores.creator?.engagementRate!=null?
+ const rate=hasRating&&periodScore?.engagementRate!=null?
   '<p class="audit">'+(state.lang==="es"?"Engagement muestral: ":"Sample engagement: ")+
-  fixed(c.scores.creator.engagementRate)+' % · '+t.estimate+'</p>':"";
+  fixed(periodScore.engagementRate)+' % · '+t.estimate+'</p>':"";
  const evidence=(c.evidence[state.lang]||[]).map(s=>'<li>'+esc(s)+'</li>').join("");
  const consistency=weekly.status==="observed"?
   (weekly.pattern==="stable"?t.stable:weekly.pattern==="variable"?t.variable:t.volatile)+
@@ -117,15 +122,22 @@ function card(c){
   t.monthly+" · "+t.pending90;
  const latest=m.asOf||c.sourceDates.channel||"—";
  const ratedHint=confirmed?t.verified:hasRating?t.estimate:t.noScore;
+ const first7=state.lang==="es"?
+  "En los últimos 7 días ha ganado "+fmt(m.gainedViews)+" vistas de canal (corte "+esc(latest)+").":
+  "Channel views gained over the latest 7 days: "+fmt(m.gainedViews)+" (as of "+esc(latest)+").";
+ const second7=state.lang==="es"?
+  "Variación frente a la semana anterior: "+(valid(m.progressPct)?(m.progressPct>0?"+":"")+fixed(m.progressPct)+" %":"aún sin base comparable")+".": 
+  "Change versus the previous week: "+(valid(m.progressPct)?(m.progressPct>0?"+":"")+fixed(m.progressPct)+"%":"not yet comparable")+".";
+ const previewNarrative=state.days==="7"?[first7,second7]:c.evidence[state.lang].slice(0,2);
  return '<article class="creator" id="creator-'+esc(c.id)+'">'+
  '<div class="card-head"><div><h3>'+esc(c.name)+'</h3><span class="muted tiny">'+esc(c.category||"—")+
  '</span></div><span class="badge '+thumb+'">'+esc(t.tags[c.signal])+'</span></div>'+
  '<div class="metrics">'+
  '<div class="metric"><strong>'+fmt(m.gainedViews)+'</strong><small>'+t.views+' · '+state.days+'d</small></div>'+
  '<div class="metric"><strong>'+growth(m.progressPct)+'</strong><small>'+t.growth+' · '+state.days+'d</small></div>'+
- '<div class="metric"><strong>'+fixed(rating)+'/100</strong><small>'+t.rating+' · '+ratedHint+'</small></div></div>'+
- '<div class="narrative"><p>'+esc(c.evidence[state.lang]?.[0]||"")+'</p>'+
- (c.evidence[state.lang]?.[1]?'<p>'+esc(c.evidence[state.lang][1])+'</p>':"")+
+ '<div class="metric"><strong>'+fixed(rating)+'/100</strong><small>'+t.rating+' · '+state.days+'d · '+ratedHint+'</small></div></div>'+
+ '<div class="narrative"><p>'+esc(previewNarrative[0]||"")+'</p>'+
+ (previewNarrative[1]?'<p>'+esc(previewNarrative[1])+'</p>':"")+
  '</div><div class="audit">'+t.sourceAsOf+': '+esc(latest)+' · '+t.weekly+': '+esc(consistency)+'</div>'+
  weeklyNote+'<div class="audit">'+esc(months)+'</div>'+rate+
  '<div class="recommend"><strong>'+t.recommended+':</strong> '+esc(c.recommendation[state.lang])+'</div>'+
@@ -163,10 +175,10 @@ function render(){
  $("kpiCreators").textContent=DATA.creators.length;
  $("kpiReach").textContent=DATA.creators.filter(c=>valid(c.metrics["30"].gainedViews)).length;
  $("kpiGrowth").textContent=DATA.creators.filter(c=>valid(c.metrics["30"].progressPct)&&c.metrics["30"].progressPct>0).length;
- $("kpiScores").textContent=DATA.creators.filter(c=>valid(c.scores.creator.rating)).length;
+ $("kpiScores").textContent=DATA.creators.filter(c=>valid(metricFor(c,"rating"))).length;
  ["Creators","Reach","Growth","Scores"].forEach((x,i)=>{
   $(["kpiCreatorsLabel","kpiReachLabel","kpiGrowthLabel","kpiScoresLabel"][i]).textContent=
-  [t.creatorLabel,t.reachLabel,t.growthLabel,t.scoresLabel][i];});
+  [t.creatorLabel,t.reachLabel,t.growthLabel,t.scoresLabel+" · "+state.days+"d"][i];});
  $("filtersTitle").textContent=t.filtersTitle;$("filtersHelp").textContent=t.filtersHelp;
  $("searchLabel").textContent=t.searchLabel;$("search").placeholder=t.searchPlace;
  $("signalLabel").textContent=t.signalLabel;$("categoryLabel").textContent=t.categoryLabel;

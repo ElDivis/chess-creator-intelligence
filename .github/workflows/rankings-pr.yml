@@ -10,6 +10,7 @@ on:
       - 'vidiq_provisional.py'
       - 'data/vidiq_backfill/**'
       - 'rankings/**'
+      - 'tiktok/**'
       - 'actualizar_largos.py'
       - 'construir_panel.py'
       - 'dashboard_template.html'
@@ -55,3 +56,5 @@ jobs:
           node shortlist/tests.mjs
           node comparison/tests.mjs
           node reports/tests.mjs
+          node --check tiktok/worker.js
+          node tiktok/tests.mjs

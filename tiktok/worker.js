@@ -137,8 +137,10 @@ async function getVideos(token) {
 }
 
 const SNAP_PREFIX = "sandbox:snapshot:";
-const MAX_PAGES = 25; // At most 500 videos per daily collection; retains partial coverage flag.
+const MAX_PAGES = 25; // Maximum of 500 videos fetched per run, backfill resumes over runs.
+const REFRESH_PAGES = 5; // Refresh the most recent ~100 videos on resumed runs.
 const PAGE_SIZE = 20;
+const BACKFILL_PREFIX = "sandbox:backfill:";
 const WINDOWS = [7,30,90];
 const nonNegative = v => typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.trunc(v) : null;
 const numericDelta = (a,b) => Number.isInteger(a) && Number.isInteger(b) && a >= b ? a-b : null;
@@ -188,44 +190,86 @@ function cleanVideo(v) {
 }
 async function captureTikTok(env) {
   const credentials=await currentTokens(env);
-  if(!credentials) return {error:"not_connected",status:409};
-  const seen=new Map();
-  let cursor=null,partial=false,failures=[],pages=0,hasMore=true;
-  for(let i=0;i<MAX_PAGES && hasMore;i++) {
-    try {
-      const page=await fetchPage(credentials.access_token,cursor);
-      pages++;
-      for(const video of page.videos||[]) {
-        const clean=cleanVideo(video);
-        if(clean)seen.set(clean.id,clean);
-      }
-      hasMore=!!page.has_more;
-      const next=page.cursor;
-      if(hasMore && (next===undefined || next===null || String(next)===String(cursor))) {
-        partial=true;failures.push("cursor_missing_or_repeated");break;
-      }
-      cursor=next;
-    }catch(err) {
-      partial=true;failures.push("video_page_"+(i+1));break;
-    }
-  }
-  if(hasMore)partial=true;
-  if(!pages) return {error:"video_collection_unavailable",status:502};
-  let profile=null;
-  try {profile=await fetchProfile(credentials.access_token);}
-  catch(_err) {partial=true;failures.push("profile_unavailable");}
+  if(!credentials)return {error:"not_connected",status:409};
   const now=new Date().toISOString(),day=now.slice(0,10);
-  const record={schemaVersion:1,date:day,capturedAt:now,account:"el_divis",openId:credentials.open_id,
+  const existing=(await dailyRecords(env,1))[0];
+  const previous=existing?.openId===credentials.open_id?existing:null;
+  const seen=new Map((previous?.videos||[]).map(v=>[v.id,v]));
+  const progressKey=BACKFILL_PREFIX+credentials.open_id;
+  const stored=await env.TIKTOK_STORE.get(progressKey,"json");
+  const progress=stored?.openId===credentials.open_id?stored:null;
+  const finished=progress?.complete===true;
+  const resumeCursor=progress&&!finished?progress.cursor:null;
+  const recentlyCaptured=new Set();
+  let pages=0,failures=[],hasMore=false,nextCursor=null,complete=finished,partial=false;
+  async function collect(cursor,budget) {
+    let current=cursor,more=true,failed=false;
+    for(let i=0;i<budget && more;i++){
+      try{
+        const page=await fetchPage(credentials.access_token,current);
+        pages++;
+        for(const video of page.videos||[]){
+          const clean=cleanVideo(video);
+          if(clean){
+            clean.observedAt=day;
+            seen.set(clean.id,clean);
+            recentlyCaptured.add(clean.id);
+          }
+        }
+        more=!!page.has_more;
+        const next=page.cursor;
+        if(more&&(next==null||String(next)===String(current))){
+          failed=true;failures.push("cursor_missing_or_repeated");break;
+        }
+        current=more?next:null;
+      }catch(_err){
+        failed=true;failures.push("video_page_"+(pages+1));break;
+      }
+    }
+    return {cursor:current,hasMore:more,failed};
+  }
+  // First run: 25 pages. Later: 5 newest pages plus 20 pages of older media.
+  // Once archive backfill finishes, refresh only 5 newest pages daily.
+  const canResume=resumeCursor!==null&&resumeCursor!==undefined;
+  const first=await collect(null,(canResume||finished)?REFRESH_PAGES:MAX_PAGES);
+  if(first.failed){
+    partial=true;nextCursor=canResume?resumeCursor:first.cursor;hasMore=true;
+  }else if(finished){
+    complete=true;hasMore=false;
+  }else if(canResume){
+    const older=await collect(resumeCursor,MAX_PAGES-pages);
+    if(older.failed)partial=true;
+    nextCursor=older.cursor;
+    hasMore=older.hasMore;
+    complete=!older.failed&&!older.hasMore;
+  }else{
+    nextCursor=first.cursor;
+    hasMore=first.hasMore;
+    complete=!first.hasMore;
+  }
+  if(!pages)return {error:"video_collection_unavailable",status:502};
+  let profile=null;
+  try{profile=await fetchProfile(credentials.access_token);}
+  catch(_err){partial=true;failures.push("profile_unavailable");}
+  const stale=[...seen.values()].filter(v=>v.observedAt!==day).length;
+  partial=partial||hasMore||stale>0||!complete;
+  const record={schemaVersion:2,date:day,capturedAt:now,account:"el_divis",openId:credentials.open_id,
     profile,videos:[...seen.values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)),
-    status:partial?"partial":"fresh",pages,hasMore,issues:failures,coverageLimit:MAX_PAGES*PAGE_SIZE};
-  // Safety: never replace a previously more-complete same-day snapshot with a worse partial capture.
-  const previous=await env.TIKTOK_STORE.get(SNAP_PREFIX+day,"json");
-  if(previous && previous.videos?.length>record.videos.length && record.status==="partial") {
-    return {date:day,status:"partial",preservedPrevious:true,
-      videos:previous.videos.length,issues:failures};
+    status:partial?"partial":"fresh",pages,hasMore:!complete,
+    issues:failures,coverageLimit:MAX_PAGES*PAGE_SIZE,
+    inventoryComplete:complete,observedToday:recentlyCaptured.size,
+    staleVideoCount:stale,backfillInProgress:!complete};
+  const sameDay=await env.TIKTOK_STORE.get(SNAP_PREFIX+day,"json");
+  if(sameDay?.openId===credentials.open_id&&sameDay.videos?.length>record.videos.length){
+    return {date:day,status:"partial",preservedPrevious:true,videos:sameDay.videos.length,
+      inventoryComplete:sameDay.inventoryComplete??false,issues:failures};
   }
   await env.TIKTOK_STORE.put(SNAP_PREFIX+day,JSON.stringify(record));
-  return {date:day,status:record.status,videos:record.videos.length,pages,hasMore,issues:failures};
+  await env.TIKTOK_STORE.put(progressKey,JSON.stringify({openId:credentials.open_id,
+    cursor:complete?null:nextCursor,complete,updatedAt:now,totalVideos:record.videos.length}));
+  return {date:day,status:record.status,videos:record.videos.length,pages,
+    observedToday:record.observedToday,staleVideoCount:stale,
+    inventoryComplete:complete,hasMore:record.hasMore,issues:failures};
 }
 async function dailyRecords(env,limit=100) {
   const snapshots=[];
@@ -271,7 +315,10 @@ function buildTikTokAnalytics(records) {
     const previous=new Map((base?.videos||[]).map(v=>[v.id,v]));
     for(const video of entries){
       const prior=previous.get(video.id);
-      video.gained[String(days)]=prior?numericDelta(video.views,prior.views):null;
+      const freshNow=!video.observedAt||video.observedAt===current.date;
+      const freshBefore=!prior?.observedAt||prior.observedAt===base?.date;
+      video.gained[String(days)]=prior&&freshNow&&freshBefore?
+        numericDelta(video.views,prior.views):null;
     }
   }
   const latest=current.profile||{},profileGrowth={};
@@ -283,7 +330,11 @@ function buildTikTokAnalytics(records) {
   const recent=entries.filter(v=>v.createdAt && v.createdAt*1000>=monthStart);
   return {connected:true,account:"el_divis",date:current.date,capturedAt:current.capturedAt,
     status:current.status,issues:current.issues,historyDays:records.length,hasMore:current.hasMore,
-    pages:current.pages,coverageLimit:current.coverageLimit,profile:latest,profileGrowth,
+    pages:current.pages,coverageLimit:current.coverageLimit,
+    inventoryComplete:current.inventoryComplete??false,
+    observedToday:current.observedToday??current.videos.length,
+    staleVideoCount:current.staleVideoCount??0,
+    profile:latest,profileGrowth,
     baselines,medianViews,videoCount:entries.length,recent30Count:recent.length,
     recent30:recent.sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,500),
     topAll:entries.sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,500),

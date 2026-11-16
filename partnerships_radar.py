@@ -12,7 +12,7 @@ import re
 from datetime import date, timedelta
 from creator_rankings import archive_snapshots, n
 from creator_rating import stability_points
-from vidiq_provisional import daily_backfill, window
+from vidiq_provisional import daily_backfill, window, recent_inventory_complete
 
 VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 DAYS=(7,30)
@@ -55,7 +55,7 @@ def consistency(series, period):
 
 def recent_content(channel, snapshot_date, title_map):
     """Observed upload composition, NOT views gained over a historical period."""
-    if not channel or channel.get("partial"):
+    if not recent_inventory_complete(channel,snapshot_date):
         return {"status":"missing_or_partial","n":0,"formats":[],"topVideos":[]}
     cutoff=(date.fromisoformat(snapshot_date)-timedelta(days=30)).isoformat()
     observed=[]

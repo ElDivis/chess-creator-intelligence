@@ -59,7 +59,10 @@ def build_audit(roster, ranking, radar, snapshot, market_data):
         if c.get("benchmark"):
             flags.append("Corporate benchmark: retained for context, excluded from creator ratings")
         if full.get("partial"):
-            flags.append("Incomplete video inventory: current score deliberately withheld")
+            if p30.get("paginationRecovered30d"):
+                flags.append("65-day upload inventory is partial, but all recent 30-day uploads are covered; provisional score is allowed with explicit pagination evidence")
+            else:
+                flags.append("30-day video inventory incomplete: provisional score deliberately withheld")
         if not recent:
             flags.append("No observed uploads in the past 30 days: catalog-driven channel traffic cannot supply recent engagement")
         elif recent_type["brief"] and not recent_type["long"]:
@@ -129,6 +132,8 @@ def build_audit(roster, ranking, radar, snapshot, market_data):
             "sampleWeightedViews":quality.get("weightedViews"),
             "sampleBasis":quality.get("basis"),
             "observedTotal":len(samples),"inventoryPartial":bool(full.get("partial")),
+            "recent30InventoryComplete":bool(p30.get("recent30InventoryComplete")),
+            "paginationRecovered30d":bool(p30.get("paginationRecovered30d")),
             "recentFormats":recent_type,
             "counterRevisions30":recent_changes,
             "historicalCounterRevisions":total_changes,

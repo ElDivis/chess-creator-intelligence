@@ -21,6 +21,29 @@ const safeEqual = (a,b) => {
 };
 // Session cookie is scoped to /api/tiktok and never accessible to page JavaScript.
 // Bearer auth remains supported for the GitHub Actions collector.
+const CREATOR_TOKEN_PREFIX="cci:creator:token:";
+const CREATOR_PROFILE_PREFIX="cci:creator:profile:";
+const CREATOR_INVITE_PREFIX="cci:creator:invite:";
+const CREATOR_PENDING_PREFIX="cci:creator:pending:";
+const CREATOR_MAX=30;
+const INVITE_SECONDS=72*3600;
+async function sha256hex(input) {
+  const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(input)));
+  return [...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function validCreatorKey(value){return typeof value==="string" && /^[a-f0-9]{64}$/.test(value);}
+async function authorizedCreators(env) {
+  const out=[];let cursor=undefined;
+  do {
+    const list=await env.TIKTOK_STORE.list({prefix:CREATOR_PROFILE_PREFIX,limit:1000,...(cursor?{cursor}:{})});
+    for(const item of list.keys||[]){
+      const v=await env.TIKTOK_STORE.get(item.name,"json");
+      if(v?.key&&validCreatorKey(v.key))out.push(v);
+    }
+    cursor=list.list_complete?undefined:list.cursor;
+  }while(cursor&&out.length<CREATOR_MAX+2);
+  return out;
+}
 const SESSION_COOKIE="cci_tiktok_session";
 const SESSION_SECONDS=14*86400;
 const SESSION_MAX_AGE=SESSION_SECONDS;

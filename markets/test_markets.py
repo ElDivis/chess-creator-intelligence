@@ -154,7 +154,7 @@ class MarketTests(unittest.TestCase):
         import re
         build.build()
         html=(build.OUT/"audit.html").read_text(encoding="utf-8")
-        match=re.search(r'const MARKET_AUDIT=(\\{.*?\\});</script>',html,re.DOTALL)
+        match=re.search(r'const MARKET_AUDIT=(\{.*?\});</script>',html,re.DOTALL)
         self.assertIsNotNone(match)
         audit=json.loads(match.group(1))
         c=audit["coverage"]

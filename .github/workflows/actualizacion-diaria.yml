@@ -32,6 +32,7 @@ on:
       - 'comprobar_fuentes.py'
       - 'construir_panel.py'
       - 'datos_dashboard.json'
+      - 'markets/**'
       - 'data/instagram_snapshot.json'
       - 'data/instagram_official.json'
       - 'data/instagram_trends.json'
@@ -106,6 +107,14 @@ jobs:
         run: python actualizar_api.py
       - name: Guardar histórico permanente de YouTube
         run: python registrar_youtube_historico.py
+      - name: Capturar mercado English por separado
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        shell: bash
+        run: |
+          if ! python markets/collect_en.py; then
+            echo "::warning title=English market::No se pudo actualizar la API. Se conservará el último histórico inglés válido, sin mezclar con ES."
+          fi
       - name: Actualizar ranking diario de vídeos largos
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -202,6 +211,13 @@ jobs:
           PY
       - name: Reconstruir panel
         run: python construir_panel.py
+      - name: Construir páginas del mercado English (datos aislados)
+        run: python markets/build.py
+      - name: Verificar ámbito y datos del mercado English
+        run: |
+          python markets/test_markets.py
+          node --check markets/switch.js
+          node markets/tests.mjs
       - name: Comprobar navegación, benchmark y pulso semanal
         run: node stage1/tests.mjs
       - name: Comprobar Creator Comparison
@@ -279,6 +295,10 @@ jobs:
             campaign-shortlist.html
             creator-rankings.html
             partnerships-radar.html
+            markets/en/*.html
+            markets/en/datos_dashboard.json
+            markets/en/data/
+            markets/switch.js
             radar/radar.js
             rankings/rankings.js
             rankings/rating.js
@@ -305,7 +325,7 @@ jobs:
         run: |
           git config user.name "chess-creator-intelligence[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for file in data/youtube_history data/youtube_video_history data/youtube_trends.json data/instagram_history data/instagram_trends.json; do
+          for file in data/youtube_history data/youtube_video_history data/youtube_trends.json data/instagram_history data/instagram_trends.json markets/en/data/youtube_history markets/en/data/youtube_video_history markets/en/data/youtube_trends.json; do
             if [[ -e "$file" ]]; then git add "$file"; fi
           done
           if git diff --cached --quiet; then
@@ -351,6 +371,9 @@ jobs:
           cp campaign-shortlist.html site/campaign-shortlist.html
           cp creator-rankings.html site/creator-rankings.html
           cp partnerships-radar.html site/partnerships-radar.html
+          mkdir -p site/markets/en
+          cp markets/switch.js site/markets/switch.js
+          cp markets/en/*.html site/markets/en/
           mkdir -p site/radar
           cp radar/radar.js site/radar/radar.js
           mkdir -p site/rankings

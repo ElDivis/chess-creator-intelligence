@@ -1,0 +1,114 @@
+"""Tests for evidence-bound Partnerships Opportunity Radar."""
+import sys, unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from creator_rankings import build_payload,read
+from partnerships_radar import (
+    build_radar,get_windows,consistency,recent_content,classify,explain,BUCKETS
+)
+
+class OpportunityRadarTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.roster=read(ROOT/"datos_dashboard.json",{})
+        cls.payload=build_radar(build_payload(),cls.roster)
+
+    def test_all_creators_and_categories_without_corporate_benchmark(self):
+        data=self.payload
+        self.assertEqual(data["creatorCount"],36)
+        self.assertEqual(len(data["creators"]),36)
+        self.assertEqual(len({c["id"] for c in data["creators"]}),36)
+        self.assertEqual(sum(data["categories"].values()),36)
+        self.assertEqual(set(data["categories"]),set(BUCKETS))
+        self.assertNotIn("Chess.com ES",[c["name"] for c in data["creators"]])
+        for c in data["creators"]:
+            self.assertIn(c["signal"],BUCKETS)
+            self.assertEqual(c["platforms"]["instagram"],"awaiting_comparable_history")
+
+    def test_no_fabricated_monthly_consistency(self):
+        # Historical backfill is ~75 days and cannot supply 3 disjoint 30-day windows.
+        for c in self.payload["creators"]:
+            self.assertNotEqual(c["consistency"]["30"]["status"],"observed")
+        self.assertTrue(any(c["consistency"]["7"]["status"]=="observed"
+                            for c in self.payload["creators"]))
+
+    def test_no_imputed_creator_rating_and_recommendations(self):
+        rows={c["name"]:c for c in self.payload["creators"]}
+        for name in ("JaqueMati","NeedHelpChess","Sergio Chero"):
+            self.assertIsNone(rows[name]["scores"]["creator"]["rating"])
+            self.assertIsNotNone(rows[name]["metrics"]["30"]["gainedViews"])
+            self.assertIn(rows[name]["signal"],BUCKETS)
+            self.assertIn("no tiene cobertura suficiente" ,
+                          " ".join(rows[name]["evidence"]["es"]))
+        self.assertEqual(rows["Chess Excelsior"]["signal"],"review_data")
+        for row in rows.values():
+            self.assertGreaterEqual(len(row["evidence"]["es"]),4)
+            self.assertEqual(len(row["evidence"]["es"]),len(row["evidence"]["en"]))
+            self.assertEqual(row["recommendation"]["es"],
+                             row["recommendation"]["es"].strip())
+
+    def test_consistency_requires_non_overlapping_windows(self):
+        dates=["2026-10-25","2026-11-01","2026-11-08","2026-11-15"]
+        series={"dates":dict(zip(dates,[
+            {"views":100000,"subs":1000,"videos":10},
+            {"views":110000,"subs":1010,"videos":11},
+            {"views":120000,"subs":1020,"videos":12},
+            {"views":130000,"subs":1030,"videos":13},
+        ])),"sources":{d:"vidIQ" for d in dates}}
+        weeks=get_windows(series,7,3)
+        self.assertEqual([w["views"] for w in weeks],[10000,10000,10000])
+        self.assertEqual(consistency(series,7)["pattern"],"stable")
+        self.assertEqual(consistency(series,30)["status"],"pending_history")
+        series["dates"]["2026-11-15"]["views"]=8000
+        self.assertIsNone(get_windows(series,7,3))
+
+    def test_recent_content_is_lifetime_sample_with_safe_links(self):
+        row={"id":"c","partial":False,"videos":[
+            {"id":"abcdefghijkl","kind":"long","publishedAt":"2026-11-12","views":35000,"likes":1000,"comments":30},
+            {"id":"12345678901","kind":"brief","publishedAt":"2026-11-13","views":10000,"likes":None,"comments":None},
+            {"id":"zzzzzzzzzzz","kind":"long","publishedAt":"2026-07-01","views":1000000,"likes":50000,"comments":1000},
+        ]}
+        out=recent_content(row,"2026-11-15",{"abcdefghijkl":{"title":"Un final explicado"}})
+        self.assertEqual(out["n"],2)
+        self.assertEqual(out["totalLifetimeViews"],45000)
+        self.assertEqual(out["longShare"],77.8)
+        self.assertEqual(out["topVideos"][0]["title"],"Un final explicado")
+        self.assertNotIn("zzzzzzzzzzz",[v["id"] for v in out["topVideos"]])
+        self.assertIn("NOT period-gained",out["basis"])
+        row["partial"]=True
+        self.assertEqual(recent_content(row,"2026-11-15",{})["status"],
+                         "missing_or_partial")
+
+    def test_triage_never_labels_unrated_high_reach_as_validated_partnership(self):
+        p7={"progressPct":15}
+        p30={"gainedViews":7_000_000,"progressPct":25,"rating":None}
+        w={"status":"observed","pattern":"stable"}
+        self.assertEqual(classify(p7,p30,w),"validate")
+        p30.update(rating=83.5,confidence="low")
+        self.assertNotEqual(classify(p7,p30,w),"explore")
+        p30.update(confidence="medium")
+        self.assertEqual(classify(p7,p30,w),"explore")
+        self.assertEqual(classify({},{"gainedViews":None},w),"review_data")
+
+    def test_build_pipeline_and_navigation(self):
+        builder=(ROOT/"construir_panel.py").read_text(encoding="utf-8")
+        home=(ROOT/"dashboard_template.html").read_text(encoding="utf-8")
+        rank=(ROOT/"rankings/template.html").read_text(encoding="utf-8")
+        short=(ROOT/"shortlist/template.html").read_text(encoding="utf-8")
+        template=(ROOT/"radar/template.html").read_text(encoding="utf-8")
+        js=(ROOT/"radar/radar.js").read_text(encoding="utf-8")
+        workflow=(ROOT/".github/workflows/actualizacion-diaria.yml").read_text(encoding="utf-8")
+        self.assertIn("partnerships-radar.html",builder)
+        self.assertIn("/*__RADAR_DATA__*/",template)
+        self.assertIn("const RADAR_DATA=",template)
+        for page in (home,rank,short):
+            self.assertIn("partnerships-radar.html",page)
+        self.assertIn("partnerships-radar.html",workflow)
+        self.assertIn("radar/radar.js",workflow)
+        self.assertIn("radar/test_radar.py",workflow)
+        self.assertIn("campaign-shortlist.html?ids=",js)
+        self.assertIn("document.documentElement.lang",js)
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)

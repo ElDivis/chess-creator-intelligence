@@ -214,7 +214,7 @@ function cleanVideo(v,ownerHandle="el_divis") {
 }
 async function captureTikTok(env,creatorKey=null) {
   const external=creatorKey!==null;
-  const tokenKey=external?"creator:token:"+creatorKey:TOKEN_KEY;
+  const tokenKey=external?CREATOR_TOKEN_PREFIX+creatorKey:TOKEN_KEY;
   const snapshotPrefix=external?"creator:snapshot:"+creatorKey+":":SNAP_PREFIX;
   const credentials=await currentTokens(env,tokenKey);
   if(!credentials)return {error:"not_connected",status:409};

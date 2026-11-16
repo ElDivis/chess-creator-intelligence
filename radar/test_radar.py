@@ -25,6 +25,8 @@ class OpportunityRadarTests(unittest.TestCase):
         for c in data["creators"]:
             self.assertIn(c["signal"],BUCKETS)
             self.assertEqual(c["platforms"]["instagram"],"awaiting_comparable_history")
+            self.assertEqual(set(c["scores"]["byPeriod"]),{"7","30"})
+            self.assertEqual(set(c["scores"]["verifiedByPeriod"]),{"7","30"})
 
     def test_no_fabricated_monthly_consistency(self):
         # Historical backfill is ~75 days and cannot supply 3 disjoint 30-day windows.
@@ -109,6 +111,8 @@ class OpportunityRadarTests(unittest.TestCase):
         self.assertIn("radar/test_radar.py",workflow)
         self.assertIn("campaign-shortlist.html?ids=",js)
         self.assertIn("document.documentElement.lang",js)
+        self.assertIn("verifiedByPeriod?.[state.days]",js)
+        self.assertIn("state.days===\"7\"",js)
 
 if __name__=="__main__":
     unittest.main(verbosity=2)

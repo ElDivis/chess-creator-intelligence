@@ -86,6 +86,42 @@ class MarketTests(unittest.TestCase):
         self.assertIsNone(period["views"],"Overall counter decline cannot be described as positive growth")
         self.assertEqual(period["status"],"counter_decrease")
 
+    def test_english_30_day_inventory_complete_despite_65_day_pagination(self):
+        from vidiq_provisional import recent_inventory_complete, recent_engagement, build_previews
+        doc=build.read(build.SOURCE/"youtube_video_history"/"2026-11.json",{})
+        snap=doc["snapshots"][-1]
+        by_id={x["id"]:x for x in snap["channels"]}
+        hikaru=by_id["UCweCc7bSMX5J4jEH7HFImng"]
+        india=by_id["UCIsEhwBMPkRHsEgqYAPQHsA"]
+        talk=by_id["UC6HDXr-sNPnWLF_Q-y3KduA"]
+        self.assertTrue(hikaru["partial"])
+        self.assertTrue(india["partial"])
+        with build.engine_market():
+            self.assertTrue(recent_inventory_complete(hikaru,snap["date"]))
+            self.assertTrue(recent_inventory_complete(india,snap["date"]))
+            self.assertIsNotNone(recent_engagement(hikaru,snap["date"]))
+            self.assertIsNotNone(recent_engagement(india,snap["date"]))
+            self.assertIsNone(recent_engagement(talk,snap["date"]))
+            # A truncated inventory that does not reach the 30d boundary
+            # remains unscored, even if 250 videos were fetched.
+            truncated={**hikaru,"videos":[{**v,"publishedAt":"2026-11-10"}
+                for v in hikaru["videos"]]}
+            self.assertFalse(recent_inventory_complete(truncated,snap["date"]))
+            missing={**hikaru,"videos":hikaru["videos"][:-1]}
+            self.assertFalse(recent_inventory_complete(missing,snap["date"]))
+            roster=build.data_for_market()[0]["creators"]
+            preview=build_previews(roster)
+            rows={r["key"]:r for r in preview["windows"]["30"]}
+            self.assertEqual(len(rows),11,"Corporate Chess.com benchmark excluded")
+            self.assertEqual(sum(r["rating"] is not None for r in rows.values()),10)
+            for cid in ("UCweCc7bSMX5J4jEH7HFImng","UCIsEhwBMPkRHsEgqYAPQHsA"):
+                self.assertTrue(rows[cid]["paginationRecovered30d"])
+                self.assertEqual(rows[cid]["status"],"provisional")
+            self.assertEqual(rows["UC6HDXr-sNPnWLF_Q-y3KduA"]["status"],
+                             "missing_engagement_sample")
+        # Spanish market must not relax its conservative partial-inventory rule.
+        self.assertFalse(recent_inventory_complete(hikaru,snap["date"]))
+
     def test_archive_and_view_deltas_use_comparable_official_captures(self):
         original=collect.DATA
         with tempfile.TemporaryDirectory() as tmp:

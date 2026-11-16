@@ -13,7 +13,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px;text-align:left;bord
 const valid=x=>typeof x==="number"&&Number.isFinite(x);
 const fmt=x=>valid(x)?new Intl.NumberFormat("en-US").format(x):"Not yet comparable";
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const items=d.creators.filter(c=>!c.benchmark),radar=new Map(d.radar.creators.map(x=>[x.id,x]));
+const items=d.creators.filter(c=>!c.benchmark),radar=new Map(d.radar.creators.map(x=>[x.id,x])),hist=new Map(d.yoy.creators.map(x=>[x.id,x.yoy]));
 $("creator").innerHTML=items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
 const params=new URLSearchParams(location.search);
 if(items.some(x=>x.id===params.get("creator"))){$("creator").value=params.get("creator");$("type").value="creator";}
@@ -21,7 +21,11 @@ $("creator").onchange=()=>{$("type").value="creator";};
 function creatorReport(c){
  const r=radar.get(c.id),p7=r?.metrics?.["7"]||{},p30=r?.metrics?.["30"]||{},
   score=r?.scores?.byPeriod?.["30"],week=r?.consistency?.["7"];
- const phrases=r?.evidence?.en||[];
+ const phrases=r?.evidence?.en||[],y=hist.get(c.id)||{};
+ const historyRows=(y.months2025||[]).map((v,i)=>({month:i+1,a:v,b:y.months2026?.[i]}));
+ const tableHistory='<table><thead><tr><th>Month</th><th>2025 channel views gained</th><th>2026 channel views gained</th></tr></thead><tbody>'+
+   historyRows.map(x=>'<tr><td>'+new Date(2026,x.month-1,1).toLocaleString('en-US',{month:'short'})+'</td><td>'+fmt(x.a?.views)+'</td><td>'+fmt(x.b?.views)+'</td></tr>').join('')+
+   '</tbody></table>';
  return '<div class="eyebrow">CREATOR ASSESSMENT · ENGLISH MARKET</div><h2>'+esc(c.name)+'</h2>'+
  '<p class="muted">Source: '+esc(c.seedSource)+' · Last official capture '+esc(d.captureDate||"pending")+' · Financial and brand fit require human review.</p>'+
  '<div class="statgrid">'+
@@ -33,7 +37,11 @@ function creatorReport(c){
  '<p class="recommend">'+esc(r?.recommendation?.en||"Continue monitoring this creator and review manually.")+'</p>'+
  '<h3>Weekly consistency</h3><p>'+esc(week?.status==="observed"?
   "Three independent weeks: "+week.pattern+"; CV "+(week.coefficientOfVariation*100).toFixed(1)+"%.":"Insufficient independent weeks for consistency analysis.")+
- '</p><div class="warning">No historical 2025 comparison, audience geo-demographics, contract values or media kit has been validated for this market. Missing data are not zero.</div>'+
+ '</p><h3>Historical comparison: Jan–Oct 2025 vs 2026</h3><p>Dated vidIQ counter changes. 2025: <strong>'+fmt(y.views2025)+
+ '</strong> views gained; 2026: <strong>'+fmt(y.views2026)+
+ '</strong> views gained. Year-over-year: <strong>'+(valid(y.viewsYoY)?y.viewsYoY+'%':'Unavailable')+
+ '</strong>. Counter revisions within some intervals: '+(y.revisionCount||0)+'.</p>'+tableHistory+
+ '<div class="warning">Public counters can be revised by YouTube. A monthly net change is not a unique-viewer metric. Private audience geography, fees, contract values and media kit have not been verified. Engagement-based Creator Rating remains provisional until per-video dated interactions exist.</div>'+
  '<p><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Open YouTube channel</a></p>';
 }
 function marketReport(){
@@ -41,15 +49,18 @@ function marketReport(){
  return '<div class="eyebrow">MARKET LANDSCAPE · ENGLISH</div><h2>English Chess Creator Landscape</h2>'+
  '<p>Market pilot with <strong>'+items.length+'</strong> creator channels, excluding the corporate benchmark. Last official capture: '+esc(d.captureDate||"pending")+'.</p>'+
  '<div class="statgrid">'+
- [['Monitored creators',items.length],['Daily snapshots',d.officialSnapshots],['Comparable 7d',items.filter(x=>valid(x.v7)).length],['Comparable 30d',with30.length]]
+ [['Monitored creators',items.length],['vidIQ dated observations',d.meta.historicalCoverage||0],['Comparable 7d',items.filter(x=>valid(x.v7)).length],['Comparable 30d',with30.length]]
  .map(([label,value])=>'<div class="stat"><strong>'+fmt(value)+'</strong><small>'+esc(label)+'</small></div>').join("")+'</div>'+
  '<h3>Leading measured 30-day channel reach</h3>'+
  (leader.length?'<table><thead><tr><th>Channel</th><th>Views gained · 30d</th><th>Subscribers</th></tr></thead><tbody>'+
  leader.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.v30)+'</td><td>'+fmt(x.subs)+'</td></tr>').join("")+'</tbody></table>':
- '<p>No 30-day baseline yet. The first official snapshot does not establish period growth.</p>')+
+ '<p>No comparable 30-day counter baselines available for this channel.</p>')+
+ '<h3>Historical Jan–Oct 2025 vs 2026</h3><table><thead><tr><th>Creator</th><th>2025 gained views</th><th>2026 gained views</th><th>Change</th></tr></thead><tbody>'+
+ items.map(x=>{const y=hist.get(x.id)||{};return '<tr><td>'+esc(x.name)+'</td><td>'+fmt(y.views2025)+'</td><td>'+fmt(y.views2026)+'</td><td>'+(valid(y.viewsYoY)?esc(y.viewsYoY+'%'):'—')+'</td></tr>';}).join('')+
+ '</tbody></table><p><a href="/youtube-comparison.html">Open interactive historical comparison ↗</a></p>'+
  '<h3>Candidate research list</h3><p>'+items.map(x=>esc(x.name)).join(" · ")+'</p>'+
  '<h3>Partnership opportunity</h3><p>Run Creator Ratings, Partnerships Radar and Campaign Shortlist inside the same English market scope to identify candidates as history becomes available.</p>'+
- '<div class="warning">Provisional launch: historical vidIQ 2025 and Instagram/TikTok creator-wide coverage have not been imported. Visibility and engagement must be supported by actual dated snapshots; no numeric ratings are inferred from lifetime totals.</div>';
+ '<div class="warning">2025 and 2026 channel histories are loaded from dated vidIQ public counters. Individual video engagement remains based on sampled current counters and needs independent verified daily captures for a complete Creator Rating. English Instagram/TikTok coverage has not been imported; no commercial ROI or brand-fit assumptions are generated.</div>';
 }
 function render(){
  const c=items.find(x=>x.id===$("creator").value)||items[0];

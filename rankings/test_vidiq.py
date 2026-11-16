@@ -1,5 +1,6 @@
 """Regression tests for the vidIQ backfill and dated YouTube previews."""
 import sys, unittest
+from datetime import date
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -37,7 +38,11 @@ class VidIQPreviewTests(unittest.TestCase):
     def test_measured_reach_and_progress_pepe(self):
         previews=build_previews(self.roster)
         row=next(r for r in previews["windows"]["30"] if r["name"]=="Pepe Cuenca")
-        self.assertEqual(row["toDate"],"2026-11-15" if row["asOf"]=="2026-11-15" else "2026-11-14")
+        # This series updates daily. Never freeze an expected as-of date.
+        self.assertEqual(row["toDate"],row["asOf"])
+        self.assertLess(row["fromDate"],row["toDate"])
+        self.assertGreaterEqual((date.fromisoformat(row["toDate"])-
+                                 date.fromisoformat(row["fromDate"])).days,30)
         self.assertGreater(row["gainedViews"],100000)
         self.assertIsNotNone(row["previousViews"])
         self.assertIsNotNone(row["progressPct"])

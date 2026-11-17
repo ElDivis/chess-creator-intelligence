@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Intelligence Briefing · Chess Creator Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#08131f;--panel:#111f2d;--mid:#172b39;--line:#2c4352;--ink:#f0f5f7;--muted:#a5b8c7;--accent:#62dbc8;--gold:#facb88}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse 70% 45% at 85% -20%,#16394a,transparent),var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit}button,select{font:inherit}button{cursor:pointer}main{max-width:1230px;margin:auto;padding:27px 24px 80px}
+nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:13px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:20px}nav a{text-decoration:none;color:var(--muted);margin-right:20px}nav a:hover{color:var(--ink)}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;font-weight:800;color:var(--accent)}h1{font-size:clamp(29px,4vw,51px);line-height:1.12;letter-spacing:-1.6px;margin:10px 0}h2{font-size:21px;letter-spacing:-.5px;margin:0}h3{font-size:16px;margin:0 0 9px}p{margin:0}section{margin-top:26px}
+.hero{padding:37px 0 8px;display:flex;justify-content:space-between;gap:20px}.hero p{max-width:780px;color:var(--muted);font-size:15px}
+.panel{padding:22px;border-radius:17px;border:1px solid var(--line);background:var(--panel)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{border:1px solid var(--line);background:var(--mid);padding:17px;border-radius:12px}.stat strong{font-size:28px;line-height:1.1;display:block;margin:4px 0}.stat small{color:var(--muted)}
+.subtitle{color:var(--muted);margin-top:6px;font-size:13px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.controls{display:flex;gap:8px;flex-wrap:wrap}.controls button{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--mid);color:var(--muted)}.controls button[aria-pressed=true]{color:#071e21;background:var(--accent);border-color:var(--accent);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.item{padding:16px;border:1px solid var(--line);background:var(--mid);border-radius:12px}.item p{color:var(--muted);font-size:13px}.item .headline{display:flex;gap:10px;align-items:center;justify-content:space-between}.item .headline strong{font-size:17px}.metric{color:var(--accent);font-size:24px;font-weight:800}.chip{font-size:10px;letter-spacing:.4px;font-weight:800;padding:3px 8px;border-radius:30px;background:#20463f;color:#9ff9e7}.chip.watch{background:#443a2c;color:#ffd49c}.item .facts{display:flex;gap:12px;flex-wrap:wrap;margin-top:11px;color:#b9cbd7;font-size:12px}
+.note{border-left:3px solid var(--gold);padding:12px 16px;background:#282a2a;border-radius:6px;color:#f1d9b6}.empty{padding:28px 18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
+.video{display:grid;grid-template-columns:minmax(180px,1.2fr) 100px minmax(110px,.65fr) 92px minmax(125px,.7fr);gap:14px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}.video:last-child{border:0}.video a{color:#f2f8fa;font-weight:750;text-decoration:underline;text-decoration-color:#3a686b;text-underline-offset:3px}.video small{display:block;color:var(--muted)}.video b{color:var(--accent)}
+button.outline{background:transparent;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 13px}
+details summary{cursor:pointer;color:#d9e8ed;font-weight:700}details p{color:var(--muted);margin-top:8px}footer{color:var(--muted);margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:12px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.video{grid-template-columns:minmax(100px,1fr) 78px 85px;gap:9px}.video .video-meta{display:none}.hero{display:block}.panel{padding:16px}}
+</style></head>
+<body><main>
+<nav><a id="backHome" href="/">← Chess Creator Intelligence</a><div><a id="toRadar" href="/partnerships-radar.html">Partnerships Radar</a><a id="toShortlist" href="/campaign-shortlist.html">Campaign Shortlist</a></div></nav>
+<header class="hero"><div><div class="eyebrow">PARTNERSHIPS · EVIDENCE INTELLIGENCE</div><h1 id="mainTitle">Intelligence Briefing</h1><p id="mainIntro">Qué contenidos están superando su rendimiento habitual y qué creadores muestran una aceleración real. Solo observaciones fechadas, con limitaciones visibles.</p></div></header>
+<section class="stats" aria-label="Estado de datos">
+<div class="stat"><small id="statsVideosLabel">Vídeos observados</small><strong id="statsVideos">—</strong><small id="statsVideoDate">—</small></div>
+<div class="stat"><small id="statsScoredLabel">Outliers evaluables</small><strong id="statsScored">—</strong><small id="statsScoredSub">—</small></div>
+<div class="stat"><small id="statsBreakoutsLabel">Breakouts detectados</small><strong id="statsBreakouts">—</strong><small id="statsBreakoutsSub">—</small></div>
+<div class="stat"><small id="statsGrowthLabel">Canales acelerando</small><strong id="statsGrowth">—</strong><small id="statsGrowthSub">—</small></div>
+</section>
+<section class="panel">
+<div class="sectionhead"><div><h2 id="briefingTitle">Prioridades para Partnerships</h2><p class="subtitle" id="briefingSub">Resumen automático de reglas auditable, no una recomendación comercial definitiva.</p></div></div>
+<div class="grid" id="opportunityCards" aria-live="polite"></div>
+<div id="qualityWarnings" style="margin-top:16px" aria-live="polite"></div>
+</section>
+<section class="panel">
+<div class="sectionhead"><div><h2 id="videoTitle">Radar diario de vídeos</h2><p class="subtitle" id="videoSub">Comparación por edad de publicación, creador y formato; mínimos de evidencia.</p></div>
+<div class="controls" role="group" aria-label="Formato"><button data-format="all" aria-pressed="true">Todos</button><button data-format="long" aria-pressed="false">Largos</button><button data-format="brief" aria-pressed="false">Breves*</button></div>
+</div>
+<div id="videoRows" aria-live="polite"></div>
+<div style="margin-top:16px"><button class="outline" id="exportCsv" type="button">Exportar CSV de evidencias</button></div>
+</section>
+<section class="panel"><details open><summary id="methodTitle">Método y límites</summary><div id="methodText"></div></details></section>
+<footer id="footerNotes"></footer>
+</main><script>const INTELLIGENCE_DATA=/*__INTELLIGENCE_DATA__*/;</script>
+<script src="/intelligence/app.js" defer></script><script src="/markets/switch.js" defer></script></body></html>

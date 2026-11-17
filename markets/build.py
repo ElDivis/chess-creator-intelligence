@@ -258,6 +258,17 @@ def build():
         "creator-compare.html":("/*__COMPARE_DATA__*/",compare),
         "campaign-shortlist.html":("/*__SHORTLIST_DATA__*/",compare),
     }
+    # English market uses its own video archive, not any Spanish captures.
+    from intelligence.engine import build_intelligence, read_snapshots
+    briefing = build_intelligence(
+        data["creators"], read_snapshots(SOURCE/"youtube_video_history"),
+        ranking.get("vidiqPreview"), market="en"
+    )
+    brief_template=(ROOT/"intelligence"/"template.html").read_text(encoding="utf-8")
+    if "/*__INTELLIGENCE_DATA__*/" not in brief_template:
+        raise ValueError("Intelligence template missing data marker")
+    write(OUT/"intelligence.html",
+          site_html(brief_template.replace("/*__INTELLIGENCE_DATA__*/",encode(briefing))))
     for outfile,template in PAGES.items():
         marker,payload=inputs[outfile]
         html=(ROOT/template).read_text(encoding="utf-8")

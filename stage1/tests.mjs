@@ -82,7 +82,8 @@ if(officialReady){
 assert.ok(!ui.weeklyPulseCards.innerHTML.includes("Chess.com ES"),"Corporate channel excluded");
 ctx.uiLanguage="en";ctx.renderWeeklyPulse();
 assert.ok(ui.weeklyPulseCards.innerHTML.includes("Most views"),"Weekly briefing translations");
-assert.ok(ui.weeklyPulseFoot.textContent.includes("Source: vidIQ"));
+assert.ok(ui.weeklyPulseFoot.textContent.includes(officialReady?"Source: YouTube Data API":"Source: vidIQ"),
+ "English source must match the measured 7d coverage, not a hard-coded vidIQ fallback");
 
 // In future the official API seven-day series should override the static vidIQ snapshot.
 const syntheticDate="2026-11-20",syntheticBase="2026-11-13";
@@ -93,6 +94,10 @@ ctx.youtubeTrends={capturedAt:syntheticDate,channels:Object.fromEntries(all.map(
 ctx.uiLanguage="es";ctx.renderWeeklyPulse();
 assert.ok(ui.weeklyPulseFoot.textContent.includes("YouTube Data API"),"Prefer refreshed official seven-day counter snapshots");
 assert.ok(ui.weeklyPulseCards.innerHTML.includes("36/36"),"Cohort coverage should be visible");
+ctx.uiLanguage="en";ctx.renderWeeklyPulse();
+assert.ok(ui.weeklyPulseFoot.textContent.includes("Source: YouTube Data API"),
+ "English weekly mode must also use official coverage when available");
+ctx.uiLanguage="es";ctx.renderWeeklyPulse();
 assert.ok(ui.weeklyPulseCards.innerHTML.includes("Más publicaciones netas"),"Do not invent 30-day pace without a 30-day API baseline");
 assert.ok(!ui.weeklyPulseCards.innerHTML.includes("Mayor ritmo relativo"),"Never mix official 7-day data with historic vidIQ 30-day rates");
 console.log("Stage 1: five grouped navigation menus, accessible mobile menu, 5-line weekly pulse, source fallback, fresh API priority and benchmark hooks OK");

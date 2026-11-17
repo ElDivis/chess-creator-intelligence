@@ -12,6 +12,7 @@ on:
       - 'rankings/**'
       - 'markets/**'
       - 'intelligence/**'
+      - 'campaigns/**'
       - 'tiktok/**'
       - 'instagram/**'
       - 'actualizar_instagram.py'
@@ -43,6 +44,8 @@ jobs:
           python rankings/test_vidiq.py
           python radar/test_radar.py
           python intelligence/test_intelligence.py
+          python markets/test_registry.py
+          node campaigns/tests.mjs
       - name: Sintaxis del frontend
         run: |
           node --check rankings/rankings.js
@@ -51,6 +54,8 @@ jobs:
           node --check radar/radar.js
           node --check markets/switch.js
           node --check intelligence/app.js
+          node --check campaigns/learning.js
+          node --check campaigns/model.mjs
       - name: Construir páginas sin credenciales externas
         run: python construir_panel.py
       - name: Construir el mercado inglés sin API externa
@@ -64,6 +69,8 @@ jobs:
           test -s partnerships-radar.html
           test -s intelligence.html
           test -s markets/en/intelligence.html
+          test -s campaign-learning.html
+          test -s markets/en/campaign-learning.html
           ! grep -q '/\*__RADAR_DATA__\*/' partnerships-radar.html
           ! grep -q '/\*__RANKINGS_DATA__\*/' creator-rankings.html
       - name: Regresiones de etapas existentes

@@ -186,4 +186,15 @@ if intelligence_marker not in intelligence_template:
     encoding="utf-8"
 )
 print("Daily Intelligence Briefing generado:", intelligence_payload["quality"])
+# Campaign Learning runs entirely in-browser; the generated HTML includes
+# PUBLIC creator IDs/names only. Never serialize campaign outcomes or budget.
+campaign_template=(P/"campaigns"/"template.html").read_text(encoding="utf-8")
+campaign_setup={"market":"es","creators":[
+    {"id":c["id"],"name":c["name"],"benchmark":bool(c.get("benchmark"))}
+    for c in data["creators"]]}
+if "/*__CAMPAIGN_SETUP__*/" not in campaign_template:
+    raise SystemExit("Campaign Learning template missing setup marker")
+(P/"campaign-learning.html").write_text(
+    campaign_template.replace("/*__CAMPAIGN_SETUP__*/",encode(campaign_setup)),
+    encoding="utf-8")
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

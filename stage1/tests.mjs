@@ -57,11 +57,28 @@ const ctx=vm.createContext({
 new vm.Script(weeklyJs,{filename:"weeklyPulse.js"}).runInContext(ctx);
 ctx.renderWeeklyPulse();
 assert.equal((ui.weeklyPulseCards.innerHTML.match(/class="weekly-card"/g)||[]).length,5,"Exactly five brief signals");
-const formattedCutoff=new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(roster.meta.growthAsOf+"T12:00:00Z")).replace(/\./g,"");
+// The weekly pulse switches automatically from static vidIQ to verified API
+// data once >=75% of channel baselines exist. The test must follow the actual
+// dated source rather than freeze a historical creator/date expectation.
+const live=all.map(c=>{
+ const d=youtubeTrends.channels?.[c.id]?.deltas?.["7"];
+ return d&&d.latestDate===youtubeTrends.capturedAt&&Number.isFinite(d.views)&&d.views>=0&&d.baseDate?
+  {...c,v7:d.views,baseDate:d.baseDate}:null;
+}).filter(Boolean);
+const officialReady=live.length>=Math.ceil(all.length*.75);
+const expectedCutoff=officialReady?youtubeTrends.capturedAt:roster.meta.growthAsOf;
+const formattedCutoff=new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(expectedCutoff+"T12:00:00Z")).replace(/\./g,"");
 assert.ok(ui.weeklyPulseSubtitle.textContent.includes(formattedCutoff),"The weekly sample must display its actual dated cutoff");
-// The formatted date is localized, so verify source metadata instead.
-assert.ok(ui.weeklyPulseCards.innerHTML.includes("JaqueMati"),"Leading creator must be source-derived");
-assert.ok(ui.weeklyPulseFoot.textContent.includes("vidIQ"),"Before enough official history, retain vidIQ provenance");
+if(officialReady){
+ const mostCommonBase=[...live].sort((a,b)=>
+  live.filter(x=>x.baseDate===b.baseDate).length-live.filter(x=>x.baseDate===a.baseDate).length)[0].baseDate;
+ const top=[...live].filter(x=>x.baseDate===mostCommonBase).sort((a,b)=>b.v7-a.v7)[0];
+ assert.ok(ui.weeklyPulseCards.innerHTML.includes(top.name),"Weekly leader must reflect measured API reach");
+ assert.ok(ui.weeklyPulseFoot.textContent.includes("YouTube Data API"),"Official 7d data should supersede historical vidIQ");
+}else{
+ assert.ok(ui.weeklyPulseCards.innerHTML.includes("JaqueMati"),"Historical sample leader is source-derived");
+ assert.ok(ui.weeklyPulseFoot.textContent.includes("vidIQ"),"Before 7d official coverage, preserve vidIQ provenance");
+}
 assert.ok(!ui.weeklyPulseCards.innerHTML.includes("Chess.com ES"),"Corporate channel excluded");
 ctx.uiLanguage="en";ctx.renderWeeklyPulse();
 assert.ok(ui.weeklyPulseCards.innerHTML.includes("Most views"),"Weekly briefing translations");

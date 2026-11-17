@@ -34,6 +34,7 @@ on:
       - 'datos_dashboard.json'
       - 'markets/**'
       - 'intelligence/**'
+      - 'campaigns/**'
       - 'data/instagram_snapshot.json'
       - 'data/instagram_official.json'
       - 'data/instagram_trends.json'
@@ -223,6 +224,10 @@ jobs:
         run: |
           python intelligence/test_intelligence.py
           node --check intelligence/app.js
+          python markets/test_registry.py
+          node campaigns/tests.mjs
+          node --check campaigns/learning.js
+          node --check campaigns/model.mjs
       - name: Comprobar navegación, benchmark y pulso semanal
         run: node stage1/tests.mjs
       - name: Comprobar Creator Comparison
@@ -302,6 +307,9 @@ jobs:
             partnerships-radar.html
             intelligence.html
             intelligence/app.js
+            campaign-learning.html
+            campaigns/learning.js
+            campaigns/model.mjs
             markets/en/*.html
             markets/en/datos_dashboard.json
             markets/en/data/
@@ -379,6 +387,10 @@ jobs:
           cp creator-rankings.html site/creator-rankings.html
           cp partnerships-radar.html site/partnerships-radar.html
           cp intelligence.html site/intelligence.html
+          cp campaign-learning.html site/campaign-learning.html
+          mkdir -p site/campaigns
+          cp campaigns/learning.js site/campaigns/learning.js
+          cp campaigns/model.mjs site/campaigns/model.mjs
           mkdir -p site/intelligence
           cp intelligence/app.js site/intelligence/app.js
           mkdir -p site/markets/en

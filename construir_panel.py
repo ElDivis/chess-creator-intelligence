@@ -170,4 +170,20 @@ if rankings_template_path.exists():
             template_radar.replace(token_radar, encode(radar_payload)), encoding="utf-8"
         )
         print(f"Partnerships Opportunity Radar generado: {radar_payload['creatorCount']} creadores.")
+# Evidence-first daily Intelligence Briefing for Spanish-market creators.
+# No token, private campaign terms, or TikTok/Meta insights enter this static page.
+from intelligence.engine import build_intelligence, read_snapshots
+video_snapshots = read_snapshots(P / "data" / "youtube_video_history")
+intelligence_payload = build_intelligence(
+    data["creators"], video_snapshots, ranking_payload.get("vidiqPreview"), market="es"
+)
+intelligence_template = (P / "intelligence" / "template.html").read_text(encoding="utf-8")
+intelligence_marker = "/*__INTELLIGENCE_DATA__*/"
+if intelligence_marker not in intelligence_template:
+    raise SystemExit("Intelligence template missing data marker")
+(P / "intelligence.html").write_text(
+    intelligence_template.replace(intelligence_marker, encode(intelligence_payload)),
+    encoding="utf-8"
+)
+print("Daily Intelligence Briefing generado:", intelligence_payload["quality"])
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

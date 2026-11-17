@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Campaign Learning · Chess Creator Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#08131f;--panel:#132330;--panel2:#192e3d;--line:#2b4653;--accent:#67ddc5;--text:#eff7f8;--muted:#a5bac9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse 60% 30% at 80% 0,#173e47,transparent),var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:25px 22px 75px}a{color:var(--text)}nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}nav a{color:var(--muted);text-decoration:none;margin-right:18px}h1{margin:12px 0;font-size:clamp(30px,4vw,48px);letter-spacing:-1.4px}h2{margin:0 0 8px;font-size:21px}p{margin:0}header{padding:30px 0 17px}header p{max-width:780px;color:var(--muted);font-size:15px}
+.eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:800;color:var(--accent)}
+section{margin:18px 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}.notice{background:#232c2c;border-left:3px solid #eac58b;padding:13px 15px;margin:15px 0;border-radius:4px}
+form{display:flex;gap:14px;flex-wrap:wrap;align-items:end}label{display:grid;gap:5px;font-weight:650;font-size:12px;color:var(--muted)}button,input,select{font:inherit}input,select{background:#0b1b26;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px}input[type=file]{width:min(440px,100%)}button{background:var(--accent);border:0;color:#082222;font-weight:800;padding:10px 13px;border-radius:9px;cursor:pointer}button.alt{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}
+.muted{color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.summary{display:flex;gap:10px;flex-wrap:wrap}.chip{background:#19433d;color:#abf3e4;padding:6px 9px;border-radius:7px;font-weight:700}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:750px}th{text-align:left;color:var(--muted);font-size:11px;letter-spacing:.4px;text-transform:uppercase}th,td{padding:12px 9px;border-bottom:1px solid var(--line)}td strong{display:block;font-size:15px}.highlight{font-size:17px;color:var(--accent);font-weight:800}.warning{color:#f8d7a2}.empty{border:1px dashed var(--line);border-radius:10px;padding:20px;color:var(--muted);margin-top:12px}footer{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:600px){.panel{padding:15px}form{display:block}label{margin-bottom:12px}input{max-width:100%}}
+</style></head>
+<body><main><nav><a id="homeLink" href="/">← Chess Creator Intelligence</a><div><a id="intelligenceLink" href="/intelligence.html">Intelligence Briefing</a><a id="shortlistLink" href="/campaign-shortlist.html">Campaign Shortlist</a></div></nav>
+<header><div class="eyebrow">PARTNERSHIPS · CAMPAIGN EVIDENCE</div><h1 id="heading">Campaign Learning</h1><p id="intro">Compara el rendimiento real de campañas anteriores sin convertir visualizaciones orgánicas en conversiones. Los datos importados permanecen en este navegador y se borran al cerrar o recargar.</p></header>
+<section class="panel"><h2 id="importTitle">Importar resultados reales</h2><div class="notice" id="privacyNotice">La web no almacena los resultados comerciales. El CSV se analiza localmente; ninguna fila se envía a un servidor. No uses información sensible en equipos o navegadores no confiables. Configura Cloudflare Access antes de una integración corporativa persistente.</div>
+<form id="importForm">
+<label><span id="fileLabel">Archivo CSV con resultados</span><input type="file" id="fileInput" accept=".csv,text/csv" required></label>
+<button type="submit" id="analyzeButton">Analizar campañas</button>
+</form>
+<div class="actions"><button type="button" class="alt" id="templateButton">Descargar plantilla CSV vacía</button><button type="button" class="alt" id="resetButton">Borrar datos importados</button></div>
+<p class="muted" id="importStatus" aria-live="polite" style="margin-top:12px"></p>
+</section>
+<section class="panel"><h2 id="resultsTitle">Histórico por creador y objetivo</h2><div class="summary" id="summary"></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0">
+<label><span id="objectiveLabel">Objetivo de campaña</span><select id="objectiveFilter"><option value="all">Todos</option><option value="awareness">Reconocimiento</option><option value="traffic">Tráfico</option><option value="acquisition">Registros</option></select></label>
+<label><span id="budgetLabel">Presupuesto hipotético (€)</span><input type="number" id="budgetInput" min="0" step="1" placeholder="Opcional"></label>
+<button type="button" class="alt" id="exportButton" disabled>Exportar informe agregado</button>
+</div>
+<div class="table-wrap" id="results"></div>
+<div class="muted" id="resultsMethod" style="margin-top:14px"></div>
+</section>
+<footer id="footerNote"></footer>
+</main>
+<script>const CAMPAIGN_SETUP=/*__CAMPAIGN_SETUP__*/;</script>
+<script type="module" src="/campaigns/learning.js"></script>
+<script src="/markets/switch.js" defer></script>
+</body></html>

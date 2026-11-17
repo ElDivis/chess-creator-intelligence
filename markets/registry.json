@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "markets": [
+    {
+      "code": "es",
+      "name": "Español",
+      "language": "es",
+      "status": "active",
+      "route": "/",
+      "roster": "datos_dashboard.json",
+      "source": "Existing ES creator roster",
+      "publication": "main"
+    },
+    {
+      "code": "en",
+      "name": "English",
+      "language": "en",
+      "status": "active",
+      "route": "/markets/en/",
+      "roster": "markets/en/roster.json",
+      "source": "Curated English pilot roster",
+      "publication": "main"
+    }
+  ]
+}

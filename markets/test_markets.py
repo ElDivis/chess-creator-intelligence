@@ -195,7 +195,7 @@ class MarketTests(unittest.TestCase):
 
     def test_every_market_route_scoped_and_zero_spanish_creator_leakage(self):
         build.build()
-        expected=["intelligence.html","index.html","creator-rankings.html","partnerships-radar.html",
+        expected=["campaign-learning.html","intelligence.html","index.html","creator-rankings.html","partnerships-radar.html",
                   "creator-compare.html","campaign-shortlist.html","reports.html",
                   "youtube-comparison.html","audit.html"]
         for path in expected:

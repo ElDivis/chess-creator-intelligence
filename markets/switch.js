@@ -7,7 +7,7 @@
 const prefix="/markets/en/";
 const routes=new Set([
  "index.html","creator-rankings.html","partnerships-radar.html",
- "creator-compare.html","campaign-shortlist.html","reports.html",
+ "creator-compare.html","campaign-shortlist.html","reports.html","intelligence.html",
  "youtube-comparison.html"
 ]);
 const isEnglish=location.pathname.startsWith(prefix);

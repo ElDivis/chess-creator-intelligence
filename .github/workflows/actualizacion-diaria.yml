@@ -33,6 +33,7 @@ on:
       - 'construir_panel.py'
       - 'datos_dashboard.json'
       - 'markets/**'
+      - 'intelligence/**'
       - 'data/instagram_snapshot.json'
       - 'data/instagram_official.json'
       - 'data/instagram_trends.json'
@@ -218,6 +219,10 @@ jobs:
           python markets/test_markets.py
           node --check markets/switch.js
           node markets/tests.mjs
+      - name: Comprobar Intelligence Briefing, evidencia y aislamiento de mercados
+        run: |
+          python intelligence/test_intelligence.py
+          node --check intelligence/app.js
       - name: Comprobar navegación, benchmark y pulso semanal
         run: node stage1/tests.mjs
       - name: Comprobar Creator Comparison
@@ -295,6 +300,8 @@ jobs:
             campaign-shortlist.html
             creator-rankings.html
             partnerships-radar.html
+            intelligence.html
+            intelligence/app.js
             markets/en/*.html
             markets/en/datos_dashboard.json
             markets/en/data/
@@ -371,6 +378,9 @@ jobs:
           cp campaign-shortlist.html site/campaign-shortlist.html
           cp creator-rankings.html site/creator-rankings.html
           cp partnerships-radar.html site/partnerships-radar.html
+          cp intelligence.html site/intelligence.html
+          mkdir -p site/intelligence
+          cp intelligence/app.js site/intelligence/app.js
           mkdir -p site/markets/en
           cp markets/switch.js site/markets/switch.js
           cp markets/en/*.html site/markets/en/

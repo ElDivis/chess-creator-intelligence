@@ -269,6 +269,14 @@ def build():
         raise ValueError("Intelligence template missing data marker")
     write(OUT/"intelligence.html",
           site_html(brief_template.replace("/*__INTELLIGENCE_DATA__*/",encode(briefing))))
+    campaign_template=(ROOT/"campaigns"/"template.html").read_text(encoding="utf-8")
+    setup={"market":"en","creators":[
+        {"id":c["id"],"name":c["name"],"benchmark":bool(c.get("benchmark"))}
+        for c in data["creators"]]}
+    if "/*__CAMPAIGN_SETUP__*/" not in campaign_template:
+        raise ValueError("Campaign Learning setup marker missing")
+    write(OUT/"campaign-learning.html",site_html(
+        campaign_template.replace("/*__CAMPAIGN_SETUP__*/",encode(setup))))
     for outfile,template in PAGES.items():
         marker,payload=inputs[outfile]
         html=(ROOT/template).read_text(encoding="utf-8")

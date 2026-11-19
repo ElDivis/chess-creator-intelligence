@@ -196,6 +196,9 @@ if intelligence_marker not in intelligence_template:
     intelligence_template.replace(intelligence_marker, encode(intelligence_payload)),
     encoding="utf-8"
 )
+from intelligence.feeds import json_feed, public_rss
+(P / "intelligence-feed.json").write_text(json_feed(intelligence_payload), encoding="utf-8")
+(P / "intelligence-feed.xml").write_text(public_rss(intelligence_payload), encoding="utf-8")
 print("Daily Intelligence Briefing generado:", intelligence_payload["quality"])
 # Campaign Learning runs entirely in-browser; the generated HTML includes
 # PUBLIC creator IDs/names only. Never serialize campaign outcomes or budget.

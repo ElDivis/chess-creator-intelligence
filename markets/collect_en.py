@@ -142,6 +142,11 @@ def fetch_media(channel, playlist, token, cutoff):
                 "views": number(stats.get("viewCount")),
                 "likes": number(stats.get("likeCount")),
                 "comments": number(stats.get("commentCount")),
+                "title": str(item.get("snippet", {}).get("title") or "")[:240],
+                "durationSeconds": sec,
+                "thumbnailUrl": f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg",
+                "tags": [str(tag)[:60] for tag in (item.get("snippet", {}).get("tags") or [])[:12]
+                         if isinstance(tag, str)],
             })
     return {"id": channel, "partial": partial, "videos": videos}
 

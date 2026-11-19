@@ -172,11 +172,22 @@ if rankings_template_path.exists():
         print(f"Partnerships Opportunity Radar generado: {radar_payload['creatorCount']} creadores.")
 # Evidence-first daily Intelligence Briefing for Spanish-market creators.
 # No token, private campaign terms, or TikTok/Meta insights enter this static page.
-from intelligence.engine import build_intelligence, read_snapshots
+from intelligence.engine import build_intelligence, read_snapshots, recent_outliers
 video_snapshots = read_snapshots(P / "data" / "youtube_video_history")
-intelligence_payload = build_intelligence(
-    data["creators"], video_snapshots, ranking_payload.get("vidiqPreview"), market="es"
+channel_snapshots = read_snapshots(P / "data" / "youtube_history")
+# Topic convergence can use ES + EN; rating cohorts remain independent.
+english_roster = json.loads((P / "markets" / "en" / "roster.json").read_text(encoding="utf-8"))
+external_rows, _ = recent_outliers(
+    english_roster["channels"],
+    read_snapshots(P / "markets" / "en" / "data" / "youtube_video_history")
 )
+intelligence_payload = build_intelligence(
+    data["creators"], video_snapshots, ranking_payload.get("vidiqPreview"),
+    market="es", channel_snapshots=channel_snapshots,
+    external_videos=external_rows, external_market="en",
+)
+from intelligence.ai_analyst import enrich
+intelligence_payload = enrich(intelligence_payload)
 intelligence_template = (P / "intelligence" / "template.html").read_text(encoding="utf-8")
 intelligence_marker = "/*__INTELLIGENCE_DATA__*/"
 if intelligence_marker not in intelligence_template:
@@ -185,6 +196,9 @@ if intelligence_marker not in intelligence_template:
     intelligence_template.replace(intelligence_marker, encode(intelligence_payload)),
     encoding="utf-8"
 )
+from intelligence.feeds import json_feed, public_rss
+(P / "intelligence-feed.json").write_text(json_feed(intelligence_payload), encoding="utf-8")
+(P / "intelligence-feed.xml").write_text(public_rss(intelligence_payload), encoding="utf-8")
 print("Daily Intelligence Briefing generado:", intelligence_payload["quality"])
 # Campaign Learning runs entirely in-browser; the generated HTML includes
 # PUBLIC creator IDs/names only. Never serialize campaign outcomes or budget.

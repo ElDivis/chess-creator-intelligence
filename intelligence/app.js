@@ -73,9 +73,16 @@ function render(){
  const badge=v.outlierRatio==null?t.watch:dec(v.outlierRatio)+"×";
  const style=v.outlierRatio!=null&&v.outlierRatio>=2.5?"":"watch";
  const view=Number.isFinite(v.viewsGained72h)?"+"+fmt(v.viewsGained72h):t.unknown;
+ const image=/^[A-Za-z0-9_-]{11}$/.test(v.id||"")?
+  '<img class="video-thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg">':"";
+ const momentum=v.velocitySignal==="accelerating"?
+  '<span class="velocity">'+(es?"Aceleración diaria medida":"Measured day-on-day acceleration")+
+  ' · '+dec(v.dayOnDayVelocityRatio)+'×</span>':"";
  return '<div class="video">'+
- '<div><a target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'">'+esc(v.creator)+'</a><small>'+
- esc(v.publishedAt)+' · '+v.ageDays+' '+t.age.toLowerCase()+' · '+esc(v.format==="long"?t.long:t.briefFormat)+'</small></div>'+
+ '<div class="video-identity">'+image+'<div><a target="_blank" rel="noopener noreferrer" href="'+esc(v.url)+'">'+
+ esc(v.title||v.creator)+'</a><small>'+esc(v.creator)+' · '+
+ esc(v.publishedAt)+' · '+v.ageDays+' '+t.age.toLowerCase()+' · '+
+ esc(v.format==="long"?t.long:t.briefFormat)+'</small>'+momentum+'</div></div>'+
  '<div><span class="chip '+style+'">'+badge+'</span><small>'+t.ratio+'</small></div>'+
  '<div><b>'+fmt(v.viewsLifetime)+'</b><small>'+t.views+'</small></div>'+
  '<div class="video-meta">'+fmt(v.sampleCount)+'<small>'+t.sample+'</small></div>'+
@@ -88,9 +95,9 @@ for(const b of document.querySelectorAll("[data-format]"))b.addEventListener("cl
 });
 render();
 $("exportCsv").addEventListener("click",()=>{
- const hdr=["market","creator","video_id","published_at","as_of","format","age_days","views_lifetime","views_gained_72h","same_age_peer_videos","same_age_median","outlier_ratio","confidence"];
+ const hdr=["market","creator","video_id","title","published_at","as_of","format","age_days","views_lifetime","views_gained_24h","views_gained_72h","day_on_day_velocity","same_age_peer_videos","same_age_median","outlier_ratio","confidence","topics"];
  const quote=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
- const lines=[hdr,...D.videos.map(v=>[D.market,v.creator,v.id,v.publishedAt,v.asOf,v.format,v.ageDays,v.viewsLifetime,v.viewsGained72h,v.sampleCount,v.medianAtSameAge,v.outlierRatio,v.confidence])];
+ const lines=[hdr,...D.videos.map(v=>[D.market,v.creator,v.id,v.title||"",v.publishedAt,v.asOf,v.format,v.ageDays,v.viewsLifetime,v.viewsGained24h,v.viewsGained72h,v.dayOnDayVelocityRatio,v.sampleCount,v.medianAtSameAge,v.outlierRatio,v.confidence,(v.topics||[]).join(";")])];
  const csv="\uFEFF"+lines.map(x=>x.map(quote).join(",")).join("\r\n");
  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
  a.href=url;a.download="chess-intelligence-"+D.market+"-"+(D.videoAsOf||"unknown")+".csv";a.click();

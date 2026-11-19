@@ -69,6 +69,9 @@ def daily_index(snapshots):
                     "kind": video.get("kind"),
                     "publishedAt": published[:10],
                     "partial": bool(channel.get("partial")),
+                    "title": str(video.get("title") or "")[:240],
+                    "thumbnailUrl": video.get("thumbnailUrl"),
+                    "durationSeconds": video.get("durationSeconds"),
                 }
     return indexed
 
@@ -170,6 +173,10 @@ def recent_outliers(creators, snapshots):
                 "id": v["id"], "creatorId": cid, "creator": creator.get("name"),
                 "market": creator.get("market"), "format": kind,
                 "url": "https://www.youtube.com/watch?v=" + v["id"],
+                "title": str(v.get("title") or "")[:240],
+                "thumbnailUrl": v.get("thumbnailUrl"),
+                "durationSeconds": v.get("durationSeconds"),
+                "topics": [],
                 "publishedAt": pub, "asOf": asof, "ageDays": age,
                 "viewsLifetime": v["views"], "likesLifetime": v.get("likes"),
                 "commentsLifetime": v.get("comments"),
@@ -182,6 +189,21 @@ def recent_outliers(creators, snapshots):
                 "viewsGained72h": measured_delta(versions, asof, 3),
                 "method": "Distinct older uploads from the same channel/format observed at age ±1 day",
             }
+            # Measured consecutive day-on-day velocity, NOT a claim about the
+            # first 24h since upload (our snapshots are dated, not hourly).
+            prior_day=(date.fromisoformat(asof)-timedelta(days=1)).isoformat()
+            previous_day_gain=measured_delta(versions, prior_day, 1)
+            current_day_gain=row["viewsGained24h"]
+            ratio_velocity=(round(current_day_gain/previous_day_gain,2)
+                if previous_day_gain and current_day_gain is not None else None)
+            row["previous24hGain"]=previous_day_gain
+            row["dayOnDayVelocityRatio"]=ratio_velocity
+            row["velocitySignal"]=(
+                "accelerating" if ratio_velocity is not None
+                    and ratio_velocity>=1.3 and current_day_gain>=100 else
+                "steady_or_slower" if ratio_velocity is not None else
+                "insufficient_history"
+            )
             result.append(row)
     result.sort(key=lambda v: (
         0 if v["signal"] == "breakout" else 1 if v["signal"] == "rising" else 2 if v["outlierRatio"] is not None else 3,
@@ -197,9 +219,14 @@ def recent_outliers(creators, snapshots):
     }
 
 
-def build_intelligence(creators, video_snapshots, previews=None, *, market="es", today=None):
+def build_intelligence(creators, video_snapshots, previews=None, *, market="es", today=None,
+                       channel_snapshots=None, external_videos=None, external_market=None):
     """Deterministic source-grounded briefing, never a fabricated AI analysis."""
     rows, quality = recent_outliers(creators, video_snapshots)
+    from intelligence.editorial import classify_title, multi_creator_topics, three_week_channel_acceleration
+    for item in rows:
+        item["market"] = market
+        item["topics"] = classify_title(item.get("title", ""))
     indexed = {c["id"]: c for c in creators if not c.get("benchmark")}
     ranked = list((previews or {}).get("windows", {}).get("30", []))
     momentum = [x for x in ranked
@@ -243,11 +270,104 @@ def build_intelligence(creators, video_snapshots, previews=None, *, market="es",
         warnings.append("Some videos lack 5 comparable same-age earlier uploads; scores withheld, not zero.")
     if quality["eligibleVideos"] < quality["trackedVideos"]:
         warnings.append("Channels with partial video inventory are excluded from outlier scoring.")
+    titled=sum(bool(x.get("title")) for x in rows)
+    if rows and titled<len(rows):
+        warnings.append("Some historical video captures have no public title yet; topic discovery is incomplete.")
+
+    # Identical creator cohorts remain isolated; only the *topic convergence*
+    # calculation uses independent market evidence, never pooled view counts.
+    foreign=[]
+    if external_videos:
+        foreign=[{**x, "market":external_market or "other",
+                  "topics":classify_title(x.get("title",""))}
+                 for x in external_videos]
+        if asof:
+            foreign=[x for x in foreign if x.get("asOf") and
+                     0 <= (date.fromisoformat(asof)-date.fromisoformat(x["asOf"])).days <= 2]
+    topics=multi_creator_topics([*rows,*foreign],asof=asof)
+    weekly=three_week_channel_acceleration(channel_snapshots or [], indexed)
+
+    # A daily alert is NEW only if the same evidence-qualified signal was not
+    # present in the preceding dated archive. Continuing alerts are labelled
+    # explicitly and are not pushed as novel each morning.
+    previous_rows=[]
+    if len(video_snapshots)>=2:
+        previous_rows,_=recent_outliers(creators,video_snapshots[:-1])
+    previous_keys={(x["id"],x["signal"]) for x in previous_rows
+                   if x["signal"] in ("breakout","rising")}
+    signals=[]
+    for x in rows:
+        if x["signal"] not in ("breakout","rising"):continue
+        key=(x["id"],x["signal"])
+        signals.append({
+            "id":"video:"+market+":"+x["id"],"kind":"video",
+            "status":"ongoing" if key in previous_keys else "new",
+            "severity":"high" if x["signal"]=="breakout" else "medium",
+            "creator":x["creator"],"creatorId":x["creatorId"],
+            "title":x.get("title") or x["creator"],
+            "signal":x["signal"],"ratio":x["outlierRatio"],"videoId":x["id"],
+            "sourceDate":asof,"url":x["url"],"market":market,
+        })
+    # Display at most one video per creator for an editorially useful top 3.
+    signals.sort(key=lambda x:(x["status"]!="new",x["severity"]!="high",
+                               -(x["ratio"] or 0),x["id"]))
+    digest=[];selected=set()
+    for x in signals:
+        if x["creatorId"] in selected:continue
+        digest.append(x);selected.add(x["creatorId"])
+        if len(digest)>=3:break
+
+    # Multidimensional analyst cards expose observed facts and hypotheses
+    # separately. No three-week acceleration is asserted without four real
+    # dated channel counter endpoints.
+    video_by_id={x["id"]:x for x in rows}
+    analyst=[]
+    for alert in digest:
+        x=video_by_id[alert["videoId"]]
+        facts=[
+            {"es":f"Vídeo con {x['outlierRatio']}× la mediana de {x['sampleCount']} publicaciones comparables.",
+             "en":f"Video at {x['outlierRatio']}× the median of {x['sampleCount']} comparable uploads.",
+             "sources":[x["url"]]},
+            {"es":f"Captura del {asof}; {x['viewsLifetime']} vistas acumuladas.",
+             "en":f"Snapshot {asof}; {x['viewsLifetime']} lifetime views.",
+             "sources":[x["url"]]},
+        ]
+        if x.get("viewsGained24h") is not None:
+            facts.append({
+                "es":f"+{x['viewsGained24h']} vistas entre las últimas capturas diarias comparables.",
+                "en":f"+{x['viewsGained24h']} views between comparable daily captures.",
+                "sources":[x["url"]]})
+        state=weekly.get(x["creatorId"],{})
+        if state.get("accelerating"):
+            facts.append({
+                "es":f"Tres intervalos semanales completos con vistas ganadas crecientes: {state['weeklyViews']}.",
+                "en":f"Three complete successive weekly periods with increasing gained views: {state['weeklyViews']}.",
+                "sources":["https://www.youtube.com/channel/"+x["creatorId"]]})
+        tags=classify_title(x.get("title",""))
+        analyst.append({
+            "id":alert["id"],"creatorId":x["creatorId"],"creator":x["creator"],
+            "videoId":x["id"],"title":x.get("title"),"market":market,
+            "status":alert["status"],"confidence":x["confidence"],
+            "facts":facts,"topics":tags,
+            "hypothesisEs":("El tema mencionado en el título podría estar generando interés; el ratio por sí solo no demuestra la causa."
+                if tags else "El formato o el enfoque editorial podrían merecer una prueba; el ratio no explica la causa."),
+            "hypothesisEn":("The topic mentioned in the title may be attracting interest; the ratio alone does not establish why."
+                if tags else "The format or editorial angle may merit testing; the ratio does not establish causation."),
+            "unknownEs":"Sin CTR, retención, geografía, afinidad de marca ni conversiones verificadas.",
+            "unknownEn":"No verified CTR, retention, geography, brand fit or conversions.",
+            "actionEs":"Inspeccionar el vídeo y su audiencia antes de proponer una colaboración.",
+            "actionEn":"Review the video and its audience before proposing a collaboration.",
+            "sources":[x["url"],"https://www.youtube.com/channel/"+x["creatorId"]],
+        })
     return {
         "schema": 1, "market": market, "generatedAt": now.isoformat(),
         "videoAsOf": asof, "channelAsOf": (previews or {}).get("asOf"),
         "method": SOURCE, "live": False, "quality": {**quality, "staleDays": stale_days},
         "videos": rows, "opportunities": opportunities,
+        "topicTrends": topics,"weeklyEvidence":weekly,
+        "dailyAlerts":signals,"dailyTop3":digest,"analyst":analyst,
+        "editorial": {"source":"public video title only","llmStatus":"not_configured",
+                      "interpretation":"Measured facts, tentative hypotheses and missing evidence are distinct."},
         "briefing": {
             "breakouts": len([x for x in opportunities if x["type"] == "outlier" and x["priority"] == "high"]),
             "acceleratingChannels": len(momentum),

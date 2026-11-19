@@ -212,8 +212,16 @@ jobs:
                   print(f"::warning title={name} no actualizado::{info.get('status', 'missing')} · última captura: {info.get('date') or 'ninguna'}. El flujo puede publicar una web válida con datos antiguos.")
           PY
       - name: Reconstruir panel
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CCI_AI_ENABLED: ${{ vars.CCI_AI_ENABLED }}
+          CCI_AI_MODEL: ${{ vars.CCI_AI_MODEL }}
         run: python construir_panel.py
       - name: Construir páginas del mercado English (datos aislados)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CCI_AI_ENABLED: ${{ vars.CCI_AI_ENABLED }}
+          CCI_AI_MODEL: ${{ vars.CCI_AI_MODEL }}
         run: python markets/build.py
       - name: Verificar ámbito y datos del mercado English
         run: |
@@ -223,7 +231,9 @@ jobs:
       - name: Comprobar Intelligence Briefing, evidencia y aislamiento de mercados
         run: |
           python intelligence/test_intelligence.py
+          python intelligence/test_editorial.py
           node --check intelligence/app.js
+          node --check intelligence/v2.js
           python markets/test_registry.py
           node campaigns/tests.mjs
           node --check campaigns/learning.js
@@ -306,11 +316,16 @@ jobs:
             creator-rankings.html
             partnerships-radar.html
             intelligence.html
+            intelligence-feed.json
+            intelligence-feed.xml
             intelligence/app.js
+            intelligence/v2.js
             campaign-learning.html
             campaigns/learning.js
             campaigns/model.mjs
             markets/en/*.html
+            markets/en/intelligence-feed.json
+            markets/en/intelligence-feed.xml
             markets/en/datos_dashboard.json
             markets/en/data/
             markets/switch.js
@@ -387,15 +402,20 @@ jobs:
           cp creator-rankings.html site/creator-rankings.html
           cp partnerships-radar.html site/partnerships-radar.html
           cp intelligence.html site/intelligence.html
+          cp intelligence-feed.json site/intelligence-feed.json
+          cp intelligence-feed.xml site/intelligence-feed.xml
           cp campaign-learning.html site/campaign-learning.html
           mkdir -p site/campaigns
           cp campaigns/learning.js site/campaigns/learning.js
           cp campaigns/model.mjs site/campaigns/model.mjs
           mkdir -p site/intelligence
           cp intelligence/app.js site/intelligence/app.js
+          cp intelligence/v2.js site/intelligence/v2.js
           mkdir -p site/markets/en
           cp markets/switch.js site/markets/switch.js
           cp markets/en/*.html site/markets/en/
+          cp markets/en/intelligence-feed.json site/markets/en/intelligence-feed.json
+          cp markets/en/intelligence-feed.xml site/markets/en/intelligence-feed.xml
           mkdir -p site/radar
           cp radar/radar.js site/radar/radar.js
           mkdir -p site/rankings

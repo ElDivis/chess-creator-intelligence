@@ -18,6 +18,43 @@ nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:13px;align-ite
 button.outline{background:transparent;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 13px}
 details summary{cursor:pointer;color:#d9e8ed;font-weight:700}details p{color:var(--muted);margin-top:8px}footer{color:var(--muted);margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:12px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.video{grid-template-columns:minmax(100px,1fr) 78px 85px;gap:9px}.video .video-meta{display:none}.hero{display:block}.panel{padding:16px}}
+
+/* Editorial Intelligence v2 */
+.editorial-stack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.editorial-card,.analyst-card,.topic-card{background:var(--mid);border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}
+.editorial-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.editorial-rank{font-size:13px;color:var(--accent);font-weight:900;letter-spacing:1.6px}
+.signal-tag{background:#273d49;color:#b9d1dc;border-radius:25px;padding:5px 9px;font-size:10px;font-weight:850;white-space:nowrap}
+.signal-new{background:#174738;color:#95ecd3}
+.editorial-body{display:flex;gap:12px;align-items:flex-start;min-width:0;margin-bottom:13px}
+.editorial-body>div{min-width:0}
+.editorial-body strong a{font-size:14px;line-height:1.35}
+.editorial-body a,.topic-evidence a,.analyst-card a{color:var(--ink);text-decoration:underline;text-decoration-color:#52747e;text-underline-offset:3px}
+.editorial-thumb{width:110px;max-width:32vw;aspect-ratio:16/9;object-fit:cover;border-radius:7px;display:block}
+.editorial-metric{font-size:26px;font-weight:900;color:var(--accent);margin-top:10px}
+.editorial-metric span{font-weight:500;font-size:12px;color:var(--muted)}
+.topic-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.topic-stats{color:var(--accent);font-size:12px;margin-bottom:8px}
+.topic-evidence{margin-top:13px;display:grid;gap:8px}
+.topic-evidence>div{font-size:12px;line-height:1.5}
+.topic-evidence span{color:var(--muted);font-weight:800}
+.topic-evidence b{font-size:11px;color:var(--accent)}
+.analyst-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.analyst-card h3{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--accent);margin-top:16px}
+.analyst-card p,.analyst-card li{color:#d1e0e7;font-size:13px;line-height:1.55}
+.analyst-card ul{padding-left:17px;margin:0}
+.ai-insight{font-size:14px!important;padding:12px;border-left:3px solid var(--accent);background:#15363c}
+.editorial-action{padding:12px;background:#10363b;border-radius:10px;margin-top:15px;color:#c5eee6}
+.source-line{margin-top:12px;color:var(--muted);font-size:11px}
+.source-line a{margin-left:7px}
+.video-identity{display:flex;gap:10px;align-items:center;min-width:0}
+.video-identity>div{min-width:0}
+.video-identity .video-thumb{width:98px;height:55px;object-fit:cover;border-radius:7px}
+.video-identity a{display:block;line-height:1.35}
+.velocity{font-size:11px;color:var(--accent);font-weight:700}
+#copyDaily{background:var(--mid);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 13px;cursor:pointer}
+@media(max-width:920px){.editorial-stack{grid-template-columns:1fr}.analyst-layout,.topic-layout{grid-template-columns:1fr}}
+@media(max-width:700px){.editorial-body{align-items:center}.editorial-thumb{width:125px}.video-identity .video-thumb{width:72px;height:41px}}
 </style></head>
 <body><main>
 <nav><a id="backHome" href="/">← Chess Creator Intelligence</a><div><a id="toRadar" href="/partnerships-radar.html">Partnerships Radar</a><a id="toShortlist" href="/campaign-shortlist.html">Campaign Shortlist</a><a href="/campaign-learning.html">Campaign Learning</a></div></nav>
@@ -27,6 +64,21 @@ details summary{cursor:pointer;color:#d9e8ed;font-weight:700}details p{color:var
 <div class="stat"><small id="statsScoredLabel">Outliers evaluables</small><strong id="statsScored">—</strong><small id="statsScoredSub">—</small></div>
 <div class="stat"><small id="statsBreakoutsLabel">Breakouts detectados</small><strong id="statsBreakouts">—</strong><small id="statsBreakoutsSub">—</small></div>
 <div class="stat"><small id="statsGrowthLabel">Canales acelerando</small><strong id="statsGrowth">—</strong><small id="statsGrowthSub">—</small></div>
+</section>
+<section class="panel" id="daily">
+<div class="sectionhead"><div><div class="eyebrow">DAILY EDITORIAL DESK</div><h2 id="dailyTitle">Las tres oportunidades de hoy</h2>
+<p class="subtitle" id="dailySub"></p><p class="subtitle" id="digestDate"></p></div>
+<button id="copyDaily" type="button">Copiar briefing</button></div>
+<div class="editorial-stack" id="dailyCards"></div>
+</section>
+<section class="panel" id="topicSignals">
+<div class="sectionhead"><div><div class="eyebrow">COMMUNITY SIGNALS · ES / EN</div><h2 id="topicTitle">Convergencia de temas</h2><p class="subtitle" id="topicSub"></p></div>
+<div class="controls" role="group" aria-label="Filtrar temas"><button data-topic-filter="all" aria-pressed="true">Todos</button><button data-topic-filter="cross" aria-pressed="false">ES + EN</button><button data-topic-filter="canon" aria-pressed="false">Temas</button></div></div>
+<div class="topic-layout" id="topicCards"></div>
+</section>
+<section class="panel" id="analyst">
+<div class="sectionhead"><div><div class="eyebrow">PARTNERSHIPS · ANALYST</div><h2 id="analystTitle">Analista de Partnerships</h2><p class="subtitle" id="analystSub"></p><p class="subtitle" id="editorialMode"></p></div></div>
+<div class="analyst-layout" id="analystCards"></div>
 </section>
 <section class="panel">
 <div class="sectionhead"><div><h2 id="briefingTitle">Prioridades para Partnerships</h2><p class="subtitle" id="briefingSub">Resumen automático de reglas auditable, no una recomendación comercial definitiva.</p></div></div>
@@ -43,4 +95,4 @@ details summary{cursor:pointer;color:#d9e8ed;font-weight:700}details p{color:var
 <section class="panel"><details open><summary id="methodTitle">Método y límites</summary><div id="methodText"></div></details></section>
 <footer id="footerNotes"></footer>
 </main><script>const INTELLIGENCE_DATA=/*__INTELLIGENCE_DATA__*/;</script>
-<script src="/intelligence/app.js" defer></script><script src="/markets/switch.js" defer></script></body></html>
+<script src="/intelligence/app.js" defer></script><script src="/intelligence/v2.js" defer></script><script src="/markets/switch.js" defer></script></body></html>

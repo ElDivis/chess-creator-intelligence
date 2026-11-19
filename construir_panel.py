@@ -172,10 +172,19 @@ if rankings_template_path.exists():
         print(f"Partnerships Opportunity Radar generado: {radar_payload['creatorCount']} creadores.")
 # Evidence-first daily Intelligence Briefing for Spanish-market creators.
 # No token, private campaign terms, or TikTok/Meta insights enter this static page.
-from intelligence.engine import build_intelligence, read_snapshots
+from intelligence.engine import build_intelligence, read_snapshots, recent_outliers
 video_snapshots = read_snapshots(P / "data" / "youtube_video_history")
+channel_snapshots = read_snapshots(P / "data" / "youtube_history")
+# Topic convergence can use ES + EN; rating cohorts remain independent.
+english_roster = json.loads((P / "markets" / "en" / "roster.json").read_text(encoding="utf-8"))
+external_rows, _ = recent_outliers(
+    english_roster["channels"],
+    read_snapshots(P / "markets" / "en" / "data" / "youtube_video_history")
+)
 intelligence_payload = build_intelligence(
-    data["creators"], video_snapshots, ranking_payload.get("vidiqPreview"), market="es"
+    data["creators"], video_snapshots, ranking_payload.get("vidiqPreview"),
+    market="es", channel_snapshots=channel_snapshots,
+    external_videos=external_rows, external_market="en",
 )
 intelligence_template = (P / "intelligence" / "template.html").read_text(encoding="utf-8")
 intelligence_marker = "/*__INTELLIGENCE_DATA__*/"

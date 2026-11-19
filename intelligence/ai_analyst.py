@@ -32,7 +32,7 @@ def request_payload(payload, model):
         "type": "object", "additionalProperties": False,
         "required": ["cards"],
         "properties": {"cards": {
-            "type": "array", "maxItems": MAX_CARDS,
+            "type": "array",
             "items": {
                 "type": "object", "additionalProperties": False,
                 "required": ["cardId", "insightEs", "insightEn",

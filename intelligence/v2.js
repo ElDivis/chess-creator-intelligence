@@ -17,6 +17,7 @@ const imageFor=id=>videoLink(id)?"https://i.ytimg.com/vi/"+id+"/mqdefault.jpg":n
 const safeTitle=v=>escapeHtml(v.title||v.creator||v.id);
 const sourceLink=(v,label)=>videoLink(v)?'<a target="_blank" rel="noopener noreferrer" href="'+videoLink(v)+'">'+escapeHtml(label||v)+'</a>':escapeHtml(label||v);
 const mode=D.editorial?.llmStatus||"not_configured";
+if($("rssFeed"))$("rssFeed").href=(D.market==="en"?"/markets/en/":"/")+"intelligence-feed.xml";
 const h=(id,value)=>{if($(id))$(id).textContent=value;};
 h("dailyTitle",tr("Las tres oportunidades de hoy","Today's three opportunities"));
 h("dailySub",tr("Nuevas señales primero; las que siguen activas se etiquetan en seguimiento.",

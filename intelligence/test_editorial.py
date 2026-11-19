@@ -82,10 +82,10 @@ class EditorialTests(unittest.TestCase):
     def test_analyst_claims_are_separated_and_video_alerts_are_new_only(self):
         old=[
             {"date":"2026-11-17","channels":[{"id":"X","partial":False,
-             "videos":[{"id":f"peer{i}","publishedAt":"2026-11-16","kind":"long",
+             "videos":[{"id":f"peer{i}","publishedAt":"2026-11-01","kind":"long",
                         "views":800+i*100} for i in range(6)]}]},
             {"date":"2026-11-18","channels":[{"id":"X","partial":False,
-             "videos":[{"id":f"peer{i}","publishedAt":"2026-11-16","kind":"long",
+             "videos":[{"id":f"peer{i}","publishedAt":"2026-11-01","kind":"long",
                         "views":900+i*100} for i in range(6)]}]},
         ]
         old[0]["channels"][0]["videos"].extend([])

@@ -211,4 +211,14 @@ if "/*__CAMPAIGN_SETUP__*/" not in campaign_template:
 (P/"campaign-learning.html").write_text(
     campaign_template.replace("/*__CAMPAIGN_SETUP__*/",encode(campaign_setup)),
     encoding="utf-8")
+# Public-signal Growth Intelligence: separate editorial hypotheses from acquisition.
+from growth.engine import build_growth
+payload_growth = build_growth(data["creators"], video_snapshots, market="es")
+growth_template = (P / "growth" / "template.html").read_text(encoding="utf-8")
+growth_marker = "/*__GROWTH_DATA__*/"
+if growth_marker not in growth_template:
+    raise SystemExit("Growth Intelligence template missing data marker")
+(P / "growth-intelligence.html").write_text(
+    growth_template.replace(growth_marker, encode(payload_growth)), encoding="utf-8")
+print("Growth Intelligence ES generado:", payload_growth["coverage"])
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

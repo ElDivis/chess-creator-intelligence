@@ -189,6 +189,21 @@ def recent_outliers(creators, snapshots):
                 "viewsGained72h": measured_delta(versions, asof, 3),
                 "method": "Distinct older uploads from the same channel/format observed at age ±1 day",
             }
+            # Measured consecutive day-on-day velocity, NOT a claim about the
+            # first 24h since upload (our snapshots are dated, not hourly).
+            prior_day=(date.fromisoformat(asof)-timedelta(days=1)).isoformat()
+            previous_day_gain=measured_delta(versions, prior_day, 1)
+            current_day_gain=row["viewsGained24h"]
+            ratio_velocity=(round(current_day_gain/previous_day_gain,2)
+                if previous_day_gain and current_day_gain is not None else None)
+            row["previous24hGain"]=previous_day_gain
+            row["dayOnDayVelocityRatio"]=ratio_velocity
+            row["velocitySignal"]=(
+                "accelerating" if ratio_velocity is not None
+                    and ratio_velocity>=1.3 and current_day_gain>=100 else
+                "steady_or_slower" if ratio_velocity is not None else
+                "insufficient_history"
+            )
             result.append(row)
     result.sort(key=lambda v: (
         0 if v["signal"] == "breakout" else 1 if v["signal"] == "rising" else 2 if v["outlierRatio"] is not None else 3,

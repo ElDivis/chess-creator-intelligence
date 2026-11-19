@@ -287,6 +287,15 @@ def build():
         raise ValueError("Campaign Learning setup marker missing")
     write(OUT/"campaign-learning.html",site_html(
         campaign_template.replace("/*__CAMPAIGN_SETUP__*/",encode(setup))))
+    # Independent English Growth Intelligence uses this market's own video snapshots.
+    from growth.engine import build_growth
+    from intelligence.engine import read_snapshots as growth_snapshots
+    growth_data = build_growth(data["creators"], growth_snapshots(SOURCE/"youtube_video_history"), market="en")
+    growth_template = (ROOT/"growth"/"template.html").read_text(encoding="utf-8")
+    if "/*__GROWTH_DATA__*/" not in growth_template:
+        raise ValueError("Growth Intelligence template marker missing")
+    write(OUT/"growth-intelligence.html",site_html(
+        growth_template.replace("/*__GROWTH_DATA__*/",encode(growth_data))))
     for outfile,template in PAGES.items():
         marker,payload=inputs[outfile]
         html=(ROOT/template).read_text(encoding="utf-8")

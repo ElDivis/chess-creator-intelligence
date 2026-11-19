@@ -1,0 +1,59 @@
+name: Creator Growth Intelligence CI
+on:
+  pull_request:
+    paths:
+      - 'growth/**'
+      - 'construir_panel.py'
+      - 'markets/build.py'
+      - 'markets/templates/home.html'
+      - 'dashboard_template.html'
+      - '.github/workflows/actualizacion-diaria.yml'
+      - '.github/workflows/growth-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  growth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Python and JS
+        run: |
+          python -m growth.test_growth
+          python -m compileall -q growth/engine.py construir_panel.py markets/build.py
+          node --check growth/app.js
+          node campaigns/tests.mjs
+      - name: Build both markets without credentials
+        run: |
+          python construir_panel.py
+          python markets/build.py
+      - name: Verify generated Growth pages
+        run: |
+          python - <<'PY'
+          import json, pathlib, re
+          for market,path in [('es','growth-intelligence.html'),('en','markets/en/growth-intelligence.html')]:
+              html=pathlib.Path(path).read_text(encoding='utf-8')
+              assert '/*__GROWTH_DATA__*/' not in html, path
+              match=re.search(r'window\.GROWTH_DATA=(\{.*?\});</script>',html)
+              assert match, path
+              data=json.loads(match.group(1))
+              assert data['market']==market, (market,data.get('market'))
+              assert len(data['creators'])>=5, (market,len(data['creators']))
+              assert all(c['id'] for c in data['creators'])
+              assert all(v['url'].startswith('https://www.youtube.com/watch?v=') for c in data['creators'] for v in c['videos'])
+              print(market, data['asOf'], len(data['creators']), data['coverage'])
+          PY
+      - name: Regression checks
+        run: |
+          python intelligence/test_intelligence.py
+          python markets/test_markets.py
+          python radar/test_radar.py
+          node markets/tests.mjs
+          node stage1/tests.mjs

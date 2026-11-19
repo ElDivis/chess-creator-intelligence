@@ -206,6 +206,12 @@ for c in CREATORS:
             "views": nonnegative_int("viewCount"),
             "likes": nonnegative_int("likeCount"),
             "comments": nonnegative_int("commentCount"),
+            # Public metadata from the same videos.list response; no extra API calls.
+            "title": str(snippet.get("title") or "")[:240],
+            "durationSeconds": duration,
+            "thumbnailUrl": "https://i.ytimg.com/vi/" + vid + "/mqdefault.jpg",
+            "tags": [str(tag)[:60] for tag in (snippet.get("tags") or [])[:12]
+                     if isinstance(tag, str)],
         })
     day_rows.append({
         "id": cid, "partial": bool(truncated[cid] or unresolved),

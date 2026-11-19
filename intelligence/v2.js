@@ -44,7 +44,7 @@ function renderDaily(){
  }
  host.innerHTML=alerts.map((x,i)=>{
   const thumb=imageFor(x.videoId);
-  const title=escapeHtml(x.title||x.creator);
+  const title=x.title||x.creator;
   return '<article class="editorial-card"><div class="editorial-top"><span class="editorial-rank">'+
    (i+1).toString().padStart(2,"0")+'</span><span class="signal-tag '+(x.status==="new"?"signal-new":"")+'">'+
    escapeHtml(x.status==="new"?tr("NUEVA SEÑAL","NEW SIGNAL"):tr("EN SEGUIMIENTO","ONGOING"))+

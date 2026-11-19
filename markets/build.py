@@ -259,10 +259,15 @@ def build():
         "campaign-shortlist.html":("/*__SHORTLIST_DATA__*/",compare),
     }
     # English market uses its own video archive, not any Spanish captures.
-    from intelligence.engine import build_intelligence, read_snapshots
+    from intelligence.engine import build_intelligence, read_snapshots, recent_outliers
+    spanish_creators=read(ROOT/"datos_dashboard.json",{}).get("creators",[])
+    other_rows,_=recent_outliers(
+        spanish_creators,read_snapshots(ROOT/"data"/"youtube_video_history"))
     briefing = build_intelligence(
         data["creators"], read_snapshots(SOURCE/"youtube_video_history"),
-        ranking.get("vidiqPreview"), market="en"
+        ranking.get("vidiqPreview"),market="en",
+        channel_snapshots=read_snapshots(SOURCE/"youtube_history"),
+        external_videos=other_rows, external_market="es",
     )
     brief_template=(ROOT/"intelligence"/"template.html").read_text(encoding="utf-8")
     if "/*__INTELLIGENCE_DATA__*/" not in brief_template:

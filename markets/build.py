@@ -269,6 +269,8 @@ def build():
         channel_snapshots=read_snapshots(SOURCE/"youtube_history"),
         external_videos=other_rows, external_market="es",
     )
+    from intelligence.ai_analyst import enrich
+    briefing = enrich(briefing)
     brief_template=(ROOT/"intelligence"/"template.html").read_text(encoding="utf-8")
     if "/*__INTELLIGENCE_DATA__*/" not in brief_template:
         raise ValueError("Intelligence template missing data marker")

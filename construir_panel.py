@@ -186,6 +186,8 @@ intelligence_payload = build_intelligence(
     market="es", channel_snapshots=channel_snapshots,
     external_videos=external_rows, external_market="en",
 )
+from intelligence.ai_analyst import enrich
+intelligence_payload = enrich(intelligence_payload)
 intelligence_template = (P / "intelligence" / "template.html").read_text(encoding="utf-8")
 intelligence_marker = "/*__INTELLIGENCE_DATA__*/"
 if intelligence_marker not in intelligence_template:

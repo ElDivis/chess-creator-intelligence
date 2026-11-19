@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compilar motor y recolector
-        run: python -m py_compile creator_rankings.py creator_rating.py vidiq_provisional.py partnerships_radar.py actualizar_largos.py construir_panel.py actualizar_instagram.py registrar_instagram_historico.py capturar_meta_insights.py markets/build.py markets/collect_en.py
+        run: python -m py_compile creator_rankings.py creator_rating.py vidiq_provisional.py partnerships_radar.py actualizar_largos.py construir_panel.py actualizar_instagram.py registrar_instagram_historico.py capturar_meta_insights.py markets/build.py markets/collect_en.py intelligence/engine.py intelligence/editorial.py intelligence/feeds.py intelligence/ai_analyst.py
       - name: Pruebas de ranking y casos límite
         run: |
           python rankings/test_rankings.py
@@ -45,6 +45,7 @@ jobs:
           python rankings/test_vidiq.py
           python radar/test_radar.py
           python intelligence/test_intelligence.py
+          python intelligence/test_editorial.py
           python markets/test_registry.py
           node campaigns/tests.mjs
       - name: Sintaxis del frontend
@@ -55,6 +56,7 @@ jobs:
           node --check radar/radar.js
           node --check markets/switch.js
           node --check intelligence/app.js
+          node --check intelligence/v2.js
           node --check campaigns/learning.js
           node --check campaigns/model.mjs
       - name: Construir páginas sin credenciales externas
@@ -69,7 +71,11 @@ jobs:
           test -s creator-rankings.html
           test -s partnerships-radar.html
           test -s intelligence.html
+          test -s intelligence-feed.json
+          test -s intelligence-feed.xml
           test -s markets/en/intelligence.html
+          test -s markets/en/intelligence-feed.json
+          test -s markets/en/intelligence-feed.xml
           test -s campaign-learning.html
           test -s markets/en/campaign-learning.html
           ! grep -q '/\*__RADAR_DATA__\*/' partnerships-radar.html

@@ -276,6 +276,9 @@ def build():
         raise ValueError("Intelligence template missing data marker")
     write(OUT/"intelligence.html",
           site_html(brief_template.replace("/*__INTELLIGENCE_DATA__*/",encode(briefing))))
+    from intelligence.feeds import json_feed, public_rss
+    write(OUT/"intelligence-feed.json",json_feed(briefing))
+    write(OUT/"intelligence-feed.xml",public_rss(briefing))
     campaign_template=(ROOT/"campaigns"/"template.html").read_text(encoding="utf-8")
     setup={"market":"en","creators":[
         {"id":c["id"],"name":c["name"],"benchmark":bool(c.get("benchmark"))}

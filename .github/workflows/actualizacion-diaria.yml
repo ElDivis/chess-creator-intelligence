@@ -254,6 +254,7 @@ jobs:
           python strategy/test_strategy.py
           node --check strategy/app.js
           python scout/test_scout.py
+          python scout/test_similarity.py
           node --check scout/app.js
       - name: Comprobar navegación, benchmark y pulso semanal
         run: node stage1/tests.mjs

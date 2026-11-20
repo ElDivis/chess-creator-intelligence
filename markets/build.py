@@ -303,6 +303,23 @@ def build():
         read_snapshots(SOURCE/"youtube_history"),briefing,growth_data,
         {"videos":[{**v,"market":"es"} for v in other_rows]},market="en"
     )
+    # Separately verified external EN prospects never enter current creator ratings.
+    from scout.collect_en import all_snapshots as external_en_snapshots
+    from scout.engine import build_external_candidates
+    from scout.semantic import build_semantic_payload
+    from intelligence.engine import read_snapshots as scout_read_snapshots
+    external_history=external_en_snapshots()
+    seed=read(ROOT/"scout"/"en_candidates.json",{})
+    strategy_payload["externalDiscovery"]=build_external_candidates(
+        seed,external_history,data["creators"])
+    strategy_payload["semanticStories"]=build_semantic_payload(
+        "en",briefing["videoAsOf"],
+        scout_read_snapshots(ROOT/"data"/"youtube_video_history"),
+        scout_read_snapshots(SOURCE/"youtube_video_history"),
+        spanish_creators,data["creators"],
+        {(x["creatorId"],x["id"]):x.get("outlierRatio") for x in other_rows},
+        {(x["creatorId"],x["id"]):x.get("outlierRatio") for x in briefing["videos"]},
+        external_history)
     strategy_template=(ROOT/"strategy"/"template.html").read_text(encoding="utf-8")
     if "/*__STRATEGY_DATA__*/" not in strategy_template:
         raise ValueError("Strategy Lab template marker missing")

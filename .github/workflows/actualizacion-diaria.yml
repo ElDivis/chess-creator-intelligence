@@ -37,6 +37,7 @@ on:
       - 'campaigns/**'
       - 'growth/**'
       - 'strategy/**'
+      - 'scout/**'
       - 'data/instagram_snapshot.json'
       - 'data/instagram_official.json'
       - 'data/instagram_trends.json'
@@ -118,6 +119,14 @@ jobs:
         run: |
           if ! python markets/collect_en.py; then
             echo "::warning title=English market::No se pudo actualizar la API. Se conservará el último histórico inglés válido, sin mezclar con ES."
+          fi
+      - name: Verificar y capturar candidatos externos English
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        shell: bash
+        run: |
+          if ! python scout/collect_en.py; then
+            echo "::warning title=External English Scout::No se pudo verificar el nuevo censo; se conservan capturas anteriores sin inventar crecimiento."
           fi
       - name: Actualizar ranking diario de vídeos largos
         env:
@@ -244,6 +253,8 @@ jobs:
           node --check growth/app.js
           python strategy/test_strategy.py
           node --check strategy/app.js
+          python scout/test_scout.py
+          node --check scout/app.js
       - name: Comprobar navegación, benchmark y pulso semanal
         run: node stage1/tests.mjs
       - name: Comprobar Creator Comparison
@@ -324,6 +335,7 @@ jobs:
             intelligence.html
             growth-intelligence.html
             strategy-lab.html
+            scout/app.js
             growth/app.js
             strategy/app.js
             markets/en/growth-intelligence.html
@@ -366,7 +378,7 @@ jobs:
         run: |
           git config user.name "chess-creator-intelligence[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for file in data/youtube_history data/youtube_video_history data/youtube_trends.json data/instagram_history data/instagram_trends.json markets/en/data/youtube_history markets/en/data/youtube_video_history markets/en/data/youtube_trends.json; do
+          for file in data/youtube_history data/youtube_video_history data/youtube_trends.json data/instagram_history data/instagram_trends.json markets/en/data/youtube_history markets/en/data/youtube_video_history markets/en/data/youtube_trends.json scout/data/en_history; do
             if [[ -e "$file" ]]; then git add "$file"; fi
           done
           if git diff --cached --quiet; then
@@ -425,6 +437,8 @@ jobs:
           cp growth/app.js site/growth/app.js
           mkdir -p site/strategy
           cp strategy/app.js site/strategy/app.js
+          mkdir -p site/scout
+          cp scout/app.js site/scout/app.js
           mkdir -p site/intelligence
           cp intelligence/app.js site/intelligence/app.js
           cp intelligence/v2.js site/intelligence/v2.js

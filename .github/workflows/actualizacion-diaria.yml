@@ -36,6 +36,7 @@ on:
       - 'intelligence/**'
       - 'campaigns/**'
       - 'growth/**'
+      - 'strategy/**'
       - 'data/instagram_snapshot.json'
       - 'data/instagram_official.json'
       - 'data/instagram_trends.json'
@@ -241,6 +242,8 @@ jobs:
           node --check campaigns/model.mjs
           python -m growth.test_growth
           node --check growth/app.js
+          python strategy/test_strategy.py
+          node --check strategy/app.js
       - name: Comprobar navegación, benchmark y pulso semanal
         run: node stage1/tests.mjs
       - name: Comprobar Creator Comparison
@@ -320,7 +323,9 @@ jobs:
             partnerships-radar.html
             intelligence.html
             growth-intelligence.html
+            strategy-lab.html
             growth/app.js
+            strategy/app.js
             markets/en/growth-intelligence.html
             intelligence-feed.json
             intelligence-feed.xml
@@ -409,6 +414,7 @@ jobs:
           cp partnerships-radar.html site/partnerships-radar.html
           cp intelligence.html site/intelligence.html
           cp growth-intelligence.html site/growth-intelligence.html
+          cp strategy-lab.html site/strategy-lab.html
           cp intelligence-feed.json site/intelligence-feed.json
           cp intelligence-feed.xml site/intelligence-feed.xml
           cp campaign-learning.html site/campaign-learning.html
@@ -417,6 +423,8 @@ jobs:
           cp campaigns/model.mjs site/campaigns/model.mjs
           mkdir -p site/growth
           cp growth/app.js site/growth/app.js
+          mkdir -p site/strategy
+          cp strategy/app.js site/strategy/app.js
           mkdir -p site/intelligence
           cp intelligence/app.js site/intelligence/app.js
           cp intelligence/v2.js site/intelligence/v2.js

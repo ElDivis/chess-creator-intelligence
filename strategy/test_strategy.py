@@ -117,9 +117,7 @@ class StrategyTests(unittest.TestCase):
                row("enbvideo002",C3,"Carlsen no-show","en",2.9)],asof)
         opportunities=content_opportunities("es",stories,score,[])
         self.assertEqual(opportunities[0]["type"],"cross_market_editorial_test")
-        self.assertIn("unverified",opportunities[0]["warning"].lower()
-                      if "unverified" in opportunities[0]["warning"].lower()
-                      else opportunities[0]["hypothesis"].lower())
+        self.assertIn("not demand",opportunities[0]["warning"].lower())
 
     def test_backtest_uses_past_for_features_and_future_only_for_label(self):
         archive=make_long_archive()

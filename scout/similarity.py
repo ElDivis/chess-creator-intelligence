@@ -23,7 +23,7 @@ PHRASES=(
     (r"\b(?:candidates\s+tournament|torneo\s+de\s+candidatos)\b"," candidates "),
     (r"\b(?:chess\s*960|freestyle\s+chess|ajedrez\s*960)\b"," chess960 "),
     (r"\b(?:comeback|returns?|back\s+to|regresa|regreso|retorno|vuelve)\b"," return "),
-    (r"\b(?:blunder|blunders|blundered|blundering|error\s+grave|fallo\s+garrafal)\b"," blunder "),
+    (r"\b(?:blunder|blunders|blundered|blundering|error\s+grave|grave\s+error|fallo\s+garrafal)\b"," blunder "),
     (r"\b(?:sacrifice|sacrifices|sacrificio|sacrifica|sacrificando)\b"," sacrifice "),
     (r"\b(?:checkmate|jaque\s+mate|mate)\b"," checkmate "),
     (r"\b(?:opening|apertura|opening\s+repertoire|repertorio)\b"," opening "),

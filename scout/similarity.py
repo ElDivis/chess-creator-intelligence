@@ -184,7 +184,7 @@ def groups(rows,asof,limit=12):
                 "id","title","creator","creatorId","market","url",
                 "outlierRatio","source","publishedAt")} for v in pair],
             "method":"IDF-weighted bilingual title concept cosine + 2-token overlap, human review",
-            "warning":"Unsupervised headline resemblance only; not verified same event, author intent or audience demand.",
+            "warning":"Human review required: unsupervised title resemblance is not a verified same event, author intent or audience demand.",
         })
         assigned.add(i);assigned.add(j)
         if len(output)>=limit:break

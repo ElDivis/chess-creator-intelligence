@@ -296,6 +296,18 @@ def build():
         raise ValueError("Growth Intelligence template marker missing")
     write(OUT/"growth-intelligence.html",site_html(
         growth_template.replace("/*__GROWTH_DATA__*/",encode(growth_data))))
+    # Strategy Lab: ES/EN topic evidence may overlap; scores and Scout stay EN-only.
+    from strategy.engine import build_strategy
+    strategy_payload=build_strategy(
+        data["creators"],read_snapshots(SOURCE/"youtube_video_history"),
+        read_snapshots(SOURCE/"youtube_history"),briefing,growth_data,
+        {"videos":[{**v,"market":"es"} for v in other_rows]},market="en"
+    )
+    strategy_template=(ROOT/"strategy"/"template.html").read_text(encoding="utf-8")
+    if "/*__STRATEGY_DATA__*/" not in strategy_template:
+        raise ValueError("Strategy Lab template marker missing")
+    write(OUT/"strategy-lab.html",site_html(
+        strategy_template.replace("/*__STRATEGY_DATA__*/",encode(strategy_payload))))
     for outfile,template in PAGES.items():
         marker,payload=inputs[outfile]
         html=(ROOT/template).read_text(encoding="utf-8")

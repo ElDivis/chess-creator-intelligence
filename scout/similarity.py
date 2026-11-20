@@ -149,7 +149,7 @@ def groups(rows,asof,limit=12):
         threshold=(.54 if same_event or same_topic else
                    .58 if len(common)>=3 and common & topical else .72)
         if cosine<threshold:continue
-        if len(common)>0 and all(freq[t]>(n//2) for t in common):
+        if n>=20 and common and all(freq[t]>(.80*n) for t in common):
             continue
         # Do not duplicate high-confidence explicit entity/event or topic
         # clusters already emitted by the transparent alias matcher.

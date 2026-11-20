@@ -30,7 +30,7 @@ STORY_RULES = {
         "subject": (r"\bmagnus\b", r"\bcarlsen\b", r"\bbibisara\b",
                     r"\bassaubayeva\b"),
         "context": (r"\bno[\s-]?show\b", r"\bno\s+aparece\b", r"\bno\s+se\s+presenta\b",
-                    r"\bincomparecencia\b", r"\bwaiting\b", r"\besperando\b",
+                    r"\bincomparecencia\b", r"\bwaiting\b", r"\bwaits?\b", r"\bespera(?:ndo)?\b",
                     r"\babsent\b", r"\babsence\b", r"\bdidn.t\s+show\b"),
         "second": (r"\bmagnus\b", r"\bcarlsen\b", r"\bbibisara\b", r"\bassaubayeva\b"),
     },
@@ -132,7 +132,7 @@ def channel_weekly(roster,snaps):
             ends_views[i] is not None and ends_views[i+1] is not None and
             ends_views[i]>=ends_views[i+1] else None for i in range(3)]
         current=values_by_date[0].get(cid,{})
-        recent=recent_s=ends_views[0]
+        recent=ends_views[0]
         subs=safe_number(current.get("subs"))
         ratio=(round(increments[0]/increments[1],2) if increments[0] is not None
                and increments[1] and increments[1]>0 else None)

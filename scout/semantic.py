@@ -248,10 +248,18 @@ def build_semantic_payload(market,asof,es_snapshots,en_snapshots,
                   for c in last.get("channels",[]) if c.get("verified")]
         external=snapshot_video_rows(external_snapshots,verified,"en",asof,
                                      source="external_scout")
-    grouped=cross_language_stories([*es,*en,*external],asof)
+    all_rows=[*es,*en,*external]
+    grouped=cross_language_stories(all_rows,asof)
+    from scout.similarity import groups as open_similarity_groups
+    # Discover titles connected by informative bilingual concepts, even when
+    # the news is absent from the hand-maintained event dictionary. Every
+    # unsupervised cluster remains explicitly marked as human-review only.
+    inferred=open_similarity_groups(all_rows,asof)
+    grouped=[*grouped,*inferred]
     return {
-        "schema":1,"market":market,"asOf":asof,"clusters":grouped,
+        "schema":2,"market":market,"asOf":asof,"clusters":grouped,
+        "automaticSimilarityCandidates":len(inferred),
         "sourceVideos":{"es":len(es),"en":len(en),"externalEn":len(external)},
-        "dataQuality":"Headline-derived concept aliases, no transcripts, no image analysis.",
+        "dataQuality":"Auditable event aliases + bilingual IDF weighted headline similarity; no transcripts, embeddings or image analysis.",
         "explanation":"Events require entity+intent; generic same-person matches are lower confidence. Reported outlier ratios only from existing validated baselines.",
     }

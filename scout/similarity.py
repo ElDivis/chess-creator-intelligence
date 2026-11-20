@@ -112,7 +112,7 @@ def groups(rows,asof,limit=12):
     norms=[math.sqrt(sum(weights[t]**2 for t in d["tokens"])) for d in docs]
     candidates=Counter()
     for term,positions in index.items():
-        if len(positions)>max(12,int(.30*n)):
+        if len(positions)>max(50,int(.40*n)):
             continue  # Extremely common terms cannot produce pairs.
         ordered=sorted(positions)
         for pi,a in enumerate(ordered):
@@ -143,7 +143,11 @@ def groups(rows,asof,limit=12):
             continue
         dot=sum(weights[t]**2 for t in common)
         cosine=dot/(norms[i]*norms[j]) if norms[i] and norms[j] else 0
-        threshold=.54 if same_event or same_topic else .72
+        topical={"blunder","sacrifice","absence","checkmate","gmnorm",
+                 "controversy","candidates","worldchamp","victory","loss",
+                 "return","explain","chess960","tactics","opening"}
+        threshold=(.54 if same_event or same_topic else
+                   .58 if len(common)>=3 and common & topical else .72)
         if cosine<threshold:continue
         if len(common)>0 and all(freq[t]>(n//2) for t in common):
             continue

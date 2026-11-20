@@ -283,7 +283,7 @@ def build_stories(market,local_rows,external_rows,asof):
         good=[v for v in entries if safe_number(v.get("outlierRatio")) is not None and
               v["outlierRatio"]>=1.5]
         qualified={(v["market"],v["creatorId"]) for v in good}
-        qualified_markets=Counter(v["market"] for v in good)
+        qualified_markets=Counter(source_market for source_market,_ in qualified)
         named=source_label(key)
         chosen=sorted(entries,key=lambda x:(
             -int(x in good),-(x.get("outlierRatio") or 0),x["id"]))[:8]

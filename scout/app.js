@@ -117,7 +117,9 @@ function showSemantic(){
   (semanticMode==="cross"&&x.crossMarket));
  $("semanticCards").innerHTML=filtered.length?filtered.slice(0,20).map(x=>{
   const event=x.kind!=="person";const measured=x.status==="verified_overperformance";
-  const tag=measured?t("OUTLIERS EN VARIOS CANALES","MULTI-CREATOR OUTLIERS"):
+  const tag=x.kind==="semantic-similarity"?
+    t("SIMILITUD DE TITULARES · REVISIÓN","TITLE SIMILARITY · REVIEW"):
+    measured?t("OUTLIERS EN VARIOS CANALES","MULTI-CREATOR OUTLIERS"):
     event?t("MISMA SITUACIÓN · REVISAR","SAME EVENT TYPE · REVIEW"):
     t("MISMO PROTAGONISTA, NO MISMO SUCESO","SAME SUBJECT, NOT SAME EVENT");
   const rows=(x.examples||[]).map(v=>'<div>'+

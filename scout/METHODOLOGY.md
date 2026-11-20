@@ -60,3 +60,11 @@ Esto es **normalización semántica auditable basada en conceptos y sinónimos b
 - `python intelligence/test_editorial.py`
 - `node --check scout/app.js`
 - Builds completos ES/EN en el workflow PR.
+
+## Similarity Discovery v2 (sin coste de embeddings)
+
+`scout/similarity.py` añade detección **automática** de relaciones entre títulos que aún no aparecen en el diccionario de protagonistas. Canoniza un conjunto pequeño de conceptos bilingües (por ejemplo, *error grave* y *blunder*; *dama* y *queen*), calcula pesos IDF por término y compara los títulos de creadores **distintos** publicados en un intervalo de 10 días. El algoritmo exige coincidencia de al menos dos términos informativos, contexto temático y una puntuación coseno suficientemente alta; para temas nuevos exige tres conceptos compartidos con anclaje editorial.
+
+Las coincidencias se muestran con el estado `similar_title_candidate` y **no son hechos verificados, equivalencia semántica universal, noticias confirmadas, predicción de viralidad ni interpretación del vídeo**. Se excluyen las parejas con resultados claramente opuestos, vídeos del mismo creador y agrupaciones ya documentadas por un mismo evento conocido; no se usa encadenamiento transitivo. Pueden existir falsos positivos/negativos y se limita el número de propuestas.
+
+El cálculo es local, determinista y no consume una API externa ni incorpora material privado. En el futuro, una capa de embeddings verdaderos podrá aumentar la cobertura cuando haya una API y presupuesto autorizados, junto con evaluación humana sobre pares etiquetados.

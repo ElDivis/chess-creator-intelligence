@@ -13,6 +13,7 @@ on:
       - 'markets/**'
       - 'intelligence/**'
       - 'strategy/**'
+      - 'scout/**'
       - 'campaigns/**'
       - 'stage1/**'
       - 'tiktok/**'
@@ -38,7 +39,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compilar motor y recolector
-        run: python -m py_compile creator_rankings.py creator_rating.py vidiq_provisional.py partnerships_radar.py actualizar_largos.py construir_panel.py actualizar_instagram.py registrar_instagram_historico.py capturar_meta_insights.py markets/build.py markets/collect_en.py strategy/engine.py intelligence/engine.py intelligence/editorial.py intelligence/feeds.py intelligence/ai_analyst.py
+        run: python -m py_compile creator_rankings.py creator_rating.py vidiq_provisional.py partnerships_radar.py actualizar_largos.py construir_panel.py actualizar_instagram.py registrar_instagram_historico.py capturar_meta_insights.py markets/build.py markets/collect_en.py strategy/engine.py scout/collect_en.py scout/engine.py scout/semantic.py intelligence/engine.py intelligence/editorial.py intelligence/feeds.py intelligence/ai_analyst.py
       - name: Pruebas de ranking y casos límite
         run: |
           python rankings/test_rankings.py
@@ -48,6 +49,7 @@ jobs:
           python intelligence/test_intelligence.py
           python intelligence/test_editorial.py
           python strategy/test_strategy.py
+          python scout/test_scout.py
           python markets/test_registry.py
           node campaigns/tests.mjs
       - name: Sintaxis del frontend
@@ -60,6 +62,7 @@ jobs:
           node --check intelligence/app.js
           node --check intelligence/v2.js
           node --check strategy/app.js
+          node --check scout/app.js
           node --check campaigns/learning.js
           node --check campaigns/model.mjs
       - name: Construir páginas sin credenciales externas

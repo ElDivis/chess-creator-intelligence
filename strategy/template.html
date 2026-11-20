@@ -21,6 +21,26 @@ table{border-collapse:collapse;width:100%;min-width:650px}th{text-align:left;tex
 footer{border-top:1px solid var(--line);padding-top:18px;margin-top:28px;color:var(--muted);font-size:12px}.stat-note{margin-top:9px;font-size:12px;color:var(--muted)}
 @media(max-width:960px){.cards.wide{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.cards,.cards.wide{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 14px 60px}section.panel{padding:15px}}
+
+/* External discovery and semantic-story extensions */
+.source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.source-card{display:flex;gap:14px;align-items:flex-start}
+.source-card>div{min-width:0;flex:1}.source-card img{width:58px;height:58px;object-fit:cover;border-radius:50%;background:#162b33}
+.source-card h3{font-size:16px;line-height:1.3}.source-card .badge{margin-bottom:8px}
+.source-split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+.source-split>div{padding:9px 10px;background:#112837;border-radius:9px}
+.source-split small{display:block;color:var(--muted);font-size:10px}.source-split strong{display:block;font-size:16px;color:#eff8f8}
+.source-meta{font-size:12px;color:var(--muted);margin:10px 0}
+.source-links{display:grid;gap:7px;margin-top:11px}
+.source-links a{font-size:12px;line-height:1.4}
+.source-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.source-filters{display:flex;gap:8px;flex-wrap:wrap}
+.source-filters button{background:var(--card);color:var(--muted);border:1px solid var(--line);padding:7px 11px;border-radius:8px}
+.source-filters button[aria-pressed=true]{background:var(--accent);color:#0d2025;font-weight:800}
+.semantic-card .evidence-lines{display:grid;gap:9px;margin-top:12px}
+.semantic-card .evidence-lines>div{border-top:1px solid var(--line);padding-top:7px;font-size:12px}
+.semantic-card .evidence-lines small{display:block;color:var(--muted)}
+@media(max-width:760px){.source-grid{grid-template-columns:1fr}.source-split{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body><main>
@@ -30,15 +50,21 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:28px;color:v
 <p class="stamp" id="asof"></p></header>
 <div class="stats" id="headlineStats" aria-label="Cobertura de información"></div>
 <div class="quicknav" id="quicknav">
-<a href="#scout" id="navScout">Creator Scout</a><a href="#stories" id="navStories">Story Intelligence</a>
+<a href="#external-scout" id="navExternal">External Scout</a><a href="#scout" id="navScout">Creator Scout</a><a href="#stories" id="navStories">Story Intelligence</a><a href="#semantic-stories" id="navSemantic">Semantic Stories</a>
 <a href="#opportunities" id="navOpportunities">Content Opportunities</a><a href="#scorecards" id="navScorecards">Creator Scorecards</a>
 <a href="#predictive" id="navPredictive">Predictive Radar</a><a href="#lab" id="navLab">Intelligence Lab</a></div>
+<section class="panel" id="external-scout"><div class="section-top"><div><div class="eyebrow">NEW · ENGLISH DISCOVERY</div><h2 id="externalTitle">Creator Scout · New English channels</h2>
+<p id="externalIntro" class="hint"></p></div><div class="source-filters" id="externalFilters"><button type="button" data-external="all" aria-pressed="true">All</button><button type="button" data-external="verified" aria-pressed="false">Verified IDs</button><button type="button" data-external="emerging" aria-pressed="false">Emerging</button></div></div>
+<div class="stats" id="externalStats"></div><div id="externalNotes" class="warning"></div><div class="source-grid" id="externalCards"></div></section>
 <section class="panel" id="scout"><div class="section-top"><div><div class="eyebrow">01 · SCOUT</div><h2 id="scoutTitle">Creator Scout</h2>
 <p id="scoutIntro"></p></div><div class="controls" id="scoutFilters"><button data-cohort="all" aria-pressed="true">Todos</button><button data-cohort="small" aria-pressed="false">Pequeños</button><button data-cohort="medium" aria-pressed="false">Medianos</button><button data-cohort="large" aria-pressed="false">Grandes</button></div></div>
 <div class="cards" id="scoutCards" aria-live="polite"></div><p class="stat-note" id="scoutFoot"></p></section>
 <section class="panel" id="stories"><div class="section-top"><div><div class="eyebrow">02 · STORIES</div><h2 id="storyTitle">Historias que cruzan la comunidad</h2><p id="storyIntro"></p></div>
 <div class="controls"><button data-story="all" aria-pressed="true">Todas</button><button data-story="event" aria-pressed="false">Eventos</button><button data-story="proven" aria-pressed="false">Con outliers</button></div></div>
 <div class="cards" id="storyCards" aria-live="polite"></div></section>
+<section class="panel" id="semantic-stories"><div class="section-top"><div><div class="eyebrow">NEW · MULTILINGUAL EVENT LINKING</div><h2 id="semanticTitle">Semantic Stories · News across markets</h2>
+<p id="semanticIntro"></p></div><div class="source-filters"><button type="button" data-semantic="all" aria-pressed="true">All</button><button type="button" data-semantic="events" aria-pressed="false">Events</button><button type="button" data-semantic="cross" aria-pressed="false">Cross-market</button></div></div>
+<div class="stats" id="semanticStats"></div><div class="source-grid" id="semanticCards"></div></section>
 <section class="panel" id="opportunities"><div class="section-top"><div><div class="eyebrow">03 · EDITORIAL</div><h2 id="opportunityTitle">Content Opportunity Engine</h2><p id="opportunityIntro"></p></div></div>
 <div class="cards" id="opportunityCards" aria-live="polite"></div></section>
 <section class="panel" id="scorecards"><div class="section-top"><div><div class="eyebrow">04 · CREATOR EVALUATION</div><h2 id="scorecardTitle">Creator Scorecards</h2><p id="scorecardIntro"></p></div>
@@ -53,5 +79,6 @@ footer{border-top:1px solid var(--line);padding-top:18px;margin-top:28px;color:v
 <footer id="footerText"></footer></main>
 <script>const STRATEGY_DATA=/*__STRATEGY_DATA__*/;</script>
 <script src="/strategy/app.js" defer></script>
+<script src="/scout/app.js" defer></script>
 <script src="/markets/switch.js" defer></script>
 </body></html>

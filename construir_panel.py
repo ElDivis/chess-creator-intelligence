@@ -228,6 +228,20 @@ strategy_payload=build_strategy(
     {"videos":[{**row,"market":"en"} for row in external_rows]},
     market="es"
 )
+# Semantic story matching spans public ES/EN titles, including newly verified
+# external EN candidate samples. Local rankings are never pooled across markets.
+from scout.collect_en import all_snapshots as external_en_snapshots
+from scout.semantic import build_semantic_payload
+en_video_snaps=read_snapshots(P/"markets"/"en"/"data"/"youtube_video_history")
+semantic_external=external_en_snapshots()
+strategy_payload["semanticStories"]=build_semantic_payload(
+    "es",intelligence_payload["videoAsOf"],video_snapshots,en_video_snaps,
+    data["creators"],english_roster["channels"],
+    {(x["creatorId"],x["id"]):x.get("outlierRatio") for x in intelligence_payload["videos"]},
+    {(x["creatorId"],x["id"]):x.get("outlierRatio") for x in external_rows},
+    semantic_external
+)
+strategy_payload["externalDiscovery"]=None  # EN candidate Scout has its own market.
 strategy_template=(P/"strategy"/"template.html").read_text(encoding="utf-8")
 strategy_marker="/*__STRATEGY_DATA__*/"
 if strategy_marker not in strategy_template:

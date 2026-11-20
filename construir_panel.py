@@ -220,5 +220,23 @@ if growth_marker not in growth_template:
     raise SystemExit("Growth Intelligence template missing data marker")
 (P / "growth-intelligence.html").write_text(
     growth_template.replace(growth_marker, encode(payload_growth)), encoding="utf-8")
+# Strategy Lab v3: public-only scouting, storylines and audited early warnings.
+from strategy.engine import build_strategy
+strategy_payload=build_strategy(
+    data["creators"],video_snapshots,channel_snapshots,
+    intelligence_payload,payload_growth,
+    {"videos":[{**row,"market":"en"} for row in external_rows]},
+    market="es"
+)
+strategy_template=(P/"strategy"/"template.html").read_text(encoding="utf-8")
+strategy_marker="/*__STRATEGY_DATA__*/"
+if strategy_marker not in strategy_template:
+    raise SystemExit("Strategy Lab template missing data marker")
+(P/"strategy-lab.html").write_text(
+    strategy_template.replace(strategy_marker,encode(strategy_payload)),
+    encoding="utf-8")
+print("Strategy Lab ES:",len(strategy_payload["scout"]),"Scout candidates;",
+      len(strategy_payload["stories"]),"storylines;",
+      strategy_payload["backtest"]["readiness"])
 print("Growth Intelligence ES generado:", payload_growth["coverage"])
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

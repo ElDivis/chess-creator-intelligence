@@ -1,0 +1,442 @@
+{
+  "schema": 1,
+  "market": "en",
+  "discoveredAt": "2026-11-20",
+  "provider": "vidIQ channel search",
+  "status": "candidate_unverified_by_youtube_api",
+  "method": "English exact-language search with public chess niche matches; provisional rates are vidIQ 30-day percent growth estimates and are NOT official daily counter deltas.",
+  "channels": [
+    {
+      "id": "UCilfpMqKSZDUrg_OfmOJD6w",
+      "name": "ChessRush",
+      "handle": "@chessrush2006",
+      "language": "en",
+      "formatHint": "mixed",
+      "vidiq": {
+        "subscribers": 32900,
+        "viewsGrowth30Pct": 174.37,
+        "subsGrowth30Pct": 225.74,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-17"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCilfpMqKSZDUrg_OfmOJD6w"
+    },
+    {
+      "id": "UCMxU_tf14MKHs-2rzg58_jw",
+      "name": "FrostedChess",
+      "handle": "@frostedchess",
+      "language": "en",
+      "formatHint": "short",
+      "vidiq": {
+        "subscribers": 28400,
+        "viewsGrowth30Pct": 37.77,
+        "subsGrowth30Pct": 84.42,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-15"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCMxU_tf14MKHs-2rzg58_jw"
+    },
+    {
+      "id": "UChZxwNTKb_rsbLH_O3q-I_Q",
+      "name": "Crisp Chess",
+      "handle": "@crispchesss",
+      "language": "en",
+      "formatHint": "mixed",
+      "vidiq": {
+        "subscribers": 4050,
+        "viewsGrowth30Pct": 78.47,
+        "subsGrowth30Pct": 23.48,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-08"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UChZxwNTKb_rsbLH_O3q-I_Q"
+    },
+    {
+      "id": "UCI0UDytSrnT4GEopRm1Ranw",
+      "name": "Chess Coach Kevin",
+      "handle": "@chessmaster_secrets",
+      "language": "en",
+      "formatHint": "long",
+      "vidiq": {
+        "subscribers": 14200,
+        "viewsGrowth30Pct": 65.57,
+        "subsGrowth30Pct": 29.09,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCI0UDytSrnT4GEopRm1Ranw"
+    },
+    {
+      "id": "UC4liTXRJ-XknH6OtKz-tOuw",
+      "name": "ChessDojo",
+      "handle": "@chessdojo",
+      "language": "en",
+      "formatHint": "mixed",
+      "vidiq": {
+        "subscribers": 111000,
+        "viewsGrowth30Pct": 2.2,
+        "subsGrowth30Pct": 0.91,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UC4liTXRJ-XknH6OtKz-tOuw"
+    },
+    {
+      "id": "UCD6HlL-Z4cb5rRIf3LIuryQ",
+      "name": "Top Chess",
+      "handle": "@topchess",
+      "language": "en",
+      "formatHint": "long",
+      "vidiq": {
+        "subscribers": 864000,
+        "viewsGrowth30Pct": 1.04,
+        "subsGrowth30Pct": 0.23,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-13"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCD6HlL-Z4cb5rRIf3LIuryQ"
+    },
+    {
+      "id": "UCq6gYeqi8RIvVeF-sJwdaBg",
+      "name": "Coffee Chess",
+      "handle": "@coffeechess",
+      "language": "en",
+      "formatHint": "long",
+      "vidiq": {
+        "subscribers": 386000,
+        "viewsGrowth30Pct": 0.55,
+        "subsGrowth30Pct": 0,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCq6gYeqi8RIvVeF-sJwdaBg"
+    },
+    {
+      "id": "UCLT1G7fG2LmiQeJ5Em7TprA",
+      "name": "AlexandraChess",
+      "handle": "@alexandrachessyt",
+      "language": "en",
+      "formatHint": "short",
+      "vidiq": {
+        "subscribers": 339000,
+        "viewsGrowth30Pct": 4.37,
+        "subsGrowth30Pct": 0.89,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-17"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCLT1G7fG2LmiQeJ5Em7TprA"
+    },
+    {
+      "id": "UC72U3Se6WAYK2ZQAOwHhRog",
+      "name": "Chess Dropout",
+      "handle": "@chessdropout",
+      "language": "en",
+      "formatHint": "long",
+      "vidiq": {
+        "subscribers": 24500,
+        "viewsGrowth30Pct": 11.91,
+        "subsGrowth30Pct": 4.26,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UC72U3Se6WAYK2ZQAOwHhRog"
+    },
+    {
+      "id": "UCFiVVZJxpQXkguBgfQCmEGg",
+      "name": "HighVariance",
+      "handle": "@highvarianceyt",
+      "language": "en",
+      "formatHint": "mixed",
+      "vidiq": {
+        "subscribers": 15900,
+        "viewsGrowth30Pct": 45.99,
+        "subsGrowth30Pct": 20.45,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCFiVVZJxpQXkguBgfQCmEGg"
+    },
+    {
+      "id": "UCCiDl-BIpfG3p6t7BwYA1tA",
+      "name": "Critical Chess",
+      "handle": "@criticalchess",
+      "language": "en",
+      "formatHint": "long",
+      "vidiq": {
+        "subscribers": 17300,
+        "viewsGrowth30Pct": 14.69,
+        "subsGrowth30Pct": 7.45,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCCiDl-BIpfG3p6t7BwYA1tA"
+    },
+    {
+      "id": "UCdCCLh5QOkd-WmXhcmE5g0w",
+      "name": "DarkPhoenixChess",
+      "handle": "@darkphoenixchess-s2k",
+      "language": "en",
+      "formatHint": "short",
+      "vidiq": {
+        "subscribers": 6310,
+        "viewsGrowth30Pct": 38.97,
+        "subsGrowth30Pct": 66.49,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCdCCLh5QOkd-WmXhcmE5g0w"
+    },
+    {
+      "id": "UC0Kp0e0DBzk-XkMw9A1rdTw",
+      "name": "Board Brawl",
+      "handle": "@boardbrawl",
+      "language": "en",
+      "formatHint": "mixed",
+      "vidiq": {
+        "subscribers": 10400,
+        "viewsGrowth30Pct": null,
+        "subsGrowth30Pct": null,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UC0Kp0e0DBzk-XkMw9A1rdTw"
+    },
+    {
+      "id": "UCWEbQNLaIrBnanwl2I2XuUw",
+      "name": "ChessMan",
+      "handle": "@chessman001",
+      "language": "en",
+      "formatHint": "long",
+      "vidiq": {
+        "subscribers": 5360,
+        "viewsGrowth30Pct": 21.9,
+        "subsGrowth30Pct": 9.61,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-14"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCWEbQNLaIrBnanwl2I2XuUw"
+    },
+    {
+      "id": "UCzMuJpBVbtiUpmRcsLspd8g",
+      "name": "ChezzStix",
+      "handle": "@chezzstix",
+      "language": "en",
+      "formatHint": "long",
+      "vidiq": {
+        "subscribers": 12700,
+        "viewsGrowth30Pct": 344.93,
+        "subsGrowth30Pct": 2.42,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-10-25"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCzMuJpBVbtiUpmRcsLspd8g"
+    },
+    {
+      "id": "UCPPqXbI1QUNDmJfDkPSXlcA",
+      "name": "Lord Evans",
+      "handle": "@lordevansgm",
+      "language": "en",
+      "formatHint": "mixed",
+      "vidiq": {
+        "subscribers": 18200,
+        "viewsGrowth30Pct": 17.43,
+        "subsGrowth30Pct": 15.92,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCPPqXbI1QUNDmJfDkPSXlcA"
+    },
+    {
+      "id": "UCV7zU9IjzkQb9IAC0837mXA",
+      "name": "Chess Storm",
+      "handle": "@chessstorm360",
+      "language": "en",
+      "formatHint": "long",
+      "vidiq": {
+        "subscribers": 4260,
+        "viewsGrowth30Pct": 12.06,
+        "subsGrowth30Pct": 4.41,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCV7zU9IjzkQb9IAC0837mXA"
+    },
+    {
+      "id": "UCR8FKQo31WG8YJr8URzX_4w",
+      "name": "Chess Trap Master",
+      "handle": "@chesstrapmaster",
+      "language": "en",
+      "formatHint": "short",
+      "vidiq": {
+        "subscribers": 3510,
+        "viewsGrowth30Pct": 10.3,
+        "subsGrowth30Pct": 5.09,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-17"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCR8FKQo31WG8YJr8URzX_4w"
+    },
+    {
+      "id": "UCVtW5_ZH0mNCMVnLli6x0mw",
+      "name": "Som Gambit",
+      "handle": "@somgambit",
+      "language": "en",
+      "formatHint": "short",
+      "vidiq": {
+        "subscribers": 15000,
+        "viewsGrowth30Pct": 14.26,
+        "subsGrowth30Pct": 0,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-16"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCVtW5_ZH0mNCMVnLli6x0mw"
+    },
+    {
+      "id": "UCPhpKKTEaLAzoLeM3a-cCpA",
+      "name": "MainLine",
+      "handle": "@mainline-chess",
+      "language": "en",
+      "formatHint": "mixed",
+      "vidiq": {
+        "subscribers": 4150,
+        "viewsGrowth30Pct": 17.22,
+        "subsGrowth30Pct": 10.96,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCPhpKKTEaLAzoLeM3a-cCpA"
+    },
+    {
+      "id": "UCySXGxD_ZTC0GHn72uAg1-g",
+      "name": "ChessFXs",
+      "handle": "@chessfxs",
+      "language": "en",
+      "formatHint": "short",
+      "vidiq": {
+        "subscribers": 115000,
+        "viewsGrowth30Pct": 21.98,
+        "subsGrowth30Pct": 29.36,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-09"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCySXGxD_ZTC0GHn72uAg1-g"
+    },
+    {
+      "id": "UCDp1T299JQMrSfhXYYt7IlQ",
+      "name": "TempoLion",
+      "handle": "@thetempolion",
+      "language": "en",
+      "formatHint": "short",
+      "vidiq": {
+        "subscribers": 172000,
+        "viewsGrowth30Pct": 22.01,
+        "subsGrowth30Pct": 27.41,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCDp1T299JQMrSfhXYYt7IlQ"
+    },
+    {
+      "id": "UC355oRJ6pz0QlLFbtARetHg",
+      "name": "Spoodery Chess",
+      "handle": "@sp00dery",
+      "language": "en",
+      "formatHint": "short",
+      "vidiq": {
+        "subscribers": 25300,
+        "viewsGrowth30Pct": 1.82,
+        "subsGrowth30Pct": 2.85,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UC355oRJ6pz0QlLFbtARetHg"
+    },
+    {
+      "id": "UCEga1OYy6fz2sQ83_8DkX_Q",
+      "name": "Neanderman",
+      "handle": "@neanderman",
+      "language": "en",
+      "formatHint": "short",
+      "vidiq": {
+        "subscribers": 169000,
+        "viewsGrowth30Pct": 7.96,
+        "subsGrowth30Pct": 12.67,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCEga1OYy6fz2sQ83_8DkX_Q"
+    },
+    {
+      "id": "UC8hxSc9S1swCu-2QEKXFvrQ",
+      "name": "Oween",
+      "handle": "@oweenchess",
+      "language": "en",
+      "formatHint": "short",
+      "vidiq": {
+        "subscribers": 3820,
+        "viewsGrowth30Pct": 14.28,
+        "subsGrowth30Pct": 23.23,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-05"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UC8hxSc9S1swCu-2QEKXFvrQ"
+    },
+    {
+      "id": "UCaZH-FOb0Pj7S123JpdG-RQ",
+      "name": "Mat Bobula Chess",
+      "handle": "@matbobulachess",
+      "language": "en",
+      "formatHint": "long",
+      "vidiq": {
+        "subscribers": 3140,
+        "viewsGrowth30Pct": 15.82,
+        "subsGrowth30Pct": 9.79,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-14"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UCaZH-FOb0Pj7S123JpdG-RQ"
+    },
+    {
+      "id": "UC6NzIZag7nq6KXuVgYqfUtQ",
+      "name": "Chessveda",
+      "handle": "@chess_veda",
+      "language": "en",
+      "formatHint": "mixed",
+      "vidiq": {
+        "subscribers": 29600,
+        "viewsGrowth30Pct": 10.1,
+        "subsGrowth30Pct": 6.47,
+        "asOf": "2026-11-20",
+        "lastVideoPublished": "2026-11-18"
+      },
+      "editorialReview": "pending",
+      "url": "https://www.youtube.com/channel/UC6NzIZag7nq6KXuVgYqfUtQ"
+    }
+  ]
+}

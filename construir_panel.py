@@ -252,5 +252,17 @@ if strategy_marker not in strategy_template:
 print("Strategy Lab ES:",len(strategy_payload["scout"]),"Scout candidates;",
       len(strategy_payload["stories"]),"storylines;",
       strategy_payload["backtest"]["readiness"])
+# Divis Studio uses only the public counter archives, never authorized analytics.
+from studio.engine import build_studio, archive as studio_archive
+studio_payload=build_studio(video_snapshots,channel_snapshots,
+    studio_archive(P/"data"/"instagram_history"),strategy_payload)
+studio_template=(P/"studio"/"template.html").read_text(encoding="utf-8")
+if "/*__STUDIO_DATA__*/" not in studio_template:
+    raise SystemExit("Divis Studio template missing data marker")
+(P/"divis-studio.html").write_text(
+    studio_template.replace("/*__STUDIO_DATA__*/",encode(studio_payload)),encoding="utf-8")
+print("Divis Studio:",studio_payload["youtube"]["currentCount"],"YouTube;",
+      studio_payload["instagram"]["currentCount"],"Instagram;",
+      "public snapshot observations.")
 print("Growth Intelligence ES generado:", payload_growth["coverage"])
 print(f"Panel listo: {len(data['creators'])} canales y {len(api)} capturas; largos diarios: {bool(longform)}.")

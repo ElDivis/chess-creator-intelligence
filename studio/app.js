@@ -67,6 +67,15 @@ function renderRows(){
   '</select></td><td><input data-group="'+esc(k)+'" aria-label="Grupo para '+esc(v.id)+'" placeholder="Ej. Carlsen-01" maxlength="100" value="'+esc(l.group)+'"></td></tr>';
  }).join("")||'<tr><td colspan="9">No hay publicaciones para estos filtros.</td></tr>';
 }
+$("dailySignals").innerHTML=["youtube","instagram"].map(p=>{
+ const rows=all.filter(v=>v.platform===p&&v.current&&num(v.delta1)&&v.delta1>0).sort((a,b)=>b.delta1-a.delta1).slice(0,5);
+ return '<div class="card"><h3>'+esc(p)+'</h3>'+(rows.length?rows.map(v=>'<div class="item">'+link(v.url,v.title||v.id)+'<div class="small">'+esc(v.published)+' · '+delta(v.delta1)+' vistas desde ayer</div></div>').join(""):empty("Sin incrementos diarios observados comparables."))+'</div>';
+}).join("");
+$("formatStats").innerHTML=[["youtube","brief"],["youtube","long"],["youtube","live"],["instagram","reel"]].map(([p,k])=>{
+ const rows=all.filter(v=>v.platform===p&&v.kind===k&&v.current);
+ const ages=rows.map(v=>v.milestones["3"].views).filter(num);
+ return stat(p+" · "+modeNames[k],ages.length>=5?fmt(median(ages)):"—",rows.length+" publicaciones · "+ages.length+" capturas 3d");
+}).join("");
 function compare(){
  const groups=[];
  for(const [platform,kind] of [["youtube","brief"],["youtube","long"],["instagram","reel"]]){

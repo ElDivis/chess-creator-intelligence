@@ -14,6 +14,7 @@ on:
       - 'intelligence/**'
       - 'strategy/**'
       - 'scout/**'
+      - 'studio/**'
       - 'campaigns/**'
       - 'stage1/**'
       - 'tiktok/**'
@@ -51,6 +52,7 @@ jobs:
           python strategy/test_strategy.py
           python scout/test_scout.py
           python scout/test_similarity.py
+          python studio/test_studio.py
           python markets/test_registry.py
           node campaigns/tests.mjs
       - name: Sintaxis del frontend
@@ -64,6 +66,7 @@ jobs:
           node --check intelligence/v2.js
           node --check strategy/app.js
           node --check scout/app.js
+          node --check studio/app.js
           node --check campaigns/learning.js
           node --check campaigns/model.mjs
       - name: Construir páginas sin credenciales externas
@@ -79,6 +82,7 @@ jobs:
           test -s partnerships-radar.html
           test -s intelligence.html
           test -s strategy-lab.html
+          test -s divis-studio.html
           test -s markets/en/strategy-lab.html
           test -s intelligence-feed.json
           test -s intelligence-feed.xml

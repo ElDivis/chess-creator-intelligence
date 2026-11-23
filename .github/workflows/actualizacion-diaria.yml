@@ -325,6 +325,7 @@ jobs:
         run: node reports/tests.mjs
       - name: Generar snapshot corporativo GNS (solo métricas públicas)
         run: |
+          python corporate_gns/test_export.py
           python corporate_gns/build_snapshot.py --root . --out corporate_gns/snapshot.json
           python -m json.tool corporate_gns/snapshot.json > /dev/null
       - name: Guardar panel privado y capturas (30 días)

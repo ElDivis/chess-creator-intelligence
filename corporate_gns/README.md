@@ -37,3 +37,13 @@ Ejecutar después de generar las fuentes:
 python corporate_gns/build_snapshot.py --root . --out corporate_gns/snapshot.json
 
 Comprobar tamaño del JSON, fecha de observación, almacenamiento del valor GNS y permisos antes de activar la publicación.
+
+## Publicación GNS con firma HMAC-SHA256 (24/11/2026)
+
+El workflow independiente `.github/workflows/publicar-gns.yml` se activa automáticamente cuando termina correctamente la actualización diaria, y también permite `workflow_dispatch`.
+
+**GitHub Actions Secrets requeridos**:
+- `GNS_CCI_WEBHOOK_URL`: URL HTTPS del receptor de snapshots (NO la URL de la app).
+- `GNS_CCI_WEBHOOK_SECRET`: secreto HMAC compartido con GNS.
+
+El workflow descarga el artefacto privado, valida `corporate_gns/snapshot.json`, calcula la firma HMAC-SHA256 sobre los **mismos bytes** que envía por POST, y adjunta las cabeceras `X-CCI-Signature: sha256=<hex>`, `X-CCI-Event: snapshot` y `X-CCI-Delivery: <run-id>-<attempt>`. No se envía autorización Bearer y no se imprimen secretos ni firmas. El receptor debe confirmar HTTP 200. No se declara publicación completada hasta que aparezca el registro de éxito en GitHub Actions.

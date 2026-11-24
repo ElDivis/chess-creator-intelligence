@@ -83,15 +83,15 @@ jobs:
           print('snapshot OK')
           PY
 
-      - name: Enviar snapshot a GNS
+      - name: Enviar snapshot firmado a GNS
         env:
-          GNS_CCI_WEBHOOK_URL: ${{ vars.GNS_CCI_WEBHOOK_URL }}
+          GNS_CCI_WEBHOOK_URL: ${{ secrets.GNS_CCI_WEBHOOK_URL }}
           GNS_CCI_WEBHOOK_SECRET: ${{ secrets.GNS_CCI_WEBHOOK_SECRET }}
         shell: bash
         run: |
           set -euo pipefail
           if [[ -z "$GNS_CCI_WEBHOOK_URL" || -z "$GNS_CCI_WEBHOOK_SECRET" ]]; then
-            echo '::error::Falta la variable GNS_CCI_WEBHOOK_URL o el secreto GNS_CCI_WEBHOOK_SECRET.'
+            echo '::error::Falta el secret GNS_CCI_WEBHOOK_URL o GNS_CCI_WEBHOOK_SECRET.'
             exit 1
           fi
           python - <<'PY'
@@ -101,10 +101,21 @@ jobs:
           if url.scheme != 'https' or not url.hostname or url.username or url.password:
               raise SystemExit('::error::La URL del webhook debe ser HTTPS y no contener credenciales')
           PY
+          # HMAC-SHA256 over the exact bytes sent by --data-binary (no rewriting).
+          SIGNATURE="$(python - <<'PY'
+          import hashlib, hmac, os
+          from pathlib import Path
+          secret = os.environ['GNS_CCI_WEBHOOK_SECRET'].encode('utf-8')
+          payload = Path(os.environ['GNS_SNAPSHOT_PATH']).read_bytes()
+          print(hmac.new(secret, payload, hashlib.sha256).hexdigest())
+          PY
+          )"
           status="$(curl --silent --show-error --proto '=https' --max-redirs 0 \
             --max-time 40 --output /tmp/gns-response.txt --write-out '%{http_code}' \
             --request POST --header 'Content-Type: application/json' \
-            --header "Authorization: Bearer ${GNS_CCI_WEBHOOK_SECRET}" \
+            --header "X-CCI-Signature: sha256=${SIGNATURE}" \
+            --header 'X-CCI-Event: snapshot' \
+            --header "X-CCI-Delivery: ${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             --data-binary "@${GNS_SNAPSHOT_PATH}" "$GNS_CCI_WEBHOOK_URL")"
           if [[ "$status" != '200' ]]; then
             echo "::error::GNS rechazó o no confirmó el snapshot (HTTP $status)"

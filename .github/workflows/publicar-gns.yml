@@ -1,0 +1,113 @@
+name: Publicar snapshot en GNS
+
+on:
+  workflow_run:
+    workflows: ["Actualización diaria de YouTube, Instagram y Twitch"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: creator-intelligence-gns-publish
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Identificar la última actualización diaria correcta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPLETED_RUN_ID: ${{ github.event.workflow_run.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == 'workflow_run' ]]; then
+            run_id="$COMPLETED_RUN_ID"
+          else
+            run_id="$(gh run list --repo "$GITHUB_REPOSITORY" \
+              --workflow actualizacion-diaria.yml --branch main \
+              --status success --limit 1 --json databaseId --jq '.[0].databaseId // ""')"
+          fi
+          if [[ ! "$run_id" =~ ^[0-9]+$ ]]; then
+            echo '::error::No hay ninguna ejecución diaria correcta disponible.'
+            exit 1
+          fi
+          echo "SOURCE_RUN_ID=$run_id" >> "$GITHUB_ENV"
+          echo "Fuente: actualización diaria #$run_id"
+
+      - name: Descargar el artefacto de la actualización
+        uses: actions/download-artifact@v4
+        with:
+          name: chess-creator-intelligence-actualizado
+          path: downloaded
+          run-id: ${{ env.SOURCE_RUN_ID }}
+          github-token: ${{ github.token }}
+
+      - name: Validar snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from datetime import datetime
+          matches = list(Path('downloaded').rglob('snapshot.json'))
+          if len(matches) != 1 or matches[0].parent.name != 'corporate_gns':
+              raise SystemExit('::error::No se encontró corporate_gns/snapshot.json en el artefacto')
+          file = matches[0]
+          if file.stat().st_size > 2_000_000:
+              raise SystemExit('::error::Snapshot demasiado grande')
+          data = json.loads(file.read_text(encoding='utf-8'))
+          if data.get('schema') != 1 or set(data.get('markets', {})) != {'es', 'en'}:
+              raise SystemExit('::error::El snapshot debe tener schema=1 y mercados es/en')
+          generated = datetime.fromisoformat(data['generatedAt'].replace('Z', '+00:00'))
+          if generated.tzinfo is None:
+              raise SystemExit('::error::Falta zona horaria en generatedAt')
+          for market in data['markets'].values():
+              if not market.get('creators') or not market.get('asOf') or not market.get('channelAsOf'):
+                  raise SystemExit('::error::Snapshot incompleto')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
+              env.write('GNS_SNAPSHOT_PATH=' + str(file.resolve()) + '\n')
+          print('snapshot OK')
+          PY
+
+      - name: Enviar snapshot a GNS
+        env:
+          GNS_CCI_WEBHOOK_URL: ${{ vars.GNS_CCI_WEBHOOK_URL }}
+          GNS_CCI_WEBHOOK_SECRET: ${{ secrets.GNS_CCI_WEBHOOK_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$GNS_CCI_WEBHOOK_URL" || -z "$GNS_CCI_WEBHOOK_SECRET" ]]; then
+            echo '::error::Falta la variable GNS_CCI_WEBHOOK_URL o el secreto GNS_CCI_WEBHOOK_SECRET.'
+            exit 1
+          fi
+          python - <<'PY'
+          import os
+          from urllib.parse import urlsplit
+          url = urlsplit(os.environ['GNS_CCI_WEBHOOK_URL'])
+          if url.scheme != 'https' or not url.hostname or url.username or url.password:
+              raise SystemExit('::error::La URL del webhook debe ser HTTPS y no contener credenciales')
+          PY
+          status="$(curl --silent --show-error --proto '=https' --max-redirs 0 \
+            --max-time 40 --output /tmp/gns-response.txt --write-out '%{http_code}' \
+            --request POST --header 'Content-Type: application/json' \
+            --header "Authorization: Bearer ${GNS_CCI_WEBHOOK_SECRET}" \
+            --data-binary "@${GNS_SNAPSHOT_PATH}" "$GNS_CCI_WEBHOOK_URL")"
+          if [[ "$status" != '200' ]]; then
+            echo "::error::GNS rechazó o no confirmó el snapshot (HTTP $status)"
+            exit 1
+          fi
+          echo 'GNS aceptó el snapshot (HTTP 200)'

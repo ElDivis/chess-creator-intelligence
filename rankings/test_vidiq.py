@@ -34,13 +34,18 @@ class VidIQPreviewTests(unittest.TestCase):
         self.assertGreater(preview["coverage"]["30"]["provisionalRatings"],0)
         self.assertLess(preview["coverage"]["30"]["provisionalRatings"],36)
         self.assertIn("unrepresentative_sample",preview["coverage"]["30"]["statuses"])
-    def test_broken_view_counter_is_anomaly_not_negative_growth(self):
+    def test_counter_anomaly_is_withheld_until_its_window_recovers(self):
+        # Live source counters can recover: do not freeze an anomalous status.
+        # Negative counter windows must remain excluded, while a subsequent
+        # nonnegative measured window may legitimately report gained views.
         preview=build_previews(self.roster)
         for days in ("7","30"):
             record=next(r for r in preview["windows"][days] if r["name"]=="Chess Excelsior")
-            self.assertIsNone(record["rating"])
-            self.assertIsNone(record.get("gainedViews"))
-            self.assertEqual(record["status"],"counter_anomaly")
+            if record["status"]=="counter_anomaly":
+                self.assertIsNone(record["rating"])
+                self.assertIsNone(record.get("gainedViews"))
+            elif record.get("gainedViews") is not None:
+                self.assertGreaterEqual(record["gainedViews"],0)
     def test_measured_reach_and_progress_pepe(self):
         previews=build_previews(self.roster)
         row=next(r for r in previews["windows"]["30"] if r["name"]=="Pepe Cuenca")

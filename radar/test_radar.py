@@ -29,9 +29,17 @@ class OpportunityRadarTests(unittest.TestCase):
             self.assertEqual(set(c["scores"]["verifiedByPeriod"]),{"7","30"})
 
     def test_no_fabricated_monthly_consistency(self):
-        # Historical backfill is ~75 days and cannot supply 3 disjoint 30-day windows.
-        for c in self.payload["creators"]:
-            self.assertNotEqual(c["consistency"]["30"]["status"],"observed")
+        series = {"dates": {
+            "2026-09-01": {"views": 10000},
+            "2026-10-01": {"views": 12000},
+            "2026-10-31": {"views": 14000},
+        }, "sources": {}}
+        self.assertEqual(consistency(series, 30)["status"], "pending_history")
+
+        series["dates"]["2026-11-30"] = {"views": 16000}
+        monthly = consistency(series, 30)
+        self.assertEqual(monthly["status"], "observed")
+        self.assertEqual([w["views"] for w in monthly["windows"]], [2000] * 3)
         self.assertTrue(any(c["consistency"]["7"]["status"]=="observed"
                             for c in self.payload["creators"]))
 

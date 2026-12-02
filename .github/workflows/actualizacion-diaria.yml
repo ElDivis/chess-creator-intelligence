@@ -46,6 +46,7 @@ on:
       - 'data/youtube_trends.json'
       - 'data/data_health.json'
       - 'dashboard_template.html'
+      - 'reports/monthly*'
       - 'reports/report_template.html'
       - 'reports/report.js'
       - 'reports/report.en.js'
@@ -336,6 +337,7 @@ jobs:
             corporate_gns/snapshot.json
             index.html
             reports.html
+            monthly-report.html
             reports/report.js
             reports/report.en.js
             youtube-comparison.html
@@ -431,6 +433,7 @@ jobs:
         run: |
           mkdir -p site
           cp index.html site/index.html
+          cp monthly-report.html site/monthly-report.html
           cp reports.html site/reports.html
           cp youtube-comparison.html site/youtube-comparison.html
           cp creator-compare.html site/creator-compare.html

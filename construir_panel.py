@@ -58,6 +58,8 @@ if report_path.exists():
             raise SystemExit(f"Reports template missing marker: {marker}")
         report = report.replace(marker, encode(value))
     (P / "reports.html").write_text(report, encoding="utf-8")
+    from reports.monthly import render as render_monthly_report
+    (P / "monthly-report.html").write_text(render_monthly_report(), encoding="utf-8")
     print("Executive Intelligence Reports construido con las mismas fuentes del panel.")
 # Interactive YouTube YoY page: source-derived public vidIQ snapshots, no private TikTok tokens.
 comparison_path = P / "comparison" / "youtube_template.html"

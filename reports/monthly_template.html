@@ -1,0 +1,78 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Informe mensual · Chess Creator Intelligence</title>
+<style>
+:root{color-scheme:light;--ink:#172a38;--muted:#465d68;--blue:#225877;--paper:#fff;--line:#cdd8db}*{box-sizing:border-box}
+body{margin:0;background:#f1f4f3;color:var(--ink);font:16px/1.5 "Inter",system-ui,sans-serif}
+main{width:min(1020px,100%);margin:auto;padding:28px 30px 60px}a{color:var(--blue)}nav,.tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav{justify-content:space-between;margin-bottom:25px}select,button{font:inherit;color:var(--ink);padding:.45em .7em;border:1px solid #9aadb5;border-radius:5px;background:white}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,4.6vw,4rem);line-height:1.04;letter-spacing:-.045em;margin:.22em 0}
+h2{font-size:1.45rem;letter-spacing:-.025em}h3{font-size:1rem}header{background:#122d41;color:white;padding:clamp(20px,4vw,48px);border-radius:8px}header p{max-width:740px;color:#dfeaf1}.brand{font-weight:650;font-size:.86rem;color:#c5dbe5}.panel{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:22px;margin-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.stat{font-size:2rem;font-weight:720;letter-spacing:-.05em}.muted,small{color:var(--muted)}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;margin:12px 0}td,th{text-align:left;padding:.43em .24em;border-bottom:1px solid var(--line)}th{font-size:.77rem}td:last-child,th:last-child{text-align:right}details, .notes, .panel p+p{margin-top:12px}summary{cursor:pointer;color:var(--blue)}footer{margin-top:24px;color:var(--muted);font-size:.88rem}
+@media(max-width:720px){main{padding:16px 12px}.grid{grid-template-columns:1fr;gap:0}.panel{padding:16px}.tools{gap:7px}}
+@media print{@page{size:A4;margin:13mm}body{background:white;font-size:10pt}main{padding:0;width:100%}nav,details,button{display:none}.grid{display:block}.panel{break-inside:avoid;padding:12px;margin-top:8px}.stat{font-size:17pt}header{color:var(--ink);background:white;padding:0 0 8px;border-bottom:2px solid var(--ink)}header p,.brand{color:var(--muted)}h1{font-size:25pt}footer{margin-top:10px}.panel p+p{margin-top:4px}a{text-decoration:none}}
+</style></head><body><main>
+<nav><a href="/reports.html">← Informes de Creator Intelligence</a><div class="tools"><label for="mes">Mes del informe</label><select id="mes"></select><button type="button" onclick="window.print()">Imprimir / PDF</button></div></nav>
+<article id="report" aria-live="polite"></article>
+<script type="application/json" id="archive">/*__MONTHS__*/</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("archive").textContent);
+const selector=document.getElementById("mes"), out=document.getElementById("report");
+const keys=Object.keys(data).sort().reverse();
+const fmt=new Intl.NumberFormat("es-ES",{useGrouping:"always"}), dec=new Intl.NumberFormat("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sum=m=>m.rows.reduce((a,r)=>a+r[1],0);
+const asDate=s=>new Date(s+"T12:00:00Z");
+const dayFmt=new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const day=s=>dayFmt.format(asDate(s));
+const title=m=>new Intl.DateTimeFormat("es-ES",{month:"long",year:"numeric",timeZone:"UTC"}).format(asDate(m+"-01"));
+const signed=n=>(n>0?"+":"")+fmt.format(n);
+const pct=n=>(n>0?"+":"")+dec.format(n)+" %";
+function full(m,key){
+ const d=asDate(key+"-01");d.setUTCDate(0);const a=d.toISOString().slice(0,10);
+ d.setUTCMonth(d.getUTCMonth()+2,0);return m.start===a&&m.end===d.toISOString().slice(0,10);
+}
+function period(m,key){return (full(m,key)?"Mes completo":"Cobertura parcial")+" · contadores del "+day(m.start)+" al "+day(m.end)}
+function table(rows,offset=0){
+ return '<table><thead><tr><th>Puesto</th><th>Canal</th><th>Vistas ganadas</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+(i+1+offset)+'</td><td>'+esc(r[0])+'</td><td>'+fmt.format(r[1])+'</td></tr>').join("")+'</tbody></table>';
+}
+function sample(s){
+ if(!s)return "";
+ const lines=[["long","Vídeos largos"],["brief","Vídeos breves"]].filter(([k])=>s.formats[k]).map(([k,label])=>{
+  const f=s.formats[k],v=f.leader;return '<p><b>'+label+'</b> · '+fmt.format(f.n)+' piezas. Lidera <a href="https://www.youtube.com/watch?v='+encodeURIComponent(v.id)+'">'+esc(v.name)+'</a> con '+fmt.format(v.views)+' vistas.</p>';
+ });return '<div class="notes"><h3>Publicaciones del mes</h3>'+lines.join("")+'<small>Muestra presente el '+day(s.date)+'. Vistas acumuladas desde la publicación de cada pieza.</small></div>';
+}
+function market(m,label,key){
+ if(!m)return '<section class="panel"><h2>YouTube en '+label+'</h2><p>Sin dos cortes comparables en este mes.</p></section>';
+ const t=sum(m),ch=m.change,r=m.rows,top=r[0];const trend=ch?'<p><b>'+pct(ch.pct)+'</b> frente al periodo anterior en '+ch.n+' canales comunes. Cortes anteriores del '+day(ch.start)+' al '+day(ch.end)+'.</p>':'<p>Sin comparación equivalente con el mes anterior.</p>';
+ const mover=ch?.mover?'<p>'+esc(ch.mover[0])+' registra el mayor aumento en vistas ganadas: <b>'+signed(ch.mover[1])+'</b> frente al periodo comparable anterior.</p>':'';
+ const concentration=t?'<p>'+esc(top[0])+' aporta el <b>'+dec.format(100*top[1]/t)+' %</b> de las vistas ganadas por esta muestra.</p>':'';
+ return '<section class="panel"><h2>YouTube en '+label+'</h2><div class="stat">'+fmt.format(t)+'</div><p>vistas ganadas · '+r.length+' de '+m.roster+' canales</p><p class="muted">'+period(m,key)+'</p>'+trend+mover+concentration+table(r.slice(0,5))+(r.length>5?'<details><summary>Ver los '+(r.length-5)+' canales restantes</summary>'+table(r.slice(5),5)+'</details>':'')+sample(m.sample)+'</section>';
+}
+function render(key){
+ if(!data[key]){out.innerHTML='<header><div class="brand">Chess Creator Intelligence</div><h1>Mes sin datos comparables</h1><p>Elige un periodo disponible en el selector.</p></header>';selector.selectedIndex=-1;return;}
+ const d=data[key],es=d.es,en=d.en,ig=d.ig;selector.value=key;
+ let lead='El histórico permite consultar '+[es&&'YouTube en español',en&&'YouTube en inglés',ig&&'Instagram en español'].filter(Boolean).join(', ')+'.';
+ if(es&&en&&es.start===en.start&&es.end===en.end){const total=sum(es)+sum(en);
+  lead='Los '+(es.rows.length+en.rows.length)+' canales de YouTube comparables sumaron '+fmt.format(total)+' vistas entre los cortes del '+day(es.start)+' y el '+day(es.end)+'.';
+ }
+ let detail='';
+ if(es?.rows.length>=2){const [a,b]=es.rows;detail+='<p>En español, '+esc(a[0])+' encabeza el ranking con '+fmt.format(a[1]-b[1])+' vistas de ventaja sobre '+esc(b[0])+'.</p>';}
+ if(en?.rows.length&&sum(en)){detail+='<p>En inglés, '+esc(en.rows[0][0])+' concentra el '+dec.format(100*en.rows[0][1]/sum(en))+' % del crecimiento observado.</p>';}
+ const rank=es?.rows.findIndex(r=>r[0].toLowerCase().replace(/\s/g,"")==="divistv")??-1;
+ if(rank>=0){const r=es.rows[rank];detail+='<p><b>Divis TV</b> ocupa el puesto '+(rank+1)+' de '+es.rows.length+' en español con '+fmt.format(r[1])+' vistas ganadas'+(r[2]!=null?' y '+signed(r[2])+' suscriptores netos en el contador público':'')+'.</p>';}
+ let inst='<p>Sin dos capturas de seguidores comparables.</p>';
+ if(ig){const total=ig.rows.reduce((a,r)=>a+r[1],0);inst='<p><b>'+signed(total)+' seguidores netos</b> en '+ig.rows.length+' perfiles, entre el '+day(ig.start)+' y el '+day(ig.end)+'.</p><p>'+ig.rows.slice(0,3).map(r=>'@'+esc(r[0])+' ('+signed(r[1])+')').join(' · ')+'</p>';}
+ out.innerHTML='<header><div class="brand">Chess Creator Intelligence · Informe mensual global</div><h1>'+esc(title(key))+'</h1><p>'+lead+'</p></header>'+
+ (detail?'<section class="panel"><h2>Lectura del mes</h2>'+detail+'</section>':'')+
+ '<div class="grid">'+market(es,'español',key)+market(en,'inglés',key)+'</div><section class="panel"><h2>Instagram en español</h2>'+inst+'</section>'+
+ '<footer><b>Fuentes y alcance.</b> Histórico público de vidIQ, capturas de YouTube Data API y perfiles observados por Meta. Las vistas son diferencias del contador del canal e incluyen su catálogo anterior. Cada mercado utiliza su lista de creadores y excluye las cuentas corporativas de Chess.com. El ranking requiere dos extremos válidos y un saldo de vistas no negativo. Los periodos sin cierre figuran como parciales. Los suscriptores públicos están redondeados. Twitch y TikTok carecen aquí de una serie mensual comparable.</footer>';
+ document.title='Informe de '+title(key)+' · Chess Creator Intelligence';
+}
+for(const k of keys)selector.add(new Option(title(k),k));
+const today=new Date().toISOString().slice(0,7);
+const defaultKey=keys.find(k=>k<today)||keys[0];
+function selected(){return new URLSearchParams(location.search).get("mes")||defaultKey;}
+selector.onchange=()=>{const url=new URL(location.href);url.searchParams.set("mes",selector.value);history.pushState(null,"",url);render(selector.value);};
+window.addEventListener("popstate",()=>render(selected()));render(selected());
+</script></main></body></html>

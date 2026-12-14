@@ -30,7 +30,13 @@ class VidIQPreviewTests(unittest.TestCase):
                 self.assertIn("impactDimensions",record)
             if record.get("growth90") is not None:
                 self.assertGreaterEqual(record["growth90"]["gainedViews"],0)
-        self.assertEqual(preview["coverage"]["30"]["excludedAnomalies"],1)
+        # Live windows recover as old counter anomalies age out.
+        for period in ("7","30"):
+            anomalous=[r for r in preview["windows"][period] if r["status"]=="counter_anomaly"]
+            self.assertEqual(preview["coverage"][period]["excludedAnomalies"],len(anomalous))
+            for record in anomalous:
+                self.assertIsNone(record["rating"])
+                self.assertIsNone(record.get("gainedViews"))
         self.assertGreater(preview["coverage"]["30"]["provisionalRatings"],0)
         self.assertLess(preview["coverage"]["30"]["provisionalRatings"],36)
         self.assertIn("unrepresentative_sample",preview["coverage"]["30"]["statuses"])

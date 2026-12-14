@@ -52,7 +52,7 @@ def load_series(directory=None, ids=None):
             cid=item.get("id")
             if not isinstance(cid,str) or (allowed is not None and cid not in allowed):
                 continue
-            if path.stem!=cid:
+            if path.stem!=cid and not (path.stem.endswith("-priority") and len(doc.get("channels", [])) == len({c.get("id") for c in doc.get("channels", [])})):
                 raise ValueError("vidIQ historical channel ID does not match filename: "+path.name)
             entry=channels.setdefault(cid,{"name":item.get("name"),"dates":{},"sources":{}})
             for row in item.get("dailyStats",[]):

@@ -28,10 +28,10 @@ async function parse(file){
  const shared=[...(await read('xl/sharedStrings.xml')).matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>txt(m[1])),summary={},roster=[],posts=[],names=new Map(),counts={},keys=new Set(),dates=[];
  rows(await sheet('Summary'),shared,a=>summary[a.A]=a.B);
  function table(xml,cols,fn){let head;rows(xml,shared,a=>{if(!head){head=cols.map(h=>Object.keys(a).find(k=>a[k]===h));check(head.every(Boolean),'Columnas ausentes: '+cols.filter((h,i)=>!head[i]).join(', '));return}fn(...head.map(k=>a[k]))});check(head,'Hoja vacía')}
- const activeIndices=new Map(),interactions=[];
- table(await sheet('Influencers'),['Name','Labels','Posts','Video views','Engagements'],(n,l,c,v,g)=>{check(n,'Nombre vacío en Influencers');
+ const activeIndices=new Map(),interactions=[],reach=[];
+ table(await sheet('Influencers'),['Name','Labels','Posts','Video views','Engagements','Reach'],(n,l,c,v,g,a)=>{check(n,'Nombre vacío en Influencers');
  const count=scalar(c),existing=roster[names.get(n)];
- interactions.push(scalar(g)??0);
+ interactions.push(scalar(g)??0);reach.push(scalar(a));
  if(count>0){if(!activeIndices.has(n))activeIndices.set(n,[]);activeIndices.get(n).push(roster.length)}
  if(!existing||count>0)names.set(n,roster.length);
  roster.push([n,l||'',count,scalar(v)])});
@@ -87,7 +87,7 @@ async function parse(file){
  const month=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0],start=Date.parse(month+'-01'),end=new Date(start);end.setUTCMonth(end.getUTCMonth()+1);
  check(counts[month]>=.8*posts.length&&dates.every(d=>Date.parse(d)>=start-86400000&&Date.parse(d)<=+end),'Se esperaba un solo mes');
  let digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))).map(x=>x.toString(16).padStart(2,'0')).join('');
- return {month,posts,roster,digest,discrepancies,edge:posts.length-counts[month],date:file.name.match(/\d{4}-\d{2}-\d{2}/)?.[0]||''}
+ return {month,posts,roster,reach,digest,discrepancies,edge:posts.length-counts[month],date:file.name.match(/\d{4}-\d{2}-\d{2}/)?.[0]||''}
 }
 function bestObservation(a,b){
  if(!a)return b;
@@ -110,7 +110,7 @@ function monthly(m){
 }
 const overlaps=new Map(),known=new Map(),pair=p=>JSON.stringify([p[0],p[1]]);
 function indexMatches(){
- known.clear();overlaps.clear();rebuildDirectory();
+ known.clear();overlaps.clear();rebuildDirectory();computeCuts();
  const seen=new Map();
  for(let m of Object.values(db.months))for(let p of m.posts){
   if(!p[4]||p[5]==='Directo'||p[5].startsWith('Historia ·'))continue;
@@ -138,7 +138,7 @@ function prepare(m){
   return o
  });
  let rows=[...grouped.values()];
- for(const p of monthly(m)){const o=byRow[p[0]];o.accounts.add(p[1]);o.ps.push(p);if(p[2]==='youtube'&&p[5]!=='Directo'){let id=db.map.video[getid(p[4])];if(db.map.channels[id]){o.ids.add(id);o.hits++}}if(p[2]==='instagram'&&db.map.ig.includes(p[1].toLowerCase()))o.ig.add(p[1])}
+ for(const p of monthly(m)){const o=byRow[p[0]];if(dropUnit(o.n,p))continue;o.accounts.add(p[1]);o.ps.push(p);if(p[2]==='youtube'&&p[5]!=='Directo'){let id=db.map.video[getid(p[4])];if(db.map.channels[id]){o.ids.add(id);o.hits++}}if(p[2]==='instagram'&&db.map.ig.includes(p[1].toLowerCase()))o.ig.add(p[1])}
  for(let o of rows){
  let inferred=new Set();
  if(!o.ids.size)for(let p of o.ps)if(p[2]==='youtube')for(let id of known.get(pair([o.n,p[1]]))||[])inferred.add(id);
@@ -191,7 +191,7 @@ function render(){
  if(focus)$('scope').value='strict';
  if($('scope').parentElement)$('scope').parentElement.hidden=(tab===3||tab===9);
  $('month').disabled=$('market').disabled=$('network').disabled=tab===9;
- $('coverage').innerHTML=tab===9?'Histórico completo · Las decisiones se aplican a todos los meses y plataformas.':(tab===3?'Inventario de perfiles con y sin actividad':strict?'Solo publicaciones con indicios de ajedrez':'Todas las temáticas de los perfiles incluidos')+' · <button class="link" onclick="switchTab(9)">'+excludedCount()+' perfiles excluidos</button>'+(strict?' · Las categorías genéricas y mixtas de directos se quedan fuera.':' · Los destacados siempre requieren indicios de ajedrez.');
+ $('coverage').innerHTML=tab===9?'Revisión del histórico · Perfiles y cuentas por plataforma':(tab===3?'Inventario de perfiles con y sin actividad':strict?'Solo publicaciones con indicios de ajedrez':'Todas las temáticas de las cuentas incluidas')+' · <button class="link" onclick="switchTab(9)">'+excludedCount()+' perfiles y '+dropCount()+' cuentas secundarias apartados</button>'+(strict?' · Las categorías genéricas y mixtas de directos se quedan fuera.':' · Los destacados siempre requieren indicios de ajedrez.');
  
  let last=db.months[prev(m)],before=new Map((last?selected(last):[]).map(o=>[o.n,o]));
  $('subtitle').textContent=monthName(m)+' · '+months().length+' meses cargados · '+num(x.posts.length)+' filas originales en este mes'+(x.date?' · Exportado el '+x.date.split('-').reverse().join('/'):'');
@@ -259,7 +259,7 @@ $('month').onchange=$('scope').onchange=$('market').onchange=$('network').onchan
 async function start(){
  let seed=$('data').textContent;
  db=JSON.parse(await new Response(new Blob([Uint8Array.from(atob(seed),x=>x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
- for(const k of ['policy','decisions','tasks','savedLists','edits'])db[k]??={};
+ for(const k of ['policy','decisions','tasks','savedLists','edits','accountEdits'])db[k]??={};
  if(months().length)init();else $('status').textContent='Añade un Excel mensual de Sideqik para comenzar.'
 }
 /*FEATURES*/

@@ -72,7 +72,27 @@ with sync_playwright() as p:
   page.select_option('#month','2026-09')
   click('#leave');page.wait_for_selector('#gate:visible')
   assert not errors,errors
-  print('All checks passed')
+  print('All local checks passed')
+  page.set_viewport_size({'width':1440,'height':930})
+  page.set_default_timeout(18000)
+  base='https://chess-creator-intelligence.pages.dev'
+  page.goto(base+'/',wait_until='domcontentloaded')
+  click('nav#mainNav details:has(a[href="/partnerships/"]) summary')
+  click('nav#mainNav a[href="/partnerships/"]')
+  page.wait_for_url(base+'/partnerships/')
+  page.wait_for_selector('#gate:visible')
+  snap('published-gate')
+  assert not page.locator('#space').is_visible()
+  page.fill('#password','synthetic-negative-test')
+  with page.expect_response(base+'/api/partnerships/open') as result:
+   click('#enter')
+  response=result.value
+  print('Live browser login, intentional bad password',response.status,'origin',response.request.headers.get('origin'))
+  assert response.status==401 and not response.body()
+  page.get_by_text('Contraseña incorrecta.',exact=False).wait_for()
+  assert not page.locator('#space').is_visible()
+  print('Navigation and live browser denial verified')
+
  except:
   print('UI errors:',errors)
   page.screenshot(path=str(out/'last.png'))

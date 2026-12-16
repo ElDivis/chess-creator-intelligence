@@ -25,7 +25,35 @@ function collect(market){
  }
  add(snapshots(path+'/youtube_history'),snapshots(path+'/youtube_video_history'),false)
  if(market==='EN'){const scout=snapshots('scout/data/en_history');add(scout,scout,true)}
+ if(market==='ES')rows.push(...publicSocial('data'))
  return rows
 }
+function publicSocial(dir){
+ const read=name=>fs.existsSync(dir+'/'+name+'.json')?JSON.parse(fs.readFileSync(dir+'/'+name+'.json')):null
+ const out=[],ig=read('instagram_official'),tw=read('twitch_official')
+ const title=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,320)
+ if(ig?.capturedAt)for(const p of ig.profiles||[]){
+  if(p.benchmark||p.stale||!/^business_discovery(_fallback)?$/.test(p.accessMode))continue
+  const account=p.handle.toLowerCase(),items=[...(ig.reels||[]),...(ig.posts||[]).filter(x=>x.metricScope==='public_content_counter')]
+  const posts=items.filter(x=>x.handle===p.handle&&x.date<=ig.capturedAt&&!x.benchmark&&x.url).map(x=>({
+   account,net:'instagram',format:x.mediaType==='IMAGE'?'Imagen':x.mediaType==='CAROUSEL_ALBUM'?'Carrusel':'Reel',
+   title:title(x.caption),day:x.date,url:x.url,views:x.views??null,
+   interactions:x.likes!=null&&x.comments!=null?x.likes+x.comments:null
+  }))
+  out.push({id:'ig:'+account,name:p.name||p.handle,source:'Instagram',at:ig.capturedAt,posts})
+ }
+ if(tw?.capturedAt)for(const p of tw.users||[]){
+  const posts=(tw.clips||[]).filter(x=>x.broadcasterId===p.id&&x.url&&x.createdAt).map(x=>({
+   account:p.login,net:'twitch',format:'Clip',title:title(x.title),day:x.createdAt.slice(0,10),url:x.url,views:x.views??null
+  }))
+  // The live viewer count is an instant observation, not a stream average.
+  for(const s of tw.streams||[])if(s.userId===p.id&&s.startedAt)posts.push({
+   account:p.login,net:'twitch',format:'live',title:title(s.title),day:s.startedAt.slice(0,10),
+   startedAt:Math.floor(Date.parse(s.startedAt)/1000),url:s.url,avg:null
+  })
+  if(posts.length)out.push({id:'twitch:'+p.id,name:p.name,source:'Twitch',at:tw.capturedAt.slice(0,10),prospect:true,posts})
+ }
+ return out
+}
 const encode=rows=>zlib.gzipSync(JSON.stringify(rows)).toString('base64')
-module.exports={collect,build:()=>({ES:encode(collect('ES')),EN:encode(collect('EN')),empty:encode([])})}
+module.exports={collect,publicSocial,build:()=>({ES:encode(collect('ES')),EN:encode(collect('EN')),empty:encode([])})}

@@ -1,7 +1,7 @@
 name: Partnerships team checks
 on:
   push:
-    branches: ['main', 'codex/partnerships-team', 'codex/partnerships-integration-65']
+    branches: ['main', 'codex/partnerships-team', 'codex/partnerships-integration-65', 'codex/partnerships-activation']
     paths: ['partnerships/**', 'sealed/**', '.github/workflows/partnerships-team.yml']
   pull_request:
     paths: ['partnerships/**', '.github/workflows/partnerships-team.yml']
@@ -24,6 +24,7 @@ jobs:
       - run: |
           node partnerships/tests.mjs
           node partnerships/team/worker.test.mjs
+          node partnerships/team/personal.test.mjs
           node partnerships/bundle.cjs
           node --check site/_worker.js
           node --check site/partnerships/team/desk.js

@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict'
+import {randomBytes,createHash} from 'node:crypto'
+import compose from '../bundle.cjs'
+import {accessKey,generate} from './provision.mjs'
+import {connect} from './private-access.js'
+const origin='https://chess-creator-intelligence.pages.dev'
+const code='CCI2-'+randomBytes(32).toString('base64url'),other='CCI2-'+randomBytes(32).toString('base64url')
+const hash=b=>createHash('sha256').update(b).digest('hex')
+const shared=randomBytes(32),admin=randomBytes(32).toString('hex')
+const config=generate(code,'ff'.repeat(32),randomBytes(32))
+const meta={version:1,salt:'ab'.repeat(16),sha256:'cd'.repeat(32),verifier:hash(shared),size:1}
+const vault=new Map()
+const env={TIKTOK_ADMIN_KEY:admin,TIKTOK_STORE:{
+ async put(k,v){vault.set(k,v)},async get(k){return Array.isArray(k)?new Map(k.map(x=>[x,vault.get(x)])):vault.get(k)},
+ async list({prefix,limit,cursor}){const keys=[...vault.keys()].filter(k=>k.startsWith(prefix)).sort(),i=Number(cursor||0)
+  return {keys:keys.slice(i,i+limit).map(name=>({name})),list_complete:keys.length<=i+limit,cursor:String(i+limit)}}
+}}
+async function setup(config){
+ const script=compose(meta,null,config)
+ assert(!script.includes(code)&&!script.includes(accessKey(code).toString('hex')))
+ const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(script).toString('base64'))
+ return async(path,opts)=>worker.fetch(new Request(origin+path,{...opts,headers:{Origin:origin,'Content-Length':String(Buffer.byteLength(opts.body)),...opts.headers}}),env)
+}
+const send=await setup(config)
+const run=(body,headers={},path='personal')=>send('/api/partnerships/'+path,{method:'POST',body:JSON.stringify(body),
+ headers:{'Content-Type':'application/json',Authorization:'Bearer '+accessKey(code).toString('hex'),...headers}})
+assert.equal((await run({op:'session'},{Authorization:'Bearer '+shared.toString('hex')})).status,401)
+assert.equal((await run({op:'session'},{Origin:'https://example.invalid'})).status,403)
+assert.notEqual((await run({op:'session'},{},'team')).status,200)
+assert.notEqual((await run({op:'session'},{},'job')).status,200)
+assert.equal((await run({op:'read',market:'XX'})).status,403)
+assert.equal((await run({op:'edition'})).status,403)
+assert.equal((await run({}, {Authorization:'Bearer '+admin,'X-Release':meta.sha256,'X-Private-Check':'1'},'install')).status,200)
+await assert.rejects(connect(other,send),e=>e.status===401)
+const account=await connect(code,send),data=await account.load('ES')
+const event={type:'log',id:'crm:synthetic',kind:'contact',day:'2025-01-01',note:''}
+await assert.rejects(data.append({...event,note:'private'}),e=>e.status===422)
+await assert.rejects(data.append({...event,actor:'fake'}),e=>e.status===422)
+await assert.rejects(data.append({type:'advice',id:'crm:x',month:'2025-01',body:'forged'}),e=>e.status===422)
+await Promise.all(Array.from({length:42},(_,i)=>data.append({...event,id:event.id+i})))
+const next=await connect(code,send)
+const results=await next.load('ES')
+assert.equal(results.events.length,42)
+assert.equal(new Set(results.events.map(e=>e.id)).size,42)
+assert.equal((await next.load('EN')).events.length,0)
+assert(![...vault.values()].some(e=>e.includes('synthetic')))
+const rotated=generate(other,'ff'.repeat(32),randomBytes(32),config,code)
+const newSend=await setup(rotated)
+await assert.rejects(connect(code,newSend),e=>e.status===401)
+assert.equal((await (await connect(other,newSend)).load('ES')).events.length,42)
+console.log('Personal workspace · isolation, encrypted writes, pagination, parallel updates, key rotation and privacy OK')

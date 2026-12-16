@@ -27,6 +27,10 @@ const postKey=p=>{
   const id=u.searchParams.get('v')||u.pathname.split('/').pop()
   if(id)return 'yt:'+id
  }
+ if(/(^|\.)instagram\.com$/.test(u.hostname)){
+  const match=/^\/(?:p|reels?|tv)\/([\w-]+)/.exec(u.pathname)
+  if(match)return 'ig:'+match[1]
+ }
  for(const name of [...u.searchParams.keys()])if(/^(utm_.*|fbclid|gclid|igsh)$/i.test(name))u.searchParams.delete(name)
  u.searchParams.sort()
  return u.origin+u.pathname.replace(/\/$/,'')+u.search
@@ -48,7 +52,8 @@ export function project(feed,events,today){
  for(const o of rows){
   const p=person(o.id)
   p.observations.push(o)
-  p.name=o.name
+  if(o.source!=='Sideqik'||!p.currentName)p.name=o.name
+  if(o.source!=='Sideqik')p.currentName=true
   for(const post of o.posts)p.postMap.set(observationKey(post),{...post,at:o.at,source:o.source})
  }
  const expanded=events.flatMap(e=>e.type==='selection'?e.ids.map(id=>({...e,type:'member',stage:'selected',id})):e)
@@ -85,7 +90,7 @@ export function project(feed,events,today){
   p.log.sort(byDay)
   p.last=p.log.find(e=>['contact','conversation','proposal','recommendation'].includes(e.kind))?.day
   p.posts=[...p.postMap.values()].sort(byDay)
-  p.latest=p.observations.at(-1)
+  p.latest=p.observations.filter(o=>o.source!=='Sideqik').at(-1)||p.observations.at(-1)
   p.prospect=!!p.latest&&p.observations.every(o=>o.prospect)&&p.type!=='profile'&&!p.owner&&!p.log.length&&!p.members.length
   const counter=p.observations.filter(o=>o.source==='YouTube'&&o.subs!=null).at(-1)
   p.subs=counter?.subs

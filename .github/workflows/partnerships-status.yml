@@ -1,0 +1,48 @@
+name: Check Partnerships prerequisites
+on:
+  push:
+    branches: ['codex/partnerships-activation']
+    paths: ['.github/workflows/partnerships-status.yml']
+permissions: {}
+jobs:
+  project:
+    if: github.repository == 'ElDivis/chess-creator-intelligence'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate only existing project bindings and service availability
+        env:
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        run: |
+          python - <<'PY'
+          import http.client, os, json, re
+          project=os.environ['CF_PROJECT']
+          account=os.environ['CF_ACCOUNT']
+          assert re.fullmatch('[a-f0-9]{32}',account) and project=='chess-creator-intelligence'
+          def check(label,path):
+              conn=http.client.HTTPSConnection('api.cloudflare.com',timeout=15)
+              try:
+                  conn.request('GET','/client/v4/accounts/'+account+path,headers={'Authorization':'Bearer '+os.environ['CF_TOKEN']})
+                  res=conn.getresponse()
+                  print('Readiness',label,'HTTP',res.status)
+                  if res.status==200:
+                      return json.loads(res.read())['result']
+              except Exception:
+                  print('Readiness',label,'unavailable')
+              finally:
+                  conn.close()
+          config=check('Pages','/pages/projects/'+project)
+          if config:
+              prod=config.get('deployment_configs',{}).get('production',{})
+              print('Readiness custom hostname',any(not host.endswith('.pages.dev') for host in config.get('domains',[])))
+              print('Readiness team D1 bound','PARTNERSHIPS_DB' in (prod.get('d1_databases') or {}))
+              print('Readiness production KV bound','TIKTOK_STORE' in (prod.get('kv_namespaces') or {}))
+          dbs=check('D1','/d1/database?name=cci-partnerships')
+          if dbs is not None:
+              print('Readiness named database',any(item.get('name')=='cci-partnerships' for item in dbs))
+          access=check('Access','/access/organizations')
+          if access is not None:
+              print('Readiness identity',bool(access.get('auth_domain')))
+          PY

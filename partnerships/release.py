@@ -32,9 +32,14 @@ def probe():
         return False
     if "no-store" not in h.get("Cache-Control", "") or "frame-ancestors 'none'" not in h.get("Content-Security-Policy", ""):
         return False
-    for name in ("app.js", "model.js", "app.css"):
+    for name in ("app.js", "model.js", "app.css", "access.js"):
         code, asset, _ = request("GET", "/partnerships/" + name)
         if code != 200 or asset != Path("partnerships", name).read_bytes():
+            return False
+    for name in ("index.html", "entry.js", "preview.js", "desk.css"):
+        path = "/partnerships/demo/" + ("" if name == "index.html" else name)
+        code, asset, h = request("GET", path)
+        if code != 200 or asset != Path("site/partnerships/demo", name).read_bytes() or "no-store" not in h.get("Cache-Control", ""):
             return False
     route = "/api/partnerships/open"
     for origin, expected in [(ORIGIN, 401), ("https://example.invalid", 403)]:
@@ -42,9 +47,12 @@ def probe():
             "Content-Type": "application/octet-stream", "Origin": origin})
         if code != expected or body or "no-store" not in h.get("Cache-Control", ""):
             raise RuntimeError("Access check failed, HTTP %s" % code)
+    if request("POST", route, os.urandom(32), {"Content-Type": "application/octet-stream", "Origin": ORIGIN,
+                                              "X-Workspace-Demo": "1"})[0] != 401:
+        raise RuntimeError("Demo access check failed")
     if request("GET", route)[0] != 405 or request("POST", "/api/partnerships/install")[0] != 403:
         raise RuntimeError("Unexpected public route")
-    print("Private entry verified, bad credentials and foreign origin denied", flush=True)
+    print("Private entry and demo verified, bad credentials and foreign origin denied", flush=True)
     return True
 
 

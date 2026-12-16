@@ -22,12 +22,23 @@ createServer(async(req,res)=>{
  }
  if(req.headers.host!=='127.0.0.1:'+port)return send(403)
  if(req.url==='/favicon.ico')return send(204)
- if(req.method==='GET'&&/^\/partnerships\/(app\.js|app\.css|model\.js)?$/.test(req.url)){
+ if(req.method==='GET'&&/^\/partnerships\/((app|model|access)\.js|app\.css|demo\/((entry|preview)\.js|desk\.css)?)?$/.test(req.url)){
   const file='site'+req.url+(req.url.endsWith('/')?'index.html':'')
   if(existsSync(file))return send(200,readFileSync(file),types[file.split('.').at(-1)])
   return send(404)
  }
- if(req.url==='/api/partnerships/open')return send(401)
+ if(req.url==='/api/partnerships/open'){
+  if(req.headers['x-workspace-demo']==='1'){
+   const chunks=[]
+   for await(const part of req)chunks.push(part)
+   const {pbkdf2Sync}=await import('node:crypto')
+   const salt=JSON.parse(readFileSync('sealed/manifest.json')).salt
+   const expected=pbkdf2Sync('only-local-fake-data',Buffer.from(salt,'hex'),600000,64,'sha256')
+   if(Buffer.concat(chunks).equals(expected.subarray(0,32)))
+    return send(200,JSON.stringify({names:['Aurora','Bruno','Celia','Dani','Elo','Fran','Gala','Hugo','Inés']}))
+  }
+  return send(401)
+ }
  if(req.url==='/'){res.writeHead(302,{location:'/partnerships/team/'});return res.end()}
  if(req.url==='/api/partnerships/team'&&req.method==='POST'&&req.headers.origin===origin){
   const chunks=[]

@@ -1,4 +1,5 @@
 import {createModel} from './model.js';
+import {requestAccess} from './access.js';
 const $=id=>document.getElementById(id);
 let M, locked=true, lastActive, timer;
 const expire=30*60*1000;
@@ -31,17 +32,7 @@ for(const event of ['pointerdown','keydown','scroll','touchstart']){
 document.addEventListener('visibilitychange',checkExpiry);
 async function unlock(){
  const encoder=new TextEncoder(),subtle=crypto.subtle;
- const salt=Uint8Array.from(document.querySelector('meta[name=edition]').content.match(/../g),h=>parseInt(h,16));
- const pass=encoder.encode($('password').value.trim());
- $('password').value='';
- const key=await subtle.importKey('raw',pass,'PBKDF2',false,['deriveBits']);
- pass.fill(0);
- const bits=new Uint8Array(await subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},key,512));
- const aes=await subtle.importKey('raw',bits.subarray(32),'AES-GCM',false,['decrypt']);
- const res=fetch('/api/partnerships/open',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
-   headers:{'Content-Type':'application/octet-stream','X-Report-Ideas':'1'},body:bits.slice(0,32)});
- bits.fill(0);
- const response=await res;
+ const {response,aes}=await requestAccess($('password'));
  if(response.status===401)return null;
  if(!response.ok||response.headers.get('Content-Type')!=='application/octet-stream')throw Error();
  $('enter').textContent='Abriendo informes…';

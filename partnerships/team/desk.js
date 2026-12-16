@@ -386,5 +386,6 @@ try{
  const message=error.status===503?
    t('El CRM aún no está disponible. Los informes privados siguen accesibles con contraseña.','The CRM is currently unavailable. Password-protected reports remain available.'):
    t('Para entrar al CRM necesitas una sesión corporativa y permisos para tu mercado.','Sign in with your work account and request access to your market to use the CRM.')
- $('view').innerHTML=card('<h2>'+t('Panel del equipo','Team workspace')+'</h2><p>'+message+'</p><div class="row"><a class="primary" href="https://chess-creator-intelligence.pages.dev/partnerships/">'+t('Abrir informes','Open reports')+'</a><a href="/partnerships/team/">'+t('Reintentar','Retry')+'</a></div>')
+ const home='https://chess-creator-intelligence.pages.dev/partnerships/'
+ $('view').innerHTML=card('<h2>'+t('Panel del equipo','Team workspace')+'</h2><p>'+message+'</p><div class="row"><a href="'+home+'">'+t('Abrir informes','Open reports')+'</a><a href="'+home+'demo/">'+t('Probar con datos ficticios','Try the demo')+'</a><a href="/partnerships/team/">'+t('Reintentar','Retry')+'</a></div>')
 }

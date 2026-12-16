@@ -46,3 +46,11 @@ El compilador lee las carpetas data y markets/en/data del proyecto. Usa youtube_
 El directorio admite en Git únicamente los archivos fuente enumerados en .gitignore. Mantén fuera del árbol de trabajo todos los Excel y los resultados, incluso los ZIP y los HTML autogenerados. No subas la copia privada a Pages, a una vista previa del sitio ni a un artefacto de CI. Esta carpeta no cambia el despliegue ni las automatizaciones del producto.
 
 Las pruebas usan datos sintéticos, comprueban la separación de mercados, las exclusiones reversibles, el empaquetado y la restauración de la sesión, la estructura del ZIP y el cálculo de las medianas.
+
+## Selección por actividad y rendimiento
+
+En «Selección» se puede activar o desactivar el recorte sobre los últimos tres meses consecutivos disponibles. Se aplica al histórico y se recalcula al importar otro mes. La revisión manual del perfil o de una cuenta específica tiene prioridad y se conserva al guardar la copia. Los datos se mantienen íntegros. «Automático» retira la excepción manual. Las exclusiones temáticas previas son independientes.
+
+El cálculo usa el perfil completo antes del filtro de ajedrez. La importación lee Reach en Influencers y lo guarda por fila en la propiedad mensual reach. Si la copia anterior carece de ese campo se omite la prueba de tamaño hasta disponer de una observación positiva. Se usa el último valor positivo del trimestre y, si coinciden varias filas de un perfil, el máximo del mes. Es una señal de tamaño, no una cifra de seguidores únicos. Los meses sin observaciones pueden reflejar falta de cobertura de la fuente.
+
+Los umbrales de actividad, resultados, alcance y crecimiento se describen dentro del panel. Para las cuentas secundarias se usa el nombre de perfil, la red y el usuario en minúsculas. Se protege el historial destacado de una cuenta secundaria con actividad reciente. Los códigos de revisión, las métricas y las preferencias de la copia de trabajo son datos privados locales. El cálculo es independiente de los rankings oficiales del repositorio.

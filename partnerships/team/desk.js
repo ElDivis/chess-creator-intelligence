@@ -17,7 +17,7 @@ const labels={
  joined:['Alta','Joined'],bot:['Bot','Bot'],event:['Evento','Event'],collaboration:['Colaboración','Collaboration'],
  recommendation:['Recomendación','Recommendation'],reactivation:['Reactivación','Reactivation'],chessTV:['ChessTV','ChessTV'],
  reach:['Alcance','Reach'],engagement:['Interacción','Engagement'],live:['Directos','Live'],growth:['Crecimiento','Growth'],
- selected:['Selección','Selected'],contacted:['Contactados','Contacted'],responded:['Respuestas','Responded'],accepted:['Aceptaron','Accepted'],
+ selected:['Selección','Selected'],contacted:['Enviado','Sent'],received:['Recibido','Received'],responded:['Respuestas','Responded'],accepted:['Aceptaron','Accepted'],
  published:['Publicaron','Published'],pending:['Pendientes','Pending'],declined:['Declinaron','Declined'],views:['Vistas','Views'],
  registrations:['Registros','Registrations'],conversions:['Conversiones','Conversions'],daily:['Diario','Daily'],weekly:['Semanal','Weekly'],
  monthly:['Mensual','Monthly'],alert:['Excepcional','Exceptional']}
@@ -137,11 +137,12 @@ function campaigns(){
  return title+card(btn('campaign','← '+L('campaigns'))+' <h2>'+E(c.name)+'</h2>'+badge(L(c.goal))+
  small([c.start+' → '+c.end,c.nets.join(', '),c.terms].join(' · '))+
  stats(Object.entries(f).filter(([k])=>!['posts','measured'].includes(k)))+
- small(t('Vistas con enlace confirmado','Views with a confirmed link')+' · '+f.measured+'/'+f.posts+' · '+t('Embudo acumulado según estado actual','Cumulative funnel by current stage')))+
+ small(t('Envío y recepción requieren registro manual. Las respuestas y aceptaciones incluyen etapas posteriores.','Sent and received require a manual record. Responses and acceptances include later stages.'))+
+ small(t('Enlaces confirmados con vistas','Confirmed links with views')+' · '+f.measured+'/'+f.posts))+
  card('<h2>'+t('Participantes','Participants')+'</h2>'+
- table([creator(),t('Estado','Stage'),last(),t('Coincidencias','Matches'),''],[...c.members.values()].map(m=>{
+ table([creator(),t('Estado','Stage'),L('contacted'),L('received'),t('Coincidencias','Matches'),''],[...c.members.values()].map(m=>{
   const p=state.people.get(m.id)
-  return [personButton(p),badge(L(m.current)),E(p.last||'—'),matches(m,p).length,btn('manage',review(),p.id)]
+  return [personButton(p),badge(L(m.current)),E(m.sentOn||'—'),E(m.receivedOn||'—'),matches(m,p).length,btn('manage',review(),p.id)]
  })) )+
  card('<h2>'+t('Recomendaciones','Recommendations')+'</h2>'+
  small(t('Últimos 90 días · mediana de vistas, interacción/vistas (%), espectadores medios o variación de suscriptores (%).','Last 90 days · median views, interactions/views (%), average viewers or subscriber change (%).'))+
@@ -155,6 +156,7 @@ function manage(p){
  const c=state.campaigns.get(cid),m=c.members.get(p.id)
  const url=tracking(c,p.id,market)
  modal(p.name,badge(L(m.current))+' '+E(c.name)+small(last()+' · '+(p.last||'—'))+
+ small(m.history.map(h=>h.day+' '+L(h.stage)).join(' · '))+
  (edit()?`<form id="stage"><div class="row"><select name="stage">${opts(stages,m.stage)}</select>${save()}</div></form>`:'')+
  (url?field('url','UTM',url,'text','readonly'):'')+
  (edit()?`<form id="metrics"><div class="grid">${['registrations','conversions'].map(k=>field(k,L(k),m.metrics?.[k],'number','required min="0"')).join('')}</div>${save()}</form>`:'')+
@@ -380,6 +382,9 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 try{
  user=await api.session()
  await load(user.markets[0])
-}catch{
- $('view').innerHTML=card('<h2>Acceso corporativo · Corporate access</h2><p>Comprueba tu sesión, los permisos de mercado y la configuración del servicio.</p><p>Check your session, market permissions and service setup.</p><a href="/partnerships/">← Partnerships</a>')
+}catch(error){
+ const message=error.status===503?
+   t('El CRM aún no está disponible. Los informes privados siguen accesibles con contraseña.','The CRM is currently unavailable. Password-protected reports remain available.'):
+   t('Para entrar al CRM necesitas una sesión corporativa y permisos para tu mercado.','Sign in with your work account and request access to your market to use the CRM.')
+ $('view').innerHTML=card('<h2>'+t('Panel del equipo','Team workspace')+'</h2><p>'+message+'</p><div class="row"><a class="primary" href="https://chess-creator-intelligence.pages.dev/partnerships/">'+t('Abrir informes','Open reports')+'</a><a href="/partnerships/team/">'+t('Reintentar','Retry')+'</a></div>')
 }

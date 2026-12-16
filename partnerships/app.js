@@ -39,16 +39,25 @@ async function unlock(){
  const bits=new Uint8Array(await subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},key,512));
  const aes=await subtle.importKey('raw',bits.subarray(32),'AES-GCM',false,['decrypt']);
  const res=fetch('/api/partnerships/open',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
-   headers:{'Content-Type':'application/octet-stream'},body:bits.slice(0,32)});
+   headers:{'Content-Type':'application/octet-stream','X-Report-Ideas':'1'},body:bits.slice(0,32)});
  bits.fill(0);
  const response=await res;
  if(response.status===401)return null;
  if(!response.ok||response.headers.get('Content-Type')!=='application/octet-stream')throw Error();
  $('enter').textContent='Abriendo informes…';
  const buf=await response.arrayBuffer();
- const data=await subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:encoder.encode('CCI/partnerships/1')},aes,buf.slice(12));
- const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
- return createModel(await new Response(stream).json());
+ async function decode(bytes,context){
+   const data=await subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:encoder.encode(context)},aes,bytes.slice(12));
+   const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
+   return new Response(stream).json();
+ }
+ const limit=Number(response.headers.get('X-Edition-Bytes'))||buf.byteLength;
+ const db=await decode(buf.slice(0,limit),'CCI/partnerships/1');
+ if(limit<buf.byteLength){
+   try{db.editorial=await decode(buf.slice(limit),'CCI/partnerships/editorial/1')}
+   catch{console.warn('Suplemento editorial no disponible. Se usarán las sugerencias del informe.')}
+ }
+ return createModel(db);
 }
 $('login').onsubmit=async e=>{
  e.preventDefault();
@@ -62,7 +71,7 @@ $('login').onsubmit=async e=>{
    locked=false;lastActive=Date.now();timer=setInterval(checkExpiry,15000);
    $('page').focus({preventScroll:true});
  }catch{M=null;$('content').replaceChildren();$('warning').textContent=teach}
- finally{$('password').value='';$('enter').disabled=false;$('enter').innerHTML='Entrar '+icon('arrow')}
+ finally{$('password').value='';$('enter').disabled=false;$('enter').innerHTML='Ver informes '+icon('arrow')}
 };
 const groups={ES:'Español',EN:'Inglés',PT:'Portugués',FR:'Francés',IT:'Italiano',DE:'Alemán',TR:'Turco',PL:'Polaco',IN:'India',OT:'Otros / sin asignar',ALL:'Todos los mercados'};
 const tabs={home:'Resumen',directory:'Informes',trends:'Tendencias',agenda:'Agenda',campaign:'Campañas'};

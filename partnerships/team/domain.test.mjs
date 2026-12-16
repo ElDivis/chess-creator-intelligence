@@ -10,6 +10,17 @@ import {impact,advisor,digest} from './reports.js'
 import {workbook,batches} from './ingest.mjs'
 import {run} from './jobs.mjs'
 import {discover} from './scout.mjs'
+import daily from './feed.cjs'
+for(const market of ['ES','EN']){
+ const rows=daily.collect(market)
+ if(!rows.length)continue
+ const at=rows.map(o=>o.at).sort().at(-1)
+ const state=project(rows,[],at)
+ const posts=[...state.people.values()].reduce((n,p)=>n+p.posts.length,0)
+ assert(state.people.size>0&&posts>0)
+ assert(![...state.people.values()].some(p=>p.posts.some(post=>!post.format||!post.day)))
+ console.log('Team feed',market,at,state.people.size,'profiles',posts,'posts',priorities(state).length,'signals')
+}
 const today='2026-12-16',id='sq:1',cid='campaign:2'
 const post=(i,views)=>({title:'Final #demo',format:'Reel',day:shift(today,-i),net:'instagram',account:'demo',views,url:'https://example.test/'+i})
 const row={id,name:'Sample',source:'Sideqik',at:today,posts:Array.from({length:10},(_,i)=>post(i,i===0?7260:100))}
@@ -36,9 +47,31 @@ const confirmed=project([row],[campaign,member,review,review],today).campaigns.g
 assert.equal(funnel(confirmed).views,7260)
 assert.equal(funnel(confirmed).published,1)
 assert.equal(funnel(confirmed).pending,0)
+assert.equal(funnel(confirmed).contacted,0)
+assert.equal(funnel(confirmed).received,0)
+const delivered=project([row],[campaign,{...member,stage:'contacted',day:shift(today,-1)},
+ {...member,stage:'received'},member,review,{...review,url:review.url+'/?utm_source=tracking'}],today).campaigns.get(cid)
+assert.equal(funnel(delivered).contacted,1)
+assert.equal(funnel(delivered).received,1)
+assert.equal(delivered.members.get(id).sentOn,shift(today,-1))
+assert.equal(delivered.members.get(id).receivedOn,today)
+assert.equal(funnel(delivered).views,7260)
+const receivedOnly=funnel(project([row],[campaign,{...member,stage:'received'}],today).campaigns.get(cid))
+assert.equal(receivedOnly.responded,0)
+assert.equal(receivedOnly.published,0)
+const staleRecord=project([{...row,posts:[...row.posts,post(34,9500)]}],[],today)
+assert.equal(priorities(staleRecord)[0].url,review.url)
+const sessions=[0,1,2].map(i=>({...post(0,null),format:'Directo',net:'twitch',avg:60,startedAt:Date.parse(today)/1000+3600*i}))
+const streams=project([{...row,posts:sessions},{...row,posts:[{...sessions[0],avg:75}]}],[],today)
+assert.equal(streams.people.get(id).posts.length,3)
+assert.equal(priorities(streams)[0].code,'live')
+assert.throws(()=>batches([{...row,posts:[{...sessions[0],note:'hidden'}]}],today))
 assert(!validEvent({...review,url:'javascript:alert()'},today))
 assert(validEvent(campaign,today))
 const profile={type:'profile',id,name:'Rename',aliases:['yt:abcdef'],owner:'A',next:'',action:'',interests:''}
+const due=project([row],[{...profile,next:today,action:'private detail',interests:'private detail'}],today)
+assert.equal(priorities(due)[0].action,'private detail')
+assert(!digest(due,'daily').includes('private detail'))
 assert.equal(project([row,{...row,id:'yt:abcdef'}],[profile],today).people.size,1)
 const log={type:'log',id,kind:'chessTV',day:'2026-11-11'}
 const feed=Array.from({length:4},(_,i)=>({...row,id:'sq:'+(i+1),posts:Array.from({length:30},(_,j)=>post(30+j,j<=5?(i?110:150):100))}))
@@ -57,6 +90,12 @@ try{
  const h='Creator ID,Creator,Market,Handle,Platform,Format,Date,Link,Views,Note\n'
  const line='12,Test,ES,name,instagram,Reel,2026-12-10,https://example.org/a,400,secret\n'
  writeFileSync(path,h+line+line)
+ assert.throws(()=>workbook(path,'ES',today))
+ const sessionLine=line.replace('instagram,Reel','twitch,live')
+ writeFileSync(path,h+sessionLine+sessionLine.replace('2026-12-10','2026-12-10T12:15:00Z'))
+ const realSessions=workbook(path,'ES',today)
+ assert.equal(project([],batches(realSessions,today),today).people.get('sq:12').posts.length,2)
+ writeFileSync(path,h+sessionLine+sessionLine)
  assert.throws(()=>workbook(path,'ES',today))
  writeFileSync(path,h+line)
  assert.throws(()=>workbook(path,'EN',today))

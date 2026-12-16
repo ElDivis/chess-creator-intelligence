@@ -43,6 +43,28 @@ async function crypt(env,market,rev,event) {
  return base(iv)+base(new Uint8Array(buf))
 }
 const reply=(status,data)=>teamResponse(status,data?JSON.stringify(data):null,'application/json')
+// Authenticated deployment check. No identity, key, record, or binding value leaves the Worker.
+async function checkSetup(env){
+ const result={
+  access:/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(env.TEAM_ISSUER)&&!!env.TEAM_AUD,
+  permissions:false,key:false,database:!!env.PARTNERSHIPS_DB,schema:false,jobs:false
+ }
+ try{
+  result.permissions=Object.entries(JSON.parse(env.TEAM_USERS)).some(([email,roles])=>
+    email===email.toLowerCase()&&/^[^@\s]+@chess\.com$/.test(email)&&roles&&
+    Object.entries(roles).some(([m,r])=>/^[A-Z]{2}$/.test(m)&&['viewer','manager','admin'].includes(r)))
+ }catch{}
+ try{result.key=unbase(env.TEAM_KEY).length===32}catch{}
+ try{
+  result.jobs=Object.entries(JSON.parse(env.TEAM_JOBS)).some(([m,key])=>
+    /^[A-Z]{2}$/.test(m)&&typeof key==='string'&&key.length>=32)
+ }catch{}
+ try{
+  const check=await env.PARTNERSHIPS_DB.prepare('SELECT market, revision, payload FROM team_events LIMIT 0').all()
+  result.schema=check.success!==false&&Array.isArray(check.results)
+ }catch{}
+ return reply(200,result)
+}
 async function handle(req,env,job) {
  if(req.method!=='POST'||req.headers.get('Content-Type')!=='application/json')return reply(405)
  if(Number(req.headers.get('Content-Length')||Infinity)>260000)return reply(413)
@@ -55,15 +77,19 @@ async function handle(req,env,job) {
   user={email:'batch',roles:{[market]:'job'}}
  }else{
   if(req.headers.get('Origin')!==(env.TEAM_ORIGIN||TEAM_ORIGIN))return reply(403)
+  if(!env.TEAM_ISSUER||!env.TEAM_AUD||!env.TEAM_USERS||!env.PARTNERSHIPS_DB||!env.TEAM_KEY)return reply(503)
   try{user=await employee(req,env)}catch{return reply(403)}
  }
- if(!user)return reply(403)
+ if(!user?.roles||typeof user.roles!=='object')return reply(403)
  const {roles,email}=user
  const markets=Object.keys(roles).filter(m=>/^[A-Z]{2}$/.test(m)&&(job?roles[m]==='job':['viewer','manager','admin'].includes(roles[m])))
  if(!markets.length)return reply(403)
  const db=env.PARTNERSHIPS_DB
  if(!db||!env.TEAM_KEY||unbase(env.TEAM_KEY).length!==32)return reply(503)
- const {market,op,revision,event}=await req.json()
+ let body
+ try{body=await req.json()}catch{return reply(400)}
+ if(!body||typeof body!=='object'||Array.isArray(body))return reply(400)
+ const {market,op,revision,event}=body
  if(op==='session')return reply(200,{email,markets,roles})
  if(!markets.includes(market))return reply(403)
  if(op==='feed')return teamResponse(200,unbase(dailyFeed[market]||dailyFeed.empty),'application/gzip')

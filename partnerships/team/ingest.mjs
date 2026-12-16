@@ -27,7 +27,10 @@ export function edition(dir,keyFile,market,at){
    const id=row.channelId?'yt:'+row.channelId:'v8:'+hash(row.n).slice(0,24)
    const posts=row.ps.filter(p=>p[0]!==-1).map(p=>({
     day:new Date(p[3]*1000).toISOString().slice(0,10),net:platforms.includes(p[2])?p[2]:'other',
-    account:p[1],format:p[5],url:p[4]?.startsWith('https://')?p[4]:'',title:p[12]||'',views:p[6],interactions:p[7],avg:p[9]
+    account:p[1],format:p[5],url:p[4]?.startsWith('https://')?p[4]:'',title:p[12]||'',views:p[6],
+    // The historical v8 edition uses -1 for unavailable interactions. New inputs stay strict.
+    interactions:p[7]===-1?null:p[7],avg:p[9],
+    ...(p[5]==='Directo'?{startedAt:p[3]}:{})
    }))
    if(posts.length)rows.push({id,name:row.n,source:'Sideqik',at:/^20\d\d-\d\d-\d\d/.test(data.date)?data.date.slice(0,10):at,posts,month})
   }

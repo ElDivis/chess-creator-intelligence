@@ -17,7 +17,7 @@ const env={TEAM_USERS:JSON.stringify({[email]:{ES:'manager',FR:'viewer'}}),TEAM_
  TEAM_ISSUER:'https://test.cloudflareaccess.com',
  PARTNERSHIPS_DB:{prepare(sql){
   const stmt=db.prepare(sql)
-  return {bind(...args){return {all:()=>({results:stmt.all(...args)}),run:()=>({meta:stmt.run(...args)})}}}
+  return {all:()=>({results:stmt.all()}),bind(...args){return {all:()=>({results:stmt.all(...args)}),run:()=>({meta:stmt.run(...args)})}}}
  }}}
 const origin='https://chess-creator-intelligence.pages.dev'
 function jwt(extra={}){
@@ -36,6 +36,17 @@ async function call(body,auth=token,headers={},job=false){
 const event={type:'log',day:'2025-01-02',id:'yt:1',kind:'contact',note:'private message'}
 const append={op:'append',event}
 try{
+ env.TIKTOK_ADMIN_KEY=randomBytes(32).toString('hex')
+ const check=auth=>worker.fetch(new Request(origin+'/api/partnerships/install',{method:'POST',headers:{
+  'X-Team-Check':'1','X-Release':'cd'.repeat(32),Authorization:'Bearer '+auth}}),env)
+ assert.equal((await check(secret)).status,403)
+ assert.deepEqual(await (await check(env.TIKTOK_ADMIN_KEY)).json(),{
+  access:true,permissions:true,key:true,database:true,schema:true,jobs:true})
+ const missing={...env,PARTNERSHIPS_DB:undefined}
+ assert.equal((await worker.fetch(new Request(origin+'/api/partnerships/team',{method:'POST',body:'{}',
+   headers:{'Content-Type':'application/json','Content-Length':'2',Origin:origin}}),missing)).status,503)
+ assert.equal((await worker.fetch(new Request(origin+'/api/partnerships/team',{method:'POST',body:'{',
+   headers:{'Content-Type':'application/json','Content-Length':'1',Origin:origin,'Cf-Access-Jwt-Assertion':token}}),env)).status,400)
  for(const bad of ['',jwt({exp:0}),jwt({iss:'x'}),jwt({aud:'other'}),jwt({email:'other@chess.com'}),token+'abc'])
   assert.equal((await call(append,bad)).status,403)
  assert.equal((await call(append,token,{Origin:'https://example.org'})).status,403)
@@ -55,6 +66,10 @@ try{
  assert.equal(e.note,event.note)
  assert(!db.prepare('SELECT payload FROM team_events').get().payload.includes(event.note))
  const machine={'X-Market':'ES',Authorization:'Bearer '+secret}
+ const snapshot={type:'snapshot',rows:[{id:'yt:1',name:'Sample',source:'YouTube',at:event.day,posts:[]}]}
+ assert.equal((await call({op:'append',event:snapshot,revision:1})).status,403)
+ assert.equal((await call({op:'append',event:{...snapshot,rows:[{...snapshot.rows[0],owner:email}]},revision:1},'',machine,true)).status,422)
+ assert.equal((await call({op:'append',event:snapshot,revision:1},'',machine,true)).status,200)
  assert.equal((await call(append,'',machine,true)).status,403)
  assert.equal((await call({op:'read',market:'FR'},'',machine,true)).status,403)
  const read=await call({op:'read'},'',machine,true)

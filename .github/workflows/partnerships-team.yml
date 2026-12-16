@@ -1,7 +1,8 @@
 name: Partnerships team checks
 on:
   push:
-    branches: ['codex/partnerships-team']
+    branches: ['main', 'codex/partnerships-team', 'codex/partnerships-integration-65']
+    paths: ['partnerships/**', 'sealed/**', '.github/workflows/partnerships-team.yml']
   pull_request:
     paths: ['partnerships/**', '.github/workflows/partnerships-team.yml']
 permissions:
@@ -25,6 +26,8 @@ jobs:
           node partnerships/team/worker.test.mjs
           node partnerships/bundle.cjs
           node --check site/_worker.js
+          node --check site/partnerships/team/desk.js
+          python -m py_compile partnerships/release.py
       - run: |
           pip install playwright==1.56.0 openpyxl==3.1.5
           node partnerships/team/domain.test.mjs

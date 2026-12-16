@@ -52,13 +52,21 @@ class OpportunityRadarTests(unittest.TestCase):
             self.assertIn("no tiene cobertura suficiente" ,
                           " ".join(rows[name]["evidence"]["es"]))
         for row in rows.values():
-            views=row["metrics"]["30"]["gainedViews"]
-            if views is None or views < 0:
-                self.assertEqual(row["signal"],"review_data")
+            # A counter correction can leave the rolling 30-day window.
+            # Check every creator against the actual window, not a forever label.
+            reach = row["metrics"]["30"]["gainedViews"]
+            self.assertEqual(row["signal"] == "review_data",
+                             reach is None or reach < 0, row["name"])
             self.assertGreaterEqual(len(row["evidence"]["es"]),4)
             self.assertEqual(len(row["evidence"]["es"]),len(row["evidence"]["en"]))
             self.assertEqual(row["recommendation"]["es"],
                              row["recommendation"]["es"].strip())
+
+    def test_rolling_counter_correction_and_recovery(self):
+        for reach, signal in [(None, "review_data"), (-1, "review_data"),
+                              (0, "watch"), (25000, "watch")]:
+            with self.subTest(reach=reach):
+                self.assertEqual(classify({}, {"gainedViews": reach}, {}), signal)
 
     def test_consistency_requires_non_overlapping_windows(self):
         dates=["2026-10-25","2026-11-01","2026-11-08","2026-11-15"]

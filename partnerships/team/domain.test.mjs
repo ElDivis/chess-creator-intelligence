@@ -10,6 +10,17 @@ import {impact,advisor,digest} from './reports.js'
 import {workbook,batches} from './ingest.mjs'
 import {run} from './jobs.mjs'
 import {discover} from './scout.mjs'
+import daily from './feed.cjs'
+for(const market of ['ES','EN']){
+ const rows=daily.collect(market)
+ if(!rows.length)continue
+ const at=rows.map(o=>o.at).sort().at(-1)
+ const state=project(rows,[],at)
+ const posts=[...state.people.values()].reduce((n,p)=>n+p.posts.length,0)
+ assert(state.people.size>0&&posts>0)
+ assert(![...state.people.values()].some(p=>p.posts.some(post=>!post.format||!post.day)))
+ console.log('Team feed',market,at,state.people.size,'profiles',posts,'posts',priorities(state).length,'signals')
+}
 const today='2026-12-16',id='sq:1',cid='campaign:2'
 const post=(i,views)=>({title:'Final #demo',format:'Reel',day:shift(today,-i),net:'instagram',account:'demo',views,url:'https://example.test/'+i})
 const row={id,name:'Sample',source:'Sideqik',at:today,posts:Array.from({length:10},(_,i)=>post(i,i===0?7260:100))}

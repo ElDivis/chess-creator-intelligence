@@ -25,6 +25,8 @@ La interfaz es estática y no contiene publicaciones. El navegador deriva dos va
 
 Las pruebas de integración usan datos ficticios. El despliegue no copia esta carpeta completa. La lista explícita de archivos públicos está en bundle.cjs.
 
+La edición puede incluir un suplemento opcional en `sealed/editorial.json`. Contiene la huella SHA-256 de la edición en `edition` y el suplemento cifrado en base64 en `sealed`. El contenido original es un objeto con el mes y las filas de nombre exacto de Sideqik, propuesta en español y propuesta en inglés. Se comprime en gzip y se cifra con la misma clave de contenido AES-GCM, un vector aleatorio nuevo de 12 bytes y el contexto `CCI/partnerships/editorial/1`. El Worker solo lo devuelve al validar la prueba de acceso si la huella coincide. Al preparar la siguiente edición se puede retirar ese archivo. Sin suplemento se usan las ideas del modelo de informes. Los filtros por red conservan sus propuestas específicas.
+
 ## Panel del equipo
 
 La ruta `/partnerships/team/` ofrece acciones, CRM, campañas e impacto con controles individuales. Consulta la [configuración y las pruebas](team/README.md). La clave de los informes históricos no permite acceder al CRM.

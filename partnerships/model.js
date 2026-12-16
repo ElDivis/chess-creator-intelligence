@@ -69,7 +69,8 @@ function insight(o,m=monthKey(),network=filterNet()){
  let regular=best(shows.filter(b=>b.n>=3),v=>v.n);
  let chosen=outlier||rising||falling||regular||best(briefs,b=>b.n);
  let kind=outlier?0:rising?1:falling?2:regular?3:chosen?4:5;
- const summary={h,now,then,clips,streams,briefs,chosen,kind,regular,outlier};
+ const custom=!network&&db.editorial?.month===m?db.editorial.rows.find(r=>r[0]===o.n):null;
+ const summary={h,now,then,clips,streams,briefs,chosen,kind,regular,outlier,custom};
  cacheNow.set(key,summary);return summary
 }
 const kinds=['Repetir un acierto','Aprovechar la subida','Revisar el formato','Proponer un directo','Preparar una prueba','Completar datos'];
@@ -94,6 +95,7 @@ const tests=[
 ];
 function experiment(v,en=false){
  let b=v.chosen;
+ if(v.custom)return v.custom[en?2:1];
  if(!b)return en?'Save a link and record views seven days after each of your next three chess videos to set a baseline.':'Guarda los enlaces y anota las vistas de tus próximos tres vídeos de ajedrez al séptimo día para fijar una referencia.';
  if(b.s)return (v.kind===2?(en?'Review the last change of schedule. ':'Revisa el último cambio de horario. '):'')+(en?'Run two sessions in the same time slot. Open one with a viewer game and the other with a live puzzle poll. Compare average viewers and hours watched per hour on air.':'Haz dos directos en la misma franja. Abre uno con una partida de un espectador y el otro con una votación táctica. Compara los espectadores medios y las horas vistas por hora emitida.');
  let prompt=tests[topic(b.p)][+en],action=v.kind===2?(en?'Compare the opening of your strongest and weakest videos. ':'Compara el inicio de tus vídeos de mayor y menor alcance. '):v.kind===0?(en?'Try a follow-up to your standout video. ':'Prueba una segunda parte del vídeo destacado. '):'';

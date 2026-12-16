@@ -7,7 +7,9 @@ const origin='https://chess-creator-intelligence.pages.dev';
 const sha256=b=>crypto.createHash('sha256').update(b).digest('hex');
 const proof=crypto.randomBytes(32), data=crypto.randomBytes(105);
 const manifest={version:1,salt:'ab'.repeat(16),sha256:sha256(data),verifier:sha256(proof),size:data.length};
-const source=compose(manifest);
+const supplement=crypto.randomBytes(96);
+const source=compose(manifest,{edition:manifest.sha256,sealed:supplement.toString('base64')});
+assert(!compose(manifest,{edition:'other',sealed:supplement.toString('base64')}).includes(supplement.toString('base64')));
 const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const store=new Map();
 const env={TIKTOK_ADMIN_KEY:crypto.randomBytes(24).toString('hex'),
@@ -40,6 +42,11 @@ for(const attempt of [Buffer.alloc(32),Buffer.from('abc')]){
 const res=await run(open,proof);
 assert.equal(res.status,200);assert.match(res.headers.get('cache-control'),/no-store/);
 assert.deepEqual(Buffer.from(await res.arrayBuffer()),data);
+const extras={'X-Report-Ideas':'1'};
+assert.equal((await run(open,crypto.randomBytes(32),extras)).status,401);
+const combined=await run(open,proof,extras);
+assert.equal(combined.headers.get('X-Edition-Bytes'),String(data.length));
+assert.deepEqual(Buffer.from(await combined.arrayBuffer()),Buffer.concat([data,supplement]));
 const js=readFileSync('partnerships/app.js','utf8');
 assert(!/localStorage|sessionStorage|document.cookie|indexedDB/.test(js));
 const row=(market,k=1)=>({market,n:market,ps:Array.from({length:10},(_,i)=>
@@ -50,6 +57,12 @@ assert.equal(a.length,1);assert.equal(M.detect(a)[0].ratio,10);
 assert.equal(M.agenda(a)[0].v.chosen.change,100);assert.equal(M.candidates(a,'growth','youtube')[0].score,100);
 assert(!M.monthlyReport(a[0]).includes('<script>'));
 assert(M.monthlyReport(a[0],true).includes('Measured videos'));
+const personal=createModel({version:1,topics:['Pruebas'],months:{'2025-12':{rows:[row('ES')]},'2026-01':{rows:[row('ES')]}},
+ editorial:{month:'2026-01',rows:[['ES','Idea privada <b>','Sample idea']]}});
+assert(personal.monthlyReport(personal.rows()[0]).includes('Idea privada &lt;b&gt;'));
+assert(personal.monthlyReport(personal.rows()[0],true).includes('Sample idea'));
+personal.filters('2025-12','ES','');
+assert(!personal.monthlyReport(personal.rows()[0]).includes('Idea privada'));
 M.filters('2026-01','ALL','');
 assert.equal(M.rows().length,2);assert.equal(M.candidates(a,'growth','youtube').length,0);
 console.log('Partnerships · access, isolation, publication, market rules and report export OK');

@@ -10,7 +10,20 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('console', lambda m: print(m.text[:160]) if m.type == 'error' else None)
     page.set_default_timeout(3500)
-    page.goto('http://127.0.0.1:4173/partnerships/team/')
+    page.goto('http://127.0.0.1:4173/partnerships/')
+    assert page.locator('#password').get_attribute('type') == 'password'
+    assert page.locator('.teamLink').is_visible()
+    page.fill('#password','synthetic-invalid-example')
+    with page.expect_response('**/api/partnerships/open') as denied:
+        page.click('#enter')
+    assert denied.value.status == 401
+    page.get_by_text('Contraseña incorrecta.', exact=False).wait_for()
+    assert page.input_value('#password') == ''
+    assert not page.locator('#space').is_visible()
+    page.set_viewport_size({'width':360,'height':800})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.click('.teamLink')
+    page.set_viewport_size({'width':1360,'height':850})
     def click(selector):
         page.locator(selector).first.click()
     def act(name):

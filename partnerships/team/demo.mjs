@@ -1,6 +1,6 @@
 // Local demo, no authentication, no persistence. Never include in the Pages bundle.
 import {createServer} from 'node:http'
-import {readFileSync} from 'node:fs'
+import {readFileSync,existsSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import {shift} from './domain.js'
 import {validEvent} from './contract.js'
@@ -21,6 +21,13 @@ createServer(async(req,res)=>{
   res.end(body)
  }
  if(req.headers.host!=='127.0.0.1:'+port)return send(403)
+ if(req.url==='/favicon.ico')return send(204)
+ if(req.method==='GET'&&/^\/partnerships\/(app\.js|app\.css|model\.js)?$/.test(req.url)){
+  const file='site'+req.url+(req.url.endsWith('/')?'index.html':'')
+  if(existsSync(file))return send(200,readFileSync(file),types[file.split('.').at(-1)])
+  return send(404)
+ }
+ if(req.url==='/api/partnerships/open')return send(401)
  if(req.url==='/'){res.writeHead(302,{location:'/partnerships/team/'});return res.end()}
  if(req.url==='/api/partnerships/team'&&req.method==='POST'&&req.headers.origin===origin){
   const chunks=[]

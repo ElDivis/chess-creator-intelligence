@@ -21,7 +21,7 @@ function switchTab(j){if(j===7)shortlistOnly=false;tab=j;if(j===9||fromPolicy){$
 let fromPolicy=false;
 const titleOf=p=>String(p[2]==='youtube'&&own(db.map.titles,getid(p[4]))||p[12]||'').replace(/&amp;/g,'&');
 const topics=[
- ['Aperturas','Openings',/\b(apertur\w*|openings?|gambit\w*|defensa siciliana|sicilian\w*|ruy lopez|najdorf|caro.kann|london system|sistema londres|kings indian|ouverture|eröffnung|abertura\w*|rossolimo|a[cç]ilis)\b/],
+ ['Aperturas','Openings',/\b(apertur\w*|openings?|ataque trompowsky|gambit\w*|defensa siciliana|sicilian\w*|ruy lopez|najdorf|caro.kann|london system|sistema londres|kings indian|ouverture|eröffnung|abertura\w*|rossolimo|a[cç]ilis)\b/],
  ['Finales de partida','Endgames',/\b(endgames?|final de (peones|torres|alfiles|damas|caballos)|finales de ajedrez|pawn ending|opposition|final de peoes|finale de tours|endspiel\w*)\b/],
  ['Táctica y retos','Puzzles and tactics',/\b(puzzles?|mat(e|es) (en|in|em) [1-9]|jaque mate|checkmate\w*|tactica\w*|tactics?|sacrific\w*|brillian\w*|brillante\w*|find the move|encuentra la jugada|zugzwang|xadrez tatico|ajedrezproblemas|x[eé]que.mate|fork|blunder\w*|chesspuzzle\w*)\b/],
  ['Torneos y actualidad','Events and news',/\b(mundial\w*|campeonat\w*|world chess|world champ\w*|championship|tata steel|candidatos|candidates|fide|olympiad|olimpiada|olimpiadas|olympiades|titled tuesday|freestyle|grand chess tour|torneo\w*|tournament\w*|tournoi\w*|torneio|turnuva\w*|bundesliga)\b/],
@@ -32,12 +32,16 @@ const topics=[
  ['Otros temas de ajedrez','General chess',null]
 ];
 const chessWords=/(?:\b(?:chess\w*|ajedrez\w*|ajedrec\w*|xadrez\w*|echecs|schach\w*|szach\w*|scacch\w*|satranc\w*|sahmat\w*|catur|xadras|escacs|xakea|lichess\w*|chess960|checkmate\w*|en passant|jaque mate|zugzwang|gmhikaru|gmchess|titled tuesday|xeque.mate|ruy lopez|najdorf|caro.kann|defensa siciliana|gambito de dama|gambito de rey|sicilian defense|sistema colle|london system|grandmaster\w*|gran maestro de ajedrez|gukesh\w*|sindarov|faustino oro|faustioro|carlsen|magnuscarlsen|hikaru nakamura|praggnanandhaa|gothamchess|rey enigma|kramnik|kasparov|karpov|capablanca|firouzja|nepomniachtchi|caruana|ding liren|pepe cuenca|fide|bobby fischer|blitzchess)\b|шахмат|шахов|шахи|शतरंज|চেস|체스|チェス|国际象棋|國際象棋|شطرنج|♟|♞|♜|♛|♚|♝)/u;
+// Prefer technical terms or a phrase over ambiguous names and everyday nouns.
+const esEndgame=/\b(?:final(?:es)? de (?:peones|torres|alfiles|damas|caballos|saavedra)|(?:platov.{0,30}|estudio de )saavedra|estudio de reti|casilla de coronacion|tablas por ahogado|dama contra torre|peon de torre)\b/;
+const esChess=/\b(?:alfil(?:es)?|peon(?:es)?(?! (?:de obra|de campo|de construccion|agricola|caminero)\b)|enroque|enrocar|jaque mates?|mate en [1-9]|ataque trompowsky)\b/;
 function classify(p){
  const cat=fold(p[11]||'').trim();
  if(p[5]==='Directo')return cat==='chess'?-2:-1;
  if(['twitch','kick'].includes(p[2])&&cat&&cat!=='chess')return -1;
  const t=fold(titleOf(p)).replace(/https?:\/\/\S+|@[\w.]+/g,' ').replace(/(?:follow|sigueme|suscribete|join my|sign up|consigue tu|play on|descarga la app|try chess\.com|free trial|follow me|inscreva.se)\b.{0,65}/g,' ');
- if(cat!=='chess'&&!chessWords.test(t))return -1;
+ if(esEndgame.test(t))return 1;
+ if(cat!=='chess'&&!chessWords.test(t)&&!esChess.test(t))return -1;
  return topics.findIndex(([,e,r])=>!r||r.test(t))
 }
 function topic(p){if(!evidence.has(p))evidence.set(p,classify(p));return evidence.get(p)}

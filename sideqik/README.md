@@ -43,7 +43,7 @@ El proceso lee los datos de la copia sin ejecutar sus scripts, usa el código de
 
 El compilador lee las carpetas data y markets/en/data del proyecto. Usa youtube_video_history por ID exacto, youtube_trends por canal e instagram_trends por usuario. El último corte disponible puede ser posterior al mes analizado. Ante canales con dos mercados incompatibles o vídeos con dos canales distintos detiene la actualización. Si no existen archivos oficiales conserva las referencias de la copia anterior.
 
-El directorio admite en Git únicamente los archivos fuente enumerados en .gitignore. Mantén fuera del árbol de trabajo todos los Excel y los resultados, incluso los ZIP y los HTML autogenerados. No subas la copia privada a Pages, a una vista previa del sitio ni a un artefacto de CI. Esta carpeta no cambia el despliegue ni las automatizaciones del producto.
+El directorio admite en Git únicamente los archivos fuente enumerados en .gitignore. Mantén fuera del árbol de trabajo todos los Excel y los resultados, incluso los ZIP y los HTML autogenerados. No subas la copia privada a Pages, a una vista previa del sitio ni a un artefacto de CI. El despliegue opcional solo admite el panel vacío que genera web.py.
 
 Las pruebas usan datos sintéticos, comprueban la separación de mercados, las exclusiones reversibles, el empaquetado y la restauración de la sesión, la estructura del ZIP y el cálculo de las medianas.
 
@@ -54,3 +54,21 @@ En «Selección» se puede activar o desactivar el recorte sobre los últimos tr
 El cálculo usa el perfil completo antes del filtro de ajedrez. La importación lee Reach en Influencers y lo guarda por fila en la propiedad mensual reach. Si la copia anterior carece de ese campo se omite la prueba de tamaño hasta disponer de una observación positiva. Se usa el último valor positivo del trimestre y, si coinciden varias filas de un perfil, el máximo del mes. Es una señal de tamaño, no una cifra de seguidores únicos. Los meses sin observaciones pueden reflejar falta de cobertura de la fuente.
 
 Los umbrales de actividad, resultados, alcance y crecimiento se describen dentro del panel. Para las cuentas secundarias se usa el nombre de perfil, la red y el usuario en minúsculas. Se protege el historial destacado de una cuenta secundaria con actividad reciente. Los códigos de revisión, las métricas y las preferencias de la copia de trabajo son datos privados locales. El cálculo es independiente de los rankings oficiales del repositorio.
+
+## Integración opcional con Pages
+
+En una carpeta de publicación nueva con la copia de `markets/switch.js`, ejecuta desde la raíz del proyecto
+
+```sh
+node sideqik/test.cjs
+python3 sideqik/test_web.py
+python3 sideqik/web.py site
+```
+
+El último comando modifica el selector de mercado en la carpeta de publicación y genera dos accesos, `/sideqik/es/` y `/sideqik/en/`. El mercado inicial es el de la página de origen. La interfaz sigue en español. Ambos abren una sesión vacía en un marco aislado sin acceso al origen ni a la red desde el código del panel. Los enlaces elegidos por el usuario abren otras pestañas. El generador de la web carece deliberadamente de entrada para datos y no lee archivos de canales. No copies el directorio de desarrollo al sitio.
+
+El paso de publicación requiere que las variables `CLOUDFLARE_ACCESS_VERIFIED` y `SIDEQIK_LOCAL_ENABLED` valgan `true`. Las variables por sí solas no autentican a nadie. Verifica primero en Cloudflare que el dominio principal, sus alias y las vistas previas limitan el acceso al equipo autorizado. Comprueba en una sesión privada sin autenticar que no se entregan los documentos y en una sesión autorizada que se puede entrar. Repite las pruebas de navegación y descarga con una copia sintética antes de usar datos del equipo. Para retirar los accesos, desactiva la segunda variable y vuelve a generar el sitio en una carpeta limpia.
+
+Usa «Abrir copia privada» con tu último HTML de confianza antes de añadir otro Excel. El lector extrae el bloque comprimido de datos y verifica los recuentos y las vistas por perfil. Conserva los cruces existentes de la copia. Para refrescar los cruces usa el compilador local. El panel no sincroniza las decisiones entre personas. Al terminar guarda la copia nueva, ábrela y confirma el mes y la selección antes de archivar la anterior. La copia contiene datos sin cifrar. Guárdala en un espacio privado.
+
+El filtro de títulos reconoce ahora finales de torres y peones, estudios de Réti, referencias a la composición de Saavedra, el ataque Trompowsky y otros términos técnicos en español. Las exclusiones por cuenta y perfil siguen teniendo prioridad. La clasificación sigue siendo aproximada.

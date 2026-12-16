@@ -60,6 +60,13 @@ async function tests(){
   $('market').value='EN';switchTab(0);assert.deepEqual(active.map(x=>x.n),['Two']);
   assert.equal(titleOf(active[0].ps[0]),'Chess puzzle');
   assert(!thematic([0,'chess','kick',0,'','Directo',null,0,1,1,2,'Chess, Sports','chess']));
+  const clip=title=>[0,'user','youtube',1738720000,'','Vídeo',10,0,null,null,null,'',title];
+  for(const t of ['Estudio de Réti','Mate con un solo alfil','Platov se basa en Saavedra','Ganó un peón','Ataque Trompowsky','Jaque mates','Enroque']){
+    assert(thematic(clip(t)),t);
+  }
+  for(const t of ['Saavedra en concierto','Trabajo de peón de obra','Puso en jaque al gobierno','Cena con el rey','https://example.com/alfil'])assert(!thematic(clip(t)),t);
+  assert.equal(topic(clip('Final de torres')),1);
+  assert.equal(topic(clip('Ataque Trompowsky')),0);
   const html=await pack();
   fs.writeFileSync(path.join(temp,'copy.html'),html);
   build('copy.html','again.html');
@@ -68,6 +75,22 @@ async function tests(){
   assert.equal(Object.keys(saved.tasks).length,1);
   assert.equal(Object.keys(saved.savedLists).length,1);
   assert.equal(saved.decisions.Other,true);
+  const keep=db;
+  await assert.rejects(restoreArchive(new File([html],'other.html')),/sesión nueva/);
+  db={months:{}};
+  await assert.rejects(restoreArchive(new File(['<html>wrong</html>'],'wrong.html')),/copia HTML/);
+  const bad=structuredClone(keep);
+  bad.months['2025-01'].roster[0][3]=12345;
+  assert.throws(()=>validateArchive(bad),/totales/);
+  assert.deepEqual(months(),[]);
+  const valid=structuredClone(keep);
+  for(const m of Object.values(valid.months))m.roster.forEach((r,i)=>r[3]=sum(m.posts.filter(p=>p[0]===i),6));
+  db=valid;
+  const copy=await pack();
+  db={months:{}};
+  await restoreArchive(new File(['<script>throw Error("ignore")</script>'+copy],'copy.html'));
+  assert.deepEqual(db,valid);
+  db=keep;init();
   db.prioritize=true;
   const feb=db.months['2025-02'];
   const march=structuredClone(feb);

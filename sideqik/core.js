@@ -156,8 +156,13 @@ const person=o=>'<button class="link" onclick="showCreator('+o.i+')">'+esc(o.n)+
  delta=(a,b)=>a==null||!b?'—':'<span class="'+(a>=b?'up':'down')+'">'+(a>=b?'+':'')+num((a/b-1)*100)+' %</span>',
  prev=m=>{let d=new Date(m+'-01');d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7)},agg=(a,k)=>a.length&&a.some(x=>x[k]!=null)?sum(a,k):null;
 function months(){return Object.keys(db.months).sort()}
-function init(m){indexMatches();$('month').innerHTML=months().reverse().map(v=>'<option value="'+v+'">'+monthName(v)+'</option>').join('');$('month').value=m||months().at(-1);let n=$('network').value;$('network').innerHTML='<option value="">Todas las redes</option>'+[...new Set(Object.values(db.months).flatMap(x=>x.posts.map(p=>p[2])))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(net(v))+'</option>').join('');$('network').value=n;render()}
-function reset(){$('query').value='';$('network').value='';$('market').value='ES';$('scope').value='strict';render()}
+function init(m){indexMatches();showWorkspace(true);$('month').innerHTML=months().reverse().map(v=>'<option value="'+v+'">'+monthName(v)+'</option>').join('');$('month').value=m||months().at(-1);let n=$('network').value;$('network').innerHTML='<option value="">Todas las redes</option>'+[...new Set(Object.values(db.months).flatMap(x=>x.posts.map(p=>p[2])))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(net(v))+'</option>').join('');$('network').value=n;render()}
+function showWorkspace(loaded){
+ $('welcome').hidden=loaded;
+ $('workspace').hidden=!loaded;
+ $('save').disabled=!loaded;
+}
+function reset(){$('query').value='';$('network').value='';$('market').value=initialMarket;$('scope').value='strict';render()}
 function annual(end){
  const windowMonths=[end];while(windowMonths.length<12)windowMonths.unshift(prev(windowMonths[0]));
  const available=windowMonths.filter(k=>db.months[k]),missing=windowMonths.filter(k=>!db.months[k]);
@@ -239,28 +244,101 @@ function conflict(x){
  for(let month of months()){if(month===x.month)continue;
  if(db.months[month].posts.some(p=>keys.has(key(p))))return month}
 }
+function confirmReplacement(message){
+ const modal=$('replaceMonth');
+ $('replaceMessage').textContent=message;
+ modal.returnValue='';
+ return new Promise(resolve=>{
+  modal.onclose=()=>resolve(modal.returnValue==='replace');
+  $('cancelMonth').onclick=()=>modal.close('cancel');
+  $('acceptMonth').onclick=()=>modal.close('replace');
+  modal.showModal();
+ })
+}
 $('files').onchange=async e=>{
  const files=Array.from(e.target.files),log=[];let changed=false;
- $('files').disabled=$('save').disabled=true;
+ $('restore').disabled=$('files').disabled=$('save').disabled=true;
  for(let f of files){$('status').textContent=log.concat('Leyendo '+f.name+'…').join('\n');await new Promise(r=>setTimeout(r,20));
  try{let x=await parse(f),old=db.months[x.month];
  if(old?.digest===x.digest){log.push(x.month+' · Copia idéntica omitida.');continue}
  let clash=conflict(x);check(!clash,'Hay publicaciones repetidas con '+clash+'. Revisa los intervalos.');
- if(old&&!confirm('¿Sustituir '+x.month+' ('+old.posts.length+' registros) por '+f.name+' ('+x.posts.length+' registros)? Se conservarán las asignaciones.')){log.push(x.month+' · Sin cambios.');continue}
+ if(old&&!await confirmReplacement('¿Sustituir '+x.month+' ('+old.posts.length+' registros) por '+f.name+' ('+x.posts.length+' registros)? Se conservarán las asignaciones.')){log.push(x.month+' · Sin cambios.');continue}
  db.months[x.month]=x;changed=true;log.push(x.month+' · '+num(x.posts.length)+' registros validados.')
  }catch(ex){log.push(f.name+' · No se ha importado. '+ex.message)}
  }
  if(changed){init();log.push('Guarda una copia para conservar los cambios.')}
- $('status').textContent=log.join('\n');e.target.value='';$('files').disabled=$('save').disabled=false
+ $('status').textContent=log.join('\n');e.target.value='';$('restore').disabled=$('files').disabled=false;showWorkspace(!!months().length)
 };
 async function pack(){let data=await new Response(new Blob([JSON.stringify(db)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer(),a=new Uint8Array(data),s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return '<!doctype html>\n'+skeleton.replace('>SEED<','>'+btoa(s)+'<')}
 $('save').onclick=async()=>{let b=$('save');b.disabled=true;try{let url=URL.createObjectURL(new Blob([await pack()],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='Creator_Intelligence_'+months()[0]+'_'+months().at(-1)+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);$('status').textContent='Copia preparada. Comprueba la descarga y abre el nuevo HTML para continuar.'}catch(e){$('status').textContent='Error al guardar. '+e.message}finally{b.disabled=false}};
 $('month').onchange=$('scope').onchange=$('market').onchange=$('network').onchange=$('query').oninput=render;
+const initialMarket=document.documentElement.getAttribute?.('data-market')==='EN'?'EN':'ES';
+const isRecord=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const textField=x=>typeof x==='string';
+const isMetric=x=>x==null||Number.isFinite(x);
+async function decodeArchive(seed){
+ check(seed.length<=85000000,'Copia demasiado grande.');
+ const stream=new Blob([Uint8Array.from(atob(seed),x=>x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
+ const reader=stream.getReader(), chunks=[];
+ let size=0;
+ try{
+  for(;;){
+   const {done,value}=await reader.read();if(done)break;
+   size+=value.length;
+   check(size<=256*1024*1024,'El histórico supera los 256 MiB descomprimidos.');
+   chunks.push(value);
+  }
+ }finally{await reader.cancel()}
+ const candidate=JSON.parse(await new Blob(chunks).text());
+ check(isRecord(candidate)&&isRecord(candidate.months)&&isRecord(candidate.map),'Estructura de copia no válida.');
+ for(const k of ['policy','decisions','tasks','savedLists','edits','accountEdits']){
+  candidate[k]??={};check(isRecord(candidate[k]),'Preferencias dañadas.');
+ }
+ return candidate
+}
+function validateArchive(x){
+ const keys=Object.keys(x.months);
+ check(keys.length&&Array.isArray(x.map.ig)&&['video','channels','titles'].every(k=>isRecord(x.map[k])),'Falta el histórico o el cruce de cuentas.');
+ for(const k of keys){
+  const m=x.months[k];
+  check(/^20\d\d-(0[1-9]|1[012])$/.test(k)&&m?.month===k&&Array.isArray(m.roster)&&Array.isArray(m.posts)&&m.posts.length,'Mes no válido.');
+  check(!m.reach||(Array.isArray(m.reach)&&m.reach.length===m.roster.length&&m.reach.every(isMetric)),'Alcance dañado.');
+  check(m.roster.every(r=>Array.isArray(r)&&textField(r[0])&&textField(r[1])&&isMetric(r[2])&&isMetric(r[3])),'Listado de perfiles dañado.');
+  const counts=m.roster.map(()=>[0,0]);
+  for(const p of m.posts){
+   check(Array.isArray(p)&&Number.isInteger(p[0])&&counts[p[0]]&&Number.isFinite(new Date(p[3]*1000).getTime())&&
+    [1,2,4,5,11,12].every(i=>textField(p[i]))&&[6,7,8,9,10].every(i=>isMetric(p[i])),'Publicación dañada.');
+   counts[p[0]][0]++;counts[p[0]][1]+=p[6]||0;
+  }
+  check(m.roster.every((r,i)=>counts[i][0]===(r[2]??0)&&counts[i][1]===(r[3]??0)),'Los totales por perfil no coinciden.');
+ }
+}
+async function restoreArchive(file){
+ check(!months().length,'Para abrir otra copia, empieza una sesión nueva.');
+ check(file.size<90000000,'Archivo demasiado grande.');
+ // Extract only the data block. Never insert or execute the uploaded markup.
+ const match=(await file.text()).match(/<script id="data" type="application\/octet-stream">([A-Za-z0-9+/=]+)<\/script>/);
+ check(match,'Selecciona una copia HTML guardada con Creator Intelligence.');
+ const next=await decodeArchive(match[1]);
+ validateArchive(next);
+ const previous=db;
+ try{db=next;init()}
+ catch(error){db=previous;indexMatches();showWorkspace(false);throw error}
+}
+$('restore').onchange=async e=>{
+ const input=e.target,file=input.files[0];if(!file)return;
+ input.disabled=$('save').disabled=$('files').disabled=true;
+ $('status').textContent='Validando los meses y sus totales…';
+ try{
+  await restoreArchive(file);
+  $('status').textContent=months().length+' meses recuperados · '+num(months().reduce((n,k)=>n+db.months[k].posts.length,0))+' registros. Guarda una copia después de cada cambio.';
+ }catch(error){$('status').textContent='No se ha abierto la copia. '+error.message}
+ finally{input.value='';input.disabled=$('files').disabled=false;showWorkspace(!!months().length)}
+};
 async function start(){
- let seed=$('data').textContent;
- db=JSON.parse(await new Response(new Blob([Uint8Array.from(atob(seed),x=>x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
- for(const k of ['policy','decisions','tasks','savedLists','edits','accountEdits'])db[k]??={};
- if(months().length)init();else $('status').textContent='Añade un Excel mensual de Sideqik para comenzar.'
+ $('market').value=initialMarket;
+ db=await decodeArchive($('data').textContent);
+ if(months().length)init();else showWorkspace(false)
 }
 /*FEATURES*/
 start().catch(e=>$('status').textContent='Abre el informe descargado en Chrome o Edge actualizado. '+e.message)

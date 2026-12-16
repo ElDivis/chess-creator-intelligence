@@ -6,3 +6,6 @@
 !core.js
 !features.js
 !index.template.html
+
+!web.py
+!test_web.py

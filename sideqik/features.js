@@ -5,8 +5,6 @@ const actionMode=()=>[1,5,6,7,8].includes(tab);
 const strictMode=()=>actionMode()||tab!==3&&$('scope').value!=='full';
 const directory=new Map(),evidence=new WeakMap();let insightCache=new WeakMap();
 const own=(o,k)=>o&&Object.hasOwn(o,k)?o[k]:undefined;
-const excluded=n=>own(db.decisions,n)??!!own(db.policy,n);
-const excludedCount=()=>[...directory.keys()].filter(excluded).length;
 const groupedBy=(a,fn)=>{let b=new Map();for(let x of a){let k=fn(x);if(!b.has(k))b.set(k,[]);b.get(k).push(x)}return b};
 const program=s=>Object.entries({Spanish:'ES',Portuguese:'PT',French:'FR',Turkish:'TR',Italian:'IT',Polish:'PL',German:'DE',Indian:'IN'}).find(([v])=>s.includes(v+(v==='Indian'?' Streamer':' Program Streamer')))?.[1];
 function rebuildDirectory(){
@@ -160,24 +158,152 @@ function smartProfile(o){
  let stats=table(['Cuenta y formato','Muestra','Mediana','vs. mes anterior','Mejor resultado'],v.briefs.sort((a,b)=>b.n-a.n).map(z=>'<tr><td>'+esc(acct(z.p))+'</td><td>'+z.n+'</td><td>'+num(z.base)+(z.s?' esp.':' vistas')+'</td><td>'+numberChange(z.change,false)+'</td><td class="txt">'+post(z.p)+'</td></tr>'));
  return head+'<h3>Rendimiento de ajedrez por formato</h3><small>Medianas de vistas o de espectadores medios por directo. El cambio exige al menos tres registros en cada mes de esa cuenta, plataforma y formato.</small>'+stats+'<details open><summary>Evolución de ajedrez · '+history.length+' meses con archivo</summary>'+table(['Mes','Indicios / total','Vídeos','Vistas','Mediana','Directos','Horas vistas'],series)+'<p class="note">Una barra por mes de publicación. Un vídeo antiguo ha podido acumular más días de exposición. Una raya indica que falta el dato. Se agrupa por nombre de Sideqik y se respeta el filtro de red.</p></details>'+counters(o)
 }
-let auditRows=[],auditView='out';
+// Selection uses complete account activity before topic detection.
+const cuts=new Map(), units=new Map();
+const accountKey=(n,p)=>JSON.stringify([n,p[2],p[1].toLowerCase()]);
+const excluded=n=>own(db.decisions,n)??(!!own(db.policy,n)||!!cuts.get(n)?.out);
+const dropUnit=(n,p)=>!!units.get(accountKey(n,p))?.out;
+const excludedCount=()=>[...directory.keys()].filter(excluded).length;
+const dropCount=()=>[...units.values()].filter(x=>x.out&&!excluded(x.n)).length;
+let endOfSample='',startOfSample='',validWindow=false;
+function activity(ps){
+ const vs=uniqueClips(ps),ls=ps.filter(live);
+ const avgs=ls.map(p=>p[9]).filter(x=>x!=null);
+ return {count:ps.length,views:agg(vs,6),hours:agg(ls,8),eng:agg(ps,7),cc:med(avgs),sessions:avgs.length}
+}
+function gaining(now,old){
+ const byType=ps=>groupedBy(ps.filter(p=>video(p)||(live(p)&&p[9]!=null)),groupKey);
+ const prior=byType(old);
+ for(const [k,a] of byType(now)){
+  const b=prior.get(k);if(a.length<3||!b||b.length<3)continue;
+  const col=live(a[0])?9:6,base=med(b.map(p=>p[col])),latest=med(a.map(p=>p[col]));
+  if(base>0&&latest>=base*2&&latest>=(col===9?10:500))return true
+ }
+ return false
+}
+const cutLabel={none:'Sin registros recientes',few:'Actividad escasa',small:'Alcance reducido',low:'Resultados bajos',ok:'Supera el mínimo',impact:'Impacto suficiente',up:'Crecimiento',past:'Histórico destacado',unmeasured:'Datos insuficientes',disabled:'Sin recorte automático',blank:'Sin registros en origen',only:'Se mantiene una cuenta',manual:'Decisión manual',policy:'Acuerdo A y B'};
+function flag(v,reach,single){
+ if(!db.prioritize||!validWindow)return 'disabled';
+ if(!v.count)return 'none';
+ if(single){
+  if(v.views>=3000||v.hours>=50||v.eng>=150||(v.sessions>=3&&v.cc>=10))return 'impact';
+  if(v.count<3)return 'few';
+  if(v.views==null&&v.eng==null&&v.hours==null&&v.cc==null)return 'unmeasured';
+  if(v.views<1000&&v.hours<25&&v.eng<50)return 'low'
+ }else{
+  if(v.views>=10000||v.hours>=100||v.eng>=500||(v.sessions>=3&&v.cc>=15))return 'impact';
+  if(v.count<6)return 'few';
+  if(v.views==null&&v.eng==null&&v.hours==null&&v.cc==null)return 'unmeasured';
+  if(reach>0&&reach<2000)return 'small';
+  if(v.views<3000&&v.eng<150)return 'low'
+ }
+ return 'ok'
+}
+const paused=why=>['none','few','small','low'].includes(why);
+function computeCuts(){
+ cuts.clear();units.clear();
+ const keys=months();endOfSample=keys.at(-1);if(!endOfSample)return;
+ const m=[endOfSample];while(m.length<12)m.unshift(prev(m[0]));
+ startOfSample=m[9];validWindow=m.slice(-3).every(k=>db.months[k]);
+ const dated=new WeakMap(),reaches=new Map(),hist=new Map();
+ for(const k of keys){
+  const x=db.months[k],same=new Map();
+  x.roster.forEach(([n,l,count],j)=>{let v=x.reach?.[j];if(count&&v>0)same.set(n,Math.max(v,same.get(n)||0))});
+  if(k>=startOfSample)for(const [n,v] of same)reaches.set(n,v);
+  for(const p of monthly(x)){
+   const n=x.roster[p[0]][0];if(!hist.has(n))hist.set(n,[]);
+   hist.get(n).push(p);dated.set(p,k)
+  }
+ }
+ function assess(n,ps,single){
+  const recent=ps.filter(p=>dated.get(p)>=startOfSample),reach=single?null:reaches.get(n)??null;
+  const v=activity(recent);let why=flag(v,reach,single);
+  if(paused(why)&&v.count){
+   if(m.slice(-6).every(k=>db.months[k])&&gaining(recent,ps.filter(p=>dated.get(p)>=m[6]&&dated.get(p)<startOfSample)))why='up';
+   else if(single){
+    const annual=activity(ps.filter(p=>dated.get(p)>=m[0]));
+    if(annual.views>=100000||annual.hours>=1000)why='past'
+   }
+  }
+  return {n,reach,...v,why,out:paused(why),last:dated.get(ps.at(-1))||'—'}
+ }
+ for(const [n,d] of directory){
+  const ps=hist.get(n)||[],parent=assess(n,ps,false);
+  if(!ps.length){parent.out=false;parent.why='blank'}
+  cuts.set(n,parent);
+  const items=[];
+  for(const [key,a] of groupedBy(ps,p=>accountKey(n,p))){
+   const u=assess(n,a,true);u.key=key;u.network=a[0][2];u.user=[...new Set(a.map(p=>p[1]))].join(' / ');
+   u.ids=[...new Set(a.map(p=>own(db.accountCodes,JSON.stringify([n,p[2],p[1]]))).filter(Boolean))].join(', ');
+   const edit=own(db.accountEdits,key);if(edit!=null)u.out=edit;
+   units.set(key,u);items.push(u)
+  }
+  if(items.length&&items.every(u=>u.out)){
+   const possible=items.filter(u=>own(db.accountEdits,u.key)==null);
+   if(possible.length){
+    const preferred=best(possible,x=>x.count+(x.views||0)/1000+(x.hours||0)/20+(x.eng||0)/50);
+    preferred.out=false;preferred.why='only'
+   }
+  }
+ }
+}
+function restoreDefaults(i){
+ const d=auditRows[i];if(d.key)delete db.accountEdits[d.key];else delete db.decisions[d.n];
+ changeMsg();indexMatches();render()
+}
 function decide(i){
- const n=auditRows[i].n;Object.defineProperty(db.decisions,n,{value:!excluded(n),writable:true,configurable:true,enumerable:true});changeMsg();render()
+ const d=auditRows[i];
+ if(d.key){
+  if(!d.out&&![...units.values()].some(x=>x.n===d.n&&!x.out&&x.key!==d.key)){
+   $('status').textContent='Es la última cuenta de este perfil. Para apartar el perfil completo usa «Perfiles incluidos».';return
+  }
+  db.accountEdits[d.key]=!d.out
+ }else Object.defineProperty(db.decisions,d.n,{value:!excluded(d.n),writable:true,configurable:true,enumerable:true});
+ changeMsg();indexMatches();render()
+}
+let auditRows=[],auditView='out';
+function explain(d){
+ const manual=own(d.key?db.accountEdits:db.decisions,d.key||d.n)!=null;
+ const pol=!d.key&&own(db.policy,d.n);
+ return (manual?'Manual · ':'')+(pol?pol.group+' · '+pol.why:cutLabel[d.why])
+}
+function togglePriority(){
+ db.prioritize=!db.prioritize;changeMsg();indexMatches();render()
 }
 function audit(){
- let a=[...directory.values()],q=fold($('query').value.trim().replace(/^@/,''));
- let raw=a.reduce((s,d)=>s+d.ps.length,0),removed=a.filter(d=>excluded(d.n)),cut=removed.reduce((s,d)=>s+d.ps.length,0);
- $('subtitle').textContent=months().length+' meses · Registro de decisiones · Datos originales conservados';
- $('kpis').innerHTML=annualCard('Nombres en origen',num(a.length),num(raw)+' registros')+annualCard('Excluidos',num(removed.length),num(cut)+' registros apartados')+annualCard('Incluidos con actividad',num(a.filter(d=>!excluded(d.n)&&d.ps.length).length),num(raw-cut)+' registros brutos')+annualCard('Sin actividad en origen',num(a.filter(d=>!d.ps.length).length),'Fuera de los rankings');
- let visible=d=>auditView==='out'?excluded(d.n):auditView==='policy'?!!own(db.policy,d.n):auditView==='all'?true:auditView==='empty'?!d.ps.length:!excluded(d.n)&&d.ps.length&&(auditView!=='unknown'||!d.matched);
- auditRows=a.filter(d=>visible(d)&&fold([d.n,own(db.policy,d.n)?.alias||'',...d.accounts].join(' ')).includes(q)).sort((a,b)=>a.n.localeCompare(b.n,'es'));
- let html='<div class="line"><h2>Selección de creadores</h2>'+selectBox('Ver perfiles',{out:'Excluidos',policy:'Acuerdo A y B',included:'Incluidos con actividad',unknown:'Sin indicios automáticos',empty:'Sin registros',all:'Todos'},auditView,'auditView=this.value;render()')+'</div><p>Grupo A · Sin ajedrez habitual observado. Grupo B · Predominan otros temas. Las decisiones afectan al perfil completo, incluidas sus publicaciones ocasionales de ajedrez.</p>';
- html+='<div class="tools"><span class="pill">'+auditRows.length+' perfiles visibles</span><button onclick="auditCSV()">Exportar revisión CSV ↓</button></div>';
- html+=table(['Perfil y cuenta','Criterio','Registros','Con indicios','Estado','Cambiar'],auditRows.map((d,i)=>{let r=own(db.policy,d.n),out=excluded(d.n);
- return '<tr><td><b>'+esc(r?.alias||d.n)+'</b><small>'+esc((r&&r.alias!==d.n?d.n+' · ':'')+[...d.accounts].slice(0,4).join(' · '))+'</small></td><td class="txt">'+(r?'<b>'+r.group+'</b> · '+esc(r.why):own(db.decisions,d.n)!=null?'Decisión manual':'Sin exclusión acordada')+'</td><td>'+num(d.ps.length)+'</td><td>'+num(d.matched)+'</td><td>'+(out?'Excluido':'Incluido')+'</td><td><button onclick="decide('+i+')">'+(out?'Reincorporar':'Excluir')+'</button></td></tr>'}));
- return [html,'La búsqueda funciona por nombre y cuenta. Esta vista cuenta las filas originales antes de deduplicar. Un perfil sin indicios automáticos puede publicar ajedrez. Las nuevas altas con un nombre distinto se deben revisar.']
+ const q=fold($('query').value.trim().replace(/^@/,''));
+ const activeNames=[...cuts.values()].filter(d=>d.why!=='blank'&&!excluded(d.n));
+ const archived=[...cuts.values()].filter(d=>excluded(d.n)&&!own(db.policy,d.n));
+ const accounts=['channels','allunits'].includes(auditView);
+ const candidates=accounts?[...units.values()].filter(d=>!excluded(d.n)&&(auditView==='allunits'||d.out)):[...cuts.values()].filter(d=>{
+  if(auditView==='empty')return d.why==='blank';
+  if(auditView==='policy')return !!own(db.policy,d.n);
+  if(auditView==='out')return excluded(d.n);
+  if(auditView==='all')return true;
+  if(auditView==='included')return !excluded(d.n)&&d.why!=='blank';
+  if(auditView==='unknown')return !excluded(d.n)&&d.why!=='blank'&&!directory.get(d.n).matched;
+  return excluded(d.n)&&!own(db.policy,d.n)&&(auditView==='pause'||auditView===d.why)
+ });
+ const id=d=>d.key?d.ids:own(db.profileCodes,d.n)||'';
+ const handles=d=>d.key?net(d.network)+' · '+d.user:[...directory.get(d.n).accounts].join(' · ');
+ const desc=d=>[id(d),d.n,own(db.policy,d.n)?.alias,handles(d)].join(' ');
+ auditRows=candidates.filter(d=>fold(desc(d)).includes(q)).sort((a,b)=>id(a).localeCompare(id(b))||a.n.localeCompare(b.n,'es'));
+ $('subtitle').textContent='Selección operativa · '+startOfSample+' a '+endOfSample+' · Todos los mercados';
+ $('kpis').innerHTML=annualCard('Perfiles incluidos',num(activeNames.length),'Con actividad en el histórico')+annualCard('Perfiles apartados',num(archived.length),'Además del acuerdo A y B')+annualCard('Cuentas secundarias apartadas',num(dropCount()),'En perfiles que siguen incluidos')+annualCard('Sin actividad en origen',num([...cuts.values()].filter(d=>d.why==='blank').length),'Sin filas en todo el histórico');
+ const views={out:'Todos los excluidos',pause:'Apartados fuera de A y B',none:'Sin registros recientes',few:'Actividad escasa',small:'Alcance reducido',low:'Resultados bajos',channels:'Cuentas secundarias apartadas',allunits:'Cuentas de perfiles incluidos',included:'Perfiles incluidos',policy:'Acuerdo A y B',unknown:'Sin indicios automáticos',empty:'Sin registros en origen',all:'Todos los perfiles'};
+ let html='<div class="line"><h2>Selección de creadores</h2>'+selectBox('Ver',views,auditView,'auditView=this.value;render()')+'</div><p>Se usa el último trimestre cargado, incluso al consultar meses anteriores. La selección se recalcula al importar un mes. Las decisiones manuales tienen prioridad. Los originales se conservan.</p>';
+ html+='<details><summary>Umbrales y excepciones</summary><p class="note">Se considera el perfil completo antes de clasificar el tema. El alcance es el último Reach positivo del trimestre en Sideqik, tomando el máximo entre filas del mismo mes. No equivale a seguidores únicos. Los totales son del trimestre de publicación. Una raya indica que falta el dato. Un dato ausente no aporta evidencia de impacto.</p><p class="note">Se aparta un perfil si no hay registros, si tiene menos de 6, si el alcance observado es inferior a 2.000 o si suma menos de 3.000 vistas y 150 interacciones. Basta alcanzar 10.000 vistas, 100 horas vistas, 500 interacciones o una mediana de 15 espectadores medios en al menos 3 directos para conservarlo.</p><p class="note">En las cuentas secundarias se apartan las que no figuran, las que tienen menos de 3 registros o las que no llegan a 1.000 vistas, 25 horas vistas ni 50 interacciones. Se conservan con 3.000 vistas, 50 horas, 150 interacciones o 10 espectadores de mediana en al menos 3 directos. Con actividad reciente se protege también el historial de 100.000 vistas o 1.000 horas en 12 meses. Se agrupan las diferencias de mayúsculas por red y usuario.</p><p class="note">Se protege el crecimiento si se duplica la mediana de una misma cuenta, red y formato frente al trimestre anterior, con al menos tres piezas por periodo y una mediana actual de 500 vistas o 10 espectadores. La antigüedad de las publicaciones puede influir. Solo se activa el recorte si están los tres meses consecutivos. Los acuerdos A y B se controlan por separado.</p></details>';
+ html+='<div class="tools"><span class="pill">'+auditRows.length+' resultados</span><button onclick="auditCSV()">Exportar revisión CSV ↓</button><button onclick="togglePriority()">'+(db.prioritize?'Desactivar recorte automático':'Activar recorte automático')+'</button></div>';
+ if(!validWindow||!db.prioritize)html+='<p class="note">El recorte automático está inactivo.</p>';
+ html+=table(['Perfil y cuenta','Criterio','Último mes','Registros','Vistas','Horas vistas','Interacciones',accounts?'Mediana en vivo':'Alcance','Estado','Cambiar'],auditRows.map((d,i)=>{
+  const out=d.key?d.out:excluded(d.n),manual=own(d.key?db.accountEdits:db.decisions,d.key||d.n)!=null;
+  return '<tr><td><b>'+esc(id(d)+' · '+d.n)+'</b><small>'+esc(handles(d))+'</small></td><td class="txt">'+esc(explain(d))+'</td><td>'+esc(d.last)+'</td>'+[d.count,d.views,d.hours,d.eng,accounts?d.cc:d.reach].map(x=>'<td>'+num(x)+'</td>').join('')+'<td>'+(out?'Apartado':d.why==='blank'?'Sin registros':'Incluido')+'</td><td><button onclick="decide('+i+')">'+(out?'Reincorporar':'Apartar')+'</button>'+(manual?'<br><button onclick="restoreDefaults('+i+')">Automático</button>':'')+'</td></tr>'
+ }));
+ return [html,'Busca por código, nombre o cuenta. En «Cuentas secundarias apartadas» puedes recuperar una sola plataforma. Recuperar un perfil mantiene el filtro de cuentas secundarias. Guarda una copia después de cada revisión.']
 }
-function auditCSV(){downloadCSV('Seleccion_'+monthKey(),[['Nombre','Alias','Cuentas','Estado','Grupo','Criterio','Filas','Indicios'],...auditRows.map(d=>{let r=own(db.policy,d.n);return [d.n,r?.alias,[...d.accounts].join(', '),excluded(d.n)?'Excluido':'Incluido',r?.group,r?.why,d.ps.length,d.matched]})])}
+function auditCSV(){
+ downloadCSV('Seleccion_'+endOfSample,[['Código','Perfil','Red','Cuenta','Criterio','Estado','Último mes','Registros','Vistas','Horas','Interacciones','Alcance','Mediana directo'],...auditRows.map(d=>[d.key?d.ids:own(db.profileCodes,d.n),d.n,d.network,d.user,explain(d),(d.key?d.out:excluded(d.n))?'Apartado':'Incluido',d.last,d.count,d.views,d.hours,d.eng,d.reach,d.cc])])
+}
 function needMarket(){return ['<h2>Elige un mercado para comparar</h2><p>La selección actual es un inventario. Usa el filtro de mercado para comparar perfiles del mismo grupo o revisa los perfiles pendientes de asignación.</p><div class="actions">'+navButton(3,'Revisar cuentas')+navButton(0,'Abrir inventario')+'</div>','También puedes asignar un mercado manualmente en «Cruce de cuentas».']}
 function trends(m){
  if(!ranked())return needMarket();

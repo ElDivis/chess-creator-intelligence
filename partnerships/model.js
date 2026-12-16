@@ -3,6 +3,8 @@ export function createModel(db){
 'use strict';
 const check=(x,msg)=>{if(!x)throw Error(msg)};
 check(db.version===1&&db.months,'Formato desconocido');
+// The v8 export can use -1 for an unavailable interaction count.
+for(const data of Object.values(db.months))for(const row of data.rows)for(const p of row.ps)if(p[7]===-1)p[7]=null;
 const topic=p=>p[0],titleOf=p=>p[12]||'';
 const topics=db.topics.map(t=>[t]), getRows=m=>m.rows;
 let insightCache=new WeakMap();

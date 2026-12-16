@@ -1,4 +1,4 @@
-import {stages,webURL} from './contract.js'
+import {webURL} from './contract.js'
 export const days=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/86400000)
 export const shift=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10)
 export const previous=m=>shift(m+'-01',-1).slice(0,7)
@@ -27,8 +27,14 @@ const postKey=p=>{
   const id=u.searchParams.get('v')||u.pathname.split('/').pop()
   if(id)return 'yt:'+id
  }
+ for(const name of [...u.searchParams.keys()])if(/^(utm_.*|fbclid|gclid|igsh)$/i.test(name))u.searchParams.delete(name)
+ u.searchParams.sort()
  return u.origin+u.pathname.replace(/\/$/,'')+u.search
 }
+// A channel URL is routinely reused across broadcasts. Keep session identity
+// separate from campaign evidence, where only distinct confirmed links count.
+const observationKey=p=>live(p)&&p.startedAt!=null?
+ JSON.stringify(['session',p.net,p.account,p.startedAt]):postKey(p)
 export function project(feed,events,today){
  const people=new Map(),campaigns=new Map(),aliases=new Map()
  const profiles=new Map(events.filter(e=>e.type==='profile').map(e=>[e.id,e]))
@@ -43,7 +49,7 @@ export function project(feed,events,today){
   const p=person(o.id)
   p.observations.push(o)
   p.name=o.name
-  for(const post of o.posts)p.postMap.set(postKey(post),{...post,at:o.at,source:o.source})
+  for(const post of o.posts)p.postMap.set(observationKey(post),{...post,at:o.at,source:o.source})
  }
  const expanded=events.flatMap(e=>e.type==='selection'?e.ids.map(id=>({...e,type:'member',stage:'selected',id})):e)
  for(const e of expanded){
@@ -91,7 +97,9 @@ export function project(feed,events,today){
   for(const m of p.members){
    m.confirmed=[...m.reviews.values()].filter(r=>r.accept)
    m.current=m.confirmed.length?'published':m.stage
-   m.level=m.current==='declined'?2:stages.indexOf(m.current)
+   m.level=({selected:0,contacted:1,received:1,responded:2,accepted:3,published:4,declined:2})[m.current]
+   m.sentOn=m.history.findLast(h=>h.stage==='contacted')?.day
+   m.receivedOn=m.history.findLast(h=>h.stage==='received')?.day
   }
  }
  return {people,campaigns,today}
@@ -100,7 +108,10 @@ export function funnel(c){
  const members=[...c.members.values()]
  const posts=new Map(members.flatMap(m=>m.confirmed.map(r=>[postKey(r),r])))
  const sum=values=>values.some(Number.isFinite)?values.reduce((a,b)=>a+(b??0),0):null
- return {...Object.fromEntries(stages.slice(0,5).map((s,i)=>[s,members.filter(m=>m.level>=i).length])),
+ return {selected:members.length,contacted:members.filter(m=>m.sentOn).length,
+  received:members.filter(m=>m.receivedOn).length,
+  responded:members.filter(m=>m.level>=2).length,accepted:members.filter(m=>m.level>=3).length,
+  published:members.filter(m=>m.current==='published').length,
   pending:members.filter(m=>m.current==='accepted').length,views:sum([...posts.values()].map(r=>r.views)),
   measured:[...posts.values()].filter(r=>r.views!=null).length,posts:posts.size,
   registrations:sum(members.map(m=>m.metrics?.registrations)),conversions:sum(members.map(m=>m.metrics?.conversions))}
@@ -152,7 +163,9 @@ export function signals(p,today,en=false){
  for(const m of p.members)if(m.current==='accepted'&&days(m.campaign.end,today)<=3)
   add('campaign',120,m.campaign.name+' · '+m.campaign.end,t('Confirmar cuándo publicará','Confirm publication date'))
  for(const posts of group(p.posts.filter(x=>days(today,x.day)<=45&&value(x)!=null),comparable)){
-  const top=posts.reduce((a,b)=>value(a)>value(b)?a:b),med=median(posts.map(value))
+  const recent=posts.filter(x=>days(today,x.day)<=(live(x)?14:30))
+  if(!recent.length)continue
+  const top=recent.reduce((a,b)=>value(a)>value(b)?a:b),med=median(posts.map(value))
   const evidence=top.net+' · '+top.format+' · '+n(value(top))+' / '+n(med)+' · n='+posts.length+' · '+top.day
   if(!live(top)&&posts.length>=10&&med>0&&value(top)>=med*5&&days(today,top.day)<=30){
    const ratio=value(top)/med

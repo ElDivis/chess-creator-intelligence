@@ -47,6 +47,7 @@ async function teamAccess(req,env,url){
   if(path==='/api/partnerships/install'){
     if(!env.TIKTOK_ADMIN_KEY||!safeEqual(req.headers.get('Authorization'),'Bearer '+env.TIKTOK_ADMIN_KEY))return teamResponse(403);
     if(req.headers.get('X-Release')!==TEAM.sha256)return teamResponse(409);
+    if(req.headers.get('X-Team-Check')==='1')return checkTeamSetup(env);
     const file=await store.get(key,'arrayBuffer');
     if(file&&file.byteLength===TEAM.size&&await teamHash(file)===TEAM.sha256)return teamResponse(200,TEAM.sha256);
     if(req.headers.get('Content-Length')!==String(TEAM.size))return teamResponse(428);

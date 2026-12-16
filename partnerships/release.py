@@ -20,20 +20,21 @@ def request(method, path, body=b"", headers=None):
     try:
         connection.request(method, path, body, headers or {})
         response = connection.getresponse()
-        return response.status, response.read(50000), response.headers
+        return response.status, response.read(200000), response.headers
     finally:
         connection.close()
 
 
 def probe():
     status, page, h = request("GET", "/partnerships/")
-    if status != 200 or manifest["salt"].encode() not in page:
+    expected_page = Path("partnerships/index.html").read_bytes().replace(b"PUBLIC_SALT", manifest["salt"].encode())
+    if status != 200 or expected_page != page:
         return False
     if "no-store" not in h.get("Cache-Control", "") or "frame-ancestors 'none'" not in h.get("Content-Security-Policy", ""):
         return False
     for name in ("app.js", "model.js", "app.css"):
         code, asset, _ = request("GET", "/partnerships/" + name)
-        if code != 200 or asset != Path("partnerships", name).read_bytes()[:50000]:
+        if code != 200 or asset != Path("partnerships", name).read_bytes():
             return False
     route = "/api/partnerships/open"
     for origin, expected in [(ORIGIN, 401), ("https://example.invalid", 403)]:
@@ -45,6 +46,41 @@ def probe():
         raise RuntimeError("Unexpected public route")
     print("Private entry verified, bad credentials and foreign origin denied", flush=True)
     return True
+
+
+def check_team():
+    headers = {"Authorization": "Bearer " + admin, "X-Release": digest, "X-Team-Check": "1"}
+    code, body, _ = request("POST", "/api/partnerships/install", headers=headers)
+    if code != 200:
+        raise RuntimeError("Team deployment check unavailable, HTTP %s" % code)
+    result = json.loads(body)
+    flags = ("access", "permissions", "key", "database", "schema", "jobs")
+    if not all(isinstance(result.get(key), bool) for key in flags):
+        raise RuntimeError("Unexpected deployment status")
+    for key in flags:
+        print("Team setup", key, "configured" if result[key] else "pending", flush=True)
+    # Access may handle the request before it reaches the Worker. Never follow
+    # login redirects with credentials or print the response contents.
+    code, page, _ = request("GET", "/partnerships/team/")
+    if code == 200:
+        if page != Path("partnerships/team/index.html").read_bytes():
+            raise RuntimeError("Unexpected team page")
+        for name in ("desk.css", "desk.js", "client.js", "domain.js", "reports.js", "contract.js"):
+            status, asset, _ = request("GET", "/partnerships/team/" + name)
+            if status != 200 or asset != Path("partnerships/team", name).read_bytes():
+                raise RuntimeError("Team asset mismatch " + name)
+        print("Team UI verified against deployed files", flush=True)
+    elif code not in (301, 302, 303, 307, 308, 401, 403):
+        raise RuntimeError("Unexpected team page status %s" % code)
+    for path in ("team", "job"):
+        status, _, _ = request("POST", "/api/partnerships/" + path, b'{"op":"session"}',
+                               {"Origin": ORIGIN, "Content-Type": "application/json"})
+        if status not in (301, 302, 303, 307, 308, 401, 403, 404) and not (
+                path == "team" and status == 503 and not all(result[key] for key in flags[:-1])):
+            raise RuntimeError("Unexpected anonymous response on %s, HTTP %s" % (path, status))
+        print("Anonymous", path, "request denied, HTTP", status, flush=True)
+    if not all(result[key] for key in flags[:-1]):
+        print("::warning::Team workspace requires additional configuration. Private reports remain independent.")
 
 
 def install():
@@ -74,6 +110,7 @@ def install():
 for _ in range(15):
     if probe():
         install()
+        check_team()
         break
     time.sleep(5)
 else:

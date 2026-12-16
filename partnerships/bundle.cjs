@@ -6,9 +6,9 @@ function compose(meta){
   const oauth=read('tiktok/worker.js');
   assert.equal(oauth.split('export default {').length,2);
   return oauth.replace('export default {','const baseWorker = {')+'\n'+
-    'const teamApi=(()=>{const dailyFeed='+JSON.stringify(require('./team/feed.cjs').build())+';\n'+
+    'const {handle:teamApi,checkSetup:checkTeamSetup}=(()=>{const dailyFeed='+JSON.stringify(require('./team/feed.cjs').build())+';\n'+
     read('partnerships/team/contract.js').replace(/^export /gm,'')+'\n'+
-    read('partnerships/team/server.js')+'\nreturn handle})()\n'+
+    read('partnerships/team/server.js')+'\nreturn {handle,checkSetup}})()\n'+
     read('partnerships/gate.js').replace('/*SEALED_MANIFEST*/null',JSON.stringify(meta));
 }
 if(require.main===module){

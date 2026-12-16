@@ -42,7 +42,7 @@ export async function discover(market,today,env){
     const crossover=history.length>=3&&!history.slice(1).some(x=>/chess|ajedrez|xadrez|schach|échecs|scacchi|satranç|szachy/i.test(x.title))
     rows.push({id:'twitch:'+s.user_id,name:s.user_name,at:today,source:'Twitch',prospect:true,
      context:crossover?'crossover':'',posts:[{account:s.user_id,net:'twitch',format:'live',title:s.title,
-      url:'https://www.twitch.tv/'+s.user_login,day:s.started_at.slice(0,10)}]})
+      url:'https://www.twitch.tv/'+s.user_login,day:s.started_at.slice(0,10),startedAt:Math.floor(Date.parse(s.started_at)/1000)}]})
    }
   }
  }

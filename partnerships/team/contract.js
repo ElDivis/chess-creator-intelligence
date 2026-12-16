@@ -1,7 +1,7 @@
 // Shared by the Pages Worker, the browser and the private batch runner.
 export const kinds = ['contact','conversation','proposal','joined','chessTV','bot','event','collaboration','recommendation','reactivation']
 export const goals = ['reach','engagement','live','growth']
-export const stages = ['selected','contacted','responded','accepted','published','declined']
+export const stages = ['selected','contacted','received','responded','accepted','published','declined']
 export const platforms = ['youtube','instagram','twitch','tiktok','kick','facebook','twitter','blog','other']
 export const dateOK = d => typeof d === 'string' && /^20\d\d-\d\d-\d\d$/.test(d) &&
  Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10) === d
@@ -18,10 +18,16 @@ export function validEvent(e, today) {
  const metric = n => n==null || (Number.isFinite(n) && n>=0 && n<=Number.MAX_SAFE_INTEGER)
  const past = d => dateOK(d) && d<=today
  const list = (a,fn,max=100) => Array.isArray(a) && a.length<=max && a.every(x=>fn(x))
- const post = p => p && past(p.day) && (p.url===''||webURL(p.url)) && str(p.title,600) &&
+ const fields=(v,keys)=>typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>keys.includes(k))
+ const postFields='day net account format url title views interactions avg startedAt'.split(' ')
+ const rowFields='id name source at posts month subs base since context prospect complete'.split(' ')
+ const post = p => p && fields(p,postFields) && past(p.day) && (p.url===''||webURL(p.url)) && str(p.title,600) &&
+   (p.startedAt===undefined || num(p.startedAt)&&Math.floor(p.startedAt/86400)===Date.parse(p.day)/86400000) &&
    str(p.format,80,1) && platforms.includes(p.net) && str(p.account,180,1) &&
    [p.views,p.interactions,p.avg].every(metric)
- const observation = x => x && id(x.id) && str(x.name,180,1) && past(x.at) &&
+ const observation = x => x && fields(x,rowFields) && id(x.id) && str(x.name,180,1) && past(x.at) &&
+   [x.complete,x.prospect].every(v=>v===undefined||typeof v==='boolean') &&
+   (x.month===undefined||str(x.month,7)&&dateOK(x.month+'-01')) &&
    ['Sideqik','YouTube','Twitch'].includes(x.source) && [x.subs,x.base].every(metric) &&
    (!x.since || past(x.since) && x.since<x.at) && (!x.context || str(x.context)) &&
    list(x.posts,p=>post(p)&&p.day<=x.at,10000)
@@ -62,7 +68,7 @@ export function allowedKeys(event) {
   advice:'id month body',
   assessment:'id cid url relevance'
  }
- if(!event||!Object.hasOwn(schema,event.type))return false
+ if(!event||typeof event.type!=='string'||!Object.hasOwn(schema,event.type))return false
  const fields=new Set(['type',...schema[event.type].split(' ')])
  return Object.keys(event).every(k=>fields.has(k))
 }

@@ -85,16 +85,19 @@ def convert(path, market, at):
             net = {'x':'twitter','instagramreels':'instagram'}.get(net,net)
             uid = 'sq:'+str(get('id')).strip()
             url = str(get('url')).strip()
-            if url in seen:
-                raise ValueError()
-            seen.add(url)
             item = creators.setdefault(uid, dict(id=uid, name=str(get('name')).strip(),
                                                   source='Sideqik', at=at, posts=[]))
             fmt = str(get('format')).strip()
+            timing = {}
             if norm(fmt) in ('livestream','stream','live','directo'):
                 fmt = 'live'
+                timing['startedAt'] = int(stamp.replace(tzinfo=timezone.utc).timestamp())
+            identity = (net, str(get('account')), timing['startedAt']) if timing else url
+            if identity in seen:
+                raise ValueError()
+            seen.add(identity)
             item['posts'].append(dict(net=net, account=str(get('account')), format=fmt,
-                day=stamp.date().isoformat(), url=url, title=str(get('title') or '')[:600],
+                day=stamp.date().isoformat(), url=url, title=str(get('title') or '')[:600], **timing,
                 **{k:number(get(k)) for k in ('views','avg','interactions')}))
         except (ValueError,TypeError,OverflowError):
             raise ValueError(f'Invalid row, duplicate URL or market mismatch at line {i}') from None

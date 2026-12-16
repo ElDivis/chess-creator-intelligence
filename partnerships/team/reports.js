@@ -133,6 +133,10 @@ export function digest(state,frequency,en=false){
   if(s.p.latest.at===state.today&&s.p.growth>=50&&s.p.subs<50000)lines.push(s.p.name+' · +'+fmt(s.p.growth,en)+'% · '+s.p.period.join(' → ')+t(' · Validar talento emergente',' · Review emerging talent'))
  }
  const selected=frequency==='alert'?queue.filter(a=>a.score>=100&&(a.code==='viral'||a.code==='growth'||a.code==='campaign')):queue.slice(0,5)
- for(const a of selected)lines.push([a.p.name,a.reason,a.evidence,a.action,a.url].filter(Boolean).join(' · '))
+ for(const a of selected){
+  // The interactive preview and the machine digest use the same safe wording.
+  const action=a.code==='due'?t('Revisar el seguimiento en el CRM','Review the follow-up in the CRM'):a.action
+  lines.push([a.p.name,a.reason,a.evidence,action,a.url].filter(Boolean).join(' · '))
+ }
  return lines.join('\n')
 }

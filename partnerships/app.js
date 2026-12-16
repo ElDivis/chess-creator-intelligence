@@ -62,7 +62,7 @@ $('login').onsubmit=async e=>{
    locked=false;lastActive=Date.now();timer=setInterval(checkExpiry,15000);
    $('page').focus({preventScroll:true});
  }catch{M=null;$('content').replaceChildren();$('warning').textContent=teach}
- finally{$('password').value='';$('enter').disabled=false;$('enter').innerHTML='Entrar '+icon('arrow')}
+ finally{$('password').value='';$('enter').disabled=false;$('enter').innerHTML='Ver informes '+icon('arrow')}
 };
 const groups={ES:'Español',EN:'Inglés',PT:'Portugués',FR:'Francés',IT:'Italiano',DE:'Alemán',TR:'Turco',PL:'Polaco',IN:'India',OT:'Otros / sin asignar',ALL:'Todos los mercados'};
 const tabs={home:'Resumen',directory:'Informes',trends:'Tendencias',agenda:'Agenda',campaign:'Campañas'};

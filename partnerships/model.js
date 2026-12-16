@@ -95,7 +95,7 @@ function experiment(v,en=false){
  if(!b)return en?'Save a link and record views seven days after each of your next three chess videos to set a baseline.':'Guarda los enlaces y anota las vistas de tus próximos tres vídeos de ajedrez al séptimo día para fijar una referencia.';
  if(b.s)return (v.kind===2?(en?'Review the last change of schedule. ':'Revisa el último cambio de horario. '):'')+(en?'Run two sessions in the same time slot. Open one with a viewer game and the other with a live puzzle poll. Compare average viewers and hours watched per hour on air.':'Haz dos directos en la misma franja. Abre uno con una partida de un espectador y el otro con una votación táctica. Compara los espectadores medios y las horas vistas por hora emitida.');
  let prompt=tests[topic(b.p)][+en],action=v.kind===2?(en?'Compare the opening of your strongest and weakest videos. ':'Compara el inicio de tus vídeos de mayor y menor alcance. '):v.kind===0?(en?'Try a follow-up to your standout video. ':'Prueba una segunda parte del vídeo destacado. '):'';
- return action+prompt+(en?' Test this opening in two more videos of the same format. Compare seven-day views with two similar videos using your usual opening.':'Prueba ese inicio en dos vídeos más del mismo formato. Compara las vistas a siete días con dos vídeos similares que usen tu inicio habitual.')
+ return action+prompt+(en?' Test this opening in two more videos of the same format. Compare seven-day views with two similar videos using your usual opening.':' Prueba ese inicio en dos vídeos más del mismo formato. Compara las vistas a siete días con dos vídeos similares que usen tu inicio habitual.')
 }
 
 function draftText(x,en=false){

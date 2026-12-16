@@ -59,7 +59,7 @@ with sync_playwright() as p:
   with page.expect_download() as job:click('[data-action=report]')
   assert 'Estudio de ajedrez' in job.value.path().read_text()
   click('[data-action=back]')
-  tab('directory');snap('directory')
+  tab('directory');page.fill('#query','');snap('directory')
   with page.expect_download() as job:click('[data-action=zip]')
   tab('trends');snap('topics');click('[data-id=highlights]');click('[data-id=series]')
   tab('agenda');click('[data-action=reason]');click('[data-id=EN]');click('#closeDialog')

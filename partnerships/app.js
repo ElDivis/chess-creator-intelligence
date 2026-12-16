@@ -113,7 +113,7 @@ function render(){
  if(!state.name&&['directory','home'].includes(t))lookup();
 }
 function nav(tab,name=null){
- if(!name&&tab!==state.tab)state.q='';
+ if(!name&&tab!==state.tab&&!(state.tab==='home'&&tab==='directory'))state.q='';
  if(name){state.back=state.tab;state.postLimit=10;state.postType='all'}
  state.name=name;state.tab=tab;state.topic=-1;render();
  window.scrollTo(0,0);$('page').focus({preventScroll:true});
@@ -212,7 +212,7 @@ function trendPage(){
  const t=topics.find(t=>t.i===state.topic)||topics.find(t=>t.shift>0&&t.makers>=2&&t.share<=.5&&t.i<M.topics.length-1)||topics[0];
  const lines=topics.map(z=>`<tr ${t===z?'class="chosen"':''}><td>${action('topic',E(z.title),z.i)}</td><td>${N(z.seen.length)}</td><td>${N(z.makers)}</td><td>${N(z.pre.length)} → ${N(z.cur.length)}</td><td>${badge(z.shift==null?'—':differ(z.shift)+' pp',z.shift==null?'':z.shift>=0?'mint':'amber')}</td></tr>`);
  const details=`<article class="idea">${badge('Tema seleccionado','blue')}<h2>${E(t.title)}</h2><p>${t.shift==null?'Sin muestra comparable suficiente.':`La cuota de vídeos varió <b>${differ(t.shift)} puntos</b> frente al mes anterior.`} ${t.share>.5?`Una cuenta aporta el ${N(t.share*100)} % de los vídeos comparables de este tema.`:''}</p><b>Idea para probar</b><p>${E(M.tests[t.i][0])}</p>${t.leader?`<b>Ejemplo del mes</b><p>${href(t.leader.p,E(t.leader.p[12]||t.leader.o.label))}</p>${identity(t.leader.o,N(t.leader.p[6])+' vistas · '+E(M.net(t.leader.p[2])))}`:''}</article>`;
- return out+`<div class="grid topics"><article>${title('Cuota de publicación')}${caption('Cambio en puntos porcentuales (pp) entre las mismas cuentas y redes. Mide qué se publica, no la demanda.')}${table(['Tema','Vídeos','Creadores¹','Comparables¹','Cambio'],lines)}${caption('¹ Muestra común del mes anterior y el seleccionado. Mínimo de 15 vídeos por periodo y 5 del tema entre ambos.')}</article>${details}</div>`;
+ return out+`<div class="grid topics"><article>${title('Cuota de publicación')}${caption('Cambio en puntos porcentuales (pp) entre las mismas cuentas y redes. Mide la frecuencia de publicación.')}${table(['Tema','Vídeos','Creadores¹','Comparables¹','Cambio'],lines)}${caption('¹ Muestra común del mes anterior y el seleccionado. Mínimo de 15 vídeos por periodo y 5 del tema entre ambos.')}</article>${details}</div>`;
 }
 function agendaPage(){
  const list=agenda.filter(x=>state.kind==='all'||x.v.kind===+state.kind);
@@ -258,7 +258,7 @@ $('closeDialog').onclick=()=>$('dialog').close();
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-action]');if(!b||locked||checkExpiry())return;
  const {action:a,id}=b.dataset;
- if(a==='tab')return nav(id);
+ if(a==='tab'){if(id==='directory')state.full=false;return nav(id)}
  if(a==='person')return nav(state.tab,inventory.find(o=>o.i===+id)?.n);
  if(a==='back')return nav(state.back);
  if(a==='reset'||a==='clear'){

@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(channel='chrome')
     page = browser.new_page(locale='es-ES', viewport={'width': 1360, 'height': 850})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))

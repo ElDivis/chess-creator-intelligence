@@ -68,6 +68,22 @@ async function tests(){
   assert.equal(Object.keys(saved.tasks).length,1);
   assert.equal(Object.keys(saved.savedLists).length,1);
   assert.equal(saved.decisions.Other,true);
+  db.prioritize=true;
+  const feb=db.months['2025-02'];
+  const march=structuredClone(feb);
+  march.month='2025-03';
+  for(let p of march.posts)p[4]=p[4].replace('2025-02','2025-03');
+  march.posts.push([0,'inactive','instagram',1741305600,'https://www.instagram.com/p/example/','Reel',10,1,null,null,null,'','chess']);
+  db.months[march.month]=march;
+  init();assert.equal(validWindow,true);assert(excluded('Two'));assert(!excluded('One'));
+  assert(dropUnit('One',march.posts.at(-1)));
+  assert(!dropUnit('One',march.posts[0]));
+  switchTab(9);auditView='pause';render();
+  decide(auditRows.findIndex(x=>x.n==='Two'));assert(!excluded('Two'));
+  auditView='channels';render();decide(auditRows.findIndex(x=>x.user==='inactive'));
+  assert(!dropUnit('One',march.posts.at(-1)));
+  togglePriority();assert(excluded('Other'));
+  assert.equal(flag({count:0},null,false),'disabled');
 }
 eval(code+'\n('+tests.toString()+')()')
   .then(()=>console.log('Offline workbench tests passed.'))

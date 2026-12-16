@@ -83,7 +83,7 @@ async function openArchive(response,aes,encoder){
  if(!response.ok||response.headers.get('Content-Type')!=='application/octet-stream')throw Error();
  $('enter').textContent=tr('Abriendo informes…');
  const buf=await response.arrayBuffer();
- const data=await subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:encoder.encode('CCI/partnerships/1')},aes,buf.slice(12));
+ const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:encoder.encode('CCI/partnerships/1')},aes,buf.slice(12));
  const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
  return createModel(await new Response(stream).json());
 }

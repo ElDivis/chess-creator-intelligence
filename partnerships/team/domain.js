@@ -1,0 +1,181 @@
+import {stages,webURL} from './contract.js'
+export const days=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/86400000)
+export const shift=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10)
+export const previous=m=>shift(m+'-01',-1).slice(0,7)
+export const fmt=(v,en=false)=>v==null?'—':v.toLocaleString(en?'en-US':'es-ES',{maximumFractionDigits:1})
+export function median(values){
+ const a=values.filter(Number.isFinite).sort((a,b)=>a-b),mid=a.length>>1
+ return a.length?(a.length%2?a[mid]:(a[mid-1]+a[mid])/2):null
+}
+const group=(items,key)=>{
+ const g=new Map()
+ for(const item of items){
+  const k=key(item)
+  if(!g.has(k))g.set(k,[])
+  g.get(k).push(item)
+ }
+ return [...g.values()]
+}
+export const comparable=p=>JSON.stringify([p.net,p.account,p.format])
+export const live=p=>['live','directo','stream'].includes(p.format.toLowerCase())
+export const value=p=>live(p)?p.avg:p.views
+const byDay=(a,b)=>b.day.localeCompare(a.day)
+const postKey=p=>{
+ if(!webURL(p.url))return JSON.stringify([p.account,p.net,p.title,p.day,p.format])
+ const u=new URL(p.url)
+ if(/(^|\.)youtube\.com$/.test(u.hostname)||u.hostname==='youtu.be'){
+  const id=u.searchParams.get('v')||u.pathname.split('/').pop()
+  if(id)return 'yt:'+id
+ }
+ return u.origin+u.pathname.replace(/\/$/,'')+u.search
+}
+export function project(feed,events,today){
+ const people=new Map(),campaigns=new Map(),aliases=new Map()
+ const profiles=new Map(events.filter(e=>e.type==='profile').map(e=>[e.id,e]))
+ for(const p of profiles.values())for(const id of p.aliases)if(!profiles.has(id)&&!aliases.has(id))aliases.set(id,p.id)
+ function person(raw){
+  const id=aliases.get(raw)||raw
+  if(!people.has(id))people.set(id,{id,name:id,observations:[],log:[],advice:new Map(),members:[],postMap:new Map()})
+  return people.get(id)
+ }
+ const rows=[...feed,...events.flatMap(e=>e.type==='snapshot'?e.rows:[])].sort((a,b)=>a.at.localeCompare(b.at))
+ for(const o of rows){
+  const p=person(o.id)
+  p.observations.push(o)
+  p.name=o.name
+  for(const post of o.posts)p.postMap.set(postKey(post),{...post,at:o.at,source:o.source})
+ }
+ for(const e of events){
+  if(e.type==='snapshot')continue
+  if(e.type==='campaign'){
+   campaigns.set(e.cid,{...e,members:campaigns.get(e.cid)?.members||new Map()})
+   continue
+  }
+  const p=person(e.id)
+  if(e.type==='profile')Object.assign(p,e)
+  if(e.type==='snooze')p.until=e.until
+  if(e.type==='advice')p.advice.set(e.month,e.body)
+  if(e.type==='log')p.log.unshift(e)
+  const c=campaigns.get(e.cid)
+  if(!c)continue
+  if(!c.members.has(p.id)){
+   const member={id:p.id,campaign:c,history:[],reviews:new Map(),stage:'selected'}
+   c.members.set(p.id,member)
+   p.members.push(member)
+  }
+  const m=c.members.get(p.id)
+  if(e.type==='member'){
+   m.stage=e.stage
+   m.history.push(e)
+   if(e.stage==='contacted')p.log.unshift({...e,kind:'contact',note:c.name})
+  }
+  if(e.type==='review')m.reviews.set(postKey(e),e)
+  if(e.type==='metrics')m.metrics=e
+ }
+ for(const p of people.values()){
+  p.log.sort(byDay)
+  p.last=p.log.find(e=>['contact','conversation','proposal','recommendation'].includes(e.kind))?.day
+  p.posts=[...p.postMap.values()].sort(byDay)
+  p.latest=p.observations.at(-1)
+  p.prospect=!!p.latest&&p.observations.every(o=>o.prospect)&&!p.owner&&!p.log.length&&!p.members.length
+  const counter=p.observations.filter(o=>o.subs!=null).at(-1)
+  p.subs=counter?.subs
+  const base=counter&&p.observations.find(o=>o.id===counter.id&&o.subs>0&&days(counter.at,o.at)>=7&&days(counter.at,o.at)<=35)
+  if(counter?.base>0||base){
+   p.growth=100*(counter.subs/(counter.base>0?counter.base:base.subs)-1)
+   p.period=[counter.base>0?counter.since:base.at,counter.at]
+  }
+  for(const m of p.members){
+   m.confirmed=[...m.reviews.values()].filter(r=>r.accept)
+   m.current=m.confirmed.length?'published':m.stage
+   m.level=m.current==='declined'?2:stages.indexOf(m.current)
+  }
+ }
+ return {people,campaigns,today}
+}
+export function funnel(c){
+ const members=[...c.members.values()]
+ const posts=new Map(members.flatMap(m=>m.confirmed.map(r=>[postKey(r),r])))
+ const sum=values=>values.some(Number.isFinite)?values.reduce((a,b)=>a+(b??0),0):null
+ return {...Object.fromEntries(stages.slice(0,5).map((s,i)=>[s,members.filter(m=>m.level>=i).length])),
+  pending:members.filter(m=>m.current==='accepted').length,views:sum([...posts.values()].map(r=>r.views)),
+  measured:[...posts.values()].filter(r=>r.views!=null).length,posts:posts.size,
+  registrations:sum(members.map(m=>m.metrics?.registrations)),conversions:sum(members.map(m=>m.metrics?.conversions))}
+}
+export function tracking(c,id,market){
+ if(!c.link)return ''
+ const u=new URL(c.link)
+ for(const [k,v] of Object.entries({source:market,medium:'creator',campaign:c.cid,content:id}))u.searchParams.set('utm_'+k,v)
+ return u.href
+}
+export function matches(m,p){
+ const c=m.campaign
+ const terms=c.terms.toLowerCase().split(',').map(t=>t.trim()).filter(Boolean)
+ if(c.link)terms.push(c.link.toLowerCase())
+ return p.posts.filter(x=>x.day>=c.start&&x.day<=c.end&&c.nets.includes(x.net)&&webURL(x.url)&&!m.reviews.has(postKey(x)))
+ .map(x=>({...x,hits:terms.filter(t=>(x.title+' '+x.url).toLowerCase().includes(t))}))
+ .filter(x=>x.hits.length).sort((a,b)=>b.hits.length-a.hits.length)
+}
+export function recommend(c,state){
+ const out=[]
+ for(const p of state.people.values()){
+  if(c.members.has(p.id)||p.prospect)continue
+  const posts=p.posts.filter(x=>c.nets.includes(x.net)&&days(state.today,x.day)<=90)
+  if(!posts.length)continue
+  const score={
+   reach:median(posts.filter(x=>!live(x)).map(x=>x.views)),
+   live:median(posts.filter(live).map(x=>x.avg)),
+   engagement:median(posts.filter(x=>x.views>0&&x.interactions!=null).map(x=>100*x.interactions/x.views)),
+   growth:c.nets.includes('youtube')?p.growth:null
+  }[c.goal]
+  if(score==null)continue
+  const past=p.members.filter(m=>m.campaign.goal===c.goal&&m.level>=3)
+  const track=past.filter(m=>m.current==='published').length
+  out.push({p,score,track,total:past.length,n:posts.length})
+ }
+ return out.sort((a,b)=>b.score-a.score||b.track-a.track)
+}
+export function signals(p,today,en=false){
+ const t=(a,b)=>en?b:a,n=x=>fmt(x,en),out=[]
+ const add=(code,score,reason,action,evidence='',url='')=>out.push({p,code,score,reason,action,evidence,url})
+ if(p.until>today||p.last&&days(today,p.last)<7&&!(p.next>p.last&&p.next<=today))return []
+ if(p.next&&p.next<=today&&(!p.last||p.last<p.next))
+  add('due',130,t('Seguimiento pendiente','Follow-up due')+' · '+p.next,p.action||t('Retomar el contacto','Get in touch'))
+ for(const m of p.members)if(m.current==='accepted'&&days(m.campaign.end,today)<=3)
+  add('campaign',120,m.campaign.name+' · '+m.campaign.end,t('Confirmar cuándo publicará','Confirm publication date'))
+ for(const posts of group(p.posts.filter(x=>days(today,x.day)<=45&&value(x)!=null),comparable)){
+  const top=posts.reduce((a,b)=>value(a)>value(b)?a:b),med=median(posts.map(value))
+  const evidence=top.net+' · '+top.format+' · '+n(value(top))+' / '+n(med)+' · n='+posts.length+' · '+top.day
+  if(!live(top)&&posts.length>=10&&med>0&&value(top)>=med*5&&days(today,top.day)<=30){
+   const ratio=value(top)/med
+   add('viral',Math.min(118,80+ratio),n(ratio)+t(' × su mediana',' × usual median'),t('Felicitar y proponer una continuación','Congratulate and suggest a sequel'),evidence,top.url)
+  }
+  if(live(top)&&posts.length>=3&&med>=30&&med<300&&days(today,top.day)<=14)
+   add('live',65,n(med)+t(' espectadores de mediana',' median viewers'),t('Valorar un espacio en ChessTV','Consider a ChessTV slot'),evidence,top.url)
+ }
+ if(p.growth>=30&&days(today,p.period[1])<=7)
+  add('growth',Math.min(115,70+p.growth/2),'YouTube +'+n(p.growth)+'%',t('Explorar una colaboración','Explore a collaboration'),p.period.join(' → '))
+ const yt=p.observations.filter(o=>o.source==='YouTube').at(-1)
+ if(yt?.complete&&days(today,yt.at)<=3&&!yt.posts.some(x=>days(yt.at,x.day)<21))
+  add('inactive',75,t('21 días sin publicar en YouTube','21 days without a YouTube upload'),t('Preguntar cómo podemos ayudar','Ask how we can help'),yt.at)
+ if(p.last&&days(today,p.last)>=45)add('neglected',50,t('Último contacto','Last contact')+' · '+p.last,t('Revisar sus objetivos','Check in on goals'))
+ return out.sort((a,b)=>b.score-a.score)
+}
+export function priorities(state,en=false){
+ return [...state.people.values()].map(p=>signals(p,state.today,en)[0]).filter(Boolean)
+ .sort((a,b)=>b.score-a.score||a.p.id.localeCompare(b.p.id))
+}
+export function scouting(state,en=false){
+ const t=(a,b)=>en?b:a
+ return [...state.people.values()].filter(p=>p.prospect).map(p=>{
+  const posts=p.posts.filter(x=>days(state.today,x.day)<=60)
+  const rate=median(posts.filter(x=>x.views>=100&&x.interactions!=null).map(x=>100*x.interactions/x.views))
+  const reasons=[]
+  if(p.subs<50000&&p.growth>=20)reasons.push('+'+fmt(p.growth,en)+'% · '+p.period.join(' → '))
+  if(rate>=5)reasons.push(fmt(rate,en)+t('% interacciones/vistas','% interactions/views'))
+  if(p.latest.context==='crossover')reasons.push(t('Ajedrez entre otros temas','Chess among other topics'))
+  if(p.latest.context==='new')reasons.push(t('Primera señal observada','First observed signal'))
+  if(p.subs>=500000)reasons.push(t('Gran audiencia · verificar perfil','Large audience · verify profile'))
+  return {p,reasons,rate,score:reasons.length*100+Math.min(99,p.growth||0)}
+ }).sort((a,b)=>b.score-a.score)
+}

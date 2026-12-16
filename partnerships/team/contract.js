@@ -1,0 +1,45 @@
+// Shared by the Pages Worker, the browser and the private batch runner.
+export const kinds = ['contact','conversation','proposal','joined','chessTV','bot','event','collaboration','recommendation','reactivation']
+export const goals = ['reach','engagement','live','growth']
+export const stages = ['selected','contacted','responded','accepted','published','declined']
+export const platforms = ['youtube','instagram','twitch','tiktok','kick','facebook','twitter','blog','other']
+export const dateOK = d => typeof d === 'string' && /^20\d\d-\d\d-\d\d$/.test(d) &&
+ Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10) === d
+export function webURL(s) {
+ try {
+  const u = new URL(s)
+  return u.protocol === 'https:' && !u.username && !u.password && u.href.length <= 2048
+ } catch { return false }
+}
+export function validEvent(e, today) {
+ const str = (v, max=200, min=0) => typeof v==='string' && v.length<=max && v.trim().length>=min
+ const id = s => str(s,180,1) && /^[\w.-]+:[^\s]+$/u.test(s)
+ const num = n => Number.isSafeInteger(n) && n>=0
+ const metric = n => n==null || (Number.isFinite(n) && n>=0 && n<=Number.MAX_SAFE_INTEGER)
+ const past = d => dateOK(d) && d<=today
+ const list = (a,fn,max=100) => Array.isArray(a) && a.length<=max && a.every(x=>fn(x))
+ const post = p => p && past(p.day) && (!p.url || webURL(p.url)) && str(p.title,600) &&
+   str(p.format,80,1) && platforms.includes(p.net) && str(p.account,180,1) &&
+   [p.views,p.interactions,p.avg].every(metric)
+ const observation = x => x && id(x.id) && str(x.name,180,1) && past(x.at) &&
+   ['Sideqik','YouTube','Twitch'].includes(x.source) && [x.subs,x.base].every(metric) &&
+   (!x.since || past(x.since) && x.since<x.at) && (!x.context || str(x.context)) &&
+   list(x.posts,p=>post(p)&&p.day<=x.at,10000)
+ if(!e || typeof e!=='object')return false
+ switch(e.type){
+  case 'profile': return id(e.id)&&str(e.name,180,1)&&str(e.owner)&&str(e.interests,1200)&&
+    (!e.next||dateOK(e.next))&&str(e.action,500)&&list(e.aliases,id,60)&&!e.aliases.includes(e.id)
+  case 'log': return id(e.id)&&kinds.includes(e.kind)&&past(e.day)&&str(e.note,4000)
+  case 'snooze': return id(e.id)&&dateOK(e.until)&&e.until>today
+  case 'campaign': return id(e.cid)&&str(e.name,150,1)&&goals.includes(e.goal)&&
+    dateOK(e.start)&&dateOK(e.end)&&e.start<=e.end&&str(e.terms,600)&&
+    (!e.link||webURL(e.link))&&e.nets?.length>0&&list(e.nets,n=>platforms.includes(n))
+  case 'member': return id(e.cid)&&id(e.id)&&stages.includes(e.stage)&&past(e.day)
+  case 'review': return id(e.cid)&&id(e.id)&&webURL(e.url)&&typeof e.accept==='boolean'&&
+    metric(e.views)&&past(e.day)
+  case 'metrics': return id(e.cid)&&id(e.id)&&num(e.registrations)&&num(e.conversions)
+  case 'snapshot': return e.rows?.length>0 && list(e.rows,observation,500)
+  case 'advice': return id(e.id)&&dateOK(e.month+'-01')&&str(e.body,8000,1)
+  default: return false
+ }
+}

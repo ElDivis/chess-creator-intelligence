@@ -4,7 +4,7 @@
 
 ## Conclusión
 
-Antes de aplicar controles, el sistema mostraba notas a cerca de 31 de 36 creadores. Detectamos **puntuaciones poco justificadas por el inventario de interacción disponible**. El caso más evidente es Sergio Chero: menos de 2.000 vistas en vídeos válidos frente a más de 1,6 millones de vistas mensuales del canal; una puntuación alrededor de 80/100 no estaba suficientemente sustentada. JaqueMati supera los siete millones de vistas de canal y carece de muestra de vídeos reciente en el recolector: **no se debe interpretar la ausencia de nota como bajo rendimiento**. Chess Excelsior muestra una corrección negativa de contador y se excluye de comparaciones engañosas.
+Antes de aplicar controles, el sistema mostraba notas a cerca de 31 de 36 creadores. Detectamos **puntuaciones poco justificadas por el inventario de interacción disponible**. El caso más evidente es Sergio Chero: menos de 2.000 vistas en vídeos válidos frente a más de 1,6 millones de vistas mensuales del canal; una puntuación alrededor de 80/100 no estaba suficientemente sustentada. JaqueMati supera los siete millones de vistas de canal y carece de muestra de vídeos reciente en el recolector: **no se debe interpretar la ausencia de nota como bajo rendimiento**.
 
 ## Controles adoptados
 
@@ -51,7 +51,7 @@ Los números de vistas son diferencias de contadores del canal en 30 días; la c
 | Faustino Oro | 10.661 | 0/0 | 0,0 % | Sin publicaciones observadas |
 | Nau64 Chess Club | 17.459 | 17/17 | 7,4 % | Menos de 10.000 vistas ponderadas |
 | BigValentinaChess | 152.447 | 2/2 | 80,2 % | Menos de 3 vídeos |
-| Chess Excelsior | -52.556 | 0/0 | — | Contador anómalo |
+| Canal retirado del seguimiento | — | — | — | Excluido |
 | Círculo de Ajedrez José Raúl Capablanca | 39.886 | 2/2 | 20,7 % | Menos de 3 vídeos |
 | Chess Teacher | 4.370.962 | 53/53 | 38,8 % | Muestra apta (provisional) |
 | Ajedrez a la Carta | 46.474 | 1/1 | 5,6 % | Menos de 3 vídeos |

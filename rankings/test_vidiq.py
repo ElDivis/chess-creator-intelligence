@@ -12,15 +12,15 @@ class VidIQPreviewTests(unittest.TestCase):
     def setUp(self):
         self.roster=[c for c in read(ROOT/"datos_dashboard.json",{}).get("creators",[])
                      if not c.get("benchmark")]
-    def test_all_36_channels_have_measured_7_and_30day_deltas(self):
-        self.assertEqual(len(self.roster),36)
+    def test_all_active_channels_have_measured_7_and_30day_deltas(self):
+        expected={c["id"] for c in self.roster}
+        self.assertEqual(len(expected),len(self.roster))
         data=daily_backfill()
-        self.assertEqual(len(data),36)
+        self.assertEqual(set(data),expected)
         preview=build_previews(self.roster)
         for period in ("7","30"):
             records=preview["windows"][period]
-            self.assertEqual(len(records),36)
-            self.assertEqual(len({r["key"] for r in records}),36)
+            self.assertCountEqual([r["key"] for r in records],expected)
             self.assertGreaterEqual(sum(isinstance(r.get("gainedViews"),int) for r in records),34)
             self.assertGreaterEqual(sum(isinstance(r.get("rating"),float) for r in records),12)
             self.assertTrue(all(r["rating"] is None or 0<=r["rating"]<=100 for r in records))
@@ -38,7 +38,7 @@ class VidIQPreviewTests(unittest.TestCase):
                 self.assertIsNone(record["rating"])
                 self.assertIsNone(record.get("gainedViews"))
         self.assertGreater(preview["coverage"]["30"]["provisionalRatings"],0)
-        self.assertLess(preview["coverage"]["30"]["provisionalRatings"],36)
+        self.assertLess(preview["coverage"]["30"]["provisionalRatings"],len(expected))
         self.assertIn("unrepresentative_sample",preview["coverage"]["30"]["statuses"])
     def test_counter_anomaly_is_withheld_until_its_window_recovers(self):
         # Live source counters can recover: do not freeze an anomalous status.
@@ -46,12 +46,12 @@ class VidIQPreviewTests(unittest.TestCase):
         # nonnegative measured window may legitimately report gained views.
         preview=build_previews(self.roster)
         for days in ("7","30"):
-            record=next(r for r in preview["windows"][days] if r["name"]=="Chess Excelsior")
-            if record["status"]=="counter_anomaly":
-                self.assertIsNone(record["rating"])
-                self.assertIsNone(record.get("gainedViews"))
-            elif record.get("gainedViews") is not None:
-                self.assertGreaterEqual(record["gainedViews"],0)
+            for record in preview["windows"][days]:
+                if record["status"]=="counter_anomaly":
+                    self.assertIsNone(record["rating"])
+                    self.assertIsNone(record.get("gainedViews"))
+                elif record.get("gainedViews") is not None:
+                    self.assertGreaterEqual(record["gainedViews"],0)
     def test_measured_reach_and_progress_pepe(self):
         previews=build_previews(self.roster)
         row=next(r for r in previews["windows"]["30"] if r["name"]=="Pepe Cuenca")

@@ -47,6 +47,9 @@ except json.JSONDecodeError:
     raise SystemExit("Archivo de capturas corrupto: no se sobrescribe.")
 old = [x for x in old if x.get("date") != TODAY.isoformat()
        and 0 <= (TODAY-dt.date.fromisoformat(x["date"])).days <= 30]
+# Previous reports may contain creators removed from the current roster.
+for snapshot in old:
+    snapshot["channels"] = [c for c in snapshot.get("channels", []) if c.get("id") in BY_ID]
 old.append({"date": TODAY.isoformat(), "source": "YouTube Data API v3", "channels": rows})
 old.sort(key=lambda x: x["date"])
 path.write_text(json.dumps(old, ensure_ascii=False, indent=2), encoding="utf-8")

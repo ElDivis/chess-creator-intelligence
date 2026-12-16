@@ -6,7 +6,7 @@
     "periodStart": "2025-12-31",
     "period": "2026-01—2026-10 completos · 2026-11 parcial",
     "source": "vidIQ — channel_stats (histórico de contadores), channel_search (Shorts/largos) y channel_videos/outliers (muestra de vídeos)",
-    "about": "Uso interno de Partnerships. 36 canales de creadores de ajedrez en español; algunos son de Latinoamérica. Chess.com ES es referencia corporativa separada.",
+    "about": "Uso interno de Partnerships. 35 canales de creadores de ajedrez en español, incluidos canales de Latinoamérica. Chess.com ES es referencia corporativa separada.",
     "addedChannel": "El 09/11/2026 se incorporaron Círculo de Ajedrez José Raúl Capablanca, Chess Teacher, Ajedrez a la Carta, JaqueMati y Aprende con Rey. Ajedrez Guerrero, Partidas Inmortales, Manuel Morsa y Sissa Chess ya estaban incluidos.",
     "outliersAsOf": "2026-11-09",
     "outliersSource": "vidIQ Outliers · instantánea del 09/11/2026 · últimos tres meses, muestra no exhaustiva; score = rendimiento respecto a la media habitual de ese canal",
@@ -2715,95 +2715,6 @@
       }
     },
     {
-      "name": "Chess Excelsior",
-      "id": "UCKrqepGi1MP_Se6Br_J7B_w",
-      "handle": "chessexcelsior",
-      "views": 1836179,
-      "subs": 6100,
-      "videos": 431,
-      "months": [
-        15746,
-        141917,
-        42278,
-        63383,
-        7624,
-        23485,
-        19534,
-        29125,
-        51914,
-        5494,
-        872
-      ],
-      "subsM": [
-        170,
-        300,
-        190,
-        370,
-        140,
-        70,
-        180,
-        240,
-        390,
-        10,
-        10
-      ],
-      "videosM": [
-        7,
-        30,
-        31,
-        45,
-        3,
-        13,
-        14,
-        19,
-        15,
-        0,
-        0
-      ],
-      "v7": 707,
-      "v30": 3840,
-      "country": "BG",
-      "category": "Formación",
-      "style": "Mixto",
-      "long30": null,
-      "short30": null,
-      "shareShorts30": null,
-      "ytd": 401372,
-      "uploadsytd": 177,
-      "subsYtd": 2070,
-      "oct": 5494,
-      "sept": 51914,
-      "monthOverMonth": -89.4,
-      "url": "https://www.youtube.com/channel/UCKrqepGi1MP_Se6Br_J7B_w",
-      "issues": [
-        "Estadísticas consultadas a 09/11/2026; distribución Shorts/largos no verificada para esta incorporación."
-      ],
-      "dataEnd": "2026-11-09",
-      "subs30": 20,
-      "subs7": 10,
-      "growthAsOf": "2026-11-09",
-      "formatFresh": {
-        "capturedAt": "2026-11-09",
-        "windowStart": "2026-10-10",
-        "basis": "Vistas acumuladas de publicaciones recientes, no vistas generadas en 30 días.",
-        "short": {
-          "uploads": 0,
-          "views": 0,
-          "partial": false
-        },
-        "long": {
-          "uploads": 0,
-          "views": 0,
-          "partial": false
-        },
-        "live": {
-          "uploads": 0,
-          "views": 0,
-          "partial": false
-        }
-      }
-    },
-    {
       "name": "Círculo de Ajedrez José Raúl Capablanca",
       "id": "UC2_vIPPZtRtu5I9bfS62GQw",
       "handle": "",
@@ -3653,22 +3564,6 @@
       "capturedAt": "2026-11-09"
     },
     {
-      "id": "Chiw0enlFMw",
-      "channelId": "UCKrqepGi1MP_Se6Br_J7B_w",
-      "channel": "Chess Excelsior",
-      "title": "Aprende finales de ajedrez de una manera innovadora: El Método 3F",
-      "date": "2026-08-30",
-      "format": "Largo",
-      "views": 18600,
-      "breakout": 15,
-      "vph": 1,
-      "engagement": 3.8,
-      "thumb": "https://i.ytimg.com/vi/Chiw0enlFMw/maxresdefault.jpg",
-      "url": "https://www.youtube.com/watch?v=Chiw0enlFMw",
-      "source": "vidIQ outliers",
-      "capturedAt": "2026-11-09"
-    },
-    {
       "id": "Q6w2Qo4BVBo",
       "channelId": "UCyXPeJgcUAnyvqHhXClVu5g",
       "channel": "Rey Enigma",
@@ -4129,22 +4024,6 @@
       "engagement": 1.9,
       "thumb": "https://i.ytimg.com/vi/q_P8oTirMAs/maxresdefault.jpg",
       "url": "https://www.youtube.com/watch?v=q_P8oTirMAs",
-      "source": "vidIQ outliers",
-      "capturedAt": "2026-11-09"
-    },
-    {
-      "id": "oH7J5ZPj_PM",
-      "channelId": "UCKrqepGi1MP_Se6Br_J7B_w",
-      "channel": "Chess Excelsior",
-      "title": "Por qué Sindarov será el próximo campeón del mundo",
-      "date": "2026-08-23",
-      "format": "Largo",
-      "views": 6900,
-      "breakout": 6.2,
-      "vph": 4,
-      "engagement": 4.7,
-      "thumb": "https://i.ytimg.com/vi/oH7J5ZPj_PM/maxresdefault.jpg",
-      "url": "https://www.youtube.com/watch?v=oH7J5ZPj_PM",
       "source": "vidIQ outliers",
       "capturedAt": "2026-11-09"
     },

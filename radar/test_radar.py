@@ -16,10 +16,10 @@ class OpportunityRadarTests(unittest.TestCase):
 
     def test_all_creators_and_categories_without_corporate_benchmark(self):
         data=self.payload
-        self.assertEqual(data["creatorCount"],36)
-        self.assertEqual(len(data["creators"]),36)
-        self.assertEqual(len({c["id"] for c in data["creators"]}),36)
-        self.assertEqual(sum(data["categories"].values()),36)
+        expected={c["id"] for c in self.roster["creators"] if not c.get("benchmark")}
+        self.assertEqual(data["creatorCount"],len(expected))
+        self.assertCountEqual([c["id"] for c in data["creators"]],expected)
+        self.assertEqual(sum(data["categories"].values()),len(expected))
         self.assertEqual(set(data["categories"]),set(BUCKETS))
         self.assertNotIn("Chess.com ES",[c["name"] for c in data["creators"]])
         for c in data["creators"]:
@@ -51,8 +51,10 @@ class OpportunityRadarTests(unittest.TestCase):
             self.assertIn(rows[name]["signal"],BUCKETS)
             self.assertIn("no tiene cobertura suficiente" ,
                           " ".join(rows[name]["evidence"]["es"]))
-        self.assertEqual(rows["Chess Excelsior"]["signal"],"review_data")
         for row in rows.values():
+            views=row["metrics"]["30"]["gainedViews"]
+            if views is None or views < 0:
+                self.assertEqual(row["signal"],"review_data")
             self.assertGreaterEqual(len(row["evidence"]["es"]),4)
             self.assertEqual(len(row["evidence"]["es"]),len(row["evidence"]["en"]))
             self.assertEqual(row["recommendation"]["es"],

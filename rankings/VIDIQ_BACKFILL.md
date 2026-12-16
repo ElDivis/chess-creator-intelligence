@@ -5,8 +5,8 @@
 - Los seis archivos `data/vidiq_backfill/2026-11-15-part-01..06.json` preservan las **series completas por día** con vistas, suscriptores y número público de vídeos, el identificador, el título y el rango de la consulta.
 - Los datos más recientes pueden tener fecha 14 o 15 de noviembre. A partir de este backfill, `data/youtube_history` (capturas oficiales diarias) continúa el histórico, prevaleciendo en fechas solapadas. Se presentan fechas de corte por canal.
 - Las cifras de **vistas ganadas**, **progreso relativo** entre períodos 7/30 días, **suscriptores netos** y cambios de contador de publicaciones se derivan de diferencias entre contadores de canal de fechas concretas (se admite hasta 2 días de tolerancia para un corte de base).
-- Si hay una disminución del contador total de visualizaciones se marca **anomalía**, no crecimiento negativo. Ejemplo detectado: Chess Excelsior muestra una caída del contador de vistas y del número de vídeos, lo que impide una comparación fiable.
-- Los 36 perfiles se muestran siempre. Los que no alcanzan cobertura para una puntuación aparecen con sus visitas y crecimiento (si la comparación es válida) y rating **—**, nunca inventamos engagement.
+- Si hay una disminución del contador total de visualizaciones se marca **anomalía**, no crecimiento negativo.
+- Los perfiles activos se muestran siempre. Los que no alcanzan cobertura para una puntuación aparecen con sus visitas y crecimiento (si la comparación es válida) y rating **—**, nunca inventamos engagement.
 
 ## Nota Creator provisional (no verificada)
 - Se reutiliza el modelo editorial 40 % visibilidad, 35 % engagement, 15 % progreso, 10 % regularidad.
@@ -23,7 +23,7 @@
 - Las notas de Creator Rating 5.0 estrictamente verificadas siguen su metodología original sin cambios. Las notas temporales de vidIQ **no sobrescriben** sus métricas o series.
 
 ## Experiencia de usuario
-La página `/creator-rankings.html` de YouTube muestra una tabla disponible inmediatamente para los 36:
+La página `/creator-rankings.html` de YouTube muestra una tabla disponible inmediatamente para los creadores activos.
 1. **Visitas reales** (default), orden por visualizaciones ganadas, separando los períodos 7/30 días.
 2. **Creator estimado /100**, orden por valoración provisional cuando existe muestra suficiente.
 3. **Progreso / Trend**, orden por cambio porcentual real (no significa que hayamos reconstruido un Trend Rating completo).
@@ -35,4 +35,4 @@ La selección de Instagram y Global **no cambia**: sus ratings seguirán esperan
 ## Restricciones y seguimiento
 - No se reproducen retrospectivamente likes/comentarios no accesibles, no se infieren datos faltantes de una plantilla arbitraria.
 - No se automatiza una nueva consulta de vidIQ de 5 créditos por canal cada día sin autorización expresa. Las capturas gratuitas de YouTube Data API, programadas diariamente en el repositorio, actualizan las ventanas después del backfill.
-- El backfill está versionado en GitHub; las pruebas comprueban los 36 canales, anomalías de contadores, 7/30 días, la procedencia de la muestra y el despliegue.
+- El backfill está versionado en GitHub; las pruebas comprueban los canales activos, anomalías de contadores, 7/30 días, la procedencia de la muestra y el despliegue.

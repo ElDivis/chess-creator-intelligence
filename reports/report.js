@@ -84,7 +84,7 @@ function yoyMarketSection(){
  '<div class="kpis">'+kpi("Canales comparables",fmt(valid.length)+"/"+fmt(d.rosterCount),"Misma cohorte en ambos años")+kpi("2025 · ene–oct",fmt(total.views2025),"Vistas de la cohorte")+kpi("2026 · ene–oct",fmt(total.views2026),"Vistas de la cohorte")+kpi("YoY",percent(total.viewsYoY),"Suma sobre la misma cohorte")+'</div>'+
  '<div class="analysis">Comparación de períodos idénticos para los canales con diez meses válidos en ambos años. No extrapolamos los seis canales que carecen de serie completa.</div>'+
  '<h4>Creadores con mejor variación relativa verificable</h4><table><thead><tr><th>Canal</th><th class="num">2025</th><th class="num">2026</th><th class="num">YoY</th></tr></thead><tbody>'+top+'</tbody></table>'+
- '<p class="notice">Las revisiones negativas de contadores no se interpretan como pérdida de interés. La clasificación solo incluye bases 2025 positivas. <a href="/youtube-comparison.html">Explorar los 37 canales y sus gráficos</a></p>');
+ '<p class="notice">Las revisiones negativas de contadores no se interpretan como pérdida de interés. La clasificación solo incluye bases 2025 positivas. <a href="/youtube-comparison.html">Explorar los '+d.rosterCount+' canales y sus gráficos</a></p>');
 }
 
 
@@ -119,9 +119,9 @@ function marketHistoric(){
  const rowItems=ready.slice(0,18).map(x=>'<tr><td>'+esc(x.c.name)+'</td><td class="num">'+fmt(x.y24.views)+'</td><td class="num">'+fmt(x.y25.views)+'</td><td class="num">'+percent((x.y25.views/x.y24.views-1)*100)+'</td></tr>');
  const headers='<table><thead><tr><th>Canal</th><th class="num">2024</th><th class="num">2025</th><th class="num">YoY</th></tr></thead><tbody>'+rowItems.join("")+'</tbody></table>';
  const missing=all.length-ready.length;
- return '<div class="analysis">'+esc(ready.length+' canales con 2024 y 2025 completos y comparables de los 37 monitorizados. '+missing+' carecen al menos de una anualidad válida.')+'</div>'+
+ return '<div class="analysis">'+esc(ready.length+' canales con 2024 y 2025 completos y comparables de los '+all.length+' monitorizados. '+missing+' carecen al menos de una anualidad válida.')+'</div>'+
  (ready.length?headers:'<div class="empty">Todavía no hay pares históricos verificables.</div>')+
- '<p class="notice">Se consultaron los 37 canales (2022–2025). La clasificación exige ambos años completos y excluye años parciales o sin registros. Los períodos sin datos NO se contabilizan como cero.</p>';
+ '<p class="notice">Se consultaron los '+all.length+' canales (2022–2025). La clasificación exige ambos años completos y excluye años parciales o sin registros. Los períodos sin datos NO se contabilizan como cero.</p>';
 }
 
 function buildCreator(c,p,tiktok){

@@ -46,7 +46,7 @@ const ui={
  weeklyPulseFoot:{textContent:""}
 };
 const all=roster.creators.filter(c=>c.benchmark!==true);
-assert.equal(all.length,36,"One corporate channel is excluded from creator market summaries");
+assert.equal(all.length,roster.creators.length-1,"One corporate channel is excluded from creator market summaries");
 const ctx=vm.createContext({
  D:roster,all,youtubeTrends,uiLanguage:"es",
  $:id=>ui[id],esc:value=>String(value??"").replace(/</g,"&lt;"),
@@ -93,7 +93,7 @@ ctx.youtubeTrends={capturedAt:syntheticDate,channels:Object.fromEntries(all.map(
 }]))};
 ctx.uiLanguage="es";ctx.renderWeeklyPulse();
 assert.ok(ui.weeklyPulseFoot.textContent.includes("YouTube Data API"),"Prefer refreshed official seven-day counter snapshots");
-assert.ok(ui.weeklyPulseCards.innerHTML.includes("36/36"),"Cohort coverage should be visible");
+assert.ok(ui.weeklyPulseCards.innerHTML.includes(`${all.length}/${all.length}`),"Cohort coverage should be visible");
 ctx.uiLanguage="en";ctx.renderWeeklyPulse();
 assert.ok(ui.weeklyPulseFoot.textContent.includes("Source: YouTube Data API"),
  "English weekly mode must also use official coverage when available");

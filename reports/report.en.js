@@ -84,7 +84,7 @@ function yoyMarketSection(){
  '<div class="kpis">'+kpi("Comparable channels",fmt(valid.length)+"/"+fmt(d.rosterCount),"Same cohort across both years")+kpi("2025 · ene–oct",fmt(total.views2025),"Cohort views")+kpi("2026 · ene–oct",fmt(total.views2026),"Cohort views")+kpi("YoY",percent(total.viewsYoY),"Same-cohort aggregate")+'</div>'+
  '<div class="analysis">Matched-month comparison for channels with ten valid months in both years. The six creators without complete series are excluded, not extrapolated.</div>'+
  '<h4>Leading verified year-over-year growth</h4><table><thead><tr><th>Channel</th><th class="num">2025</th><th class="num">2026</th><th class="num">YoY</th></tr></thead><tbody>'+top+'</tbody></table>'+
- '<p class="notice">Negative counter revisions must not be equated to lost audience demand. Percentage rankings require a positive 2025 baseline. <a href="/youtube-comparison.html">Explore all 37 channels and interactive charts</a></p>');
+ '<p class="notice">Negative counter revisions must not be equated to lost audience demand. Percentage rankings require a positive 2025 baseline. <a href="/youtube-comparison.html">Explore all '+d.rosterCount+' channels and interactive charts</a></p>');
 }
 
 
@@ -119,9 +119,9 @@ function marketHistoric(){
  const rowItems=ready.slice(0,18).map(x=>'<tr><td>'+esc(x.c.name)+'</td><td class="num">'+fmt(x.y24.views)+'</td><td class="num">'+fmt(x.y25.views)+'</td><td class="num">'+percent((x.y25.views/x.y24.views-1)*100)+'</td></tr>');
  const headers='<table><thead><tr><th>Channel</th><th class="num">2024</th><th class="num">2025</th><th class="num">YoY</th></tr></thead><tbody>'+rowItems.join("")+'</tbody></table>';
  const missing=all.length-ready.length;
- return '<div class="analysis">'+esc(ready.length+' channels have complete, comparable 2024 and 2025 data out of 37 monitored. '+missing+' are missing at least one valid annual observation.')+'</div>'+
+ return '<div class="analysis">'+esc(ready.length+' channels have complete, comparable 2024 and 2025 data out of '+all.length+' monitored. '+missing+' are missing at least one valid annual observation.')+'</div>'+
  (ready.length?headers:'<div class="empty">No verified historical year pairs available yet.</div>')+
- '<p class="notice">All 37 channels have been queried for 2022–2025. Rankings require two complete years and exclude partial or unavailable periods. Missing data are NEVER treated as zero.</p>';
+ '<p class="notice">All '+all.length+' channels have been queried for 2022–2025. Rankings require two complete years and exclude partial or unavailable periods. Missing data are NEVER treated as zero.</p>';
 }
 
 function buildCreator(c,p,tiktok){

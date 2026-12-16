@@ -49,7 +49,7 @@ function addStat(a,b,label,hint,kind="num"){
  '<div class="value-row"><span class="namechip">'+esc(state.b.name)+'</span><span class="number">'+esc(show(b))+'</span></div><div class="meter"><div class="fill blue" style="width:'+pb+'%"></div></div></div>'+
  '<div class="sub">'+esc(hint)+(valid(a)&&valid(b)&&a!==b?' · '+esc(a>b?state.a.name:state.b.name)+' lidera':"")+'</div></div>';
 }
-/* Empirical percentiles: fixed 36-creator market, corporate channel separate.
+/* Empirical percentiles: active creator market, corporate channel separate.
    Size cohorts are equal-count subscriber terciles; never calculate synthetic scores. */
 const referenceCreators=items.filter(c=>c.benchmark!==true&&c.id!=="UC3Pi-wg_YPjnd3RSEDQ2V8w"&&valid(c.subs)&&c.subs>0);
 const subscriberOrder=[...referenceCreators].sort((a,b)=>a.subs-b.subs||a.id.localeCompare(b.id));

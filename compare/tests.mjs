@@ -11,7 +11,7 @@ const bundle={version:1,through:roster.meta.through,creators:roster.creators.map
  avatarUrl:c.name==="Reydama"?"https://yt3.googleusercontent.com/test-avatar":c.name==="Pepe Cuenca"?"https://example.invalid/untrusted.jpg":null,
  yoy:{comparability:index.get(c.id)?.comparability,months2025:index.get(c.id)?.months2025,months2026:index.get(c.id)?.months2026}
 }))};
-assert.equal(bundle.creators.length,37);
+assert.equal(bundle.creators.length,yoy.rosterCount);
 assert.ok(bundle.creators.every(c=>c.yoy.months2025.length===10&&c.yoy.months2026.length===10));
 const template=readFileSync("compare/template.html","utf8");
 const js=readFileSync("compare/compare.js","utf8");
@@ -59,8 +59,8 @@ const window={
 const sandbox=vm.createContext({COMPARE_DATA:bundle,document,window,URL,URLSearchParams,Intl,Date,Math,JSON,console});
 new vm.Script(js,{filename:"compare/compare.js"}).runInContext(sandbox);
 const el=id=>elements.get(id);
-assert.equal(el("creatorA").options.length,37);
-assert.equal(el("creatorB").options.length,37);
+assert.equal(el("creatorA").options.length,roster.creators.length);
+assert.equal(el("creatorB").options.length,roster.creators.length);
 assert.ok(el("profileA").innerHTML.includes("Reydama"));
 assert.ok(el("profileA").innerHTML.includes('src="https://yt3.googleusercontent.com/test-avatar"'),"Allowed official YouTube avatar should render");
 assert.ok(el("profileA").innerHTML.includes("avatar-fallback"),"Initials should remain behind official portrait");
@@ -73,10 +73,10 @@ assert.ok(el("kpis").innerHTML.includes("9,94")||el("kpis").innerHTML.includes("
 assert.ok(el("plot").innerHTML.includes("<svg"));
 assert.ok(el("benchmarkCards").innerHTML.includes("mediana"),"Benchmark must display market medians");
 assert.ok(el("benchmarkCards").innerHTML.includes("P"),"Benchmark must show empirical percentiles");
-assert.ok(el("benchmarkCards").innerHTML.includes("Mercado general · 36 canales"),"Exclude Chess.com ES as corporate reference");
-assert.ok(el("benchmarkCards").innerHTML.includes("n=29"),"YOY benchmark excludes missing/negative baselines");
+assert.ok(el("benchmarkCards").innerHTML.includes(`Mercado general · ${roster.creators.filter(c=>!c.benchmark).length} canales`),"Exclude Chess.com ES as corporate reference");
+assert.ok(el("benchmarkCards").innerHTML.includes("n="+roster.creators.filter(c=>!c.benchmark&&index.get(c.id)?.comparability==="complete"&&index.get(c.id).views2025>0).length),"YOY benchmark excludes missing/negative baselines");
 el("benchmarkScope").listeners.click({target:{closest(){return {dataset:{bench:"size"}};}}});
-assert.ok(el("benchmarkCards").innerHTML.includes("Tamaño similar · grandes · 12 canales"),"Segment selected creator against subscriber tercile");
+assert.ok(el("benchmarkCards").innerHTML.includes("Tamaño similar · grandes · 11 canales"),"Segment selected creator against subscriber tercile");
 assert.ok(el("benchmarkCards").innerHTML.includes("Tamaño similar · medianos · 12 canales"),"Compare different-sized creators against their own peers");
 assert.ok(latestUrl.includes("bench=size"),"Benchmark choice should be shareable in URL");
 
@@ -103,4 +103,4 @@ el("export").listeners.click();
 assert.equal(prints,1,"PDF action must open browser print dialog");
 assert.ok(el("method").innerHTML.includes("vidIQ"));
 assert.ok(!el("kpis").innerHTML.includes("undefined"));
-console.log("Creator Comparison: 37 channels, duel, charts, missing data, period changes, links and PDF OK");
+console.log("Creator Comparison: duel, charts, missing data, period changes, links and PDF OK");

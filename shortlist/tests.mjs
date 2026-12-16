@@ -9,8 +9,8 @@ const main=readFileSync("dashboard_template.html","utf8");
 const duel=readFileSync("compare/template.html","utf8");
 const roster=JSON.parse(readFileSync("datos_dashboard.json","utf8"));
 new vm.Script(js,{filename:"shortlist.js"});
-assert.equal(roster.creators.length,37);
-assert.equal(roster.creators.filter(c=>!c.benchmark).length,36);
+assert.equal(roster.creators.length,36);
+assert.equal(roster.creators.filter(c=>!c.benchmark).length,35);
 for(const id of ["campaign","category","style","scope","candidate","search","metric","add","chips","rows","summary","pdf","share","notes","method"]){
  assert.ok(html.includes('id="'+id+'"'),"Missing control: "+id);
 }

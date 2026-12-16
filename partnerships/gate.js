@@ -25,7 +25,8 @@ async function teamAccess(req,env,url){
   if(!path.startsWith('/api/')){
     if(!['GET','HEAD'].includes(req.method))return teamResponse(405);
     const teamPage=/^\/partnerships\/team(?:\/(?:index\.html|desk\.css|(?:desk|client|contract|domain|reports)\.js)?)?$/.test(path);
-    if(!teamPage&&!['/partnerships','/partnerships/','/partnerships/index.html','/partnerships/app.css','/partnerships/model.js','/partnerships/app.js'].includes(path))return teamResponse(404);
+    const preview=/^\/partnerships\/demo(?:\/(?:index\.html|desk\.css|(?:entry|preview)\.js)?)?$/.test(path);
+    if(!teamPage&&!preview&&!['/partnerships','/partnerships/','/partnerships/index.html','/partnerships/app.css','/partnerships/model.js','/partnerships/app.js','/partnerships/access.js'].includes(path))return teamResponse(404);
     const asset=await env.ASSETS.fetch(req);
     const res=new Response(asset.body,asset);
     for(const [k,v] of Object.entries(teamHeaders))res.headers.set(k,v);
@@ -39,6 +40,10 @@ async function teamAccess(req,env,url){
     if(req.headers.get('Content-Length')!=='32')return teamResponse(401);
     const proof=await req.arrayBuffer();
     if(proof.byteLength!==32||!safeEqual(await teamHash(proof),TEAM.verifier))return teamResponse(401);
+    // The preview has no session, KV read, real account data or team credentials.
+    if(req.headers.get('X-Workspace-Demo')==='1')return teamResponse(200,JSON.stringify({
+      names:['Aurora','Bruno','Celia','Dani','Elo','Fran','Gala','Hugo','Inés']
+    }),'application/json');
     const file=await store.get(key,'arrayBuffer');
     if(!file||file.byteLength!==TEAM.size)return teamResponse(503);
     // Older clients still get the exact original encrypted payload.

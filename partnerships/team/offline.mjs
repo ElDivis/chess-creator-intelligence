@@ -1,5 +1,5 @@
 // Downloadable build for review. Offline and ephemeral, with entirely fictitious data.
-import {readFileSync as read, writeFileSync} from 'node:fs'
+import {readFileSync as read, writeFileSync, mkdirSync} from 'node:fs'
 const source=name=>read(new URL(name,import.meta.url),'utf8')
 const script=name=>source(name+'.js').replace(/^import .*$/gm,'').replace(/^export /gm,'')
 const demo=`
@@ -36,4 +36,27 @@ const html=source('index.html')
  .replaceAll('href="https://chess-creator-intelligence.pages.dev/partnerships/"','href=""')
  .replace('<header>', '<div class="card">DEMO · Datos ficticios. Los cambios se borran al recargar. No introduzcas datos reales. / Fictional data. Changes reset on reload. Do not enter real information.</div><header>')
  .replace('</body>',()=>'<script type="module">'+js+'</script></body>')
-writeFileSync('Partnerships-Demo.html',html)
+if(process.argv.includes('--web')){
+ const dir='site/partnerships/demo/'
+ mkdirSync(dir,{recursive:true})
+ const login=read('site/partnerships/index.html','utf8').split('<div id="space"')[0]
+  .replace('/partnerships/app.js','/partnerships/demo/entry.js')
+  .replace('<title>Partnerships','<title>Demo · Partnerships')
+  .replace('<h1>Partnerships</h1>','<h1>Demo del equipo</h1>')
+  .replace('Informes de creadores y tendencias de Sideqik.','Prueba el CRM y las campañas con datos ficticios. Los cambios se borran al recargar.')
+  .replace('Ver informes','Probar el panel')
+  .replace(/<a class="teamLink".*<\/a>/,'')
+  .replace(/<a class="demoLink".*<\/a>/,'<a class="demoLink" href="/partnerships/">← Volver a los informes</a>')
+ const shell=source('index.html').split('<body>')[1].split('</body>')[0]
+  .replace('<header>','<aside class="sampleNotice"><strong>DEMO</strong> · Datos ficticios. No introduzcas datos reales. Los cambios se borran al salir. <span lang="en">Fictional data only. Changes reset on exit.</span></aside><header>')
+ const script=js.replace(/const names=\[.*?\]/,'const names=participants')
+  .replace('name:\'Dani\'','name:names[3]')
+  .replaceAll('href="" target="_self"','href="/partnerships/"')
+  .replace('location.reload()','location.replace("/partnerships/")')
+ if(!script.includes('const names=participants')||!script.includes('const api=(()=>')||
+    /fetch\s*\(|\/api\/partnerships|localStorage|sessionStorage|indexedDB|client\(\)/.test(script))throw Error('Preview must be isolated')
+ writeFileSync(dir+'index.html',login+'<template id="sample">'+shell+'</template></body></html>\n')
+ writeFileSync(dir+'entry.js',source('entry.js'))
+ writeFileSync(dir+'preview.js','export async function preview(participants){\n'+script+'\n}\n')
+ writeFileSync(dir+'desk.css',source('desk.css')+'\n.sampleNotice{padding:10px 4%;text-align:center;background:#fff2c9;color:#533a0e;font-size:13px}.sampleNotice span{display:inline-block;margin-left:6px}\n')
+}else writeFileSync('Partnerships-Demo.html',html)

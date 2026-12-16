@@ -47,6 +47,10 @@ def main():
         ig_info["note"] = "rate_limit; las cuentas sin lectura nueva están marcadas stale"
     elif meta_result.get("outcome") != "success":
         ig_info["status"] = "error" if meta_result.get("outcome") == "error" else "missing"
+    missing = [p["handle"] for p in insta.get("profiles", []) if p.get("stale") and p.get("handle")]
+    ig_info["missingHandles"] = missing
+    if missing and ig_info["note"] == "success":
+        ig_info["note"] = "Perfiles sin captura actual"
     health = {"generatedAt": datetime.now(timezone.utc).isoformat(),
               "sources": {"youtube": yt_info, "instagram": ig_info},
               "history": {
@@ -60,6 +64,8 @@ def main():
     lines = ["### Estado de fuentes", f"YouTube: {yt_info['status']} · {yt_info['count']}/{expected} canales · {yt_info['date']}",
              f"Instagram: {ig_info['status']} · {ig_info['count']} cuentas · {ig_info['date'] or 'sin captura'}",
              f"Histórico: YouTube {health['history']['youtubeDays']} días · Instagram {health['history']['instagramDays']} días"]
+    if missing:
+        lines.append("Instagram sin lectura: " + ", ".join("@" + h for h in missing))
     summary = __import__("os").environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as output:

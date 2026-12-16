@@ -101,3 +101,42 @@ ctx.uiLanguage="es";ctx.renderWeeklyPulse();
 assert.ok(ui.weeklyPulseCards.innerHTML.includes("Más publicaciones netas"),"Do not invent 30-day pace without a 30-day API baseline");
 assert.ok(!ui.weeklyPulseCards.innerHTML.includes("Mayor ritmo relativo"),"Never mix official 7-day data with historic vidIQ 30-day rates");
 console.log("Stage 1: five grouped navigation menus, accessible mobile menu, 5-line weekly pulse, source fallback, fresh API priority and benchmark hooks OK");
+
+// Run the actual recent-window selectors and CSV export with deliberately
+// different historical values, missing comparisons and a corporate benchmark.
+{
+ const elements={};
+ const el=id=>elements[id]??={innerHTML:"",textContent:"",querySelectorAll:()=>[]};
+ const cutoff='2026-12-16';
+ const creator=id=>({id,name:id,issues:[],months:[32],ytd:55,v7:111,v30:999,subs:180,subs30:51});
+ const example=vm.createContext({
+  D:{creators:[creator('A'),creator('B'),{...creator('Corp'),benchmark:true}]},
+  document:{getElementById:el},dataHealth:{},apiRolling:[{date:cutoff,channels:[]}],
+  youtubeTrends:{capturedAt:cutoff,channels:Object.fromEntries(['A','B','Corp'].map(id=>[id,{
+   subs:200,deltas:{
+    7:{baseDate:'2026-12-09',latestDate:cutoff,views:id==='B'?null:0,subs:0},
+    30:{baseDate:'2026-11-16',latestDate:cutoff,views:80,subs:id==='B'?null:10}
+   }
+  }]))},download:(name,csv)=>{elements.csv=csv}
+ });
+ const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+ vm.runInContext([slice("const recentCut=","function barChart("),slice("function metrics(","function growthRows("),slice("function renderRanking(","function lineSVG("),slice("function toCSV(","function download("),slice("function exportRanking(","function exportMonthly(")].join("\n"),example);
+ const run=code=>vm.runInContext(code,example);
+ run("drawStats();renderDataReliability();renderRanking();exportRanking()");
+ assert.equal(run("state.period"),"30d");
+ assert.equal(run("getVal(all[0],'ytd')"),55);
+ assert.equal(run("getVal(all[0],'0')"),32);
+ assert.equal(run("metrics(all[1]).v7"),null);
+ assert.equal(run("metrics(all[0]).v7"),0);
+ assert.equal(run("metrics(all[1]).gained"),null);
+ assert.match(el("stats").innerHTML,/>160</);
+ assert.match(el("reliabilityPanel").innerHTML,/>160</);
+ assert.match(elements.csv,/"A";"Últimos 30 días";"80";"0";"80";"200"/);
+ assert.doesNotMatch(elements.csv,/Corp|999|111/);
+ run("state.search='B';state.period='7d';drawStats();exportRanking()");
+ assert.match(el('stats').innerHTML,/0 de 1 canales/);
+ assert.match(elements.csv,/"B";"Últimos 7 días";"";"";"80"/);
+ assert.doesNotMatch(elements.csv,/"A"/);
+ assert.equal(run("youtubeTrends.channels.A.deltas[30].latestDate='2026-12-15';recentCreator(D.creators[0]).v30"),null);
+ console.log('Recent dashboard, filters, source dates, missing data and CSV agree.');
+}

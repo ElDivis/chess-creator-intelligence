@@ -96,24 +96,30 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Restaurar las capturas del último informe
+      - name: Recuperar solo las capturas auxiliares del último informe
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
-          previous=$(gh run list --workflow actualizacion-diaria.yml --status success --limit 10 --json databaseId --jq '.[0].databaseId')
-          if [[ -n "$previous" ]]; then
-            echo "Última ejecución correcta: $previous"
-            gh run download "$previous" --name chess-creator-intelligence-actualizado --dir . || echo "No hay capturas reutilizables; comenzando nueva serie."
+          # YouTube is reconstructed from the monthly archives in the checkout.
+          cache=$(mktemp -d)
+          previous=$(gh run list --workflow actualizacion-diaria.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId') || previous=""
+          if [[ -n "$previous" ]] && gh run download "$previous" --name chess-creator-intelligence-actualizado --dir "$cache"; then
+            for name in instagram_official twitch_official; do
+              if [[ -f "$cache/data/$name.json" ]] && python -m json.tool "$cache/data/$name.json" >/dev/null; then
+                cp "$cache/data/$name.json" "data/$name.json"
+              fi
+            done
           else
-            echo "Primera ejecución: sin capturas anteriores."
+            echo "::warning::Sin copia auxiliar de Instagram y Twitch. Se mantienen los archivos locales."
           fi
       - name: Consultar YouTube Data API
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python actualizar_api.py
       - name: Guardar histórico permanente de YouTube
+        id: youtube_archive
         run: python registrar_youtube_historico.py
       - name: Capturar mercado English por separado
         env:
@@ -162,6 +168,44 @@ jobs:
           fi
       - name: Guardar histórico oficial de Instagram y calcular evolución
         run: python registrar_instagram_historico.py
+      - name: Persistir históricos de YouTube e Instagram en GitHub
+        if: ${{ !cancelled() && steps.youtube_archive.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          git config user.name "chess-creator-intelligence[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for file in data/youtube_history data/youtube_video_history data/youtube_trends.json data/instagram_history data/instagram_trends.json markets/en/data/youtube_history markets/en/data/youtube_video_history markets/en/data/youtube_trends.json scout/data/en_history; do
+            if [[ -e "$file" ]]; then git add "$file"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "Sin capturas históricas nuevas que conservar."
+          else
+            git commit -m "Datos: capturas históricas diarias [skip ci]"
+            # Another workflow may update main while this job is collecting data.
+            # Retry non-fast-forward pushes after replaying this snapshot on top of main.
+            # Never force-push history.
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                echo "Histórico persistido en GitHub (intento $attempt)."
+                break
+              fi
+              if [[ "$attempt" == "3" ]]; then
+                echo "::error::No se pudo persistir el histórico tras 3 intentos. Comprueba los mensajes anteriores: puede ser un conflicto, permisos o una regla de protección."
+                exit 1
+              fi
+              echo "::warning title=Histórico: reintento de push::La rama main puede haber avanzado. Se sincroniza antes del reintento $((attempt + 1))."
+              git fetch origin main
+              # Leave concurrent edits intact. Do not select one side of a JSON conflict.
+              git rebase --autostash origin/main || {
+                git rebase --abort || true
+                echo "::error::Conflicto al actualizar el histórico. No se ha forzado ningún push."
+                exit 1
+              }
+            done
+          fi
+
       - name: Exportar los Reels de Instagram publicados en 30 días
         run: python exportar_instagram_30d.py
       - name: Probar captura pública de Meta y acceso privado de Insights
@@ -385,44 +429,6 @@ jobs:
             data/data_health.json
           retention-days: 30
           if-no-files-found: error
-
-      - name: Persistir históricos de YouTube e Instagram en GitHub
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          git config user.name "chess-creator-intelligence[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for file in data/youtube_history data/youtube_video_history data/youtube_trends.json data/instagram_history data/instagram_trends.json markets/en/data/youtube_history markets/en/data/youtube_video_history markets/en/data/youtube_trends.json scout/data/en_history; do
-            if [[ -e "$file" ]]; then git add "$file"; fi
-          done
-          if git diff --cached --quiet; then
-            echo "Sin capturas históricas nuevas que conservar."
-          else
-            git commit -m "Datos: capturas históricas diarias [skip ci]"
-            # Another workflow may update main while this job is collecting data.
-            # Retry non-fast-forward pushes after replaying this snapshot on top of main.
-            # Never force-push history.
-            for attempt in 1 2 3; do
-              if git push origin HEAD:main; then
-                echo "Histórico persistido en GitHub (intento $attempt)."
-                break
-              fi
-              if [[ "$attempt" == "3" ]]; then
-                echo "::error::No se pudo persistir el histórico tras 3 intentos. Comprueba los mensajes anteriores: puede ser un conflicto, permisos o una regla de protección."
-                exit 1
-              fi
-              echo "::warning title=Histórico: reintento de push::La rama main puede haber avanzado. Se sincroniza antes del reintento $((attempt + 1))."
-              git fetch origin main
-              # During a rebase 'theirs' is the local historical snapshot being replayed.
-              # Only overlapping snapshot hunks prefer the just-collected local values.
-              git rebase -X theirs origin/main || {
-                git rebase --abort || true
-                echo "::error::Conflicto al actualizar el histórico. No se ha forzado ningún push."
-                exit 1
-              }
-            done
-          fi
 
       # Publicación en el sitio temporalmente público autorizada por el propietario.
       # Para detener futuras publicaciones: eliminar CLOUDFLARE_PAGES_PROJECT.

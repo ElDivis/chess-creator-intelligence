@@ -1,13 +1,37 @@
+import {makeOffice,dedicated} from './office.js';
+import {personal} from './keys.js';
+import {translate,localize} from './language.js';
+let english=new URL(location.href).searchParams.get('lang')==='en';
+let access=null,office=null;
+const tr=x=>english?translate(x):x;
 import {createModel} from './model.js';
 const $=id=>document.getElementById(id);
 let M, locked=true, lastActive, timer;
 const expire=30*60*1000;
 const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
 const teach='No se ha podido abrir el panel. Recarga la página y vuelve a intentarlo.';
+const originals=new Map();
+for(const node of document.querySelectorAll('#gate .eyebrow,#gate p,#gate label,.backHome,#leave,footer button,#closeDialog')){
+ originals.set(node,node.innerHTML);
+}
+function langUI(){
+ document.documentElement.lang=english?'en':'es';
+ for(const [node,html] of originals){node.innerHTML=html;if(english)localize(node)}
+ $('enter').innerHTML=tr('Entrar')+' '+icon('arrow');
+ $('loginLang').textContent=english?'Español':'English';
+ $('lang').textContent=english?'ES':'EN';
+ for(const [id,k] of [['leave','Cerrar sesión'],['reveal','Mostrar contraseña'],['network','Plataforma'],['market','Mercado'],['month','Mes']])$(id).setAttribute('aria-label',tr(k));
+}
+langUI();
+$('lang').onclick=$('loginLang').onclick=()=>{
+ if($('enter').disabled)return;
+ english=!english;langUI();state.lang=english?'EN':'ES';
+ if(!locked){fillFilters(M.market(),M.monthKey(),M.filterNet());render()}
+};
 function closeSpace(){
   locked=true; clearInterval(timer); M=null;
   $('space').remove(); $('dialog').remove(); $('password').value='';
-  location.replace('/partnerships/');
+  location.replace('/partnerships/'+(english?'?lang=en':''));
 }
 $('leave').onclick=closeSpace;
 $('reveal').onclick=()=>{
@@ -32,7 +56,17 @@ document.addEventListener('visibilitychange',checkExpiry);
 async function unlock(){
  const encoder=new TextEncoder(),subtle=crypto.subtle;
  const salt=Uint8Array.from(document.querySelector('meta[name=edition]').content.match(/../g),h=>parseInt(h,16));
- const pass=encoder.encode($('password').value.trim());
+ const code=$('password').value.trim();
+ access=null;
+ if(code.startsWith('CCI1-')){
+  $('password').value='';
+  if(!/^CCI1-[a-f0-9]{16}-[\w-]{43}$/.test(code))return null;
+  const grant=await personal(code,document.querySelector('meta[name=edition]').content);
+  if(!grant)return null;
+  access=grant.access;
+  return openArchive(grant.response,grant.aes,encoder);
+ }
+ const pass=encoder.encode(code);
  $('password').value='';
  const key=await subtle.importKey('raw',pass,'PBKDF2',false,['deriveBits']);
  pass.fill(0);
@@ -43,8 +77,11 @@ async function unlock(){
  bits.fill(0);
  const response=await res;
  if(response.status===401)return null;
+ return openArchive(response,aes,encoder);
+}
+async function openArchive(response,aes,encoder){
  if(!response.ok||response.headers.get('Content-Type')!=='application/octet-stream')throw Error();
- $('enter').textContent='Abriendo informes…';
+ $('enter').textContent=tr('Abriendo informes…');
  const buf=await response.arrayBuffer();
  const data=await subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:encoder.encode('CCI/partnerships/1')},aes,buf.slice(12));
  const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -53,22 +90,22 @@ async function unlock(){
 $('login').onsubmit=async e=>{
  e.preventDefault();
  if($('enter').disabled)return;
- $('enter').disabled=true;$('warning').textContent='';$('enter').textContent='Comprobando…';
+ $('enter').disabled=true;$('warning').textContent='';$('enter').textContent=tr('Comprobando…');
  try{
-   if(!globalThis.DecompressionStream||!crypto.subtle){$('warning').textContent='Abre el panel en un navegador actualizado con HTTPS.';return}
+   if(!globalThis.DecompressionStream||!crypto.subtle){$('warning').textContent=tr('Abre el panel en un navegador actualizado con HTTPS.');return}
    M=await unlock();
-   if(!M){$('warning').textContent='Contraseña incorrecta. Vuelve a intentarlo.';$('password').focus();return}
+   if(!M){$('warning').textContent=tr('Contraseña incorrecta. Vuelve a intentarlo.');$('password').focus();return}
    start(); $('gate').hidden=true;$('space').hidden=false;
-   locked=false;lastActive=Date.now();timer=setInterval(checkExpiry,15000);
+   locked=false;lastActive=Date.now();timer=setInterval(checkExpiry,15000);office.sync();
    $('page').focus({preventScroll:true});
- }catch{M=null;$('content').replaceChildren();$('warning').textContent=teach}
- finally{$('password').value='';$('enter').disabled=false;$('enter').innerHTML='Entrar '+icon('arrow')}
+ }catch{M=null;$('content').replaceChildren();$('warning').textContent=tr(teach)}
+ finally{$('password').value='';$('enter').disabled=false;$('enter').innerHTML=tr('Entrar')+' '+icon('arrow')}
 };
 const groups={ES:'Español',EN:'Inglés',PT:'Portugués',FR:'Francés',IT:'Italiano',DE:'Alemán',TR:'Turco',PL:'Polaco',IN:'India',OT:'Otros / sin asignar',ALL:'Todos los mercados'};
-const tabs={home:'Resumen',directory:'Informes',trends:'Tendencias',agenda:'Agenda',campaign:'Campañas'};
+const tabs={today:'Hoy',directory:'Informes',trends:'Tendencias',crm:'CRM',projects:'Campañas',home:'Resumen',agenda:'Agenda',campaign:'Candidatos',brief:'Slack',discover:'Descubrimiento',impact:'Impacto',team:'Equipo'};
 const fields={views:'Vistas de vídeo',hours:'Horas vistas',n:'Vídeos medidos',s:'Directos',creators:'Creadores',interactions:'Interacciones'};
-const state={tab:'home',name:null,back:'home',q:'',order:'views',full:false,trends:'topics',graph:'views',topic:-1,goal:'reach',theme:'any',kind:'all',picks:new Set(),lang:'ES',postType:'all',postLimit:10};
-const E=x=>M.esc(x),N=x=>M.metric(x),fmt=x=>x==null?'—':x>=1e6?N(x/1e6)+' M':x>=10000?N(x/1000)+' mil':N(x);
+const state={tab:'today',name:null,back:'home',q:'',order:'views',full:false,trends:'topics',graph:'views',topic:-1,goal:'reach',theme:'any',kind:'all',picks:new Set(),lang:'ES',postType:'all',postLimit:10};
+const E=x=>M.esc(x),N=x=>M.metric(x,english),fmt=x=>x==null?'—':x>=1e6?N(x/1e6)+' M':x>=10000?N(x/1000)+' mil':N(x);
 const differ=x=>x==null?'—':(x>0?'+':'')+N(x);
 const cap=x=>x[0].toUpperCase()+x.slice(1);
 const monthText=k=>cap(M.monthName(k).replace(' de ',' '));
@@ -86,10 +123,18 @@ const search=()=>`<label class="search">${icon('search')}<input type="search" ar
 const avatar=o=>`<span class="avatar a${o.i%5}" aria-hidden="true">${E(o.label.trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase())}</span>`;
 const identity=(o,sub='')=>action('person',avatar(o)+`<span><b>${E(o.label)}</b><small>${sub||E(o.n===o.label?o.handles.slice(0,2).join(' · '):o.n)}</small></span>`,o.i,'person');
 let active=[],inventory=[],agenda=[],highlights=[],topics=[],series=[],campaign=[],directory=[],searchable=[];
+function fillFilters(m,k,n){
+ $('market').innerHTML=opts(Object.fromEntries(Object.entries(groups).filter(([g])=>M.markets.has(g)||g==='ALL').map(([g,v])=>[g,tr(v)])),m);
+ $('month').innerHTML=opts(Object.fromEntries(M.months().reverse().map(key=>[key,tr(monthText(key))])),k);
+ $('network').innerHTML=opts({'':tr('Todas las redes'),...Object.fromEntries([...M.networks].sort().map(key=>[key,M.net(key)]))},n);
+}
 function start(){
- $('market').innerHTML=opts(Object.fromEntries(Object.entries(groups).filter(([k])=>M.markets.has(k)||k==='ALL')),M.markets.has('ES')?'ES':'ALL');
- $('month').innerHTML=opts(Object.fromEntries(M.months().reverse().map(k=>[k,monthText(k)])),M.monthKey());
- $('network').innerHTML=opts({'':'Todas las redes',...Object.fromEntries([...M.networks].sort().map(k=>[k,M.net(k)]))},'');
+ state.lang=english?'EN':'ES';
+ const first=access?.actor.scope&&access.actor.scope!=='ALL'?access.actor.scope:english&&M.markets.has('EN')?'EN':M.markets.has('ES')?'ES':'ALL';
+ fillFilters(first,M.monthKey(),'');
+ office=makeOffice(M,{access,en:()=>english,live:()=>!locked&&!checkExpiry(),modal,nav,render,refresh,download,groups:()=>Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,tr(v)])),picks:()=>campaign.filter(r=>state.picks.has(r.o.i)).map(r=>r.o),
+ selectMarket:m=>{$('market').value=m;refresh()},
+ profile:p=>{$('month').value=p.month;$('market').value=p.market;$('network').value='';refresh();nav(state.tab,p.profile)}});
  refresh();
 }
 function refresh(){
@@ -105,12 +150,20 @@ function refresh(){
 }
 function render(){
  const t=state.tab;
- $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-action="tab" data-id="${k}" ${k===(state.name?'directory':t)?'aria-current="page"':''}>${v}</button>`).join('');
- $('scope').innerHTML=icon('lock')+' Sideqik &nbsp; / &nbsp; '+E(groups[M.market()]);
- $('page').textContent=state.name?'Informe individual':({home:'Resumen del mes',directory:'Informes individuales',trends:'Tendencias',agenda:'Agenda de contactos',campaign:'Selección para campañas'})[t];
- $('source').textContent='Sideqik · '+monthText(M.monthKey())+(M.snapshot()?' · Corte '+M.snapshot().slice(0,10).split('-').reverse().join('/'):'');
- $('content').innerHTML=state.name?profile():({home,directory:reports,trends:trendPage,agenda:agendaPage,campaign:campaignPage})[t]();
+ const appView=dedicated(t)&&!state.name;
+ const current=state.name?'directory':t;
+ const btn=([k,v])=>`<button data-action="tab" data-id="${k}" ${k===current?'aria-current="page"':''}>${tr(v)}</button>`;
+ const links=Object.entries(tabs);
+ $('tabs').innerHTML=links.slice(0,5).map(btn).join('')+`<details class="other"><summary>${tr('Más')} ▾</summary><div>${links.slice(5).map(btn).join('')}</div></details>`;
+ $('month').hidden=appView;
+ $('network').hidden=appView&&t!=='today';
+ $('market').hidden=appView&&t==='team';
+ $('scope').innerHTML=icon('lock')+(appView?' Partnerships':' Sideqik')+' &nbsp; / &nbsp; '+E(tr(groups[M.market()]));
+ $('page').textContent=tr(state.name?'Informe individual':({today:'Inicio del día',home:'Resumen del mes',directory:'Informes individuales',trends:'Tendencias',agenda:'Agenda de contactos',campaign:'Selección para campañas'})[t]||tabs[t]);
+ $('source').textContent=appView?(english?'Team workspace · Madrid time':'Espacio del equipo · Hora de Madrid'):tr('Sideqik · '+monthText(M.monthKey())+(M.snapshot()?' · Corte '+M.snapshot().slice(0,10).split('-').reverse().join('/'):''));
+ $('content').innerHTML=state.name?profile():appView?office.html(t):({home,directory:reports,trends:trendPage,agenda:agendaPage,campaign:campaignPage})[t]();
  if(!state.name&&['directory','home'].includes(t))lookup();
+ if(english&&!appView)localize($('content'));
 }
 function nav(tab,name=null){
  if(!name&&tab!==state.tab&&!(state.tab==='home'&&tab==='directory'))state.q='';
@@ -183,12 +236,12 @@ function profile(){
  const data=M.timeline(o),v=M.insight(o),has=v.now.ps.length>0;
  const source=o.alias?.instagram?` · <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/${encodeURIComponent(o.alias.instagram)}/">@${E(o.alias.instagram)} ↗</a>`:'';
  const actions=has?`<div class="controls">${action('report',icon('download')+' Informe ES','ES','primary')}${action('report','Report EN','EN','secondary')}${action('print','Imprimir','','secondary')}</div>`:'';
- let out=`<div class="subnav">${back}${actions}</div><article class="profile"><div class="bio">${avatar(o)}<div><h2>${E(o.label)}</h2>${caption(E(o.n)+' · '+E(groups[o.market])+' · '+monthText(M.monthKey())+' · '+E(M.filterNet()?M.net(M.filterNet()):'Todas las redes')+source)}</div></div>
+ let out=`<div class="subnav">${back}<div class="controls">${office.profileTools(o)}${actions}</div></div><article class="profile"><div class="bio">${avatar(o)}<div><h2>${E(o.label)}</h2>${caption(E(o.n)+' · '+E(groups[o.market])+' · '+monthText(M.monthKey())+' · '+E(M.filterNet()?M.net(M.filterNet()):'Todas las redes')+source)}</div></div>
  <details><summary>Cuentas y origen del cruce</summary><p>${E(o.why)}</p>${[...M.groupedBy(o.ps,p=>p[2])].map(([n,ps])=>`<p><b>${E(M.net(n))}</b> · ${E([...new Set(ps.map(p=>p[1]))].join(', '))}</p>`).join('')}
  ${o.counters?.length?table(['Referencia de canal','Fecha','Seguidores','Cambio 30 d'],o.counters.map(([k,user,d,s,c])=>`<tr><td>${E(M.net(k))} · ${E(user)}</td><td>${E(d)}</td><td>${N(s)}</td><td>${differ(c)}</td></tr>`))+caption('Corte de canal independiente del mes de Sideqik.'):''}</details></article>`;
  if(has){
    const f=v.briefs.sort((a,b)=>b.n-a.n).map(b=>`<tr><td><b>${E(M.net(b.p[2]))} · ${E(b.p[5])}</b>${caption(E(b.p[1]))}</td><td>${N(b.n)}</td><td>${N(b.base)}</td><td>${N(b.prior.length>=3?b.before:null)}</td><td>${differ(b.change)}${b.change!=null?' %':''}</td><td>${href(b.p,N(b.p[b.k]))}</td></tr>`);
-   out+=kpis(data.at(-1),data.at(-2),true)+`<div class="grid wide">${graph(data,true)}<article class="idea">${badge('Siguiente paso','mint')}<h2>${E(M.kinds[v.kind])}</h2><p>${E(M.reason(v))}</p><p>${E(M.experiment(v))}</p>${v.chosen?action('reason','Preparar mensaje '+icon('arrow'),o.i):''}</article></div>`;
+   out+=kpis(data.at(-1),data.at(-2),true)+`<div class="grid wide">${graph(data,true)}<article class="idea">${badge('Siguiente paso','mint')}<h2>${E(M.kinds[v.kind])}</h2><p>${E(M.reason(v,english))}</p><p>${E(M.experiment(v,english))}</p>${v.chosen?action('reason','Preparar mensaje '+icon('arrow'),o.i):''}</article></div>`;
    if(f.length)out+='<article>'+title('Rendimiento por formato')+table(['Cuenta y formato','Muestra','Mediana','Mes anterior','Cambio','Mejor resultado'],f)+caption('Vídeos en vistas y directos en espectadores medios. El cambio necesita al menos tres publicaciones por periodo.')+'</article>';
  }else{
    out+='<article>Sin publicaciones identificadas como ajedrez con estos filtros. Puedes revisar la actividad completa debajo.</article>';
@@ -211,14 +264,14 @@ function trendPage(){
  if(!topics.length)return out+empty('No hay vídeos medidos en este mes y red.');
  const t=topics.find(t=>t.i===state.topic)||topics.find(t=>t.shift>0&&t.makers>=2&&t.share<=.5&&t.i<M.topics.length-1)||topics[0];
  const lines=topics.map(z=>`<tr ${t===z?'class="chosen"':''}><td>${action('topic',E(z.title),z.i)}</td><td>${N(z.seen.length)}</td><td>${N(z.makers)}</td><td>${N(z.pre.length)} → ${N(z.cur.length)}</td><td>${badge(z.shift==null?'—':differ(z.shift)+' pp',z.shift==null?'':z.shift>=0?'mint':'amber')}</td></tr>`);
- const details=`<article class="idea">${badge('Tema seleccionado','blue')}<h2>${E(t.title)}</h2><p>${t.shift==null?'Sin muestra comparable suficiente.':`La cuota de vídeos varió <b>${differ(t.shift)} puntos</b> frente al mes anterior.`} ${t.share>.5?`Una cuenta aporta el ${N(t.share*100)} % de los vídeos comparables de este tema.`:''}</p><b>Idea para probar</b><p>${E(M.tests[t.i][0])}</p>${t.leader?`<b>Ejemplo del mes</b><p>${href(t.leader.p,E(t.leader.p[12]||t.leader.o.label))}</p>${identity(t.leader.o,N(t.leader.p[6])+' vistas · '+E(M.net(t.leader.p[2])))}`:''}</article>`;
+ const details=`<article class="idea">${badge('Tema seleccionado','blue')}<h2>${E(t.title)}</h2><p>${t.shift==null?'Sin muestra comparable suficiente.':`La cuota de vídeos varió <b>${differ(t.shift)} puntos</b> frente al mes anterior.`} ${t.share>.5?`Una cuenta aporta el ${N(t.share*100)} % de los vídeos comparables de este tema.`:''}</p><b>Idea para probar</b><p>${E(M.tests[t.i][+english])}</p>${t.leader?`<b>Ejemplo del mes</b><p>${href(t.leader.p,E(t.leader.p[12]||t.leader.o.label))}</p>${identity(t.leader.o,N(t.leader.p[6])+' vistas · '+E(M.net(t.leader.p[2])))}`:''}</article>`;
  return out+`<div class="grid topics"><article>${title('Cuota de publicación')}${caption('Cambio en puntos porcentuales (pp) entre las mismas cuentas y redes. Mide la frecuencia de publicación.')}${table(['Tema','Vídeos','Creadores¹','Comparables¹','Cambio'],lines)}${caption('¹ Muestra común del mes anterior y el seleccionado. Mínimo de 15 vídeos por periodo y 5 del tema entre ambos.')}</article>${details}</div>`;
 }
 function agendaPage(){
  const list=agenda.filter(x=>state.kind==='all'||x.v.kind===+state.kind);
  return `<article>${title('A quién contactar · '+list.length,`<select id="kind" aria-label="Prioridad">${opts({all:'Todas las prioridades',...M.kinds.slice(0,5)},state.kind)}</select>`)}
  ${caption('Primero los destacados, después los cambios de mediana del 30 % o más, los directos regulares y las pruebas. Los mensajes son borradores.')}
- ${list.map(({o,v})=>`<div class="agendaRow">${identity(o)}<div>${badge(E(M.kinds[v.kind]),v.kind===2?'amber':'blue')}<p>${E(M.reason(v))}</p></div>${action('reason','Ver propuesta',o.i,'secondary')}</div>`).join('')||empty('Sin prioridades en este filtro.')}</article>`;
+ ${list.map(({o,v})=>`<div class="agendaRow">${identity(o)}<div>${badge(E(M.kinds[v.kind]),v.kind===2?'amber':'blue')}<p>${E(M.reason(v,english))}</p></div>${action('reason','Ver propuesta',o.i,'secondary')}</div>`).join('')||empty('Sin prioridades en este filtro.')}</article>`;
 }
 function campaignPage(){
  if(!M.ranked())return empty('Selecciona un mercado concreto para comparar candidatos.');
@@ -229,19 +282,19 @@ function campaignPage(){
  const controls=`<div class="controls"><select id="goal" aria-label="Objetivo">${opts(M.goals,state.goal)}</select><select id="channel" aria-label="Red de campaña">${opts(Object.fromEntries((incompatible?[channel,...options]:options).map(n=>[n,M.net(n)])),channel)}</select>
  ${!live?`<select id="theme" aria-label="Tema">${opts({any:'Cualquier tema',...M.topics},state.theme)}</select>`:''}</div>`;
  const lines=campaign.map(r=>`<tr><td><label class="choose"><input type="checkbox" data-choose="${r.o.i}" aria-label="Seleccionar ${E(r.o.label)}" ${state.picks.has(r.o.i)?'checked':''}> ${E(r.o.label)}</label>${caption(E(r.p[1]))}</td><td>${E(r.p[5])}</td><td>${N(r.n)}</td><td><b>${N(r.score)}${state.goal==='growth'?' %':''}</b></td><td>${action('person','Ver informe',r.o.i)}</td></tr>`);
- return `<article>${title('Buscar candidatos',controls)}<p>${E(M.objectives[state.goal])} · ${live?'3 directos':'5 vídeos'} como mínimo por cuenta y formato. ${state.goal==='react'?'Se requieren 100 vistas e interacciones registradas por vídeo.':''}${state.goal==='growth'?'El mínimo se exige en ambos meses.':''}</p>
+ return `<div class="subnav">${action('tab',english?'← Campaigns':'← Campañas','projects')}${office.shortcut()}</div><article>${title('Buscar candidatos',controls)}<p>${E(M.objectives[state.goal])} · ${live?'3 directos':'5 vídeos'} como mínimo por cuenta y formato. ${state.goal==='react'?'Se requieren 100 vistas e interacciones registradas por vídeo.':''}${state.goal==='growth'?'El mínimo se exige en ambos meses.':''}</p>
  ${lines.length?`<div class="line">${caption('Se muestra el mejor formato elegible de cada creador.')}${action('csv',icon('download')+' Exportar CSV <span id="picked">'+(state.picks.size||lines.length)+'</span>','','secondary')}</div>`+table(['Creador','Formato','Muestra','Resultado',''],lines):empty(incompatible?'Elige una red compatible con el objetivo.':'Ninguna cuenta alcanza el mínimo con estos filtros.')}</article>`;
 }
 
 function modal(html){
- $('modal').innerHTML=html;
+ $('modal').innerHTML=html;if(english&&!html.includes('opsform'))localize($('modal'));
  if(!$('dialog').open)$('dialog').showModal();
 }
 function proposal(id){
  const o=active.find(o=>o.i===+id); if(!o)return;
  const v=M.insight(o),en=state.lang==='EN';
  if(!v.chosen)return;
- modal(`<h2 id="modalHeading">${E(o.label)}</h2><p>${E(M.reason(v))}</p><div class="line"><b>Borrador de contacto</b>${segmented({ES:'ES',EN:'EN'},state.lang,'language')}</div><textarea aria-label="Borrador de contacto" id="draft" rows="9"></textarea>${action('copy','Copiar mensaje','','primary')}`);
+ modal(`<h2 id="modalHeading">${E(o.label)}</h2><p>${E(M.reason(v,english))}</p><div class="line"><b>Borrador de contacto</b>${segmented({ES:'ES',EN:'EN'},state.lang,'language')}</div><textarea aria-label="Borrador de contacto" id="draft" rows="9"></textarea>${action('copy','Copiar mensaje','','primary')}`);
  $('draft').value=M.draftText({v},en);$('draft').dataset.id=id;
 }
 function download(name,data,type='text/html;charset=utf-8'){
@@ -258,7 +311,7 @@ $('closeDialog').onclick=()=>$('dialog').close();
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-action]');if(!b||locked||checkExpiry())return;
  const {action:a,id}=b.dataset;
- if(a==='tab'){if(id==='directory')state.full=false;return nav(id)}
+ if(a==='tab'){office.reset(id);if(id==='directory')state.full=false;return nav(id)}
  if(a==='person')return nav(state.tab,inventory.find(o=>o.i===+id)?.n);
  if(a==='back')return nav(state.back);
  if(a==='reset'||a==='clear'){
@@ -299,6 +352,7 @@ document.addEventListener('click',async e=>{
    try{await navigator.clipboard.writeText($('draft').value);b.textContent='Copiado'}
    catch{$('draft').select();b.textContent='Texto seleccionado · usa Ctrl/Cmd + C'}
  }
+ if(a==='method'&&english)return modal('<h2 id="modalHeading">How to read this workspace</h2><p>Today shows dated signals from the daily feeds. Sideqik covers the months in the selector. Chess content is estimated from categories, titles and descriptions and may be misclassified.</p><p>Views are captured by publication month. Streams and recorded views are separate. A dash means unavailable. Campaign metrics are manually confirmed. A match does not imply a promotion or a conversion.</p><p>Keys expire from this browser on reload or after 30 minutes idle. Downloads can be opened without a key.</p>');
  if(a==='method')modal(`<h2 id="modalHeading">Cómo leer los informes</h2>
   <p><b>Alcance.</b> La selección del equipo se aplica a todos los meses. Los mercados se asignan por el programa y las coincidencias de cuentas. No indican dónde vive la audiencia.</p>
   <p><b>Ajedrez.</b> El filtro usa la categoría Chess y palabras del título o texto. Puede omitir contenido o incluir menciones accidentales. «Toda la actividad» amplía la tabla y las publicaciones de las cuentas seleccionadas. La ficha y las descargas se centran en ajedrez.</p>
@@ -306,13 +360,13 @@ document.addEventListener('click',async e=>{
   <p><b>Directos.</b> Las horas vistas y los espectadores medios se leen por separado. Una raya indica que falta el dato. Las grabaciones y las emisiones pueden coincidir.</p>
   <p><b>Acceso.</b> La sesión se cierra al recargar o tras 30 minutos de inactividad. Los archivos que descargues se abren sin contraseña. El equipo decide con quién compartirlos.</p>`);
 });
-document.addEventListener('input',e=>{if(e.target.id==='query'){state.q=e.target.value;lookup()}});
+document.addEventListener('input',e=>{if(e.target.id==='query'){state.q=e.target.value;lookup();if(english)localize($('result'))}});
 document.addEventListener('change',e=>{
  const el=e.target,k=el.id,val=el.value;
  if(['month','market','network','channel'].includes(k)){
     if(k==='channel')$('network').value=val;
     state.topic=-1;state.postType='all';state.q='';
-    if(k==='market')state.name=null;
+    if(k==='market'){state.name=null;office.reset('crm');office.reset('projects')}
     refresh();
  }else if(['sort','kind','goal','theme'].includes(k)){
     state[k==='sort'?'order':k]=val;state.picks.clear();
@@ -331,3 +385,6 @@ for(const event of ['pointerover','focusin'])document.addEventListener(event,e=>
  const bar=e.target.closest('.barItem');
  if(bar&&$('readout'))$('readout').textContent=bar.title;
 });
+
+window.addEventListener('click',e=>{if(!e.target.closest('.other'))document.querySelector('.other[open]')?.removeAttribute('open')});
+window.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.other[open]')?.removeAttribute('open')});

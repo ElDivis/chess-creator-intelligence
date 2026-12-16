@@ -26,12 +26,12 @@
 <main id="gate">
  <div class="login">
   <a class="brand" href="/"><span class="mark"><svg><use href="#knight"/></svg></span>Chess Creator Intelligence</a>
-  <div class="loginCard">
+  <div class="loginCard"><button id="loginLang" type="button" class="switchLang">English</button>
    <div class="eyebrow"><svg class="icon"><use href="#lock"/></svg> Acceso privado</div>
    <h1>Partnerships</h1>
    <p>Informes de creadores y tendencias de Sideqik.</p>
    <form id="login" method="post">
-    <label for="password">Contraseña del equipo</label>
+    <label for="password">Contraseña del equipo o clave personal</label>
     <div class="password"><input type="password" id="password" autocomplete="current-password" maxlength="96" required spellcheck="false" autocapitalize="off"><button type="button" id="reveal" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="icon"><use href="#eye"/></svg></button></div>
     <div id="warning" role="alert"></div>
     <button class="primary" id="enter">Entrar <svg class="icon"><use href="#arrow"/></svg></button>
@@ -45,7 +45,7 @@
  <header><div class="wrap bar">
   <a href="/" class="brand" title="Volver a Chess Creator Intelligence"><span class="mark"><svg><use href="#knight"/></svg></span><span><small>CHESS CREATOR INTELLIGENCE</small>Partnerships</span></a>
   <nav aria-label="Partnerships" id="tabs"></nav>
-  <button id="leave" aria-label="Cerrar sesión"><svg class="icon"><use href="#exit"/></svg> Salir</button>
+  <button id="lang" class="switchLang" type="button">EN</button><button id="leave" aria-label="Cerrar sesión"><svg class="icon"><use href="#exit"/></svg> Salir</button>
  </div></header>
  <main class="wrap" id="desk">
   <div class="heading">

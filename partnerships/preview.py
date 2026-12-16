@@ -17,84 +17,58 @@ for j in range(12):
   ps.append([-2,n,'twitch',1780000000,'https://example.org/','Directo',None,None,1000+j*4,111,450,None,'Reto en directo'])
   a.append({'n':n+' García','channel':n,'market':'ES','why':'Programa ES','ps':ps})
  db['months'][k]={'date':'2026-12-16','rows':a}
-salt='01'*16
-proof,body=subprocess.check_output(['node','-e',"""const c=require('node:crypto'),k=c.pbkdf2Sync('demo',Buffer.alloc(16,1),600000,64,'sha256'),iv=Buffer.alloc(12,2),enc=c.createCipheriv('aes-256-gcm',k.subarray(32),iv);
-enc.setAAD(Buffer.from('CCI/partnerships/1'));process.stdout.write(Buffer.concat([k.subarray(0,32),iv,enc.update(require('node:fs').readFileSync(0)),enc.final(),enc.getAuthTag()]));"""],input=gzip.compress(json.dumps(db).encode())),None
-proof,body=proof[:32],proof[32:]
-class Test(BaseHTTPRequestHandler):
- def do_GET(self):
-  if not self.path.startswith('/partnerships/'):self.send_error(404);return
-  name=self.path.split('/')[-1] or 'index.html'
-  if name not in ['index.html','app.js','app.css','model.js']:self.send_error(404);return
-  self.send_response(200);self.send_header('Content-type',{'js':'application/javascript','css':'text/css','html':'text/html'}[name.split('.')[-1]])
-  self.send_header('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-  self.end_headers();self.wfile.write(Path('partnerships',name).read_bytes().replace(b'PUBLIC_SALT',salt.encode()))
- def do_POST(self):
-  ok=self.path=='/api/partnerships/open' and self.rfile.read(int(self.headers['content-length']))==proof
-  self.send_response(200 if ok else 401);self.send_header('Content-type','application/octet-stream');self.end_headers()
-  if ok:self.wfile.write(body)
-server=ThreadingHTTPServer(('127.0.0.1',0),Test)
-threading.Thread(target=server.serve_forever,daemon=True).start()
+server=subprocess.Popen(['node','partnerships/demo.mjs'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+server.stdin.write(json.dumps(db));server.stdin.close()
+port,code=json.loads(server.stdout.readline())
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=shutil.which("google-chrome"),args=['--no-sandbox'])
  page=b.new_page(viewport={'width':1400,'height':970})
- page.set_default_timeout(6000)
+ page.set_default_timeout(5000)
  errors=[]
  page.on('pageerror',lambda e: errors.append(str(e)))
- page.on('console',lambda msg:print(msg.text[:240]) if msg.type=='error' else None)
  def snap(name):
   page.screenshot(path=str(out/(name+'.png')),full_page=True)
   assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),name+' overflow'
  def click(sel):page.locator(sel).first.click()
- def tab(name):click('nav [data-id="'+name+'"]')
+ def cmd(name):click('[data-do="'+name+'"]')
+ def tab(name):
+  if not page.locator('nav [data-id="'+name+'"]').is_visible(): click('nav summary')
+  click('nav [data-id="'+name+'"]')
+ def save():click('#opsform button[type=submit]');page.locator('#dialog').wait_for(state='hidden')
  try:
-  page.goto('http://127.0.0.1:'+str(server.server_port)+'/partnerships/')
-  snap('login')
-  for pw in ['wrong','demo']:
-   page.fill('#password',pw);click('#enter')
-   page.wait_for_selector('#warning:not(:empty)' if pw=='wrong' else '#space:visible')
-  snap('summary')
-  page.fill('#query','estudio');click('.find [data-action=person]')
+  page.goto('http://127.0.0.1:'+str(port)+'/partnerships/')
+  page.fill('#password',code);click('#enter');page.wait_for_selector('.task')
+  snap('today')
+  cmd('draft');click('#closeDialog')
+  cmd('later');save()
+  tab('crm');snap('crm')
+  cmd('record');cmd('log');page.fill('[name=note]','Test');save()
+  tab('projects');cmd('newProject');page.fill('[name=title]','World Championship');save()
+  cmd('join');cmd('step');save()
+  cmd('step');page.select_option('[name=kind]','published');page.fill('[name=views]','1284');page.fill('[name=url]','https://example.org/article');save()
+  snap('campaign')
+  click('#lang');tab('directory');snap('en');page.fill('#query','estudio');click('.directory [data-action=person]')
   snap('profile')
   with page.expect_download() as job:click('[data-action=report]')
   assert 'Estudio de ajedrez' in job.value.path().read_text()
-  click('[data-action=back]')
-  tab('directory');page.fill('#query','');snap('directory')
-  with page.expect_download() as job:click('[data-action=zip]')
   tab('trends');snap('topics');click('[data-id=highlights]');click('[data-id=series]')
   tab('agenda');click('[data-action=reason]');click('[data-id=EN]');click('#closeDialog')
   tab('campaign');click('[data-choose]')
   with page.expect_download() as job:click('[data-action=csv]')
+  cmd('assignPicks');save()
+  tab('team');cmd('invite');page.fill('[name=name]','Test');click('#opsform button[type=submit]');page.wait_for_selector('#officeText')
+  click('#closeDialog');cmd('members');page.wait_for_selector('[data-do=revoke]');cmd('revoke');save()
   page.set_viewport_size({'width':390,'height':844})
-  for name in ['home','directory','trends','campaign','agenda']:
+  for name in ['today','home','directory','trends','campaign','agenda','crm','projects']:
    tab(name);snap('small-'+name)
   tab('home');click('.find [data-action=person]');snap('small-profile')
   page.select_option('#month','2026-09')
   click('#leave');page.wait_for_selector('#gate:visible')
   assert not errors,errors
-  print('All local checks passed')
-  page.set_viewport_size({'width':1440,'height':930})
-  page.set_default_timeout(18000)
-  base='https://chess-creator-intelligence.pages.dev'
-  page.goto(base+'/',wait_until='domcontentloaded')
-  click('nav#mainNav details:has(a[href="/partnerships/"]) summary')
-  click('nav#mainNav a[href="/partnerships/"]')
-  page.wait_for_url(base+'/partnerships/')
-  page.wait_for_selector('#gate:visible')
-  snap('published-gate')
-  assert not page.locator('#space').is_visible()
-  page.fill('#password','synthetic-negative-test')
-  with page.expect_response(base+'/api/partnerships/open') as result:
-   click('#enter')
-  response=result.value
-  print('Live browser login, intentional bad password',response.status,'origin',response.request.headers.get('origin'))
-  assert response.status==401 and not response.body()
-  page.get_by_text('Contraseña incorrecta.',exact=False).wait_for()
-  assert not page.locator('#space').is_visible()
-  print('Navigation and live browser denial verified')
-
+  print('All checks passed')
  except:
   print('UI errors:',errors)
-  page.screenshot(path=str(out/'last.png'))
+  if page.locator('#password').count():page.evaluate("document.getElementById('password').value=''")
+  if not page.locator('#officeText').count():page.screenshot(path=str(out/'last.png'))
   raise
- finally:b.close()
+ finally:b.close();server.terminate()

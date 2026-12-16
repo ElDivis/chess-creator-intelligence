@@ -11,6 +11,8 @@ import {workbook,batches} from './ingest.mjs'
 import {run} from './jobs.mjs'
 import {discover} from './scout.mjs'
 import daily from './feed.cjs'
+import {collectDaily} from './daily-scout.mjs'
+import {combineArchive} from './archive.js'
 for(const market of ['ES','EN']){
  const rows=daily.collect(market)
  if(!rows.length)continue
@@ -25,6 +27,14 @@ const today='2026-12-16',id='sq:1',cid='campaign:2'
 const post=(i,views)=>({title:'Final #demo',format:'Reel',day:shift(today,-i),net:'instagram',account:'demo',views,url:'https://example.test/'+i})
 const row={id,name:'Sample',source:'Sideqik',at:today,posts:Array.from({length:10},(_,i)=>post(i,i===0?7260:100))}
 const p=project([row],[],today)
+const archived={months:{'2026-11':{date:today,rows:[{n:'Old',market:'ES',alias:{instagram:'newhandle'},
+ ps:[[0,'former','instagram',Date.parse('2026-11-18')/1000,'https://instagram.com/reel/abcd/','Reel',44,-1,null,null,null,null,'demo']]}]}},
+ editorial:{month:'2026-11',channels:[['ES','Old','1']],rows:[['Old','Idea del mes','An idea for this month']]}}
+const linked=await combineArchive(archived,[{...row,id:'ig:newhandle',name:'Current',source:'Instagram',posts:[]}],'ES',today)
+const joinedPerson=project(linked,[],today).people.get('yt:1')
+assert.equal(joinedPerson.observations.length,2)
+assert.equal(joinedPerson.posts[0].interactions,null)
+assert.match(advisor(joinedPerson,project(linked,[],today),'2026-11',true),/An idea for this month/)
 assert.match(priorities(p)[0].reason,/72,6/)
 assert.match(digest(p,'alert',true),/72.6/)
 assert.equal(priorities(project([row],[{type:'snooze',id,until:'2026-12-17'}],today)).length,0)
@@ -87,6 +97,11 @@ const dir=mkdtempSync(join(tmpdir(),'team-'))
 const original=globalThis.fetch
 try{
  const path=join(dir,'2026-12-16.csv')
+ const out=join(dir,'scouting.json')
+ const scoutSample=async()=>[{...row,source:'YouTube',id:'yt:found',prospect:true}]
+ const probe=await collectDaily(out,today,{YOUTUBE_API_KEY:'fake'},scoutSample)
+ assert.equal(probe.count,1)
+ assert((await collectDaily(out,today,{YOUTUBE_API_KEY:'fake'},scoutSample)).reused)
  const h='Creator ID,Creator,Market,Handle,Platform,Format,Date,Link,Views,Note\n'
  const line='12,Test,ES,name,instagram,Reel,2026-12-10,https://example.org/a,400,secret\n'
  writeFileSync(path,h+line+line)

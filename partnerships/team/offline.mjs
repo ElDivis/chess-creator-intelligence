@@ -27,6 +27,9 @@ const api=(()=>{
 `
 const js=['contract','domain','reports','desk'].map(script).join('\n')
  .replace('const api=client(),data=new Map()',demo+'\nconst data=new Map()')
+ .replaceAll("user?.personal?'/partnerships/':'/cdn-cgi/access/logout'","'/cdn-cgi/access/logout'")
+ .replaceAll("user.personal?'/partnerships/':'/cdn-cgi/access/logout'","'/cdn-cgi/access/logout'")
+ .replace('href="${\'/cdn-cgi/access/logout\'}"','href="/cdn-cgi/access/logout"')
  .replace("location.replace('/cdn-cgi/access/logout')","location.reload()")
  .replaceAll('/cdn-cgi/access/logout','#')
  .replace('<a href="#">','<a href="" target="_self">')

@@ -64,12 +64,13 @@ function heading(title,tools=''){
 const all=()=>[...state.people.values()]
 function todayPage(){
  const queue=priorities(state,en),people=all()
+ const captures=new Map()
+ for(const p of people)for(const o of p.observations)if(o.source!=='Sideqik'&&o.at>(captures.get(o.source)||''))captures.set(o.source,o.at)
+ const coverage=[user.month?'Sideqik · '+user.month:t('Histórico sin vincular','Archive unavailable'),
+  ...[...captures].map(([s,d])=>s+' · '+d+(days(today,d)>7?t(' · revisar fecha',' · check date'):''))]
  return heading(t('Prioridades de hoy','Today’s priorities'),btn('refresh',t('Actualizar','Refresh')))+
  (user.personal?small(t('Espacio personal · Guardado cifrado. No añadas conversaciones privadas.','Personal workspace · Encrypted storage. Do not enter private correspondence.')):'')+
- (user.personal?small((user.month?'Sideqik · '+user.month:t('Histórico sin vincular','Archive unavailable'))+'  /  '+
- [...new Set(people.flatMap(p=>p.observations.filter(o=>o.source!=='Sideqik').map(o=>o.source)))].map(s=>s+' · '+
- people.flatMap(p=>p.observations.filter(o=>o.source===s).map(o=>o.at)).sort().at(-1)).join('  /  ')||
- ''):'')+
+ (user.personal?small(coverage.join('  /  ')):'')+
  stats([[t('Oportunidades','Opportunities'),queue.length],[t('Con fecha vencida','Overdue'),people.filter(p=>p.next&&p.next<today&&(!p.last||p.last<p.next)).length],
  [t('Pospuestos','Snoozed'),people.filter(p=>p.until>today).length],[t('Campañas activas','Active campaigns'),[...state.campaigns.values()].filter(c=>c.start<=today&&today<=c.end).length]])+
  small(t('Hasta cinco prioridades. Un contacto pausa las sugerencias durante siete días, salvo una nueva cita.','Up to five priorities. A contact pauses suggestions for seven days unless a new follow-up is due.'))+
@@ -79,7 +80,12 @@ function todayPage(){
  <div>${E(a.action)}</div>
  <div class="actions">${btn('person',t('Ver análisis','View analysis'),a.p.id,'primary')}${btn('draft',t('Preparar mensaje','Draft message'),a.p.id)}
  ${edit()?btn('contact',t('Marcar como contactado','Mark contacted'),a.p.id)+btn('snooze',t('Recordar más adelante','Remind me later'),a.p.id):''}</div></section>`).join('')||empty())+
- details(t('Vista previa de Slack','Slack preview'),['daily','weekly','monthly','alert'].map(f=>card('<h3>'+L(f)+'</h3><pre>'+E(digest(state,f,en)||'—')+'</pre>')).join(''))
+ details(t('Avisos para Slack · vista previa','Slack messages · preview'),
+ small(t('Revisa el texto antes de compartirlo. Copiar no envía mensajes.','Review before sharing. Copying does not send anything.'))+
+ ['daily','weekly','monthly','alert'].map(f=>{
+  const text=digest(state,f,en)
+  return card('<h3>'+L(f)+'</h3><pre>'+E(text||t('Sin novedades','No updates'))+'</pre>'+(text?btn('digest',t('Copiar texto','Copy text'),f):''))
+ }).join(''))
 }
 function crm(){
  if(person())return profile(person())
@@ -268,6 +274,11 @@ async function action(key,id){
   case 'back':return navigate('crm')
   case 'advice':return navigate('advisor',id)
   case 'campaign':return navigate('campaigns',id)
+  case 'digest':{
+   const text=market+' · '+L(id)+' · '+today+'\n'+digest(state,id,en)
+   try{await navigator.clipboard.writeText(text);return notice(t('Texto copiado','Text copied'))}
+   catch{return modal(L(id),area('draft',t('Selecciona el texto para copiarlo','Select text to copy'),text,20000))}
+  }
   case 'print':return print()
   case 'new':personId=null;return modal(creator(),profileForm())
   case 'create':return modal(L('campaigns'),campaignForm())

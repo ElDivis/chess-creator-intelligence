@@ -3,6 +3,11 @@ const fs=require('node:fs'),zlib=require('node:zlib')
 const snapshots=dir=>fs.existsSync(dir)?fs.readdirSync(dir).filter(x=>/^20\d\d-\d\d\.json$/.test(x))
  .sort().slice(-3).flatMap(f=>JSON.parse(fs.readFileSync(dir+'/'+f)).snapshots).sort((a,b)=>a.date.localeCompare(b.date)):[]
 function collect(market){
+ if(!['ES','EN'].includes(market)){
+  const file='data/team_scout.json'
+  if(!fs.existsSync(file))return []
+  return JSON.parse(fs.readFileSync(file)).filter(o=>o.market===market&&o.prospect&&o.source==='YouTube')
+ }
  const path=market==='ES'?'data':'markets/en/data'
  const rows=[]
  function add(history,videos,prospect){
@@ -56,4 +61,4 @@ function publicSocial(dir){
  return out
 }
 const encode=rows=>zlib.gzipSync(JSON.stringify(rows)).toString('base64')
-module.exports={collect,publicSocial,build:()=>({ES:encode(collect('ES')),EN:encode(collect('EN')),empty:encode([])})}
+module.exports={collect,publicSocial,build:()=>Object.fromEntries(['ES','EN','PT','FR','DE','IT','PL','TR','IN','empty'].map(m=>[m,encode(collect(m))]))}

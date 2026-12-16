@@ -1,9 +1,12 @@
 import {connect} from './private-access.js'
 const el=id=>document.getElementById(id)
 export function client(){
- let account
+ let account,initial
  return {
-  load:market=>account.load(market),
+  load:market=>{
+   if(initial&&market==='ES'){const cached=initial;initial=null;return cached}
+   return account.load(market)
+  },
   session:()=>new Promise(resolve=>{
    const input=el('password'),submit=el('enter'),warning=el('warning')
    const en=navigator.language.startsWith('en')
@@ -36,7 +39,7 @@ export function client(){
      const pending=connect(input.value.trim())
      input.value=''
      account=await pending
-     await account.load('ES')
+     initial=await account.load('ES')
      const css=document.createElement('link')
      css.rel='stylesheet'
      css.href='/partnerships/personal/desk.css'

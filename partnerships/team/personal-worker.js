@@ -18,6 +18,14 @@ async function vaultRead(key,path,cipher){
  const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:utf.encode(path)},key,buf.slice(12))
  return JSON.parse(decode(decoded))
 }
+async function vaultBatch(store,keys){
+ if(!keys.length)return new Map()
+ let rows
+ try{rows=await store.get(keys,'text')}catch{}
+ if(rows instanceof Map&&keys.every(k=>rows.get(k)))return rows
+ const values=await Promise.all(keys.map(k=>store.get(k,'text')))
+ return new Map(keys.map((k,i)=>[k,values[i]]))
+}
 // Deployment can test an expiring random value only, never inspect a contact.
 async function testPersonalStore(env){
  if(!personalConfig||!env.TIKTOK_STORE)return false
@@ -25,7 +33,7 @@ async function testPersonalStore(env){
  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
  const path='cci:personal:check:'+crypto.randomUUID(),nonce=crypto.randomUUID()
  await vaultWrite(store,key,path,{nonce},180)
- const row=await store.get(path,'text')
+ const row=(await vaultBatch(store,[path])).get(path)
  return !!row&&(await vaultRead(key,path,row)).nonce===nonce
 }
 async function personalHandle(req,env){
@@ -55,7 +63,7 @@ async function personalHandle(req,env){
   const page=await store.list({prefix,limit:40,...(cursor?{cursor}:{})})
   const keys=page.keys.map(x=>x.name)
   if(keys.some(k=>!k.startsWith(prefix)))return reply(403)
-  const raw=keys.length?await store.get(keys,'text'):new Map()
+  const raw=await vaultBatch(store,keys)
   const records=await Promise.all(keys.map(path=>vaultRead(key,path,raw.get(path))))
   if(!page.list_complete&&!page.cursor)return reply(503)
   return reply(200,{events:records,cursor:page.list_complete?null:page.cursor})

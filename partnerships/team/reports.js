@@ -42,12 +42,18 @@ export function advisor(p,state,month,en=false){
   t('Sin una cuenta de referencia comparable.','No comparable account available.'))
  const opportunity=posts.some(live)&&!posts.some(x=>!live(x))?t('Recorta una decisión crítica de tu directo.','Clip a turning point from your stream.'):
   t('Invita a tu audiencia a elegir la continuación.','Let your audience choose the continuation.')
+ const custom=p.observations.find(o=>o.month===month&&o.idea)?.idea?.[+en]
+ const compact=s=>String(s||'').replace(/\s+/g,' ').slice(0,85)
+ const anchor='“'+compact(theme)+'”'
+ const runner=main.filter(x=>x!==best&&x.title&&x.title!==best.title).sort((a,b)=>value(b)-value(a))[0]
  const ideas=[
-  t('Una segunda parte con el color opuesto','A sequel from the other side of the board'),
-  t('El error más frecuente de la comunidad','The most common community mistake'),
-  t('Tres jugadas candidatas con el reloj en marcha','Three candidate moves against the clock'),
-  t('Cómo lo explicaría un rival','How an opponent would explain it'),
-  t('La alternativa que aún no probamos','The alternative we have yet to try')]
+  custom||t('Cuenta la misma posición desde el otro lado del tablero en una continuación de ','Switch to the opposing side of the board in a follow-up to ')+anchor+'.',
+  (live(best)?t('Abre el siguiente directo con una votación sobre ','Start the next stream with a vote on '):t('Abre un vídeo con una pregunta de cinco segundos sobre ','Open a video with a five-second question about '))+anchor+'.',
+  runner?t('Compara dos decisiones de ','Compare two decisions from ')+anchor+t(' y “',' and “')+compact(runner.title)+t('”. Pide que elijan la más difícil.','”. Ask which was harder.'):
+    t('Recrea la decisión más difícil de ','Recreate the toughest decision from ')+anchor+t(' con diez segundos de reloj.',' with ten seconds on the clock.'),
+  peer&&peer.x.title?t('Prueba el formato de “','Test the format of “')+compact(peer.x.title)+t('” con una partida de tu comunidad.','” with a game from your community.'):
+    t('Pide a tus seguidores una partida que recuerde a ','Ask for a viewer game reminiscent of ')+anchor+'.',
+  t('Cierra la serie con una alternativa propuesta en los comentarios de ','Close the series with an alternative suggested in the comments on ')+anchor+'.']
  lines.push(t('Oportunidad','Opportunity')+' · '+opportunity,'',t('Cinco ideas para ','Five ideas for ')+label(best)+' · '+theme,
   ...ideas.map((s,i)=>(i+1)+'. '+s),
   '',t('Experimento del próximo mes','Next month’s experiment')+' · '+
@@ -109,7 +115,7 @@ export function summary(state,month,en=false){
  for(const c of state.campaigns.values()){
   if(c.start.slice(0,7)>month||c.end.slice(0,7)<month)continue
   const f=funnel(c)
-  lines.push(c.name+' · '+f.published+'/'+f.selected+' '+t('publicaron','published')+' · '+n(f.views)+' '+t('vistas verificadas','verified views')+' · '+n(f.conversions)+' '+t('conversiones','conversions'))
+  lines.push(c.name+' · '+f.published+'/'+f.selected+' '+t('publicaron','published')+' · '+f.contacted+t(' envíos',' sent')+' · '+f.received+t(' recepciones',' received')+' · '+f.pending+t(' pendientes',' pending')+' · '+n(f.views)+' '+t('vistas verificadas','verified views')+' · '+n(f.conversions)+' '+t('conversiones','conversions'))
  }
  lines.push(t('Campañas a fecha de consulta. Comparaciones descriptivas de medianas, sin atribución causal.','Campaigns as of query date. Descriptive median comparisons, no causal attribution.'))
  return lines.join('\n')

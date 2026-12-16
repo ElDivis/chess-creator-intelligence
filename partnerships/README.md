@@ -24,3 +24,7 @@ El empaquetador valida los totales del archivo, aplica la selección v8 al hist�
 La interfaz es estática y no contiene publicaciones. El navegador deriva dos valores con PBKDF2-SHA256. El Worker comprueba la huella de la prueba de acceso antes de consultar el objeto cifrado en KV. La otra mitad se usa localmente para descifrar AES-GCM. La ruta de instalación solo admite al publicador existente, el origen de producción y el hash de esa edición. El formulario no guarda sesión ni envía claves por URL. Las descargas HTML, ZIP y CSV se generan en el navegador y están en claro. La contraseña compartida da el mismo acceso a todas las personas que la conocen.
 
 Las pruebas de integración usan datos ficticios. El despliegue no copia esta carpeta completa. La lista explícita de archivos públicos está en bundle.cjs.
+
+## Panel del equipo
+
+La ruta `/partnerships/team/` ofrece acciones, CRM, campañas e impacto con controles individuales. Consulta la [configuración y las pruebas](team/README.md). La clave de los informes históricos no permite acceder al CRM.

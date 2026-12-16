@@ -6,6 +6,9 @@ function compose(meta){
   const oauth=read('tiktok/worker.js');
   assert.equal(oauth.split('export default {').length,2);
   return oauth.replace('export default {','const baseWorker = {')+'\n'+
+    'const teamApi=(()=>{const dailyFeed='+JSON.stringify(require('./team/feed.cjs').build())+';\n'+
+    read('partnerships/team/contract.js').replace(/^export /gm,'')+'\n'+
+    read('partnerships/team/server.js')+'\nreturn handle})()\n'+
     read('partnerships/gate.js').replace('/*SEALED_MANIFEST*/null',JSON.stringify(meta));
 }
 if(require.main===module){
@@ -17,6 +20,10 @@ if(require.main===module){
   // Explicit allowlist. Neither the workbook nor its ciphertext is a static asset.
   for(const name of ['app.js','app.css','model.js','index.html']){
     fs.writeFileSync('site/partnerships/'+name,read('partnerships/'+name).replace('PUBLIC_SALT',meta.salt));
+  }
+  fs.mkdirSync('site/partnerships/team',{recursive:true});
+  for(const name of ['index.html','desk.css','desk.js','contract.js','domain.js','reports.js','client.js']){
+    fs.copyFileSync('partnerships/team/'+name,'site/partnerships/team/'+name);
   }
   fs.writeFileSync('site/_worker.js',compose(meta));
 }

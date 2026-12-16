@@ -263,7 +263,7 @@ for(const k of months()){
    const row=own(db.map.igStats?.profiles,user.toLowerCase());
    if(row)counters.push(['instagram',user,db.map.igStats.capturedAt,row.followers,row.deltas?.['30']?.value]);
   }
-  rows.push({n:o.n,market:o.market,channel:o.channel,why:o.why,alias,counters,ps});
+  rows.push({n:o.n,market:o.market,channelId:o.ids.size===1?[...o.ids][0]:null,channel:o.channel,why:o.why,alias,counters,ps});
  }
  published.months[k]={date:data.date,rows};
 }

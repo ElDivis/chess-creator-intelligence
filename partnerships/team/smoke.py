@@ -1,0 +1,92 @@
+"""Run against demo.mjs, never against a live team."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel='chrome')
+    page = browser.new_page(locale='es-ES', viewport={'width': 1360, 'height': 850})
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('console', lambda m: print(m.text[:160]) if m.type == 'error' else None)
+    page.set_default_timeout(3500)
+    page.goto('http://127.0.0.1:4173/partnerships/team/')
+    def click(selector):
+        page.locator(selector).first.click()
+    def act(name):
+        if name in ('contact', 'add', 'approve', 'record', 'adopt'):
+            with page.expect_response('**/api/partnerships/team') as response:
+                click(f'button[data-a="{name}"]')
+            assert response.value.ok
+            page.wait_for_timeout(120)
+        else:
+            click(f'button[data-a="{name}"]')
+    def tab(name):
+        click(f'nav [data-id="{name}"]')
+    def submit(form):
+        with page.expect_response('**/api/partnerships/team') as response:
+            click(f'#{form} button:not([type=button])')
+        assert response.value.ok
+        page.wait_for_timeout(120)
+    def tasks():
+        page.locator('.task').first.wait_for()
+        assert page.locator('.task').count() == 5
+    tasks()
+    act('draft')
+    assert page.locator('textarea').input_value().startswith('¡Hola')
+    click('.close')
+    act('snooze')
+    submit('later')
+    tasks()
+    act('contact')
+    tasks()
+    act('person')
+    click('summary')
+    page.fill('#profile [name=owner]','Tester')
+    submit('profile')
+    page.fill('#log textarea','<img src=x onerror=alert()>')
+    submit('log')
+    assert not page.locator('article img').count()
+    tab('crm')
+    assert 'Tester' in page.inner_text('main')
+    tab('campaigns')
+    act('create')
+    page.fill('#create [name=name]','QA Mundial')
+    page.fill('#create [name=terms]','#chess')
+    click('[value=instagram]')
+    submit('create')
+    act('add')
+    act('manage')
+    page.select_option('#stage select', 'accepted')
+    submit('stage')
+    act('manage')
+    act('approve')
+    assert 'Publicaron' in page.inner_text('tbody')
+    tab('advisor')
+    assert 'Cinco ideas' in page.inner_text('main')
+    act('record')
+    tab('impact')
+    tab('scout')
+    act('adopt')
+    act('lang')
+    tab('today')
+    assert 'Today' in page.inner_text('main')
+    page.set_viewport_size({'width':390,'height':844})
+    for name in ('today','crm','campaigns','advisor','impact','scout'):
+        tab(name)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), name
+    page.select_option('#market','EN')
+    page.wait_for_selector('text=DEMO · Viewer',state='attached')
+    assert not page.locator('[data-a=contact]').count()
+    page.goto(Path('Partnerships-Demo.html').resolve().as_uri())
+    tasks()
+    click('[data-a=contact]')
+    tab('crm')
+    assert 'Dani' in page.inner_text('main')
+    tab('campaigns')
+    act('campaign')
+    act('manage')
+    assert page.locator('#modal').is_visible()
+    assert not errors, errors
+    print('Browser · daily queue, CRM, campaigns, advisor, mobile and language OK')
+    browser.close()

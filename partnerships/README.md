@@ -1,0 +1,26 @@
+# Partnerships · Sideqik
+
+La ruta /partnerships/ es de consulta. Los enlaces del menú Informes llevan al formulario común del equipo. Las cuentas públicas y sus actualizaciones diarias permanecen independientes de esta edición mensual.
+
+## Edición mensual
+
+1. En la copia local de trabajo de Sideqik v8, incorpora el Excel del mes, confirma la selección y guarda la nueva copia local. Conserva los originales fuera del repositorio.
+2. En un equipo de confianza con Node 22 o posterior, ejecuta desde la raíz del proyecto el comando de abajo. La clave local es un archivo de una sola línea con cinco grupos de cinco caracteres alfanuméricos aleatorios separados por guiones. Los alias opcionales forman un diccionario JSON por nombre exacto de Sideqik con los campos name e instagram. El archivo de alias tampoco se añade a Git.
+3. Comprueba los recuentos, revisa los cambios en sealed y confirma solo el manifiesto y los fragmentos binarios cifrados vigentes. Retira los fragmentos sobrantes si disminuye el número de partes. Los Excel, las claves, los alias y los HTML de trabajo nunca deben entrar en Git, Pages o artefactos de CI.
+4. La publicación del proyecto compone el Worker, verifica el rechazo en producción e instala únicamente el contenido cifrado cuyo hash coincide con la versión publicada. La última comprobación lee el valor de KV de nuevo y coteja su SHA-256. Una instalación pendiente puede tardar un minuto en propagarse.
+
+```sh
+node partnerships/pack.cjs ~/privado/edicion.html ~/privado/clave.txt sealed ~/privado/alias.json
+node partnerships/tests.mjs
+node partnerships/bundle.cjs
+```
+
+La clave se genera con un generador criptográfico. Para rotarla, vuelve a preparar la edición con una nueva clave y despliega. Distribuye la clave por un canal privado. Una rotación afecta al nuevo acceso, sin revocar descargas anteriores ni copias abiertas. El repositorio privado conserva el historial de ediciones cifradas. KV usa claves independientes por hash para permitir una vuelta a la versión anterior. Los datos históricos siguen sujetos a la política de retención del equipo.
+
+## Separación de datos
+
+El empaquetador valida los totales del archivo, aplica la selección v8 al histórico y conserva el título abreviado, los enlaces, las métricas y el tema de cada publicación elegible. No se incluyen los contactos, decisiones, borradores ni notas internas de la copia de trabajo. Se calculan las tendencias sobre cuentas comunes de dos meses consecutivos y se mantienen separadas las vistas y las horas vistas.
+
+La interfaz es estática y no contiene publicaciones. El navegador deriva dos valores con PBKDF2-SHA256. El Worker comprueba la huella de la prueba de acceso antes de consultar el objeto cifrado en KV. La otra mitad se usa localmente para descifrar AES-GCM. La ruta de instalación solo admite al publicador existente, el origen de producción y el hash de esa edición. El formulario no guarda sesión ni envía claves por URL. Las descargas HTML, ZIP y CSV se generan en el navegador y están en claro. La contraseña compartida da el mismo acceso a todas las personas que la conocen.
+
+Las pruebas de integración usan datos ficticios. El despliegue no copia esta carpeta completa. La lista explícita de archivos públicos está en bundle.cjs.

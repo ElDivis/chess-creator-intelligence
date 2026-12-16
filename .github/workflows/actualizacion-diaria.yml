@@ -10,6 +10,8 @@ on:
       - 'actualizar_largos.py'
       - 'creator_rankings.py'
       - 'partnerships_radar.py'
+      - 'partnerships/**'
+      - 'sealed/**'
       - 'radar/**'
       - 'creator_rating.py'
       - 'vidiq_provisional.py'
@@ -226,6 +228,9 @@ jobs:
         run: |
           node --check tiktok/worker.js
           node tiktok/tests.mjs
+          node --check partnerships/app.js
+          node --check partnerships/model.js
+          node partnerships/tests.mjs
       - name: Captura diaria privada de TikTok Sandbox
         env:
           TIKTOK_ADMIN_KEY: ${{ secrets.TIKTOK_ADMIN_KEY }}
@@ -488,7 +493,8 @@ jobs:
           cp reports/report.js site/reports/report.js
           cp reports/report.en.js site/reports/report.en.js
           if [[ "${{ vars.TIKTOK_OAUTH_ENABLED }}" == "true" ]]; then
-            cp tiktok/worker.js site/_worker.js
+            node partnerships/bundle.cjs
+            node --check site/_worker.js
             cp tiktok/connect.html site/tiktok-connect.html
             cp tiktok/analytics.html site/tiktok-analytics.html
             cp tiktok/join.html site/tiktok-join.html
@@ -540,3 +546,8 @@ jobs:
           else
             echo "Meta Insights propios guardados cifrados en Cloudflare KV."
           fi
+      - name: Comprobar el acceso privado e instalar la edición cifrada de Partnerships
+        if: ${{ vars.TIKTOK_OAUTH_ENABLED == 'true' && vars.CLOUDFLARE_PAGES_PROJECT != '' }}
+        env:
+          TIKTOK_ADMIN_KEY: ${{ secrets.TIKTOK_ADMIN_KEY }}
+        run: python partnerships/release.py

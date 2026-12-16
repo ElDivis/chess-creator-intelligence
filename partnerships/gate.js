@@ -1,0 +1,59 @@
+// Composed with the existing Pages worker by bundle.cjs. No passphrase or content key on the server.
+const TEAM_ORIGIN = 'https://chess-creator-intelligence.pages.dev';
+const TEAM = /*SEALED_MANIFEST*/null;
+const teamHeaders = {
+  'Cache-Control':'private, no-store, max-age=0',
+  'X-Robots-Tag':'noindex, nofollow, noarchive',
+  'Referrer-Policy':'no-referrer',
+  'X-Content-Type-Options':'nosniff',
+  'X-Frame-Options':'DENY',
+  'Cross-Origin-Resource-Policy':'same-origin',
+  'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+};
+const teamHash = async b => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
+const teamResponse = (status,body=null,type='text/plain')=>new Response(body,{status,headers:{...teamHeaders,'Content-Type':type}});
+async function teamAccess(req,env,url){
+  const path=url.pathname;
+  if(url.origin!==TEAM_ORIGIN)return teamResponse(404);
+  if(!path.startsWith('/api/')){
+    if(!['GET','HEAD'].includes(req.method))return teamResponse(405);
+    if(!['/partnerships','/partnerships/','/partnerships/index.html','/partnerships/app.css','/partnerships/model.js','/partnerships/app.js'].includes(path))return teamResponse(404);
+    const asset=await env.ASSETS.fetch(req);
+    const res=new Response(asset.body,asset);
+    for(const [k,v] of Object.entries(teamHeaders))res.headers.set(k,v);
+    return res;
+  }
+  if(req.method!=='POST')return teamResponse(405);
+  const store=env.TIKTOK_STORE, key='cci:partnerships:v1:'+TEAM.sha256;
+  if(path==='/api/partnerships/open'){
+    if(req.headers.get('Origin')!==TEAM_ORIGIN || req.headers.get('Content-Type')!=='application/octet-stream')return teamResponse(403);
+    if(req.headers.get('Content-Length')!=='32')return teamResponse(401);
+    const proof=await req.arrayBuffer();
+    if(proof.byteLength!==32||!safeEqual(await teamHash(proof),TEAM.verifier))return teamResponse(401);
+    const file=await store.get(key,'arrayBuffer');
+    if(!file||file.byteLength!==TEAM.size)return teamResponse(503);
+    return teamResponse(200,file,'application/octet-stream');
+  }
+  // Release job can install only the exact, pre-encrypted artifact pinned to this deployment.
+  if(path==='/api/partnerships/install'){
+    if(!env.TIKTOK_ADMIN_KEY||!safeEqual(req.headers.get('Authorization'),'Bearer '+env.TIKTOK_ADMIN_KEY))return teamResponse(403);
+    if(req.headers.get('X-Release')!==TEAM.sha256)return teamResponse(409);
+    const file=await store.get(key,'arrayBuffer');
+    if(file&&file.byteLength===TEAM.size&&await teamHash(file)===TEAM.sha256)return teamResponse(200,TEAM.sha256);
+    if(req.headers.get('Content-Length')!==String(TEAM.size))return teamResponse(428);
+    const data=await req.arrayBuffer();
+    if(data.byteLength!==TEAM.size||await teamHash(data)!==TEAM.sha256)return teamResponse(400);
+    await store.put(key,data);
+    return teamResponse(202);
+  }
+  return teamResponse(404);
+}
+export default {
+  async fetch(req,env,ctx){
+    const url=new URL(req.url);
+    if(url.pathname==='/partnerships'||url.pathname.startsWith('/partnerships/')||url.pathname.startsWith('/api/partnerships/')){
+      try { return await teamAccess(req,env,url) } catch { return teamResponse(503) }
+    }
+    return baseWorker.fetch(req,env,ctx);
+  }
+};

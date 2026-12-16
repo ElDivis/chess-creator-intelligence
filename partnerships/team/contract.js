@@ -18,28 +18,49 @@ export function validEvent(e, today) {
  const metric = n => n==null || (Number.isFinite(n) && n>=0 && n<=Number.MAX_SAFE_INTEGER)
  const past = d => dateOK(d) && d<=today
  const list = (a,fn,max=100) => Array.isArray(a) && a.length<=max && a.every(x=>fn(x))
- const post = p => p && past(p.day) && (!p.url || webURL(p.url)) && str(p.title,600) &&
+ const post = p => p && past(p.day) && (p.url===''||webURL(p.url)) && str(p.title,600) &&
    str(p.format,80,1) && platforms.includes(p.net) && str(p.account,180,1) &&
    [p.views,p.interactions,p.avg].every(metric)
  const observation = x => x && id(x.id) && str(x.name,180,1) && past(x.at) &&
    ['Sideqik','YouTube','Twitch'].includes(x.source) && [x.subs,x.base].every(metric) &&
    (!x.since || past(x.since) && x.since<x.at) && (!x.context || str(x.context)) &&
    list(x.posts,p=>post(p)&&p.day<=x.at,10000)
- if(!e || typeof e!=='object')return false
+ if(!e || typeof e!=='object'||!allowedKeys(e))return false
  switch(e.type){
   case 'profile': return id(e.id)&&str(e.name,180,1)&&str(e.owner)&&str(e.interests,1200)&&
-    (!e.next||dateOK(e.next))&&str(e.action,500)&&list(e.aliases,id,60)&&!e.aliases.includes(e.id)
+    (e.next===''||dateOK(e.next))&&str(e.action,500)&&list(e.aliases,id,60)&&!e.aliases.includes(e.id)
   case 'log': return id(e.id)&&kinds.includes(e.kind)&&past(e.day)&&str(e.note,4000)
   case 'snooze': return id(e.id)&&dateOK(e.until)&&e.until>today
   case 'campaign': return id(e.cid)&&str(e.name,150,1)&&goals.includes(e.goal)&&
     dateOK(e.start)&&dateOK(e.end)&&e.start<=e.end&&str(e.terms,600)&&
-    (!e.link||webURL(e.link))&&e.nets?.length>0&&list(e.nets,n=>platforms.includes(n))
+    (e.link===''||webURL(e.link))&&e.nets?.length>0&&list(e.nets,n=>platforms.includes(n))
   case 'member': return id(e.cid)&&id(e.id)&&stages.includes(e.stage)&&past(e.day)
   case 'review': return id(e.cid)&&id(e.id)&&webURL(e.url)&&typeof e.accept==='boolean'&&
     metric(e.views)&&past(e.day)
+  case 'assessment': return id(e.cid)&&id(e.id)&&webURL(e.url)&&['likely','uncertain','unlikely'].includes(e.relevance)
   case 'metrics': return id(e.cid)&&id(e.id)&&num(e.registrations)&&num(e.conversions)
-  case 'snapshot': return e.rows?.length>0 && list(e.rows,observation,500)
+  case 'snapshot': return (!e.batch||/^[a-f0-9]{64}$/.test(e.batch))&&e.rows?.length>0 && list(e.rows,observation,500)
   case 'advice': return id(e.id)&&dateOK(e.month+'-01')&&str(e.body,8000,1)
   default: return false
  }
+}
+
+// Reject unrecognised event properties at the boundary, including client-injected
+// state and audit fields. Only a verified employee can set a CRM field.
+export function allowedKeys(event) {
+ const schema={
+  profile:'id name owner next action interests aliases',
+  log:'id day kind note',
+  snooze:'id until',
+  campaign:'cid name start end goal nets terms link',
+  member:'cid id stage day',
+  review:'cid id url views day accept',
+  metrics:'cid id registrations conversions',
+  snapshot:'rows batch',
+  advice:'id month body',
+  assessment:'id cid url relevance'
+ }
+ if(!event||!Object.hasOwn(schema,event.type))return false
+ const fields=new Set(['type',...schema[event.type].split(' ')])
+ return Object.keys(event).every(k=>fields.has(k))
 }

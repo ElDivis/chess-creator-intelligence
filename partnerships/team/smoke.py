@@ -1,4 +1,5 @@
 """Run against demo.mjs, never against a live team."""
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
@@ -75,8 +76,17 @@ with sync_playwright() as pw:
         tab(name)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), name
     page.select_option('#market','EN')
-    page.wait_for_selector('text=DEMO · viewer',state='attached')
+    page.wait_for_selector('text=DEMO · Viewer',state='attached')
     assert not page.locator('[data-a=contact]').count()
+    page.goto(Path('Partnerships-Demo.html').resolve().as_uri())
+    tasks()
+    click('[data-a=contact]')
+    tab('crm')
+    assert 'Dani' in page.inner_text('main')
+    tab('campaigns')
+    act('campaign')
+    act('manage')
+    assert page.locator('#modal').is_visible()
     assert not errors, errors
     print('Browser · daily queue, CRM, campaigns, advisor, mobile and language OK')
     browser.close()

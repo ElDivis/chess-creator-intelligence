@@ -90,10 +90,11 @@ export function summary(state,month,en=false){
  const results=impact(state,month)
  const back=new Set(results.filter(({p,e})=>e.kind==='reactivation'&&p.posts.some(x=>x.day>=e.day&&days(x.day,e.day)<28)&&
    p.posts.some(x=>days(e.day,x.day)>21)&&!p.posts.some(x=>days(e.day,x.day)>0&&days(e.day,x.day)<=21)).map(x=>x.p.id))
+ const kindLabel={joined:t('Alta','Joined'),recommendation:t('Recomendación','Recommendation'),reactivation:t('Reactivación','Reactivation'),event:t('Evento','Event'),collaboration:t('Colaboración','Collaboration')}
  const lines=[month+' · '+contacts.length+' '+t('creadores contactados','creators contacted')+' · '+back.size+' '+t('reactivaciones observadas','observed reactivations')]
  for(const kind of new Set(results.map(r=>r.e.kind))){
   const subset=results.filter(r=>r.e.kind===kind),measured=subset.filter(r=>r.w),adjusted=measured.filter(r=>r.delta!=null)
-  lines.push(kind+' · '+measured.length+'/'+subset.length+' '+t('comparables','comparable')+
+  lines.push((kindLabel[kind]||kind)+' · '+measured.length+'/'+subset.length+' '+t('comparables','comparable')+
    ' · '+n(median(measured.map(r=>r.w.change)))+'% · '+t('ajustado','adjusted')+' '+n(median(adjusted.map(r=>r.delta)))+' pp (n='+adjusted.length+')')
  }
  for(const c of state.campaigns.values()){
@@ -118,6 +119,9 @@ export function digest(state,frequency,en=false){
    const f=funnel(c)
    lines.push(c.name+' · '+f.published+'/'+f.selected+' · '+f.pending+t(' por publicar · Revisar compromisos',' pending · Check commitments'))
   }
+ }
+ if(frequency==='alert')for(const s of scouting(state,en)){
+  if(s.p.latest.at===state.today&&s.p.growth>=50&&s.p.subs<50000)lines.push(s.p.name+' · +'+fmt(s.p.growth,en)+'% · '+s.p.period.join(' → ')+t(' · Validar talento emergente',' · Review emerging talent'))
  }
  const selected=frequency==='alert'?queue.filter(a=>a.score>=100&&(a.code==='viral'||a.code==='growth'||a.code==='campaign')):queue.slice(0,5)
  for(const a of selected)lines.push([a.p.name,a.reason,a.evidence,a.action,a.url].filter(Boolean).join(' · '))

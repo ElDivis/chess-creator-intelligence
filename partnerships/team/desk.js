@@ -11,6 +11,7 @@ let month=previous(today.slice(0,7))
 const t=(a,b)=>en?b:a,N=x=>fmt(x,en)
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const labels={
+ likely:['Probable','Likely'],uncertain:['Dudoso','Uncertain'],unlikely:['Poco probable','Unlikely'],
  today:['Hoy','Today'],crm:['Creadores','Creators'],campaigns:['Campañas','Campaigns'],advisor:['Asesor','Advisor'],scout:['Talento','Scouting'],
  impact:['Impacto','Impact'],contact:['Contacto','Contact'],conversation:['Conversación','Conversation'],proposal:['Propuesta','Proposal'],
  joined:['Alta','Joined'],bot:['Bot','Bot'],event:['Evento','Event'],collaboration:['Colaboración','Collaboration'],
@@ -157,7 +158,7 @@ function manage(p){
  (url?field('url','UTM',url,'text','readonly'):'')+
  (edit()?`<form id="metrics"><div class="grid">${['registrations','conversions'].map(k=>field(k,L(k),m.metrics?.[k],'number','required min="0"')).join('')}</div>${save()}</form>`:'')+
  '<h3>'+t('Publicaciones para revisar','Posts for review')+'</h3>'+
- matches(m,p).map((x,i)=>`<article>${link(x.url,x.title)}${small(x.hits.join(' · ')+' · '+x.day+' · '+N(x.views))}
+ matches(m,p).map((x,i)=>`<article>${link(x.url,x.title)}${(x.relevance?badge('AI · '+L(x.relevance)):'')+small(x.hits.join(' · ')+' · '+x.day+' · '+N(x.views))}
  ${edit()?btn('approve',t('Confirmar','Confirm'),i)+btn('reject',t('Descartar','Dismiss'),i):''}</article>`).join('')+
  [...m.reviews.values()].map(r=>`<article>${r.accept?'✓':'×'} ${link(r.url,r.day)} · ${N(r.views)} ${edit()?btn('reverse',t('Corregir','Reverse'),r.url):''}</article>`).join('')+
  (edit()?details(t('Añadir enlace verificado','Add verified link'),`<form id="manual">${field('url','HTTPS','','url','required')}
@@ -196,7 +197,7 @@ function render(){
  document.documentElement.lang=en?'en':'es'
  const d=data.get(market)
  state=project(d.feed,d.events,today)
- $('tools').innerHTML=`<small>${E(user.email)} · ${E(user.roles[market])}</small>
+ $('tools').innerHTML=`<small>${E(user.email)} · ${E(({viewer:t('Lectura','Viewer'),manager:t('Gestión','Manager'),admin:t('Administración','Admin')})[user.roles[market]])}</small>
  <select id="market" aria-label="Market">${opts(user.markets,market)}</select>${btn('lang',en?'ES':'EN')}<a href="/cdn-cgi/access/logout">${t('Salir','Exit')}</a>`
  const tabs={today:todayPage,crm,campaigns,advisor:advicePage,scout:talent,impact:impactPage}
  $('nav').innerHTML=Object.keys(tabs).map(k=>btn('tab',L(k),k,k===tab?'active':'')).join('')
@@ -349,8 +350,11 @@ document.addEventListener('submit',e=>{
 })
 document.addEventListener('change',e=>{
  const {id,value}=e.target
- if(id==='market')run(()=>load(value))
- if(id==='month'&&value){month=value;render()}
+ if(id==='market'){
+  e.target.value=market
+  run(()=>load(value))
+ }
+ if(id==='month'&&/^20[0-9]{2}-[0-9]{2}$/.test(value)){month=value;render()}
  if(id==='creator')navigate('advisor',value)
 })
 document.addEventListener('input',e=>{if(e.target.id==='search'){search=e.target.value;filter()}})

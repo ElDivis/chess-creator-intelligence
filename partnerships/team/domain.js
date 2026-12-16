@@ -52,14 +52,14 @@ export function project(feed,events,today){
    continue
   }
   const p=person(e.id)
-  if(e.type==='profile')Object.assign(p,e)
+  if(e.type==='profile')Object.assign(p,{type:'profile',name:e.name,owner:e.owner,next:e.next,action:e.action,interests:e.interests,aliases:e.aliases})
   if(e.type==='snooze')p.until=e.until
   if(e.type==='advice')p.advice.set(e.month,e.body)
   if(e.type==='log')p.log.unshift(e)
   const c=campaigns.get(e.cid)
   if(!c)continue
   if(!c.members.has(p.id)){
-   const member={id:p.id,campaign:c,history:[],reviews:new Map(),stage:'selected'}
+   const member={id:p.id,campaign:c,history:[],reviews:new Map(),ratings:new Map(),stage:'selected'}
    c.members.set(p.id,member)
    p.members.push(member)
   }
@@ -69,6 +69,7 @@ export function project(feed,events,today){
    m.history.push(e)
    if(e.stage==='contacted')p.log.unshift({...e,kind:'contact',note:c.name})
   }
+  if(e.type==='assessment')m.ratings.set(postKey(e),e.relevance)
   if(e.type==='review')m.reviews.set(postKey(e),e)
   if(e.type==='metrics')m.metrics=e
  }
@@ -77,8 +78,8 @@ export function project(feed,events,today){
   p.last=p.log.find(e=>['contact','conversation','proposal','recommendation'].includes(e.kind))?.day
   p.posts=[...p.postMap.values()].sort(byDay)
   p.latest=p.observations.at(-1)
-  p.prospect=!!p.latest&&p.observations.every(o=>o.prospect)&&!p.owner&&!p.log.length&&!p.members.length
-  const counter=p.observations.filter(o=>o.subs!=null).at(-1)
+  p.prospect=!!p.latest&&p.observations.every(o=>o.prospect)&&p.type!=='profile'&&!p.owner&&!p.log.length&&!p.members.length
+  const counter=p.observations.filter(o=>o.source==='YouTube'&&o.subs!=null).at(-1)
   p.subs=counter?.subs
   const base=counter&&p.observations.find(o=>o.id===counter.id&&o.subs>0&&days(counter.at,o.at)>=7&&days(counter.at,o.at)<=35)
   if(counter?.base>0||base){
@@ -110,11 +111,12 @@ export function tracking(c,id,market){
 }
 export function matches(m,p){
  const c=m.campaign
+ const rank={likely:3,uncertain:2,unlikely:0}
  const terms=c.terms.toLowerCase().split(',').map(t=>t.trim()).filter(Boolean)
  if(c.link)terms.push(c.link.toLowerCase())
  return p.posts.filter(x=>x.day>=c.start&&x.day<=c.end&&c.nets.includes(x.net)&&webURL(x.url)&&!m.reviews.has(postKey(x)))
- .map(x=>({...x,hits:terms.filter(t=>(x.title+' '+x.url).toLowerCase().includes(t))}))
- .filter(x=>x.hits.length).sort((a,b)=>b.hits.length-a.hits.length)
+ .map(x=>({...x,relevance:m.ratings?.get(postKey(x)),hits:terms.filter(t=>(x.title+' '+x.url).toLowerCase().includes(t))}))
+ .filter(x=>x.hits.length).sort((a,b)=>(rank[b.relevance]??1)-(rank[a.relevance]??1)||b.hits.length-a.hits.length)
 }
 export function recommend(c,state){
  const out=[]
@@ -138,6 +140,7 @@ export function recommend(c,state){
 export function signals(p,today,en=false){
  const t=(a,b)=>en?b:a,n=x=>fmt(x,en),out=[]
  const add=(code,score,reason,action,evidence='',url='')=>out.push({p,code,score,reason,action,evidence,url})
+ if(p.prospect)return []
  if(p.until>today||p.last&&days(today,p.last)<7&&!(p.next>p.last&&p.next<=today))return []
  if(p.next&&p.next<=today&&(!p.last||p.last<p.next))
   add('due',130,t('Seguimiento pendiente','Follow-up due')+' · '+p.next,p.action||t('Retomar el contacto','Get in touch'))
@@ -171,9 +174,9 @@ export function scouting(state,en=false){
   const posts=p.posts.filter(x=>days(state.today,x.day)<=60)
   const rate=median(posts.filter(x=>x.views>=100&&x.interactions!=null).map(x=>100*x.interactions/x.views))
   const reasons=[]
-  if(p.subs<50000&&p.growth>=20)reasons.push('+'+fmt(p.growth,en)+'% · '+p.period.join(' → '))
+  if(p.subs!=null&&p.subs<50000&&p.growth>=20)reasons.push('+'+fmt(p.growth,en)+'% · '+p.period.join(' → '))
   if(rate>=5)reasons.push(fmt(rate,en)+t('% interacciones/vistas','% interactions/views'))
-  if(p.latest.context==='crossover')reasons.push(t('Ajedrez entre otros temas','Chess among other topics'))
+  if(p.latest.context==='crossover')reasons.push(t('Posible cambio de temática','Possible topic crossover'))
   if(p.latest.context==='new')reasons.push(t('Primera señal observada','First observed signal'))
   if(p.subs>=500000)reasons.push(t('Gran audiencia · verificar perfil','Large audience · verify profile'))
   return {p,reasons,rate,score:reasons.length*100+Math.min(99,p.growth||0)}

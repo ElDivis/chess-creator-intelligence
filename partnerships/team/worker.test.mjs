@@ -33,7 +33,7 @@ async function call(body,auth=token,headers={},job=false){
   'Origin':origin,'Cf-Access-Jwt-Assertion':auth,...headers}})
  return worker.fetch(req,env)
 }
-const event={type:'log',day:'2025-01-02',id:'yt:1',kind:'contact',note:'private message',actor:'forged'}
+const event={type:'log',day:'2025-01-02',id:'yt:1',kind:'contact',note:'private message'}
 const append={op:'append',event}
 try{
  for(const bad of ['',jwt({exp:0}),jwt({iss:'x'}),jwt({aud:'other'}),jwt({email:'other@chess.com'}),token+'abc'])
@@ -45,6 +45,7 @@ try{
  assert.equal((await call({op:'session'})).status,200)
  assert.equal((await call({op:'feed'})).status,200)
  assert.equal((await call({...append,revision:1})).status,409)
+ assert.equal((await call({...append,event:{...event,actor:'forged'}})).status,422)
  assert.equal((await call(append)).status,200)
  assert.equal((await call(append)).status,409)
  const res=await call({op:'read'})

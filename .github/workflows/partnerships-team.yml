@@ -27,6 +27,8 @@ jobs:
           node --check site/_worker.js
       - run: |
           pip install playwright==1.56.0 openpyxl==3.1.5
+          node partnerships/team/domain.test.mjs
+          node partnerships/team/offline.mjs
           google-chrome --version
           node partnerships/team/demo.mjs &
           server=$!

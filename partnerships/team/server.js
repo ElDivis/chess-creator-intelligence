@@ -59,7 +59,7 @@ async function handle(req,env,job) {
  }
  if(!user)return reply(403)
  const {roles,email}=user
- const markets=Object.keys(roles).filter(m=>/^[A-Z]{2}$/.test(m)&&['viewer','manager','admin','job'].includes(roles[m]))
+ const markets=Object.keys(roles).filter(m=>/^[A-Z]{2}$/.test(m)&&(job?roles[m]==='job':['viewer','manager','admin'].includes(roles[m])))
  if(!markets.length)return reply(403)
  const db=env.PARTNERSHIPS_DB
  if(!db||!env.TEAM_KEY||unbase(env.TEAM_KEY).length!==32)return reply(503)
@@ -79,8 +79,8 @@ async function handle(req,env,job) {
   return reply(200,{events,more:results.length===12})
  }
  if(op!=='append'||roles[market]==='viewer')return reply(403)
- if(job&&!['snapshot','advice','metrics'].includes(event?.type))return reply(403)
- if(!job&&['snapshot','advice'].includes(event?.type)&&roles[market]!=='admin')return reply(403)
+ if(job&&!['snapshot','advice','metrics','assessment'].includes(event?.type))return reply(403)
+ if(!job&&['snapshot','advice','assessment'].includes(event?.type)&&roles[market]!=='admin')return reply(403)
  const at=new Date().toISOString()
  if(!validEvent(event,at.slice(0,10)))return reply(422)
  const record={...event,actor:email,recorded:at}

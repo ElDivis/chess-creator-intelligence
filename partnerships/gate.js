@@ -12,6 +12,20 @@ const teamHeaders = {
 };
 const teamHash = async b => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
 const teamResponse = (status,body=null,type='text/plain')=>new Response(body,{status,headers:{...teamHeaders,'Content-Type':type}});
+async function reportResponse(store,ideas){
+    const key='cci:partnerships:v1:'+TEAM.sha256;
+    const file=await store.get(key,'arrayBuffer');
+    if(!file||file.byteLength!==TEAM.size)return teamResponse(503);
+    // Older clients still get the exact original encrypted payload.
+    const editorial=/*SEALED_EDITORIAL*/"";
+    if(editorial&&ideas){
+      const supplement=Uint8Array.from(atob(editorial),c=>c.charCodeAt(0));
+      const res=teamResponse(200,new Blob([file,supplement]),'application/octet-stream');
+      res.headers.set('X-Edition-Bytes',String(TEAM.size));
+      return res;
+    }
+    return teamResponse(200,file,'application/octet-stream');
+}
 async function teamAccess(req,env,url){
   const path=url.pathname;
   const workspace=path==='/partnerships/team'||path.startsWith('/partnerships/team/')||
@@ -26,13 +40,15 @@ async function teamAccess(req,env,url){
     if(!['GET','HEAD'].includes(req.method))return teamResponse(405);
     const teamPage=/^\/partnerships\/team(?:\/(?:index\.html|desk\.css|(?:desk|client|contract|domain|reports)\.js)?)?$/.test(path);
     const preview=/^\/partnerships\/demo(?:\/(?:index\.html|desk\.css|(?:entry|preview)\.js)?)?$/.test(path);
-    if(!teamPage&&!preview&&!['/partnerships','/partnerships/','/partnerships/index.html','/partnerships/app.css','/partnerships/model.js','/partnerships/app.js','/partnerships/access.js'].includes(path))return teamResponse(404);
+    const ownerPage=/^\/partnerships\/personal(?:\/(?:index\.html|desk\.css|(?:desk|client|contract|domain|reports|archive|private-access)\.js)?)?$/.test(path);
+    if(!teamPage&&!preview&&!ownerPage&&!['/partnerships','/partnerships/','/partnerships/index.html','/partnerships/app.css','/partnerships/model.js','/partnerships/app.js','/partnerships/access.js'].includes(path))return teamResponse(404);
     const asset=await env.ASSETS.fetch(req);
     const res=new Response(asset.body,asset);
     for(const [k,v] of Object.entries(teamHeaders))res.headers.set(k,v);
     return res;
   }
   if(req.method!=='POST')return teamResponse(405);
+  if(path==='/api/partnerships/personal')return personalApi(req,env);
   if(path==='/api/partnerships/team'||path==='/api/partnerships/job')return teamApi(req,env,path.endsWith('/job'));
   const store=env.TIKTOK_STORE, key='cci:partnerships:v1:'+TEAM.sha256;
   if(path==='/api/partnerships/open'){
@@ -44,22 +60,13 @@ async function teamAccess(req,env,url){
     if(req.headers.get('X-Workspace-Demo')==='1')return teamResponse(200,JSON.stringify({
       names:['Aurora','Bruno','Celia','Dani','Elo','Fran','Gala','Hugo','Inés']
     }),'application/json');
-    const file=await store.get(key,'arrayBuffer');
-    if(!file||file.byteLength!==TEAM.size)return teamResponse(503);
-    // Older clients still get the exact original encrypted payload.
-    const editorial=/*SEALED_EDITORIAL*/"";
-    if(editorial&&req.headers.get('X-Report-Ideas')==='1'){
-      const supplement=Uint8Array.from(atob(editorial),c=>c.charCodeAt(0));
-      const res=teamResponse(200,new Blob([file,supplement]),'application/octet-stream');
-      res.headers.set('X-Edition-Bytes',String(TEAM.size));
-      return res;
-    }
-    return teamResponse(200,file,'application/octet-stream');
+    return reportResponse(store,req.headers.get('X-Report-Ideas')==='1');
   }
   // Release job can install only the exact, pre-encrypted artifact pinned to this deployment.
   if(path==='/api/partnerships/install'){
     if(!env.TIKTOK_ADMIN_KEY||!safeEqual(req.headers.get('Authorization'),'Bearer '+env.TIKTOK_ADMIN_KEY))return teamResponse(403);
     if(req.headers.get('X-Release')!==TEAM.sha256)return teamResponse(409);
+    if(req.headers.get('X-Private-Check')==='1')return teamResponse(await privateCheck(env)?200:503);
     if(req.headers.get('X-Team-Check')==='1')return checkTeamSetup(env);
     const file=await store.get(key,'arrayBuffer');
     if(file&&file.byteLength===TEAM.size&&await teamHash(file)===TEAM.sha256)return teamResponse(200,TEAM.sha256);

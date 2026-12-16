@@ -45,7 +45,8 @@ const next=()=>t('Próxima acción','Next action')
 const creator=()=>t('Creador','Creator')
 const review=()=>t('Revisar','Review')
 const monthPicker=()=>`<input type="month" id="month" aria-label="Mes / Month" value="${month}" max="${today.slice(0,7)}">`
-const quality=p=>p.latest?badge(p.latest.source+' · '+p.latest.at,days(today,p.latest.at)>7):badge(t('Sin captura','No snapshot'),true)
+const quality=p=>p.latest?badge(p.latest.source+' · '+(p.latest.month||p.latest.at),
+ p.latest.month?p.latest.month<previous(today.slice(0,7)):days(today,p.latest.at)>7):badge(t('Sin captura','No snapshot'),true)
 function notice(msg){
  clearTimeout(timer)
  const node=$('notice')
@@ -63,7 +64,13 @@ function heading(title,tools=''){
 const all=()=>[...state.people.values()]
 function todayPage(){
  const queue=priorities(state,en),people=all()
+ const captures=new Map()
+ for(const p of people)for(const o of p.observations)if(o.source!=='Sideqik'&&o.at>(captures.get(o.source)||''))captures.set(o.source,o.at)
+ const coverage=[user.month?'Sideqik · '+user.month:t('Histórico sin vincular','Archive unavailable'),
+  ...[...captures].map(([s,d])=>s+' · '+d+(days(today,d)>7?t(' · revisar fecha',' · check date'):''))]
  return heading(t('Prioridades de hoy','Today’s priorities'),btn('refresh',t('Actualizar','Refresh')))+
+ (user.personal?small(t('Espacio personal · Guardado cifrado. No añadas conversaciones privadas.','Personal workspace · Encrypted storage. Do not enter private correspondence.')):'')+
+ (user.personal?small(coverage.join('  /  ')):'')+
  stats([[t('Oportunidades','Opportunities'),queue.length],[t('Con fecha vencida','Overdue'),people.filter(p=>p.next&&p.next<today&&(!p.last||p.last<p.next)).length],
  [t('Pospuestos','Snoozed'),people.filter(p=>p.until>today).length],[t('Campañas activas','Active campaigns'),[...state.campaigns.values()].filter(c=>c.start<=today&&today<=c.end).length]])+
  small(t('Hasta cinco prioridades. Un contacto pausa las sugerencias durante siete días, salvo una nueva cita.','Up to five priorities. A contact pauses suggestions for seven days unless a new follow-up is due.'))+
@@ -73,7 +80,12 @@ function todayPage(){
  <div>${E(a.action)}</div>
  <div class="actions">${btn('person',t('Ver análisis','View analysis'),a.p.id,'primary')}${btn('draft',t('Preparar mensaje','Draft message'),a.p.id)}
  ${edit()?btn('contact',t('Marcar como contactado','Mark contacted'),a.p.id)+btn('snooze',t('Recordar más adelante','Remind me later'),a.p.id):''}</div></section>`).join('')||empty())+
- details(t('Vista previa de Slack','Slack preview'),['daily','weekly','monthly','alert'].map(f=>card('<h3>'+L(f)+'</h3><pre>'+E(digest(state,f,en)||'—')+'</pre>')).join(''))
+ details(t('Avisos para Slack · vista previa','Slack messages · preview'),
+ small(t('Revisa el texto antes de compartirlo. Copiar no envía mensajes.','Review before sharing. Copying does not send anything.'))+
+ ['daily','weekly','monthly','alert'].map(f=>{
+  const text=digest(state,f,en)
+  return card('<h3>'+L(f)+'</h3><pre>'+E(text||t('Sin novedades','No updates'))+'</pre>'+(text?btn('digest',t('Copiar texto','Copy text'),f):''))
+ }).join(''))
 }
 function crm(){
  if(person())return profile(person())
@@ -87,7 +99,7 @@ function profileForm(p={}){
  return `<form id="profile"><div class="grid">${field('name',t('Nombre','Name'),p.name,'text','required maxlength="180"')}
  ${field('owner',owner(),p.owner,'text','maxlength="200"')}${field('next',t('Fecha de seguimiento','Follow-up date'),p.next,'date')}
  ${field('action',next(),p.action,'text','maxlength="500"')}</div>
- ${area('interests',t('Preferencias e intereses','Preferences and interests'),p.interests,1200)}
+ ${user.personal?'<input type="hidden" name="interests" value="">':area('interests',t('Preferencias e intereses','Preferences and interests'),p.interests,1200)}
  ${details(t('Vincular identidades','Link identities'),small(t('IDs estables separados por comas. Comprueba la titularidad antes de unir cuentas.','Comma-separated stable IDs. Verify ownership before linking accounts.'))+
  field('aliases','IDs',p.aliases?.join(', ')))}${save()}</form>`
 }
@@ -100,7 +112,7 @@ function profile(p){
  card(`<h2>${next()}</h2>${E([p.next,p.action,p.interests].filter(Boolean).join(' · ')||'—')}
  ${edit()?details(t('Editar ficha','Edit profile'),profileForm(p)):''}`)+
  card(`<h2>${t('Historial de la relación','Relationship history')}</h2>
- ${edit()?`<form id="log"><div class="row"><select name="kind">${opts(kinds)}</select><input name="day" type="date" value="${today}" max="${today}" required></div>${area('note',t('Nota interna','Internal note'))}${save()}</form>`:''}
+ ${edit()?`<form id="log"><div class="row"><select name="kind">${opts(kinds)}</select><input name="day" type="date" value="${today}" max="${today}" required></div>${user.personal?'':area('note',t('Nota interna','Internal note'))}${save()}</form>`:''}
  ${p.log.map(x=>`<article>${badge(L(x.kind))} ${E(x.day)} · ${E(x.actor)}<p>${E(x.note)}</p></article>`).join('')}
  ${p.members.map(m=>`<article>${btn('campaign',m.campaign.name,m.campaign.cid)} ${badge(L(m.current))}${small(m.history.map(h=>h.day+' '+L(h.stage)).join(' · '))}</article>`).join('')}</div>`)+
  card(`<h2>${t('Evolución y evidencia','Performance and evidence')}</h2>`+
@@ -201,7 +213,7 @@ function render(){
  const d=data.get(market)
  state=project(d.feed,d.events,today)
  $('tools').innerHTML=`<small>${E(user.email)} · ${E(({viewer:t('Lectura','Viewer'),manager:t('Gestión','Manager'),admin:t('Administración','Admin')})[user.roles[market]])}</small>
- <select id="market" aria-label="Market">${opts(user.markets,market)}</select>${btn('lang',en?'ES':'EN')}<a href="/cdn-cgi/access/logout">${t('Salir','Exit')}</a>`
+ <select id="market" aria-label="Market">${opts(user.markets,market)}</select>${btn('lang',en?'ES':'EN')}<a href="${user.personal?'/partnerships/':'/cdn-cgi/access/logout'}">${t('Salir','Exit')}</a>`
  const tabs={today:todayPage,crm,campaigns,advisor:advicePage,scout:talent,impact:impactPage}
  $('nav').innerHTML=Object.keys(tabs).map(k=>btn('tab',L(k),k,k===tab?'active':'')).join('')
  $('view').innerHTML=tabs[tab]()
@@ -220,6 +232,7 @@ function navigate(page,id){
  scrollTo(0,0)
 }
 async function write(event,m=market){
+ if(user.personal&&event.type==='log')event={...event,note:''}
  if(!validEvent(event,today))throw {status:422}
  await data.get(m).append(event)
 }
@@ -241,7 +254,7 @@ async function run(fn){
 function done(){
  $('dialog').close()
  render()
- notice(t('Guardado','Saved'))
+ notice(user.personal?t('Guardado · Puede tardar un minuto en sincronizarse','Saved · Sync may take a minute'):t('Guardado','Saved'))
 }
 async function load(m){
  const value=await api.load(m)
@@ -256,11 +269,16 @@ async function action(key,id){
  switch(key){
   case 'tab':return navigate(id)
   case 'lang':en=!en;return render()
-  case 'refresh':return location.reload()
+  case 'refresh':return user.personal?load(market):location.reload()
   case 'person':return navigate('crm',id)
   case 'back':return navigate('crm')
   case 'advice':return navigate('advisor',id)
   case 'campaign':return navigate('campaigns',id)
+  case 'digest':{
+   const text=market+' · '+L(id)+' · '+today+'\n'+digest(state,id,en)
+   try{await navigator.clipboard.writeText(text);return notice(t('Texto copiado','Text copied'))}
+   catch{return modal(L(id),area('draft',t('Selecciona el texto para copiarlo','Select text to copy'),text,20000))}
+  }
   case 'print':return print()
   case 'new':personId=null;return modal(creator(),profileForm())
   case 'create':return modal(L('campaigns'),campaignForm())
@@ -369,7 +387,7 @@ document.addEventListener('input',e=>{if(e.target.id==='search'){search=e.target
 let lastActive=Date.now()
 function lock(){
  document.body.replaceChildren()
- location.replace('/cdn-cgi/access/logout')
+ location.replace(user?.personal?'/partnerships/':'/cdn-cgi/access/logout')
 }
 function expire(){
  if(Date.now()-lastActive>1800000||today!==new Date().toISOString().slice(0,10))lock()

@@ -4,7 +4,8 @@ import {createDecipheriv,createHash,pbkdf2Sync} from 'node:crypto'
 import {gunzipSync} from 'node:zlib'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-import {validEvent,platforms} from './contract.js'
+import {editionRows} from './archive.js'
+import {validEvent} from './contract.js'
 export const hash=v=>createHash('sha256').update(v).digest('hex')
 export function workbook(path,market,at){
  return JSON.parse(execFileSync('python3',[fileURLToPath(new URL('./sideqik.py',import.meta.url)),path,market,at],
@@ -21,21 +22,7 @@ export function edition(dir,keyFile,market,at){
  cipher.setAuthTag(buf.subarray(-16))
  cipher.setAAD(Buffer.from('CCI/partnerships/1'))
  const db=JSON.parse(gunzipSync(Buffer.concat([cipher.update(buf.subarray(12,-16)),cipher.final()])))
- const rows=[]
- for(const [month,data] of Object.entries(db.months)){
-  for(const row of data.rows.filter(r=>r.market===market)){
-   const id=row.channelId?'yt:'+row.channelId:'v8:'+hash(row.n).slice(0,24)
-   const posts=row.ps.filter(p=>p[0]!==-1).map(p=>({
-    day:new Date(p[3]*1000).toISOString().slice(0,10),net:platforms.includes(p[2])?p[2]:'other',
-    account:p[1],format:p[5],url:p[4]?.startsWith('https://')?p[4]:'',title:p[12]||'',views:p[6],
-    // The historical v8 edition uses -1 for unavailable interactions. New inputs stay strict.
-    interactions:p[7]===-1?null:p[7],avg:p[9],
-    ...(p[5]==='Directo'?{startedAt:p[3]}:{})
-   }))
-   if(posts.length)rows.push({id,name:row.n,source:'Sideqik',at:/^20\d\d-\d\d-\d\d/.test(data.date)?data.date.slice(0,10):at,posts,month})
-  }
- }
- return rows
+ return editionRows(db,market,at,row=>row.channelId?'yt:'+row.channelId:'v8:'+hash(row.n).slice(0,24))
 }
 export function batches(rows,today){
  // Validate the entire input before the first write. Limit each request by UTF-8 bytes.

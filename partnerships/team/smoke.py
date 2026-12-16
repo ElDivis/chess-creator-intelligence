@@ -129,6 +129,44 @@ with sync_playwright() as pw:
     assert [url for method,url in requests if method=='POST'] == ['http://127.0.0.1:4173/api/partnerships/open']*2
     assert all(url.startswith('http://127.0.0.1:4173/') for method,url in requests)
     print('Browser · demo credentials, isolated state, reload and no external requests OK')
+    page.goto('http://127.0.0.1:4173/partnerships/')
+    click('.ownerLink')
+    assert 'Mi panel' in page.inner_text('h1')
+    page.fill('#password','only-local-fake-data')
+    click('#enter')
+    page.get_by_text('Usa tu clave personal.', exact=False).wait_for()
+    def owner():
+        page.fill('#password','CCI2-'+'z'*43)
+        click('#enter')
+        tasks()
+        assert page.get_by_text('Espacio personal', exact=False).is_visible()
+    owner()
+    first = page.locator('.task').first.locator('h3').inner_text().split('. ',1)[1]
+    with page.expect_response('**/api/partnerships/personal') as contact:
+        click('[data-a=contact]')
+    assert contact.value.ok
+    page.reload()
+    owner()
+    assert all(first != item.split('. ',1)[1] for item in page.locator('.task h3').all_text_contents())
+    tab('crm')
+    click('[data-a=person]')
+    assert page.locator('textarea[name=note],textarea[name=interests]').count()==0
+    tab('campaigns')
+    act('create')
+    page.fill('#create [name=name]','Temporary smoke test')
+    with page.expect_response('**/api/partnerships/personal') as created:
+        click('#create button:not([type=button])')
+    assert created.value.ok
+    page.reload()
+    owner()
+    tab('campaigns')
+    assert 'Temporary smoke test' in page.inner_text('main')
+    for name in ('today','crm','campaigns','advisor','impact','scout'):
+        tab(name)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), name
+    page.locator('#tools a').click()
+    assert 'Partnerships' in page.inner_text('h1')
+    print('Browser · individual access, contact and campaign persistence, mobile, session exit OK')
     page.goto(Path('Partnerships-Demo.html').resolve().as_uri())
     tasks()
     click('[data-a=contact]')

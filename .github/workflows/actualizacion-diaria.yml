@@ -108,7 +108,7 @@ jobs:
           cache=$(mktemp -d)
           previous=$(gh run list --workflow actualizacion-diaria.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId') || previous=""
           if [[ -n "$previous" ]] && gh run download "$previous" --name chess-creator-intelligence-actualizado --dir "$cache"; then
-            for name in instagram_official twitch_official; do
+            for name in instagram_official twitch_official team_scout; do
               if [[ -f "$cache/data/$name.json" ]] && python -m json.tool "$cache/data/$name.json" >/dev/null; then
                 cp "$cache/data/$name.json" "data/$name.json"
               fi
@@ -378,6 +378,10 @@ jobs:
           python corporate_gns/test_export.py
           python corporate_gns/build_snapshot.py --root . --out corporate_gns/snapshot.json
           python -m json.tool corporate_gns/snapshot.json > /dev/null
+      - name: Buscar talento en un mercado internacional cada día
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: node partnerships/team/daily-scout.mjs
       - name: Guardar panel privado y capturas (30 días)
         uses: actions/upload-artifact@v4
         with:
@@ -430,6 +434,7 @@ jobs:
             data/instagram_trends.json
             data/instagram_30d/
             data/twitch_official.json
+            data/team_scout.json
             data/youtube_trends.json
             data/data_health.json
           retention-days: 30

@@ -29,6 +29,10 @@ La edición puede incluir un suplemento opcional en `sealed/editorial.json`. Con
 
 ## Panel del equipo
 
+En `/partnerships/personal/` una clave individual abre el panel diario, el seguimiento personal y las campañas. El historial de acciones se guarda cifrado. La contraseña común queda limitada a los informes y la demostración. Las notas privadas están deshabilitadas en el espacio personal.
+
+El panel individual lee la edición de Sideqik en el navegador y la combina con las capturas públicas que corresponden al mercado. El suplemento puede contener asociaciones de mercado, nombre e identificador de YouTube comprobado mediante vídeos. Instagram usa el usuario exacto o un alias confirmado. Los cruces ambiguos se dejan para revisión. El agente de descubrimiento rota entre PT, FR, DE, IT, PL, TR e IN y mantiene hasta 35 días de muestras de candidatos sin verificar. La fecha mostrada permite distinguir la cobertura mensual de las observaciones recientes.
+
 La ruta `/partnerships/team/` ofrece acciones, CRM, campañas e impacto con controles individuales. Consulta la [configuración y las pruebas](team/README.md). La clave de los informes históricos no permite acceder al CRM.
 
 La ruta `/partnerships/demo/` permite ensayar el flujo con la contraseña de informes y nombres ficticios. El Worker comprueba la prueba de acceso y devuelve solo el ejemplo. Esta ruta no descarga Sideqik, no crea una sesión corporativa ni tiene conexión con el CRM o Slack. Todos los cambios desaparecen al salir o recargar. Usa ES para probar la gestión y EN para ver el modo de lectura.

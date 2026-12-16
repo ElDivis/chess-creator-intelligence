@@ -42,6 +42,15 @@ def probe():
         if code != 200 or asset != Path("site/partnerships/demo", name).read_bytes() or "no-store" not in h.get("Cache-Control", ""):
             return False
     route = "/api/partnerships/open"
+    for filename in sorted(Path("site/partnerships/personal").iterdir()):
+        name = "" if filename.name == "index.html" else filename.name
+        code, asset, h = request("GET", "/partnerships/personal/" + name)
+        if code != 200 or asset != filename.read_bytes() or "no-store" not in h.get("Cache-Control", ""):
+            return False
+    code, body, _ = request("POST", "/api/partnerships/personal", b'{"op":"session"}', {
+        "Origin": ORIGIN, "Content-Type": "application/json", "Authorization": "Bearer " + os.urandom(32).hex()})
+    if code != 401 or body:
+        raise RuntimeError("Personal access check failed")
     for origin, expected in [(ORIGIN, 401), ("https://example.invalid", 403)]:
         code, body, h = request("POST", route, os.urandom(32), {
             "Content-Type": "application/octet-stream", "Origin": origin})
@@ -58,6 +67,10 @@ def probe():
 
 def check_team():
     headers = {"Authorization": "Bearer " + admin, "X-Release": digest, "X-Team-Check": "1"}
+    code, _, _ = request("POST", "/api/partnerships/install", headers={**headers, "X-Private-Check": "1"})
+    if code != 200:
+        raise RuntimeError("Personal encrypted persistence check failed")
+    print("Personal workspace verified, anonymous access denied, encrypted storage round trip OK", flush=True)
     code, body, _ = request("POST", "/api/partnerships/install", headers=headers)
     if code != 200:
         raise RuntimeError("Team deployment check unavailable, HTTP %s" % code)

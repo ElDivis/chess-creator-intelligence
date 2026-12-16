@@ -2,6 +2,16 @@
 
 The team entry point is `/partnerships/team/`. The existing encrypted reports keep their own password and data boundary. That password cannot unlock CRM records. The project is public. Keep personal data, exports, credentials, actual email lists, generated reports and campaign decisions out of Git, CI logs and public assets.
 
+## Personal workspace
+
+The individual entry at `/partnerships/personal/` is limited to one owner. It shares the team interface and has a dedicated API. It does not create Access accounts or D1 records. Use it for operational milestones, follow-up dates and campaigns. The API rejects notes, interests and unapproved event types. Keep private conversations, credentials and sensitive material out of all free-text fields. The corporate entry still requires company identity and a market grant.
+
+The personal code is a random 256-bit secret. Keep it in a personal password manager. Its derived access proof is a bearer credential and must never be logged. The Worker verifies the proof, then unwraps an independent AES-GCM event key. The archive key uses a different wrapping key derived only in the browser. The historical reports password cannot access this workspace. The personal namespace uses immutable, individually encrypted KV records. Synchronization across locations can take time. Reloading after a minute can resolve a delayed read. There is no multi-user locking, automatic deletion or synchronization into D1.
+
+On a trusted local machine run `node partnerships/team/provision.mjs /private/reports.txt /private/owner.txt` from the repository root. Keep the two plaintext files out of the checkout and preserve a safe backup of the personal code. Reuse the same owner file when sealing a new edition. Rotation takes a new output path and the previous owner file as third argument. This rewraps the existing data key. Deploy only the updated verifier and wrapped keys in `sealed/personal.json`. A compromised vault requires an independent key migration and incident review.
+
+The authenticated deployment check writes a synthetic random value to an isolated namespace with a three-minute expiration. It never uses the owner's proof or writes a contact. For local checks run `node partnerships/team/personal.test.mjs`. The browser test uses an independent synthetic credential with a loopback-only Worker and in-memory storage.
+
 ## Local review
 
 Run these commands from the repository root with Node 24, Python 3.12 and openpyxl 3.1.5. The local demo listens on loopback. ES uses fictional profiles and temporary events. EN uses read-only public counters. Never enter private data in either demo.

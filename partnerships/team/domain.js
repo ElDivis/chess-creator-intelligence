@@ -45,7 +45,8 @@ export function project(feed,events,today){
   p.name=o.name
   for(const post of o.posts)p.postMap.set(postKey(post),{...post,at:o.at,source:o.source})
  }
- for(const e of events){
+ const expanded=events.flatMap(e=>e.type==='selection'?e.ids.map(id=>({...e,type:'member',stage:'selected',id})):e)
+ for(const e of expanded){
   if(e.type==='snapshot')continue
   if(e.type==='campaign'){
    campaigns.set(e.cid,{...e,members:campaigns.get(e.cid)?.members||new Map()})
@@ -64,6 +65,7 @@ export function project(feed,events,today){
    p.members.push(member)
   }
   const m=c.members.get(p.id)
+  if(e.ids&&m.history.length)continue
   if(e.type==='member'){
    m.stage=e.stage
    m.history.push(e)
@@ -128,12 +130,15 @@ export function recommend(c,state){
    reach:median(posts.filter(x=>!live(x)).map(x=>x.views)),
    live:median(posts.filter(live).map(x=>x.avg)),
    engagement:median(posts.filter(x=>x.views>0&&x.interactions!=null).map(x=>100*x.interactions/x.views)),
-   growth:c.nets.includes('youtube')?p.growth:null
+   growth:c.nets.includes('youtube')&&p.period&&days(state.today,p.period[1])<=7?p.growth:null
   }[c.goal]
   if(score==null)continue
   const past=p.members.filter(m=>m.campaign.goal===c.goal&&m.level>=3)
   const track=past.filter(m=>m.current==='published').length
-  out.push({p,score,track,total:past.length,n:posts.length})
+  const eligible={reach:x=>!live(x)&&x.views!=null,live:x=>live(x)&&x.avg!=null,
+   engagement:x=>x.views>0&&x.interactions!=null,growth:()=>false}
+  const n=c.goal==='growth'?2:posts.filter(eligible[c.goal]).length
+  out.push({p,score,track,total:past.length,n})
  }
  return out.sort((a,b)=>b.score-a.score||b.track-a.track)
 }

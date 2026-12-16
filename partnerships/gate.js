@@ -14,7 +14,14 @@ const teamHash = async b => Array.from(new Uint8Array(await crypto.subtle.digest
 const teamResponse = (status,body=null,type='text/plain')=>new Response(body,{status,headers:{...teamHeaders,'Content-Type':type}});
 async function teamAccess(req,env,url){
   const path=url.pathname;
-  if(url.origin!==TEAM_ORIGIN)return teamResponse(404);
+  const workspace=path==='/partnerships/team'||path.startsWith('/partnerships/team/')||
+    path==='/api/partnerships/team'||path==='/api/partnerships/job';
+  const origin=workspace&&env.TEAM_ORIGIN?env.TEAM_ORIGIN:TEAM_ORIGIN;
+  if(url.origin!==origin){
+    if(workspace&&path==='/partnerships/team/'&&req.method==='GET'&&url.origin===TEAM_ORIGIN&&
+      /^https:\/\/[a-z0-9.-]+$/.test(origin))return Response.redirect(origin+path,302);
+    return teamResponse(404);
+  }
   if(!path.startsWith('/api/')){
     if(!['GET','HEAD'].includes(req.method))return teamResponse(405);
     const teamPage=/^\/partnerships\/team(?:\/(?:index\.html|desk\.css|(?:desk|client|contract|domain|reports)\.js)?)?$/.test(path);
@@ -55,6 +62,10 @@ export default {
     const url=new URL(req.url);
     if(url.pathname==='/partnerships'||url.pathname.startsWith('/partnerships/')||url.pathname.startsWith('/api/partnerships/')){
       try { return await teamAccess(req,env,url) } catch { return teamResponse(503) }
+    }
+    if(env.TEAM_ORIGIN&&env.TEAM_ORIGIN!==TEAM_ORIGIN&&url.origin===env.TEAM_ORIGIN){
+      if(url.pathname==='/')return Response.redirect(url.origin+'/partnerships/team/',302);
+      return teamResponse(404);
     }
     return baseWorker.fetch(req,env,ctx);
   }

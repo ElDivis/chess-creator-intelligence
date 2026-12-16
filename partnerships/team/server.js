@@ -54,7 +54,7 @@ async function handle(req,env,job) {
   if(typeof secret!=='string'||secret.length<32||!safeEqual(req.headers.get('Authorization'),'Bearer '+secret))return reply(403)
   user={email:'batch',roles:{[market]:'job'}}
  }else{
-  if(req.headers.get('Origin')!==TEAM_ORIGIN)return reply(403)
+  if(req.headers.get('Origin')!==(env.TEAM_ORIGIN||TEAM_ORIGIN))return reply(403)
   try{user=await employee(req,env)}catch{return reply(403)}
  }
  if(!user)return reply(403)

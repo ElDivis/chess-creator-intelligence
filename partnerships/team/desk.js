@@ -145,6 +145,7 @@ function campaigns(){
  })) )+
  card('<h2>'+t('Recomendaciones','Recommendations')+'</h2>'+
  small(t('Últimos 90 días · mediana de vistas, interacción/vistas (%), espectadores medios o variación de suscriptores (%).','Last 90 days · median views, interactions/views (%), average viewers or subscriber change (%).'))+
+ (edit()&&rec.length?'<form id="bulk" class="row">'+field('limit',t('Seleccionar los primeros','Select top'),Math.min(10,rec.length),'number','min="1" required max="'+Math.min(500,rec.length)+'"')+save()+'</form>':'')+
  table([creator(),L(c.goal),'n',t('Publicó / aceptó · mismo objetivo','Published / accepted · same goal'),last(),''],rec.map(({p,score,n,track,total})=>
  [personButton(p),N(score),n,track+'/'+total,E(p.last||'—'),edit()?btn('add','+ '+L('selected'),p.id):'']))+
  (edit()?details(t('Selección manual','Manual selection'),`<form id="select"><select name="id">${all().filter(p=>!c.members.has(p.id)).map(p=>`<option value="${E(p.id)}">${E(p.name)}</option>`).join('')}</select> ${save()}</form>`):''))
@@ -190,8 +191,8 @@ function impactPage(){
  card('<pre>'+E(summary(state,month,en))+'</pre>')+
  card('<h2>'+t('Antes y después','Before and after')+'</h2>'+
  small(t('Ventanas de 28 días, mínimo tres publicaciones a cada lado. Ajuste en puntos porcentuales frente a tres o más cuentas de tamaño comparable por mediana, mismo formato y plataforma, sin intervenciones registradas.','28-day windows, at least three posts on each side. Percentage-point adjustment against at least three accounts with similar medians, same format and platform, no logged interventions.'))+
- table([creator(),t('Acción','Action'),'n',t('Antes','Before'),t('Después','After'),'Δ %',t('Pares','Peers'),'Δ pp'],rows.map(({p,e,w,peers,delta})=>
- [personButton(p),L(e.kind)+small(e.day+' · '+(e.note||'')),E(w?.n||'—'),N(w?.base),N(w?.after),N(w?.change),peers,N(delta)])))
+ table([creator(),t('Acción','Action'),'n',t('Antes','Before'),t('Después','After'),'Δ %',t('Pares','Peers'),'Δ pp','YouTube Δ %'],rows.map(({p,e,w,peers,delta,subs})=>
+ [personButton(p),L(e.kind)+small(e.day)+(e.note?details(t('Nota interna','Internal note'),E(e.note)):''),E(w?.n||'—'),N(w?.base),N(w?.after),N(w?.change),peers,N(delta),N(subs)])))
 }
 function render(){
  document.documentElement.lang=en?'en':'es'
@@ -330,6 +331,11 @@ async function submit(form){
    }
    market=markets.includes(market)?market:markets[0]
    cid=event.cid
+   break
+  }
+  case 'bulk':{
+   const ids=recommend(state.campaigns.get(cid),state).slice(0,Number(v.limit)).map(x=>x.p.id)
+   await write({type:'selection',cid,ids,day:today})
    break
   }
   case 'select':await write({type:'member',cid,id:v.id,stage:'selected',day:today});break

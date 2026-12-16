@@ -79,7 +79,11 @@ export function impact(state,month){
    if(ref&&ref.base>=w.base/2&&ref.base<=2*w.base)peers.push(ref.change)
   }
   const control=peers.length>=3?median(peers):null
-  results.push({p,e,w,peers:peers.length,control,delta:control==null?null:w.change-control})
+  const counters=p.observations.filter(o=>o.source==='YouTube'&&o.subs!=null)
+  const base=counters.filter(o=>days(e.day,o.at)>=0&&days(e.day,o.at)<=7).at(-1)
+  const after=base&&counters.find(o=>o.id===base.id&&days(o.at,e.day)>=28&&days(o.at,e.day)<=35)
+  const subs=base?.subs>0&&after?100*(after.subs/base.subs-1):null
+  results.push({p,e,w,subs,peers:peers.length,control,delta:control==null?null:w.change-control})
  }
  return results
 }
@@ -97,6 +101,11 @@ export function summary(state,month,en=false){
   lines.push((kindLabel[kind]||kind)+' · '+measured.length+'/'+subset.length+' '+t('comparables','comparable')+
    ' · '+n(median(measured.map(r=>r.w.change)))+'% · '+t('ajustado','adjusted')+' '+n(median(adjusted.map(r=>r.delta)))+' pp (n='+adjusted.length+')')
  }
+ const joined=results.filter(r=>r.e.kind==='joined'&&r.subs!=null)
+ if(joined.length)lines.push(t('Suscriptores tras el alta','Subscribers after joining')+' · '+n(median(joined.map(r=>r.subs)))+'% (n='+joined.length+')')
+ const leads=scouting(state,en).filter(r=>r.reasons.length&&days(state.today,r.p.latest.at)<=14)
+ const unowned=people.filter(p=>!p.prospect&&!p.owner&&p.latest&&days(state.today,p.latest.at)<=14)
+ lines.push(t('Ahora mismo','Currently')+' · '+leads.length+t(' candidatos para revisar',' leads for review')+' · '+unowned.length+t(' cuentas recientes sin responsable',' recent unassigned accounts'))
  for(const c of state.campaigns.values()){
   if(c.start.slice(0,7)>month||c.end.slice(0,7)<month)continue
   const f=funnel(c)

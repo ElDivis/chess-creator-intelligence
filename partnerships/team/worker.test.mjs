@@ -61,6 +61,10 @@ try{
  assert.equal(read.status,200)
  assert(!(await read.text()).includes(event.note))
  assert.equal((await call({op:'read',market:'FR'})).status,200)
+ env.TEAM_ORIGIN='https://workspace.example.org'
+ assert.equal((await call({op:'session'})).status,404)
+ assert.equal((await worker.fetch(new Request(env.TEAM_ORIGIN+'/partnerships/'),env)).status,404)
+ assert.equal((await worker.fetch(new Request(origin+'/partnerships/team/'),env)).status,302)
  console.log('Team · signed SSO, market isolation, roles, encrypted storage and stale writes OK')
 }finally{
  globalThis.fetch=realFetch

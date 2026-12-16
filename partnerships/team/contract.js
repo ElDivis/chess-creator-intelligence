@@ -34,6 +34,7 @@ export function validEvent(e, today) {
   case 'campaign': return id(e.cid)&&str(e.name,150,1)&&goals.includes(e.goal)&&
     dateOK(e.start)&&dateOK(e.end)&&e.start<=e.end&&str(e.terms,600)&&
     (e.link===''||webURL(e.link))&&e.nets?.length>0&&list(e.nets,n=>platforms.includes(n))
+  case 'selection': return id(e.cid)&&past(e.day)&&e.ids?.length>0&&list(e.ids,id,500)&&new Set(e.ids).size===e.ids.length
   case 'member': return id(e.cid)&&id(e.id)&&stages.includes(e.stage)&&past(e.day)
   case 'review': return id(e.cid)&&id(e.id)&&webURL(e.url)&&typeof e.accept==='boolean'&&
     metric(e.views)&&past(e.day)
@@ -53,6 +54,7 @@ export function allowedKeys(event) {
   log:'id day kind note',
   snooze:'id until',
   campaign:'cid name start end goal nets terms link',
+  selection:'cid ids day',
   member:'cid id stage day',
   review:'cid id url views day accept',
   metrics:'cid id registrations conversions',

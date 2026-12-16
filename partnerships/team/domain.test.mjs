@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {gzipSync} from 'node:zlib'
@@ -23,6 +24,9 @@ const campaign={type:'campaign',cid,name:'Demo',goal:'reach',nets:['instagram'],
 const member={type:'member',stage:'accepted',id,day:today,cid}
 const review={type:'review',id,cid,accept:true,url:row.posts[0].url,day:today,views:7260}
 assert.equal(recommend({...campaign,members:new Map()},p)[0].score,100)
+const selection={type:'selection',ids:Array.from({length:120},(_,i)=>'sq:'+i),day:today,cid}
+assert(validEvent(selection,today))
+assert.equal(funnel(project([row],[campaign,selection],today).campaigns.get(cid)).selected,120)
 const pending=project([row],[campaign,member],today).campaigns.get(cid)
 assert.equal(funnel(pending).pending,1)
 assert.equal(funnel(pending).views,null)
@@ -38,6 +42,8 @@ const profile={type:'profile',id,name:'Rename',aliases:['yt:abcdef'],owner:'A',n
 assert.equal(project([row,{...row,id:'yt:abcdef'}],[profile],today).people.size,1)
 const log={type:'log',id,kind:'chessTV',day:'2026-11-11'}
 const feed=Array.from({length:4},(_,i)=>({...row,id:'sq:'+(i+1),posts:Array.from({length:30},(_,j)=>post(30+j,j<=5?(i?110:150):100))}))
+const joined=impact(project([{...row,source:'YouTube',at:log.day,subs:100,posts:[]},{...row,source:'YouTube',at:today,subs:120}],[{...log,kind:'joined'}],today),'2026-11')
+assert.equal(Math.round(joined[0].subs),20)
 const study=project(feed,[log],today)
 const result=impact(study,'2026-11')[0]
 assert.equal(result.peers,3)
@@ -55,6 +61,12 @@ try{
  writeFileSync(path,h+line)
  assert.throws(()=>workbook(path,'EN',today))
  const packets=batches(workbook(path,'ES',today),today)
+ const excel=join(dir,'input.xlsx')
+ execFileSync('python3',['-c',`import openpyxl,csv,sys
+book=openpyxl.Workbook()
+for row in csv.reader(open(sys.argv[1])): book.active.append(row)
+book.save(sys.argv[2])`,path,excel])
+ assert.deepEqual(workbook(excel,'ES',today),packets[0].rows)
  assert.equal(packets.length,1)
  assert(!JSON.stringify(packets).includes('secret'))
  assert.throws(()=>batches([{...row,posts:[post(0,-1)]}],today))

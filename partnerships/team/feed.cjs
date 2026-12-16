@@ -8,11 +8,12 @@ function collect(market){
  function add(history,videos,prospect){
   const last=history.at(-1)
   if(!last)return
-  const days=history.filter((s,i)=>i===history.length-1||s.date.endsWith('-01')||i===0||s.date.slice(0,7)!==history[i+1].date.slice(0,7))
+  const closes=new Map(history.map(s=>[s.date.slice(0,7),s]))
+  const days=history.filter((s,i)=>i===history.length-1||new Date(s.date).getUTCDay()===1||i===0||s.date.slice(0,7)!==history[i+1].date.slice(0,7))
   const prior=history.filter(s=>s.date<=new Date(Date.parse(last.date)-28*86400000).toISOString().slice(0,10)).at(-1)
   for(const s of days)for(const c of s.channels){
    if(c.verified===false||!c.title)continue
-   const recent=s===last, v=(recent||s.date.slice(0,7)!==last.date.slice(0,7)&&!s.date.endsWith('-01'))&&videos.find(x=>x.date===s.date)
+   const recent=s===last, v=(recent||s===closes.get(s.date.slice(0,7)))&&videos.find(x=>x.date===s.date)
    const clips=prospect?c:v&&v.channels.find(x=>x.id===c.id)
    const base=recent&&prior?.channels.find(x=>x.id===c.id)
    rows.push({id:'yt:'+c.id,name:c.title,source:'YouTube',at:s.date,subs:c.subs,prospect,

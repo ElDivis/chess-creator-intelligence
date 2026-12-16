@@ -49,7 +49,9 @@ export async function run(env,today=new Date().toISOString().slice(0,10)){
  const stateDir=resolve(env.TEAM_STATE)
  if(stateDir===process.cwd()||stateDir.startsWith(process.cwd()+'/'))throw Error('Keep state outside the repository')
  mkdirSync(stateDir,{recursive:true,mode:0o700})
- const api=client('https://chess-creator-intelligence.pages.dev/api/partnerships/job',
+ const origin=env.TEAM_ORIGIN||'https://chess-creator-intelligence.pages.dev'
+ if(!/^https:\/\/[a-z0-9.-]+$/.test(origin))throw Error('Origin')
+ const api=client(origin+'/api/partnerships/job',
   {'X-Market':market,Authorization:'Bearer '+env.TEAM_JOB_TOKEN,...(env.CF_ACCESS_CLIENT_ID?
    {'CF-Access-Client-Id':env.CF_ACCESS_CLIENT_ID,'CF-Access-Client-Secret':env.CF_ACCESS_CLIENT_SECRET}:{})})
  const data=await api.load(market)
@@ -78,7 +80,7 @@ export async function run(env,today=new Date().toISOString().slice(0,10)){
  if(env.METRICS_FILE)await attempt('metrics',async()=>{
   for(const {cid,id,registrations,conversions} of JSON.parse(readFileSync(env.METRICS_FILE))){
    const event={type:'metrics',cid,id,registrations,conversions}
-   if(!data.events.some(e=>e.type==='member'&&e.id===id&&e.cid===cid))throw Error('Unknown campaign member')
+   if(!data.events.some(e=>(e.type==='member'&&e.id===id||e.type==='selection'&&e.ids.includes(id))&&e.cid===cid))throw Error('Unknown campaign member')
    const last=data.events.findLast(e=>e.type==='metrics'&&e.id===id&&e.cid===cid)
    if(last?.registrations!==registrations||last?.conversions!==conversions)await append(event)
   }

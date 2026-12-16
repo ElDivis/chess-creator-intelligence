@@ -1,0 +1,8 @@
+*
+!.gitignore
+!README.md
+!build.py
+!test.cjs
+!core.js
+!features.js
+!index.template.html

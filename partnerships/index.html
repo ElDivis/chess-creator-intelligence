@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="edition" content="PUBLIC_SALT">
+<title>Partnerships · Chess Creator Intelligence</title>
+<link rel="stylesheet" href="/partnerships/app.css">
+<script type="module" src="/partnerships/app.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="knight" viewBox="0 0 32 32"><path fill="currentColor" d="M5 28h23v-3H5zm2-5h19C25 12 23 6 14 5L10 2v5l-7 9 4 4 7-5c0 3-2 4-5 5z"/><circle cx="11" cy="10.7" r="1.25" fill="#67e4c2"/><path d="M17 3Q27 6 28 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M16 5a4 4 0 0 1 0 7m2 3q4 1 4 5"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+</defs></svg>
+<main id="gate">
+ <div class="login">
+  <a class="brand" href="/"><span class="mark"><svg><use href="#knight"/></svg></span>Chess Creator Intelligence</a>
+  <div class="loginCard">
+   <div class="eyebrow"><svg class="icon"><use href="#lock"/></svg> Acceso privado</div>
+   <h1>Partnerships</h1>
+   <p>Informes de creadores y tendencias de Sideqik.</p>
+   <form id="login" method="post">
+    <label for="password">Contraseña del equipo</label>
+    <div class="password"><input type="password" id="password" autocomplete="current-password" maxlength="96" required spellcheck="false" autocapitalize="off"><button type="button" id="reveal" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="icon"><use href="#eye"/></svg></button></div>
+    <div id="warning" role="alert"></div>
+    <button class="primary" id="enter">Entrar <svg class="icon"><use href="#arrow"/></svg></button>
+   </form>
+   <noscript>Activa JavaScript para entrar.</noscript>
+  </div>
+  <a class="backHome" href="/">← Volver al panel público</a>
+ </div>
+</main>
+<div id="space" hidden>
+ <header><div class="wrap bar">
+  <a href="/" class="brand" title="Volver a Chess Creator Intelligence"><span class="mark"><svg><use href="#knight"/></svg></span><span><small>CHESS CREATOR INTELLIGENCE</small>Partnerships</span></a>
+  <nav aria-label="Partnerships" id="tabs"></nav>
+  <button id="leave" aria-label="Cerrar sesión"><svg class="icon"><use href="#exit"/></svg> Salir</button>
+ </div></header>
+ <main class="wrap" id="desk">
+  <div class="heading">
+    <div><div class="eyebrow" id="scope"></div><h1 id="page" tabindex="-1"></h1></div>
+    <div class="filters">
+     <select id="market" aria-label="Mercado"></select>
+     <select id="month" aria-label="Mes"></select>
+     <select id="network" aria-label="Plataforma"></select>
+    </div>
+  </div>
+  <div id="content"></div>
+  <footer><span id="source"></span><button data-action="method">Cómo se calculan los datos</button></footer>
+ </main>
+</div>
+<dialog id="dialog" aria-labelledby="modalHeading"><div id="modal"></div><button class="secondary" id="closeDialog">Cerrar</button></dialog>
+</body></html>

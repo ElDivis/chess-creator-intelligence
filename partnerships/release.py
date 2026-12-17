@@ -20,7 +20,7 @@ def request(method, path, body=b"", headers=None):
     try:
         connection.request(method, path, body, headers or {})
         response = connection.getresponse()
-        return response.status, response.read(200000), response.headers
+        return response.status, response.read(500000), response.headers
     finally:
         connection.close()
 
@@ -30,9 +30,9 @@ def probe():
     expected_page = Path("partnerships/index.html").read_bytes().replace(b"PUBLIC_SALT", manifest["salt"].encode())
     if status != 200 or expected_page != page:
         return False
-    if "no-store" not in h.get("Cache-Control", "") or "frame-ancestors 'none'" not in h.get("Content-Security-Policy", ""):
+    if "media-src blob:" not in h.get("Content-Security-Policy", "") or "no-store" not in h.get("Cache-Control", "") or "frame-ancestors 'none'" not in h.get("Content-Security-Policy", ""):
         return False
-    for name in ("app.js", "model.js", "app.css", "access.js", "language.js", "updates.js"):
+    for name in ("app.js", "model.js", "app.css", "access.js", "language.js", "updates.js", "video.js", "video-analysis.js", "facefinder.bin"):
         code, asset, _ = request("GET", "/partnerships/" + name)
         if code != 200 or asset != Path("partnerships", name).read_bytes():
             return False

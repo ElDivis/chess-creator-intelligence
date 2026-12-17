@@ -222,6 +222,11 @@ with sync_playwright() as pw:
     assert page.inner_text('#page') == 'Informe individual'
     assert 'Programa FR' in page.inner_text('.profile details')
     assert page.locator('.profile details').evaluate('(e)=>e.open')
+    click('[data-action=videoPost]')
+    assert 'Análisis audiovisual' in page.inner_text('#avTitle')
+    assert 'Sample FR' in page.inner_text('.avContext')
+    page.keyboard.press('Escape')
+    assert not page.locator('#videoReview').count()
     language('en')
     assert page.inner_text('#page') == 'Creator report'
     assert [page.input_value('#'+k) for k in ('market','network','month')] == ['FR','youtube','2026-10']
@@ -237,6 +242,46 @@ with sync_playwright() as pw:
     assert page.input_value('#draft').startswith('¡Hola')
     click('[data-action=language][data-id=EN]')
     assert page.input_value('#draft')=='draft kept in this tab'
+    # Synthetic five-second VP8/Opus fixture. Solid red changes to blue at 1.8 s.
+    # The only HTTP request during analysis is the same-origin static detector.
+    before_review = len(requests)
+    click('[data-action=videoDraft]')
+    assert 'Opening 0' in page.inner_text('.avContext')
+    page.set_input_files('#avFile',{'name':'bad.mp4','mimeType':'video/mp4','buffer':b'invalid video'})
+    expect(page.locator('#avStatus')).to_contain_text('Could not read')
+    page.set_input_files('#avFile','partnerships/team/video-test.webm')
+    page.locator('#avIdeas .avItem').first.wait_for(timeout=20000)
+    print('Browser · synthetic video measurements',page.inner_text('#avIdeas')[:330])
+    assert '00:01.8' in page.inner_text('#avIdeas')
+    assert '0 of ' in page.inner_text('#avIdeas')
+    click('#avStoryTools summary')
+    page.set_input_files('#avSub',{'name':'demo.srt','mimeType':'text/plain','buffer':
+        b'1\n00:00:00,000 --> 00:00:01,000\nFirst move\n\n2\n00:00:03,600 --> 00:00:04,900\nBut can the rook win?'})
+    page.fill('#avTerms','rook')
+    expect(page.locator('#avIdeas')).to_contain_text('First matching caption at 00:03.6')
+    click('[data-mark=hook]')
+    click('#avViewer [data-seek="3"]')
+    click('[data-mark=answer]')
+    assert 'Key moment at 00:03.0' in page.inner_text('#avIdeas')
+    click('#avCamera summary')
+    page.locator('[data-face]').first.select_option('yes')
+    assert 'Creator in 1 of 1 reviewed' in page.inner_text('#avIdeas')
+    for width in (320,390,1100):
+        page.set_viewport_size({'width':width,'height':820})
+        assert page.locator('#videoReview').evaluate('(d)=>d.scrollWidth<=d.clientWidth'),width
+    with page.expect_download() as file:
+        click('#avDownload')
+    report=file.value.path().read_text()
+    assert 'Sample FR' in report and 'But can the rook win?' in report and 'data:image' not in report
+    click('#avIdeas [data-use]')
+    assert not page.locator('#videoReview').count()
+    assert page.input_value('#draft').startswith('draft kept in this tab\n\n')
+    click('[data-action=language][data-id=ES]')
+    assert '¿' in page.input_value('#draft') and 'Opening' not in page.inner_text('.avSource')
+    click('[data-action=language][data-id=EN]')
+    network=[(m,u) for m,u in requests[before_review:] if u.startswith('http')]
+    assert network==[('GET',base+'facefinder.bin')],network
+    print('Browser · local video analysis, captions, camera, responsive layout, private export and draft OK')
     click('[data-action=original]')
     assert page.input_value('#draft').startswith('Hi user2!')
     click('.marketStudy summary')
@@ -262,6 +307,11 @@ with sync_playwright() as pw:
         click(f'[data-action=sub][data-id="{key}"]')
         assert 'November' in page.inner_text('#source')
     section('agenda')
+    click('.avStandalone')
+    assert not page.locator('.avContext').count()
+    page.set_input_files('#avFile','partnerships/team/video-test.webm')
+    click('#avClose')
+    assert not page.locator('#videoReview').count()
     assert 'View suggestion' in page.inner_text('.agendaRow')
     assert page.inner_text('.agendaLead')
     click('[data-action=reason]')
@@ -335,7 +385,7 @@ with sync_playwright() as pw:
     click('#enter')
     page.wait_for_selector('#month option[value="2026-09"]',state='attached')
     assert not page.locator('#market option[value=OT]').count()
-    assert all(url.startswith('http://127.0.0.1:4173/') for method,url in requests)
+    assert all(url.startswith(('http://127.0.0.1:4173/','blob:http://127.0.0.1:4173/')) for method,url in requests)
     print('Browser · identity review, market reassignment, import worker and encrypted monthly update OK')
     page.goto(Path('Partnerships-Demo.html').resolve().as_uri())
     tasks()

@@ -12,7 +12,7 @@ import {randomBytes,pbkdf2Sync,createCipheriv} from 'node:crypto'
 const trialCode='CCI2-'+'z'.repeat(43)
 const metadata={version:1,salt:'ab'.repeat(16),sha256:'cd'.repeat(32),verifier:'00'.repeat(32),size:1}
 const store=new Map()
-const fake={TIKTOK_STORE:{
+const fake={ASSETS:{fetch:async()=>new Response('demo')},TIKTOK_STORE:{
  async put(k,v){store.set(k,v)},async get(k){return Array.isArray(k)?new Map(k.map(x=>[x,store.get(x)])):store.get(k)},
  async list({prefix}){return {keys:[...store.keys()].filter(k=>k.startsWith(prefix)).sort().map(name=>({name})),list_complete:true}}
 }}
@@ -25,7 +25,7 @@ const sample=Array.from({length:9},(_,i)=>({
  day:shift(now,-j),title:'Demo #chess '+j,url:'https://example.org/'+i+'/'+j,
  views:j===0?(10+i)*100:100,interactions:10}))
 }))
-const types={js:'text/javascript',html:'text/html',css:'text/css'}
+const types={bin:'application/octet-stream',js:'text/javascript',html:'text/html',css:'text/css'}
 // The same client-side decryption path as the monthly reports, using synthetic data only.
 const salt=JSON.parse(readFileSync('sealed/manifest.json')).salt
 const expected=pbkdf2Sync('only-local-fake-data',Buffer.from(salt,'hex'),600000,64,'sha256')
@@ -77,8 +77,12 @@ createServer(async(req,res)=>{
   if(result.ok&&JSON.parse(data).op==='feed')return send(200,gzipSync(JSON.stringify(sample)),'application/gzip')
   return send(result.status,Buffer.from(await result.arrayBuffer()),result.headers.get('Content-Type'))
  }
- if(req.method==='GET'&&/^\/partnerships\/((app|model|access|language|updates)\.js|app\.css|demo\/((entry|preview)\.js|desk\.css)?)?$/.test(req.url)){
+ if(req.method==='GET'&&/^\/partnerships\/((app|model|access|language|updates|video|video-analysis)\.js|facefinder\.bin|app\.css|demo\/((entry|preview)\.js|desk\.css)?)?$/.test(req.url)){
   const file='site'+req.url+(req.url.endsWith('/')?'index.html':'')
+  if(req.url==='/partnerships/'){
+   const page=await probe.fetch(new Request('https://chess-creator-intelligence.pages.dev/partnerships/'),fake)
+   res.setHeader('Content-Security-Policy',page.headers.get('Content-Security-Policy'))
+  }
   if(existsSync(file))return send(200,readFileSync(file),types[file.split('.').at(-1)])
   return send(404)
  }

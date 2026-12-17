@@ -55,10 +55,11 @@ async function teamAccess(req,env,url){
     const teamPage=/^\/partnerships\/team(?:\/(?:index\.html|desk\.css|(?:desk|client|contract|domain|reports)\.js)?)?$/.test(path);
     const preview=/^\/partnerships\/demo(?:\/(?:index\.html|desk\.css|(?:entry|preview)\.js)?)?$/.test(path);
     const ownerPage=/^\/partnerships\/personal(?:\/(?:index\.html|desk\.css|(?:desk|client|contract|domain|reports|archive|reader|sideqik|private-access)\.js)?)?$/.test(path);
-    if(!teamPage&&!preview&&!ownerPage&&!['/partnerships','/partnerships/','/partnerships/index.html','/partnerships/app.css','/partnerships/model.js','/partnerships/app.js','/partnerships/access.js','/partnerships/language.js','/partnerships/updates.js'].includes(path))return teamResponse(404);
+    if(!teamPage&&!preview&&!ownerPage&&!['/partnerships','/partnerships/','/partnerships/index.html','/partnerships/app.css','/partnerships/model.js','/partnerships/app.js','/partnerships/access.js','/partnerships/language.js','/partnerships/updates.js','/partnerships/video.js','/partnerships/video-analysis.js','/partnerships/facefinder.bin'].includes(path))return teamResponse(404);
     const asset=await env.ASSETS.fetch(req);
     const res=new Response(asset.body,asset);
     for(const [k,v] of Object.entries(teamHeaders))res.headers.set(k,v);
+    if(!teamPage&&!preview&&!ownerPage)res.headers.set('Content-Security-Policy',teamHeaders['Content-Security-Policy']+'; media-src blob:');
     return res;
   }
   if(req.method!=='POST')return teamResponse(405);

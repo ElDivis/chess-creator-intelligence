@@ -178,3 +178,52 @@ textarea{resize:vertical;display:block;margin:14px 0;line-height:1.5}
  .marketIntro summary span+span{display:block;margin:3px 0 0 16px}
  .marketRow{grid-template-columns:1.2fr 1fr;gap:6px;overflow-wrap:anywhere}
 }
+
+/* Private video review */
+.avStandalone,.avSource{margin-top:12px}
+.avSource{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:13px}
+.avSource span{flex:1 1 200px}
+.post [data-action=videoPost]{font-size:12px;margin:6px 0}
+#videoReview{width:min(980px,96vw);max-height:92dvh;overscroll-behavior:contain;padding:0;overflow-wrap:anywhere}
+#videoReview:has(#avResults[hidden]){width:min(630px,96vw)}
+.avHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px;position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--edge)}
+.avBody{padding:18px 22px 22px}
+.avContext{font-size:14px;margin-bottom:14px;color:#29445b}
+.avChoose{background:#edf6f5;padding:14px 16px;border-radius:12px}
+#videoReview small,#videoReview label{display:block;line-height:1.55;font-size:13px}
+#videoReview small{color:#495f70}
+#videoReview label{font-weight:650}
+#videoReview input{display:block;max-width:100%;width:100%;margin:7px 0;font-size:13px}
+#videoReview input::file-selector-button{color:white;background:#09695b;border:0;padding:9px 14px;border-radius:8px;cursor:pointer;margin-right:10px;font-weight:650}
+#avTerms{border:1px solid #b9c9d4;padding:9px;border-radius:8px}
+#avStatus:not(:empty){font-size:13px;margin:14px 0;font-weight:650}
+#avProgress{width:100%;accent-color:var(--teal)}
+.avLayout{display:grid;grid-template-columns:minmax(0, .87fr) minmax(0,1.3fr);gap:22px;align-items:start}
+#avViewer{position:sticky;top:76px;max-height:calc(92dvh - 94px);overflow:auto;padding-right:6px}
+#avViewer video{width:100%;display:block;max-height:45dvh;background:#0d2435;border-radius:12px}
+#videoReview .line{flex-wrap:wrap;gap:6px;margin:0 0 6px}
+#videoReview h3{margin:0;font-size:16px}
+#videoReview details{padding:11px 0;border:0;border-top:1px solid var(--edge);background:none;border-radius:0;margin:0}
+#videoReview summary{font-size:14px;cursor:pointer;font-weight:700;color:var(--teal)}
+#videoReview details[open] summary{margin-bottom:10px}
+#videoReview .secondary,#videoReview .link{font-size:13px;padding:8px 10px;white-space:normal}
+#videoReview .link{padding:6px 0;margin-top:3px}
+#videoReview p{margin:6px 0;font-size:14px;color:#183851}
+.avItem{padding:14px 0}
+.avItem+.avItem{border-top:1px solid var(--edge)}
+.avFact,#avStory p,#avMarks,#avOrder{font-size:13px;color:#435f73}
+.avTime{border-radius:7px;background:#e6f0fc;color:#114d90;font-weight:650;font-size:13px;padding:6px 9px}
+.avTime:hover{background:#d7e8fb}
+.avJump{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0}
+.avGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr));gap:12px;margin:12px 0}
+.avGrid button{display:block;text-align:center;width:100%;color:var(--teal);font-size:13px}
+.avGrid img{display:block;width:100%;height:130px;object-fit:contain;background:var(--nav);margin-bottom:4px;border-radius:8px}
+.avGrid select{width:100%;font-size:13px;padding:7px 4px;min-width:0}
+.avNote{font-size:13px;padding:10px;background:#edf5fd;border-radius:8px;margin-top:8px}
+@media(max-width:740px){
+ .avLayout{display:block}.avHead{padding:12px 14px}.avBody{padding:14px}
+ #avViewer{position:static;max-height:none;overflow:visible;padding:0 0 16px}
+ #avViewer video{max-height:43dvh}#avTitle{font-size:18px}
+ #videoReview h3{font-size:15px}.avChoose{padding:12px}
+}
+@media print{.avStandalone,.avSource,#videoReview,[data-action=videoPost]{display:none!important}}

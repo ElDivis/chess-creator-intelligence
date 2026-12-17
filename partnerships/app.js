@@ -1,3 +1,4 @@
+import {reviewVideo,closeVideo} from './video.js';
 import {createModel} from './model.js';
 import {requestAccess} from './access.js';
 import {openUpdates,attachUpdates} from './updates.js';
@@ -7,14 +8,14 @@ let M, locked=true, lastActive, timer;
 const expire=30*60*1000;
 const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
 function closeSpace(){
-  locked=true; clearInterval(timer); M=null;
+  locked=true; closeVideo();clearInterval(timer); M=null;
   $('space').remove(); $('dialog').remove(); $('password').value='';
   location.replace(reportsURL());
 }
 $('leave').onclick=closeSpace;
 window.addEventListener('pagehide',()=>{
  $('password').value='';
- if(!locked){$('space').hidden=true;$('dialog').close();}
+ if(!locked){closeVideo();$('space').hidden=true;$('dialog').close();}
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)closeSpace()});
 function checkExpiry(){
@@ -230,7 +231,7 @@ function profile(){
    state.postType='full';
  }
  const posts=(state.postType==='full'?o.ps:v.now.ps).filter(p=>state.postType==='videos'?p[5]!=='Directo'&&p[6]!=null:state.postType==='live'?p[5]==='Directo':true);
- const postRows=[...posts].sort((a,b)=>(b[6]??-1)-(a[6]??-1)||(b[8]??-1)-(a[8]??-1)||b[3]-a[3]).slice(0,state.postLimit).map(p=>`<tr><td class="post">${href(p,E(p[12]||p[1]))}${caption(M.date(p,en)+' · '+E(M.net(p[2]))+' · '+E(p[1])+' · '+E(format(p[5])))}</td><td>${N(p[6])}</td><td>${N(p[7])}</td><td>${N(p[8])}</td><td>${N(p[9])}</td><td>${N(p[10])}</td></tr>`);
+ const postRows=[...posts].sort((a,b)=>(b[6]??-1)-(a[6]??-1)||(b[8]??-1)-(a[8]??-1)||b[3]-a[3]).slice(0,state.postLimit).map(p=>`<tr><td class="post">${href(p,E(p[12]||p[1]))}${caption(M.date(p,en)+' · '+E(M.net(p[2]))+' · '+E(p[1])+' · '+E(format(p[5])))}${p[5]==='Directo'||p[6]!=null||/video|vídeo|reel|short/i.test(p[5])?action('videoPost',t('Analizar vídeo','Review video'),o.ps.indexOf(p)):''}</td><td>${N(p[6])}</td><td>${N(p[7])}</td><td>${N(p[8])}</td><td>${N(p[9])}</td><td>${N(p[10])}</td></tr>`);
  const options=has?{all:t('Ajedrez','Chess'),videos:t('Vídeos','Videos'),live:t('Directos','Live streams'),full:t('Toda la actividad','All activity')}:{full:t('Toda la actividad','All activity')};
  return out+`<article id="posts">${title(t('Publicaciones · ','Posts · ')+N(posts.length),segmented(options,state.postType,'posts'))}${table([t('Contenido','Content'),t('Vistas','Views'),t('Interacciones','Interactions'),t('Horas vistas','Hours watched'),t('Media en vivo','Avg. viewers'),t('Pico','Peak viewers')],postRows)}${posts.length>state.postLimit?action('more',t('Ver más publicaciones','Show more posts')):''}</article>`;
 }
@@ -276,6 +277,7 @@ function agendaPage(){
  const list=agenda.filter(x=>state.kind==='all'||x.v.kind===+state.kind);
  return `<article>${title(t('A quién contactar · ','Who to contact · ')+list.length,`<select id="kind" aria-label="${t('Prioridad','Priority')}">${opts({all:t('Todas las prioridades','All priorities'),...labels.kinds.slice(0,5)},state.kind)}</select>`)}
  ${caption(t('Las propuestas combinan el historial de la cuenta y los resultados de su mercado. Elige un enfoque y edita el mensaje antes de copiarlo.','Suggestions combine account history with market performance. Pick an angle and edit the message before copying.'))}
+ ${action('video',t('Analizar un vídeo','Review a video'),'','secondary avStandalone')}
  ${marketOverview()}
  ${list.map(({o,v})=>`<div class="agendaRow">${identity(o)}<div>${badge(E(labels.kinds[v.kind]),v.kind===2?'amber':'blue')}<h3 class="agendaLead">${E(M.outreach.describe(v,en).title)}</h3><p>${E(M.reason(v,en))}</p></div>${action('reason',t('Ver propuesta','View suggestion'),o.i,'secondary')}</div>`).join('')||empty(t('Sin prioridades en este filtro.','No priorities for this filter.'))}</article>`;
 }
@@ -325,7 +327,7 @@ function proposal(id,mode='open',value=''){
  const o=active.find(o=>o.i===+id); if(!o)return;
  const v=M.insight(o);
  if(!v.chosen)return;
- if(mode==='open')composer={id,choice:0,edits:new Map()};
+ if(mode==='open')composer={id,choice:0,edits:new Map(),reviews:new Map()};
  if(!composer||composer.id!==id)return;
  const c=composer,key=()=>c.choice+'-'+state.lang;
  const old=$('draft');
@@ -334,6 +336,7 @@ function proposal(id,mode='open',value=''){
  if(mode==='angle')c.choice=Number(value);
  const x=M.outreach.describe(v,en,c.choice);
  const message=c.edits.get(key())??M.draftText({v},state.lang==='EN',c.choice);
+ const review=c.reviews.get(key())?.[en?'EN':'ES'];
  const marketHint=x.signal?cap(x.marketText):x.marketText;
  const other=x.rows.find(r=>r.supported&&!r.conflict);
  const context=x.signal||!other?marketHint:
@@ -348,16 +351,46 @@ function proposal(id,mode='open',value=''){
  <p>${E(x.claim)} ${href(x.post,t('Ver fuente','View source'))}</p>
  <p><b>${t('Mercado','Market')}</b> · ${E(context)}</p>
  ${x.personalText?`<p>${x.signal.conflict?badge(t('Resultados opuestos','Opposite results'),'amber')+' ':''}${E(x.personalText)}</p>`:''}
+ <div class="avSource">${action('videoDraft',t('Analizar vídeo','Review video'),'','secondary')}
+ ${review?`<span>${E(review.name)} · ${E(review.observation)}</span>`:''}</div>
  ${marketDetails(x)}</div>
  <div class="line"><label for="draft">${t('Borrador de contacto','Outreach draft')}</label>${langSwitch}</div>
  <textarea id="draft" rows="6" spellcheck="true"></textarea>
  <div class="line">${action('copy',t('Copiar mensaje','Copy message'),'','primary')}
  ${action('original',t('Restaurar borrador','Reset draft'),'','link')}</div>
- <div class="measure"><b>${t('Cómo evaluarlo','How to evaluate')}</b> · ${E(x.metricPlan)}</div>
+ <div class="measure"><b>${t('Cómo evaluarlo','How to evaluate')}</b> · ${E(review?.test||x.metricPlan)}</div>
  </section>`);
  const draft=$('draft');draft.value=message;draft.lang=state.lang.toLowerCase();draft.dataset.id=id;
  if(mode!=='open')$('modal').querySelector('[data-action="'+mode+'"][aria-pressed=true]')?.focus({preventScroll:true});
  else $('dialog').scrollTop=0;
+}
+function openVideo(action,id){
+ const shared={en,download};
+ if(action==='video')return reviewVideo(shared);
+ const draft=action==='videoDraft',c=composer;
+ const o=draft?active.find(o=>o.i===+c?.id):inventory.find(o=>o.n===state.name);
+ if(!o)return;
+ const v=draft?M.insight(o):null;
+ const p=draft?M.outreach.describe(v,en,c.choice).post:o.ps[Number(id)];
+ if(!p)return;
+ const context=[o.label,M.net(p[2]),format(p[5]),M.date(p,en),p[12],
+  p[6]!=null?N(p[6])+t(' vistas',' views'):''].filter(Boolean).join(' · ');
+ function apply(review){
+  if(locked||checkExpiry()||composer!==c||!$('draft'))return;
+  c.edits.set(c.choice+'-'+state.lang,$('draft').value);
+  for(const lang of ['ES','EN']){
+   const key=c.choice+'-'+lang,original=M.outreach.describe(v,lang==='EN',c.choice);
+   const current=c.edits.get(key)??original.draft;
+   const last=c.reviews.get(key)?.[lang]?.pitch??original.pitch;
+   // Replace only our own suggested ending. Never discard changes to a custom draft.
+   const message=current.endsWith(last)?current.slice(0,-last.length)+review[lang].pitch:
+    current.trimEnd()+'\n\n'+review[lang].pitch;
+   c.edits.set(key,message);c.reviews.set(key,review);
+  }
+  $('draft').value=c.edits.get(c.choice+'-'+state.lang);
+  proposal(c.id,'review');$('draft').focus();
+ }
+ reviewVideo({...shared,context,source:p[4],apply:draft?apply:null});
 }
 function download(name,data,type='text/html;charset=utf-8'){
  const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));
@@ -408,11 +441,14 @@ document.addEventListener('click',async e=>{
    return download(t('Informes_','Reports_')+M.market()+'_'+M.monthKey()+'_'+id+'.zip',M.zipReports(items));
  }
  if(a==='csv')return csv();
+ if(['video','videoPost','videoDraft'].includes(a))return openVideo(a,id);
  if(a==='reason')return proposal(id);
  if(a==='language'||a==='angle')return proposal($('draft').dataset.id,a,id);
   if(a==='original'&&composer){
    const o=active.find(o=>o.i===+composer.id);
+   composer.reviews.delete(composer.choice+'-'+state.lang);
    $('draft').value=M.draftText({v:M.insight(o)},state.lang==='EN',composer.choice);
+   proposal(composer.id,'resetDraft');
    $('draft').focus();
    return;
   }

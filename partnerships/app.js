@@ -335,7 +335,7 @@ function proposal(id,mode='open',value=''){
  const x=M.outreach.describe(v,en,c.choice);
  const message=c.edits.get(key())??M.draftText({v},state.lang==='EN',c.choice);
  const marketHint=x.signal?cap(x.marketText):x.marketText;
- const other=x.rows.find(r=>r.supported);
+ const other=x.rows.find(r=>r.supported&&!r.conflict);
  const context=x.signal||!other?marketHint:
   t('Como referencia para otro enfoque, ','For a different angle, consider ')+other.label+' · '+ratioText(other.ratio)+' '+other.unit+' ('+other.n+t(' creadores).',' creators).');
  const langSwitch=segmented({ES:'ES',EN:'EN'},state.lang,'language');
@@ -347,6 +347,7 @@ function proposal(id,mode='open',value=''){
  <h3>${E(x.title)}</h3>
  <p>${E(x.claim)} ${href(x.post,t('Ver fuente','View source'))}</p>
  <p><b>${t('Mercado','Market')}</b> · ${E(context)}</p>
+ ${x.personalText?`<p>${x.signal.conflict?badge(t('Resultados opuestos','Opposite results'),'amber')+' ':''}${E(x.personalText)}</p>`:''}
  ${marketDetails(x)}</div>
  <div class="line"><label for="draft">${t('Borrador de contacto','Outreach draft')}</label>${langSwitch}</div>
  <textarea id="draft" rows="6" spellcheck="true"></textarea>

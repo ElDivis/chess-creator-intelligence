@@ -364,7 +364,7 @@ function outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,form
   const history=all?[]:v.h.slice(-3);
   const own=new Set(history.flatMap(x=>x.ps.filter(p=>keyOf(p)===keyOf(b.p)).map(p=>p[1].toLowerCase())));
   const links=new Set(history.flatMap(x=>x.ps.map(sampleKey)));
-  const collected=new Map(),creators=new Set(),owners=new Map(),urlOwners=new Map();
+  const collected=new Map(),creators=new Set(),owners=new Map(),urlOwners=new Map(),ownResults=new Map();
   for(const a of data){
    if(!owners.has(a.handle))owners.set(a.handle,new Set());
    owners.get(a.handle).add(a.name);
@@ -375,7 +375,20 @@ function outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,form
    }
   }
   for(const a of data){
-   if((!all&&a.name===o.n)||own.has(a.handle)||owners.get(a.handle).size!==1)continue;
+   if(owners.get(a.handle).size!==1)continue;
+   // Use exactly the same normalization for the target as for its peers.
+   // A creator may have multiple handles on a platform. Keep them separate.
+   if(!all&&a.name===o.n){
+    if(a.handle!==b.p[1].toLowerCase()||a.items.some(p=>urlOwners.get(sampleKey(p))!==a.name))continue;
+    for(const {tag,rate,posts,base} of a.stats){
+     const id=tag+Number(rate);
+     if(!ownResults.has(id))ownResults.set(id,new Map());
+     const sample=ownResults.get(id);
+     for(const p of posts)if(!sample.has(sampleKey(p)))sample.set(sampleKey(p),metricFor(p,rate)/base);
+    }
+    continue;
+   }
+   if(own.has(a.handle))continue;
    if(a.items.some(p=>links.has(sampleKey(p))||urlOwners.get(sampleKey(p))!==a.name))continue;
    creators.add(a.name);
    for(const {tag,rate,posts,base} of a.stats){
@@ -394,7 +407,10 @@ function outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,form
    const ratios=groups.map(g=>med(g.map(r=>r.ratio))),ratio=med(ratios),up=ratios.filter(x=>x>1).length;
    const supported=ratio>=1.15&&up/groups.length>=.6;
    const examples=groups.flat().sort((a,b)=>Math.abs(a.ratio-ratio)-Math.abs(b.ratio-ratio));
-   signals.push({tag,rate,n:groups.length,count:examples.length,ratio,up,supported,example:examples.find(x=>x.p[4])?.p||examples[0].p});
+   const self=ownResults.get(tag+Number(rate));
+   const personal=self?.size>=3?{n:self.size,ratio:med([...self.values()])}:null;
+   const conflict=!!(supported&&personal&&personal.ratio<1);
+   signals.push({tag,rate,n:groups.length,count:examples.length,ratio,up,supported,personal,conflict,example:examples.find(x=>x.p[4])?.p||examples[0].p});
   }
   signals.sort((a,b)=>Number(b.supported)-Number(a.supported)||b.up/b.n-a.up/a.n||b.n-a.n||b.ratio-a.ratio);
   return {signals,n:creators.size,market,start:prev(prev(end)),end};
@@ -540,7 +556,7 @@ function outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,form
   // Prefer proven fit, then a different experiment motivated by the market.
   const choices=[];
   for(const entry of support){
-   if(entry===mainSignal||entry.rate)continue;
+   if(entry===mainSignal||entry.rate||entry.conflict)continue;
    const hit=byStrength.find(p=>compatible(p,entry.tag));
    const test=entry.tag==='question';
    if(!hit&&!test)continue;
@@ -561,7 +577,7 @@ function outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,form
    const p=rankedRates.find(p=>metricFor(p,true)>1.15*middle(rates,true)&&!result.some(r=>r.code===style(p)))||
     rankedRates.find(p=>metricFor(p,true)>1.15*middle(rates,true));
    if(p&&middle(rates,true)>0)result.push({role:'participation',p,code:style(p),rate:metricFor(p,true),rateBase:middle(rates,true),rateN:rates.length,
-    signal:support.find(r=>r.rate&&compatible(p,r.tag))});
+    signal:support.find(r=>r.rate&&!r.conflict&&compatible(p,r.tag))});
   }
   // With sparse data, ask the creator a useful question or suggest a
   // low-cost comparison. A possible collaborator is never promised.
@@ -613,7 +629,8 @@ function outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,form
    contrast:t('Otro tema','Another subject'),partner:t('Colaboración','Collaboration'),live:t('Directo','Live test'),listen:t('Preguntar','Ask first')
   };
   const buttonNames=result.map(x=>namesByRole[x.role]);
-  const title=role==='participation'?t('Dar voz a los seguidores','Give viewers a voice'):
+  const title=signal?.conflict&&code==='courtesy'?t('Un dilema contado desde ambos lados','One dilemma, two perspectives'):
+   role==='participation'?t('Dar voz a los seguidores','Give viewers a voice'):
    role==='partner'?t('Dos miradas sobre la misma historia','Two perspectives on the same story'):
    role==='live'?t('Una sección fija en directo','A recurring live segment'):
    role==='listen'?t('Averiguar qué quiere repetir','Find out what they want to repeat'):
@@ -672,6 +689,10 @@ function outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,form
   }else if(role==='contrast')pitch=t('Para variar un poco, se me ocurre otra vía. ','Here’s a different direction to try. ')+pitch;
   if(b.s&&role==='own'&&primaryNeedsChat(code))pitch+=t(' Haz que el chat vote antes de enseñar tu respuesta.','Let chat vote before you reveal your answer.');
   if(role==='participation'&&code!=='story')pitch=t('Se me ocurre pedir respuestas a esta pregunta','I’d invite replies to this question')+' — “'+topic[4+Number(en)]+'” '+t('Podrías elegir dos opiniones opuestas y comentarlas en la siguiente entrega.','Pick two opposing views and discuss them in your next piece.');
+  if(signal?.conflict&&code==='courtesy')
+   pitch=t('¿Te apetece hacer una serie de dilemas de torneo? Una escena podría empezar cuando alguien toca una pieza sin querer. Primero vemos lo que piensa quien la ha tocado y después lo que se imagina su rival. ¿Lo probarías?',
+    'How about a series of tournament dilemmas? Someone touches a piece by accident. First we hear what’s going through their head, then what the opponent thinks just happened. Would you try it?');
+  else if(signal?.conflict&&code==='question')pitch=briefs.story[2+Number(en)];
   const draft=greeting+' '+lead+'\n\n'+pitch;
   const marketText=signal?
    label(signal.tag)+' · '+signal.up+'/'+signal.n+t(' creadores superaron su referencia',' creators beat their baseline')+
@@ -680,7 +701,14 @@ function outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,form
    market.n<3?t('Faltan creadores comparables en este formato.','Too few comparable creators in this format.'):
    t('La propuesta se basa en la cuenta. No hay un patrón de mercado suficientemente claro para este enfoque.',
      'This idea draws on the account. No clear market pattern supports this angle.');
-  const metricPlan=role==='listen'?t('Anota el interés del creador y acuerda el siguiente paso.','Record the creator’s interest and agree on a next step.'):
+  const personalText=signal?.personal?t('En esta cuenta','On this account')+' · '+
+   signal.personal.ratio.toLocaleString(en?'en-US':'es-ES',{maximumFractionDigits:2})+'× '+units(signal.rate)+' · '+
+   signal.personal.n+t(' publicaciones con el mismo rasgo',' posts with the same feature')+
+   (signal.conflict?t('. El perfil queda por debajo de su referencia aunque el mercado la supere. Prueba la idea a pequeña escala.','. The account is below its baseline even though peers beat theirs. Try a small test first.'):''):'';
+  const metricPlan=signal?.conflict&&signal.tag==='question'&&!b.s?
+   t('Alterna dos publicaciones con pregunta en el texto y dos sin ella. Mantén el tema, el formato y la franja. Compara la mediana de vistas tras siete días.',
+    'Alternate two captions with questions and two without. Keep the subject, format and time slot similar. Compare median views after seven days.'):
+   role==='listen'?t('Anota el interés del creador y acuerda el siguiente paso.','Record the creator’s interest and agree on a next step.'):
    b.s?t('Alterna dos directos de prueba y dos habituales en la misma franja. Compara los espectadores medios.',
     'Alternate two test streams with two usual streams in the same slot. Compare average viewers.'):
    t('Alterna dos pruebas y dos publicaciones habituales del mismo formato. Registra a los siete días la mediana de ',
@@ -688,7 +716,7 @@ function outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,form
     units(role==='participation'||!!signal?.rate)+t(' de cada grupo.',' for each group.');
   if(p===b.p&&v.kind===0)claim+=' '+n(b.multiple)+t(' veces su mediana mensual.',' times the monthly median.');
   else if(p===b.p&&[1,2].includes(v.kind))claim+=' '+t('Cambio mensual de la mediana','Monthly change in median')+' · '+(b.change>0?'+':'')+n(b.change)+'%.';
-  return {role,code,title,source,claim,caption,post:p,draft,pitch,buttonNames,market,marketText,signal,metricPlan,editorial:editorial(v,en),
+  return {role,code,title,source,claim,caption,post:p,draft,pitch,buttonNames,market,marketText,personalText,signal,metricPlan,editorial:editorial(v,en),
    rows:market.signals.map(x=>({key:x.tag,label:label(x.tag),unit:units(x.rate),...x}))};
  }
  function primaryNeedsChat(code){return !['live','community'].includes(code)}

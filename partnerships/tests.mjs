@@ -116,6 +116,17 @@ console.log('Partnerships · access, isolation, publication, market rules and re
  assert.equal(lead.signal.tag,'question')
  assert.deepEqual([lead.signal.n,lead.signal.up,lead.signal.count,lead.signal.ratio],[3,2,6,2])
  assert(lead.signal.supported)
+ // One viral post must not hide an otherwise poor fit with a peer trend.
+ const counter=account('counter',.5,1,'ES',11)
+ counter.ps[0][12]='Forgot the clock. Would you tell them?'
+ counter.ps[0][6]=5000
+ counter.ps[2][12]='What would you play?'
+ counter.ps[2][6]=50
+ const divergent=createModel({...data,months:{'2026-06':{rows:[counter,...peers]}}})
+ const contrarian=divergent.outreach.describe(divergent.insight(divergent.rows()[0]),true)
+ assert(contrarian.signal.conflict&&contrarian.signal.personal.ratio===.5)
+ assert(contrarian.personalText.includes('below')&&contrarian.metricPlan.includes('without'))
+ assert(!contrarian.draft.includes('below')&&!contrarian.draft.includes('caption'))
  assert.equal(lead.editorial,'Nota interna')
  assert.equal(new Set([0,1,2].map(i=>m.draftText({v},false,i))).size,3)
  for(const en of [true,false])for(const i of [0,1,2]){

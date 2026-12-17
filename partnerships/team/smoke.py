@@ -290,6 +290,8 @@ with sync_playwright() as pw:
     print('Browser · bilingual sign-in, read-only reports, language persistence, drafts, downloads, campaigns, mobile OK')
     tab('directory')
     act('unassigned')
+    page.select_option('#programFilter','unknown')
+    assert page.locator('#clue').count()==1
     act('assign')
     page.select_option('#assign select','ES')
     click('#assign button')

@@ -11,7 +11,7 @@ async function unpack(response,book,edition,code){
   additionalData:encoder.encode('CCI/personal/edition/1/'+edition)},local,envelope.slice(12)))
  const key=await crypto.subtle.importKey('raw',material,'AES-GCM',false,['encrypt','decrypt'])
  material.fill(0)
- const {original:file,updates}=await openUpdates(response,await response.arrayBuffer(),key)
+ const {original:file,updates,regionsHash}=await openUpdates(response,await response.arrayBuffer(),key)
  const size=Number(response.headers.get('X-Edition-Bytes'))||file.byteLength
  const open=async(bytes,context)=>{
   const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:encoder.encode(context)},key,bytes.slice(12))
@@ -20,7 +20,7 @@ async function unpack(response,book,edition,code){
  const db=await open(file.slice(0,size),'CCI/partnerships/1')
  if(size<file.byteLength)db.editorial=await open(file.slice(size),'CCI/partnerships/editorial/1')
  const regions=attachUpdates(db,updates)
- return {db,key,regions}
+ return {db,key,regions,regionsHash}
 }
 export async function connect(code,send=fetch){
  if(!/^CCI2-[\w-]{43}$/.test(code))throw Object.assign(Error('Credentials'),{status:401})
@@ -62,7 +62,8 @@ export async function connect(code,send=fetch){
  async function save(slot,record){
   if(!archive)throw {status:422}
   const payload=await sealUpdate(archive.key,session.edition,slot,record)
-  await request({op:'publish',edition:session.edition,slot,payload})
+  const {revision}=await request({op:'publish',edition:session.edition,slot,payload,prior:archive.regionsHash})
+  if(slot==='regions')archive.regionsHash=revision
   cached.clear()
  }
  let staged

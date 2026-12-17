@@ -13,17 +13,18 @@ export async function sealUpdate(key,edition,slot,record){
 export async function openUpdates(response,file,key){
  const sizes=JSON.parse(response.headers.get('X-Update-Layout')||'[]')
  const edition=response.headers.get('X-Archive-Id')
- let offset=file.byteLength-sizes.reduce((a,[,n])=>a+n,0)
+ let offset=file.byteLength-sizes.reduce((a,[,n])=>a+n,0),regionsHash=''
  const original=file.slice(0,offset),updates=new Map()
  for(const [slot,n] of sizes){
   const buf=file.slice(offset,offset+n)
+  if(slot==='regions')regionsHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),v=>v.toString(16).padStart(2,'0')).join('')
   offset+=n
   const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:context(edition,slot)},key,buf.slice(12))
   const stream=new Blob([clear]).stream().pipeThrough(new DecompressionStream('gzip'))
   const update=await new Response(stream).json()
   updates.set(slot,update)
  }
- return {original,updates}
+ return {original,updates,regionsHash}
 }
 export function attachUpdates(db,updates){
  for(const [slot,record] of updates)if(/^20\d\d-(0[1-9]|1[0-2])$/.test(slot)&&!Object.hasOwn(db.months,slot)){

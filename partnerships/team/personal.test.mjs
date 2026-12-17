@@ -49,3 +49,20 @@ const newSend=await setup(rotated)
 await assert.rejects(connect(code,newSend),e=>e.status===401)
 assert.equal((await (await connect(other,newSend)).load('ES')).events.length,42)
 console.log('Personal workspace · isolation, encrypted writes, pagination, parallel updates, key rotation and privacy OK')
+{
+ const edition=meta.sha256,sendCurrent=await setup(generate(code,edition,randomBytes(32)))
+ const publish=(slot,prior='',token=accessKey(code))=>{
+  const body=JSON.stringify({op:'publish',slot,prior,edition,payload:randomBytes(64).toString('base64')})
+  return sendCurrent('/api/partnerships/personal',{method:'POST',body,headers:{
+   'Content-Type':'application/json',Authorization:'Bearer '+token.toString('hex')}})
+ }
+ assert.equal((await publish('regions','',shared)).status,401)
+ assert.equal((await publish('../history')).status,422)
+ assert.equal((await publish('2099-01')).status,409)
+ assert.equal((await publish('2025-01')).status,200)
+ assert.equal((await publish('2025-01')).status,409)
+ const {revision}=await (await publish('regions')).json()
+ assert.equal((await publish('regions')).status,409)
+ assert.equal((await publish('regions',revision)).status,200)
+ console.log('Personal workspace · report updates isolated, closed months, repeated and stale submissions OK')
+}

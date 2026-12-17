@@ -1,11 +1,12 @@
 import {client} from './client.js'
 import {kinds,goals,platforms,stages,webURL,validEvent} from './contract.js'
-import {mediaLabel,project,signals,priorities,matches,tracking,funnel,recommend,scouting,shift,previous,fmt,days,pipeline,campaignCSV,languageHint,identityIssues} from './domain.js'
+import {mediaLabel,project,signals,priorities,matches,tracking,funnel,recommend,scouting,shift,previous,fmt,days,pipeline,campaignCSV,languageHint,identityIssues,value} from './domain.js'
 import {advisor,summary,impact,digest,plan,outcomes} from './reports.js'
 const $=id=>document.getElementById(id)
 const api=client(),data=new Map()
 let user,market,state,tab='today',personId,cid,search='',busy=false,timer,selected
 let reviewMode='all',participantFilter='all',importPreview=null,importError='',teamMembers
+let clue='',programFilter=''
 const requestedLanguage=new URLSearchParams(location.search).get('lang')
 let en=requestedLanguage==='en'||requestedLanguage!=='es'&&!/^es\b/i.test(navigator.language||'es')
 const today=new Date().toISOString().slice(0,10)
@@ -176,7 +177,7 @@ function manage(p){
  (edit()?`<form id="stage"><div class="row"><select name="stage">${opts(stages.filter(s=>s!=='published'),m.stage)}</select>
  ${field('day',t('Fecha real','Actual date'),today,'date','required max="'+today+'"')}${save()}</div></form>
  <form id="commitment" class="row">${field('due',t('Plazo acordado','Agreed deadline'),m.due||c.end,'date','min="'+c.start+'"')}${save()}</form>`:'')+
- (!['declined','published'].includes(m.current)?btn('followUp',t('Preparar mensaje','Draft message')):'')+
+ btn('followUp',m.current==='published'?t('Preparar agradecimiento','Draft thank you'):t('Preparar mensaje','Draft message'))+
  small(t('Para marcar como publicado, confirma un enlace.','Confirm a link to record publication.'))+
  (url?field('url','UTM',url,'text','readonly'):'')+
  (edit()?`<form id="metrics"><div class="grid">${['registrations','conversions'].map(k=>field(k,L(k),m.metrics?.[k],'number','required min="0"')).join('')}</div>${save()}</form>`:'')+
@@ -185,7 +186,7 @@ function manage(p){
  ${edit()?btn('approve',t('Confirmar','Confirm'),i)+btn('reject',t('Descartar','Dismiss'),i):''}</article>`).join('')+
  [...m.reviews.values()].map(r=>`<article>${r.accept?'✓':'×'} ${link(r.url,r.day)} · ${N(r.views)} ${edit()?btn('reverse',t('Corregir','Reverse'),r.url):''}</article>`).join('')+
  (edit()?details(t('Añadir enlace verificado','Add verified link'),`<form id="manual">${field('url','HTTPS','','url','required')}
- ${field('day',t('Fecha','Date'),c.start,'date',`required min="${c.start}" max="${(m.due||c.end)<today?(m.due||c.end):today}"`)}
+ ${field('day',t('Fecha','Date'),c.start,'date',`required min="${c.start}" max="${today}"`)}
  ${field('views',L('views'),'','number','min="0"')}${save()}</form>`):''))
 }
 function talent(){
@@ -198,11 +199,14 @@ function talent(){
 }
 function advicePage(){
  const list=all().filter(p=>!p.prospect||p.id===personId)
+ const measured=new Set(list.filter(p=>p.posts.some(x=>x.day.startsWith(month)&&value(x)!=null)).map(p=>p.id))
+ list.sort((a,b)=>Number(measured.has(b.id))-Number(measured.has(a.id))||a.name.localeCompare(b.name))
  const p=person()||list[0]
  if(!p)return empty()
  personId=p.id
  const report=advisor(p,state,month,en,true)
- return heading(L('advisor'),monthPicker())+card(`<select id="creator">${list.map(x=>`<option value="${E(x.id)}" ${x.id===p.id?'selected':''}>${E(x.name)}</option>`).join('')}</select> ${quality(p)}`)+
+ return heading(L('advisor'),monthPicker())+card(`<label>${creator()} · ${measured.size}/${list.length} ${t('con datos en el mes','with data this month')}
+ <select id="creator">${list.map(x=>`<option value="${E(x.id)}" ${x.id===p.id?'selected':''}>${E(x.name)}${measured.has(x.id)?'':t(' · sin datos',' · no data')}</option>`).join('')}</select></label> ${quality(p)}`)+
  (report?card(adviceBody(p,report)+
  (p.advice.has(month)?details(t('Borrador de IA · revisar','AI draft · review'),'<pre>'+E(p.advice.get(month))+'</pre>'):'')+
  '<div class="pills">'+btn('downloadPlan',t('Descargar informe','Download report'),p.id,'primary')+btn('print',t('Imprimir / PDF','Print / PDF'))+'</div>')+trialForm(p,report):empty())+trialHistory(p)
@@ -256,7 +260,7 @@ async function run(fn){
  busy=true
  try{await fn()}catch(err){
   if(err.status===403){document.body.replaceChildren();location.reload();return}
-  const msg=err.status===409?t('Otro compañero ha guardado cambios. Actualiza antes de continuar.','Someone saved changes. Refresh before continuing.'):
+  const msg=err.status===409?t('Los datos han cambiado. Recarga la página antes de continuar.','Data has changed. Reload the page before continuing.'):
     err.status===422?t('Revisa los campos, fechas e identificadores.','Check fields, dates and IDs.'):
     t('No se pudo completar la operación. Actualiza y comprueba el historial.','Could not complete the operation. Refresh and check history.')
   if($('dialog').open){
@@ -291,8 +295,12 @@ async function action(key,id){
    $('grant').elements.role.value=teamMembers.members.find(x=>x.email===id).role
    $('grant').elements.role.focus()
    return
-  case 'reviewMode':reviewMode=id;return render()
+  case 'reviewMode':
+   reviewMode=id
+   if(id==='all'){clue='';programFilter='';search=''}
+   return render()
   case 'unassigned':
+   clue='';programFilter=''
    reviewMode='all'
    await load('OT')
    return navigate('directory')
@@ -444,7 +452,10 @@ document.addEventListener('submit',e=>{
 document.addEventListener('change',e=>{
  const {id,value}=e.target
  if(id==='exportFile')return run(()=>inspectFile(e.target.files[0]))
+ if(id==='clue'){clue=value;return render()}
+ if(id==='programFilter'){programFilter=value;return render()}
  if(id==='market'){
+  clue='';programFilter=''
   reviewMode='all'
   e.target.value=market
   run(()=>load(value))
@@ -488,12 +499,19 @@ function identities(){
  const conflicts=identityIssues(people)
  const list=people.map(p=>({p,clash:conflicts.get(p.id),hint:market==='OT'?languageHint(p):null}))
  const filters={all:t('Todos','All'),duplicates:t('Posibles duplicados','Possible duplicates'),unowned:t('Sin responsable','Without owner'),signals:t('Con pista de idioma','Language clues')}
+ const hints=new Map()
+ for(const {hint} of list)if(hint)hints.set(hint.code,(hints.get(hint.code)||0)+1)
+ const programs={label:t('Etiqueta histórica','Historical tag'),active:L('active'),inactive:L('inactive'),unknown:L('unknown')}
  const selectedRows=list.filter(({p,clash,hint})=>reviewMode==='duplicates'?clash:reviewMode==='unowned'?!p.owner:reviewMode==='signals'?hint:true)
+  .filter(({p,hint})=>(!clue||hint?.code===clue)&&(!programFilter||(programFilter==='label'?p.programAsOf:(p.program||'unknown')===programFilter)))
   .sort((a,b)=>Number(!!b.clash)-Number(!!a.clash)||Number(!!b.hint)-Number(!!a.hint)||b.p.posts.length-a.p.posts.length)
  return heading(L('directory'),market!=='OT'&&user.markets.includes('OT')?btn('unassigned',t('Revisar sin asignar','Review unassigned'),'','primary'):'')+
  stats([[t('Perfiles','Profiles'),people.length],[filters.unowned,people.filter(p=>!p.owner).length],[filters.duplicates,conflicts.size],[t('Con etiqueta del programa','With program label'),people.filter(p=>p.programAsOf).length]])+
  card('<div class="row">'+Object.entries(filters).filter(([key])=>key!=='signals'||market==='OT').map(([key,title])=>btn('reviewMode',title,key,reviewMode===key?'primary':'')).join('')+
- `<input type="search" id="search" value="${E(search)}" aria-label="${t('Buscar cuenta','Search accounts')}" placeholder="${t('Nombre o cuenta','Name or account')}"></div>`+
+ '</div><div class="row">'+
+ (market==='OT'?`<label>${t('Posible idioma','Possible language')}<select id="clue"><option value="">${filters.all}</option>${[...hints].sort().map(([k,n])=>`<option value="${k}" ${clue===k?'selected':''}>${k} · ${n}</option>`).join('')}</select></label>`:'')+
+ `<label>${t('Programa de streamers','Streamer program')}<select id="programFilter"><option value="">${filters.all}</option>${Object.entries(programs).map(([k,v])=>`<option value="${k}" ${programFilter===k?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label>${t('Buscar cuenta','Search accounts')}<input type="search" id="search" value="${E(search)}" placeholder="${t('Nombre o cuenta','Name or account')}"></label></div>`+
  small(t('La pista de idioma procede de los títulos. Verifica quién gestiona la cuenta antes de asignarla. La etiqueta de Sideqik es histórica.','Language clues come from titles. Check who manages the account before assigning it. The Sideqik label is historical.'))+
  table([creator(),owner(),t('Cuentas','Accounts'),t('Verificación','Review'),''],selectedRows.map(({p,clash,hint})=>[
   personButton(p)+small(p.id),E(p.owner||noOwner())+small(programLabel(p)),
@@ -598,11 +616,14 @@ function downloadFile(filename,text,type){
 }
 function followUp(p,c,m){
  const due=m.due||c.end
- const msg=m.current==='accepted'?
+ const finished=m.current==='published'||m.current==='declined'
+ const msg=m.current==='published'?t('¡Gracias por participar en '+c.name+'! ¿Cómo te ha funcionado la publicación?','Thanks for taking part in '+c.name+'! How did the post perform for you?'):
+  m.current==='declined'?t('Gracias por avisarme. ¡Espero que tengamos otra ocasión de colaborar!','Thanks for letting me know. I hope we get another chance to work together!'):
+  m.current==='accepted'?
   t('¿Cómo vas con la publicación de '+c.name+' prevista para el '+due+'? ¿Te puedo ayudar con algo?','How is your post for '+c.name+' coming along for '+due+'? Can I help with anything?'):
   m.sentOn?t('Quería saber si has podido ver la propuesta de '+c.name+'. ¿Qué te parece?','Have you had a chance to look at the proposal for '+c.name+'? What do you think?'):
   t('Nos encantaría contar contigo para '+c.name+'. ¿Te interesa que te pase los detalles?','We would love to have you join '+c.name+'. Would you like the details?')
- const text=(en?'Hi ':'¡Hola ')+p.name+'! '+msg+(c.link?'\n\n'+tracking(c,p.id,market):'')
+ const text=(en?'Hi ':'¡Hola ')+p.name+'! '+msg+(!finished&&c.link?'\n\n'+tracking(c,p.id,market):'')
  modal(p.name,area('draft',t('Borrador editable','Editable draft'),text)+btn('copy',t('Copiar','Copy')))
 }
 function permissions(){

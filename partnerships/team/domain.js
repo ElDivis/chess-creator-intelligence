@@ -110,11 +110,14 @@ export function project(feed,events,today){
    p.period=[counter.base>0?counter.since:base.at,counter.at]
   }
   for(const m of p.members){
+   // A backfilled receipt should not roll back a later acceptance.
+   const steps=m.history.filter(h=>h.stage!=='selected').sort((a,b)=>a.day.localeCompare(b.day))
+   if(steps.length&&m.stage!=='selected')m.stage=steps.at(-1).stage
    m.confirmed=[...m.reviews.values()].filter(r=>r.accept)
    m.current=m.confirmed.length?'published':m.stage
    m.level=({selected:0,contacted:1,received:1,responded:2,accepted:3,published:4,declined:2})[m.current]
-   m.sentOn=m.history.findLast(h=>h.stage==='contacted')?.day
-   m.receivedOn=m.history.findLast(h=>h.stage==='received')?.day
+   m.sentOn=steps.findLast(h=>h.stage==='contacted')?.day
+   m.receivedOn=steps.findLast(h=>h.stage==='received')?.day
   }
  }
  return {people,campaigns,today}

@@ -60,10 +60,14 @@ async function personalHandle(req,env){
   if(typeof slot!=='string'||! /^(regions|20\d\d-(0[1-9]|1[0-2]))$/.test(slot)||
      typeof payload!=='string'||payload.length<60||!/^[a-zA-Z0-9+/]+={0,2}$/.test(payload))return reply(422)
   const path=updatesPrefix()+slot
-  if(slot!=='regions'&&(slot>=new Date().toISOString().slice(0,7)||await store.get(path,'arrayBuffer')))return reply(409)
+  // Best-effort stale-tab check for a single owner. KV itself is eventually consistent.
+  const prior=await store.get(path,'arrayBuffer')
+  if(slot==='regions'){
+   if(body.prior!==(prior?await teamHash(prior):''))return reply(409)
+  }else if(slot>=new Date().toISOString().slice(0,7)||prior)return reply(409)
   const bytes=unbase(payload)
   await store.put(path,bytes)
-  return reply(200,{saved:true})
+  return reply(200,{saved:true,revision:await teamHash(bytes)})
  }
  if(Number(req.headers.get('Content-Length'))>125000)return reply(413)
  if(!pilotMarkets.includes(market))return reply(403)

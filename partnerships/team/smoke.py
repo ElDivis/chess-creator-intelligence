@@ -253,6 +253,11 @@ with sync_playwright() as pw:
     page.locator('#avIdeas .avItem').first.wait_for(timeout=20000)
     print('Browser · synthetic video measurements',page.inner_text('#avIdeas')[:330])
     assert '00:01.8' in page.inner_text('#avIdeas')
+    assert 'Sound from 00:00.8' in page.inner_text('#avIdeas')
+    assert page.locator('#avOpening img').count()==4
+    click('#avOpening [data-seek="1"]')
+    assert page.locator('#avViewer video').evaluate('v=>v.currentTime')==1
+    click('#avOpening [data-seek="0"]')
     assert '0 of ' in page.inner_text('#avIdeas')
     click('#avStoryTools summary')
     page.set_input_files('#avSub',{'name':'demo.srt','mimeType':'text/plain','buffer':
@@ -277,13 +282,16 @@ with sync_playwright() as pw:
     assert not page.locator('#videoReview').count()
     assert page.input_value('#draft').startswith('draft kept in this tab\n\n')
     click('[data-action=language][data-id=ES]')
-    assert '¿' in page.input_value('#draft') and 'Opening' not in page.inner_text('.avSource')
+    assert '¿Probamos a llevar el sonido de 00:00.8' in page.input_value('#draft')
+    assert 'Sound from 00:00.8' in page.inner_text('.avSource')
     click('[data-action=language][data-id=EN]')
+    assert 'Could we bring the sound at 00:00.8' in page.input_value('#draft')
     network=[(m,u) for m,u in requests[before_review:] if u.startswith('http')]
     assert network==[('GET',base+'facefinder.bin')],network
     print('Browser · local video analysis, captions, camera, responsive layout, private export and draft OK')
     click('[data-action=original]')
     assert page.input_value('#draft').startswith('Hi user2!')
+    assert 'Sound from' not in page.inner_text('.avSource')
     click('.marketStudy summary')
     assert 'three' in page.inner_text('.marketStudy')
     click('#closeDialog')

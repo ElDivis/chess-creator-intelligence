@@ -178,8 +178,10 @@ export function narrative(cues,d,terms=''){
  const evidence=cues.find(c=>/\b(?:según|public[oó]|publicar|fuente|demuestra|prueba|resultado|soluci[oó]n|respuesta|according|posted|source|shows|result|solution|answer)\b/i.test(c.words));
  const ends=last.end>=d-Math.min(5,d*.2);
  const quote=(from,to)=>cues.filter(c=>c.time>=from&&c.time<to).map(c=>c.words).join(' ').slice(0,130);
- const intro=quote(0,Math.min(3,d)),outro=ends?quote(Math.max(0,last.time-3),d):'';
- return {first,last,mention,turn,evidence,intro,outro,ends,
+ const intro=quote(0,Math.min(3,d));
+ const question=ends?cues.find(c=>c.time>=last.time-5&&c.words.includes('¿')):undefined;
+ const outro=ends?quote(question?.time??Math.max(0,last.time-3),d):'';
+ return {first,last,mention,turn,evidence,intro,outro,ends,question,
   asks:/[¿?؟？]/.test(intro),openQuestion:/[?؟？][»"’”)]?\s*$/.test(outro)};
 }
 
@@ -221,7 +223,8 @@ export function insights(data,en=false){
   t('Revisa la curva de retención antes y después de esa pausa en ambas versiones.','Check retention before and after the pause in both versions.'));
  const dense=changes.find((x,i)=>i>=2&&x-changes[i-2]<=1.65);
  let editTime=dense!=null?changes[changes.indexOf(dense)-2]:stable?.time??changes[0]??0;
- let observation=t(`${changes.length} cambios fuertes en las muestras.`,`${changes.length} strong changes in the samples.`);
+ let observation=changes.length===1?t('Un cambio fuerte en las muestras.','One strong change in the samples.'):
+  t(`${changes.length} cambios fuertes en las muestras.`,`${changes.length} strong changes in the samples.`);
  if(dense!=null)observation+=t(' Hay tres muy seguidos.',' Three are close together.');
  else if(stable)observation+=t(` Hay ${stable.length.toFixed(1)} s de imagen estable.`,` The image stays steady for ${stable.length.toFixed(1)} s.`);
  add(t('Montaje','Editing'),editTime,observation,
@@ -248,7 +251,7 @@ export function insights(data,en=false){
     t(`¿Probamos a nombrar en la primera frase el tema que aparece en los subtítulos en ${when}? Mantendría la portada para aislar el efecto de la voz.`,
     `Could we name the topic from the caption at ${when} in the first line? I’d keep the opening image to isolate the voice change.`),retention);
   }
-  const cue=n.openQuestion?n.last:n.evidence||n.turn||n.first;
+  const cue=n.openQuestion?n.question||n.last:n.asks?n.first:n.evidence||n.turn||n.first;
   const detail=n.openQuestion?t('El cierre plantea una pregunta.','The ending asks a question.'):
    n.asks?t('Los primeros subtítulos plantean una pregunta.','The first captions ask a question.'):
    n.evidence?t('Posible explicación o fuente.','Possible explanation or source.'):

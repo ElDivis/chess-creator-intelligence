@@ -65,7 +65,7 @@ async function analyze(file,url,v,signal,progress){
  const thumb=surface(w,h),small=surface(24,40);
  const scan=await timeout(loadScanner(signal),8000,signal).catch(()=>null);
  const audio=timeout(analyzeAudio(file,d,signal),18000,signal).catch(()=>null);
- const faces=[];
+ const faces=[],opening=[];
  for(const [i,s] of frames.entries()){
   if(signal.aborted)throw Error('stop');
   if(Math.abs(v.currentTime-s.time)>.001)await waitFor(v,'seeked',signal,()=>{v.currentTime=s.time});
@@ -74,12 +74,13 @@ async function analyze(file,url,v,signal,progress){
   if(s.edit){
    small.drawImage(thumb.canvas,0,0,24,40);
    s.pixels=small.getImageData(0,0,24,40).data;
+   if([0,1,2,3].includes(s.time))opening.push({time:s.time,src:thumb.canvas.toDataURL('image/jpeg',.78)});
   }
   if(s.camera)faces.push({time:s.time,face:scan?scan(thumb.getImageData(0,0,w,h).data,w,h):null,src:thumb.canvas.toDataURL('image/jpeg',.76)});
   progress(i+1,frames.length);
  }
  v.currentTime=0;
- return {d,windows,count:frames.length,...editing(frames),faces,audio:await audio,cues:[],terms:'',marks:{}};
+ return {d,windows,count:frames.length,...editing(frames),faces,opening,audio:await audio,cues:[],terms:'',marks:{}};
 }
 
 let activeReview;
@@ -156,7 +157,9 @@ export function reviewVideo({en,context='',source='',apply,download}){
   $('Status').textContent=clock(d)+' · '+v.videoWidth+' × '+v.videoHeight+' · '+count+t(' muestras',' samples');
   v.controls=true;v.muted=false;v.hidden=false;
   $('Viewer').hidden=false;
-  $('Viewer').insertAdjacentHTML('beforeend',`<div class="avJump">${jump(0,t('Inicio','Start'))}${d>3?jump(3):''}${jump(Math.max(0,d-3),t('Cierre','Ending'))}</div>
+  $('Viewer').insertAdjacentHTML('beforeend',`<div id="avOpening" role="group" aria-label="${t('Arranque','Opening')}">${clip.opening.map(f=>
+   `<button data-seek="${f.time}" aria-label="${t('Ir a ','Go to ')+clock(f.time)}"><img alt="" src="${f.src}">${f.time} s</button>`).join('')}</div>
+   <div class="avJump">${jump(0,t('Inicio','Start'))}${d>3?jump(d/2,t('Mitad','Middle')):''}${jump(Math.max(0,d-3),t('Cierre','Ending'))}</div>
    <details id="avStoryTools"><summary>${t('Revisar narrativa','Review story')}</summary>
     <label for="avSub">${t('Subtítulos opcionales · SRT o VTT','Optional captions · SRT or VTT')}</label>
     <input id="avSub" type="file" accept=".srt,.vtt">

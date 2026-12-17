@@ -136,3 +136,45 @@ textarea{resize:vertical;display:block;margin:14px 0;line-height:1.5}
  #gate{padding:20px 12px}.loginCard{padding:24px 17px}.bar .mark{display:none}
  .sessionTools .locale button{padding:8px 6px}
 }
+
+.agendaLead{font-size:14px;line-height:1.45;margin:6px 0 0;overflow-wrap:anywhere}
+.agendaRow p{margin:4px 0 0;font-size:13px}
+#dialog:has(.proposal){width:min(690px,94vw);padding:24px;overscroll-behavior:contain}
+.proposal{overflow-wrap:anywhere}
+.proposal .angles{margin:16px 0 10px}
+.proposal .angles button{min-height:34px}
+.proposal .evidence{background:#f1f7f6;margin:0 0 16px;padding:15px 17px;border-radius:12px}
+.proposal .evidence h3{margin:0 0 7px;font-size:17px;line-height:1.32;color:var(--ink)}
+.proposal .evidence p{font-size:13px;color:#365362;margin:5px 0;line-height:1.5}
+.proposal .marketStudy{margin:10px 0 0;padding:0;border:0;background:transparent}
+.marketStudy summary{font-size:13px;font-weight:650;color:var(--teal);cursor:pointer;padding:2px 0}
+.marketStudy .scopeLine{font-size:12px;font-weight:600;line-height:1.5;margin:12px 0 6px}
+.marketStudy .overflow{background:white;border-radius:8px;margin:12px 0}
+.marketStudy table{width:100%;min-width:0;font-size:12px}
+.marketStudy :is(th,td){padding:9px;text-align:right;font-size:12px}
+.marketStudy :is(th,td):first-child{text-align:left;white-space:normal}
+.marketStudy .caption{font-size:12px}
+.marketStudy td .caption{margin:0;white-space:normal}
+.marketStudy .editorial,.proposal .measure{font-size:13px;border-top:1px solid var(--edge);margin-top:15px;padding-top:12px;color:var(--weak)}
+.proposal label{font-size:14px;font-weight:700}
+.proposal #draft{width:100%;min-height:158px;font-size:15px;line-height:1.5;margin:9px 0 12px;padding:12px 14px;resize:vertical}
+.proposal [data-action=original]{font-size:12px}
+@media(max-width:620px){
+ #dialog:has(.proposal){padding:16px;max-height:93dvh}
+ .proposal #draft{font-size:16px}
+ .proposal .angles button{padding:7px 9px}
+ .proposal .evidence{padding:12px}
+ .proposal .line h2{font-size:20px}
+ .marketStudy table{min-width:405px}
+}
+
+.marketIntro{background:#f2f7fb;border:1px solid #dfeaf2;border-radius:12px;padding:12px 15px;margin:17px 0 7px}
+.marketIntro summary{font-weight:680;cursor:pointer;color:var(--ink);font-size:14px;overflow-wrap:anywhere}
+.marketIntro summary span+span{font-size:12px;font-weight:550;color:var(--weak);margin-left:7px}
+.marketIntro p{font-size:15px;font-weight:650;color:var(--teal);margin:14px 0}
+.marketRow{border-top:1px solid #dce7ef;padding:10px 0;display:grid;grid-template-columns:1.75fr 1fr auto;align-items:center;gap:12px;font-size:13px}
+.marketRow .caption{margin-bottom:0}
+@media(max-width:620px){
+ .marketIntro summary span+span{display:block;margin:3px 0 0 16px}
+ .marketRow{grid-template-columns:1.2fr 1fr;gap:6px;overflow-wrap:anywhere}
+}

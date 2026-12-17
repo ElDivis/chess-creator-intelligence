@@ -85,3 +85,58 @@ assert(!personal.monthlyReport(personal.rows()[0]).includes('Idea privada'));
 M.filters('2026-01','ALL','');
 assert.equal(M.rows().length,2);assert.equal(M.candidates(a,'growth','youtube').length,0);
 console.log('Partnerships · access, isolation, publication, market rules and report export OK');
+
+// Outreach uses creator-level comparisons, never absolute reach across accounts.
+{
+ const clip=(id,i,views,title,net='instagram',format='Reel')=>[8,id,net,1780400000+i,
+  'https://example.test/'+id+'/'+i,format,views,2,null,null,null,null,title]
+ const account=(id,mult=2,size=1,market='ES',k=5,net='instagram',format='Reel')=>({n:id,market,
+  ps:Array.from({length:k},(_,i)=>clip(id,i,size*100*(i<2?mult:1),i<2?'Would you play this?':'Quiet move',net,format))})
+ const hero=account('alpha',40,10,'ES',11)
+ hero.ps[0][12]='My opponent forgot the clock. Would you tell them?'
+ const large=account('large',.5,1000,'ES',80)
+ const peers=[large,account('small',2),account('medium',3,20)]
+ const outsider=account('other',20,3,'FR')
+ const decoy=account('other-channel',20,2,'ES',6,'youtube')
+ const different=account('other-format',20,2,'ES',6,'instagram','Story')
+ const alias=account('alias-name',20,1)
+ alias.ps.forEach(p=>p[1]='alpha')
+ const data={version:1,topics:Array(9).fill('Chess'),months:{
+  '2026-03':{rows:[account('expired')]},
+  '2026-04':{rows:[peers[1]]},
+  '2026-05':{rows:[peers[2]]},
+  '2026-06':{rows:[hero,large,outsider,decoy,different,alias]},
+  '2026-07':{rows:[account('future')]}
+ },editorial:{month:'2026-06',rows:[['alpha','Nota interna','Internal note']]}}
+ const m=createModel(data)
+ m.filters('2026-06','ES','instagram')
+ const v=m.insight(m.rows()[0])
+ const lead=m.outreach.describe(v)
+ assert.equal(lead.code,'courtesy')
+ assert.equal(lead.signal.tag,'question')
+ assert.deepEqual([lead.signal.n,lead.signal.up,lead.signal.count,lead.signal.ratio],[3,2,6,2])
+ assert(lead.signal.supported)
+ assert.equal(lead.editorial,'Nota interna')
+ assert.equal(new Set([0,1,2].map(i=>m.draftText({v},false,i))).size,3)
+ for(const en of [true,false])for(const i of [0,1,2]){
+  const msg=m.draftText({v},en,i)
+  assert(!/example\.test|Nota interna|Internal note|medium|other-channel|alias-name|undefined|NaN/.test(msg))
+  assert.equal(m.outreach.describe(v,en,i).post[1],'alpha')
+ }
+ m.filters('2026-06','ALL','instagram')
+ assert(m.outreach.describe(v).market.off)
+ assert.equal(m.outreach.overview(m.agenda(m.rows())),null)
+ m.filters('2026-06','ES','instagram')
+ assert.equal(m.outreach.describe(v).signal.n,3)
+ const scarce=createModel({...data,months:{'2026-06':{rows:[hero,peers[0],peers[1],decoy,outsider,different]}}})
+ assert.equal(scarce.outreach.describe(scarce.insight(scarce.rows()[0])).signal,undefined)
+ const quiz=account('quiz',1,1,'ES',6)
+ quiz.ps.forEach((p,i)=>{p[12]=i<3?'¿Cuál es tu nivel?':'A game';p[6]=i<3?220:80})
+ const live=account('stream',1,1,'ES',5,'twitch','Directo')
+ live.ps.forEach((p,i)=>{p[6]=null;p[9]=100+i;p[0]=-2})
+ const single=createModel({...data,months:{'2026-06':{rows:[quiz,live]}}})
+ const [q,l]=single.rows().map(o=>single.outreach.describe(single.insight(o),true))
+ assert(q.code==='identity'&&q.claim.includes('220')&&q.claim.includes('80'))
+ assert(l.metricPlan.includes('average viewers')&&!l.metricPlan.includes('views at'))
+ console.log('Outreach · evidence by creator, scope, market window, small samples, languages and streams OK')
+}

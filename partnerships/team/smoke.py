@@ -113,7 +113,7 @@ with sync_playwright() as pw:
     assert not page.locator('[data-a=contact]').count()
     page.goto('http://127.0.0.1:4173/partnerships/')
     click('.demoLink')
-    expect(page.locator('h1')).to_have_text('Demo del equipo')
+    expect(page.locator('.loginCard h1')).to_have_text('Demo del equipo')
     assert not page.locator('#space').count()
     page.fill('#password','invalid-demo')
     click('#enter')
@@ -145,7 +145,7 @@ with sync_playwright() as pw:
     print('Browser · demo credentials, isolated state, reload and no external requests OK')
     page.goto('http://127.0.0.1:4173/partnerships/')
     click('.ownerLink')
-    expect(page.locator('h1')).to_have_text('Mi panel')
+    expect(page.locator('.loginCard h1')).to_have_text('Mi panel')
     page.fill('#password','only-local-fake-data')
     click('#enter')
     page.get_by_text('Usa tu clave personal.', exact=False).wait_for()
@@ -179,7 +179,7 @@ with sync_playwright() as pw:
         tab(name)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), name
     page.locator('#tools a').click()
-    expect(page.locator('h1')).to_have_text('Partnerships')
+    expect(page.locator('.loginCard h1')).to_have_text('Partnerships')
     print('Browser · individual access, contact and campaign persistence, mobile, session exit OK')
 
     # Read-only monthly reports. The loopback server encrypts a tiny synthetic edition.
@@ -277,12 +277,12 @@ with sync_playwright() as pw:
     assert page.inner_text('#enter') == 'Ver informes'
     page.goto(base+'?lang=en')
     click('.demoLink')
-    expect(page.locator('h1')).to_have_text('Team demo')
+    expect(page.locator('.loginCard h1')).to_have_text('Team demo')
     trial()
     assert 'Today' in page.inner_text('main')
     page.goto(base)
     click('.ownerLink')
-    expect(page.locator('h1')).to_have_text('My workspace')
+    expect(page.locator('.loginCard h1')).to_have_text('My workspace')
     page.fill('#password','CCI2-'+'z'*43)
     click('#enter')
     tasks()

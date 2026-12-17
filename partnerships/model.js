@@ -114,12 +114,7 @@ function experiment(v,en=false){
  return action+prompt+(en?' Test this opening in two more videos of the same format. Compare seven-day views with two similar videos using your usual opening.':' Prueba ese inicio en dos vídeos más del mismo formato. Compara las vistas a siete días con dos vídeos similares que usen tu inicio habitual.')
 }
 
-function draftText(x,en=false){
- let b=x.v.chosen,p=b.p,name=p[1],link=p[4]&&/^https?:\/\//.test(p[4])?' '+p[4]:'';
- let value=metric(p[b.k],en),intro=en?'Hi '+name+'! I was looking at your '+net(p[2])+' results for '+monthLabel(monthKey(),true)+'. ':'¡Hola, '+name+'! Estaba viendo tus resultados de '+net(p[2])+' de '+monthName(monthKey())+'. ';
- let lead=b.s?(en?'Your stream on '+date(p,true)+' averaged '+value+' viewers.':'Tu directo del '+date(p)+' tuvo una media de '+value+' espectadores.'):(en?'Your post on '+date(p,true)+' reached '+value+' views.':'Tu publicación del '+date(p)+' llegó a '+value+' vistas.');
- return intro+lead+link+'\n\n'+(en?'Here is an idea to test. ':'Te propongo una prueba. ')+experiment(x.v,en)+'\n\n'+(en?'Would you like to try it together?':'¿Te apetece que lo probemos juntos?')
-}
+function draftText(x,en=false,choice=0){return outreach.describe(x.v,en,choice).draft}
 const readableName=(v,o)=>v.chosen?.p[1]||v.now.ps[0]?.[1]||o.n;
 function reportFile(o,en=false){
  let v=insight(o),id=fold(readableName(v,o)).replace(/[^a-z0-9._-]+/g,'-').replace(/^\.+/,'').slice(0,60)||'creator';
@@ -257,8 +252,443 @@ function agenda(active){
     (a.v.kind===0?b.v.chosen.multiple-a.v.chosen.multiple:
      a.v.kind<=2?Math.abs(b.v.chosen.change)-Math.abs(a.v.chosen.change):b.v.chosen.n-a.v.chosen.n));
 }
-return {months,networks,markets,filters,rows,totals,timeline,agenda,detect,trends,insight,monthlyReport,zipReports,reportFile,
+const outreach=outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,formatLabel,monthLabel,ranked,monthKey});
+return {outreach,months,networks,markets,filters,rows,totals,timeline,agenda,detect,trends,insight,monthlyReport,zipReports,reportFile,
  monthKey,filterNet,market:()=>market,ranked,monthName,monthLabel,labels,matchLabel,formatLabel,prev,metric,net,compactName,esc,date,groupedBy,
  kinds,reason,experiment,draftText,candidates,goals,objectives,tests,topics:db.topics,med,agg,uniqueClips,
  snapshot:()=>db.months[m].date,allPosts:o=>db.months[m].rows[o.i].ps.filter(p=>!network||network===p[2])};
+}
+
+
+// Outreach is computed from the unlocked edition in this tab. Headlines are
+// evidence of a subject, never a transcript or a claim about a creative cause.
+function outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,formatLabel,monthLabel,ranked,monthKey}){
+ const memo=new WeakMap(),markets=new Map(),classified=new WeakMap();
+ const words=p=>String(p[12]||'').replace(/(?:https?:\/\/|(?:www\.|go\.)[\w.-]+\.)\S+|(?:^|\s)[@#]\S+/gi,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+ const clean=p=>words(p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const tests=[
+  ['courtesy',/no ha pulsado|pulsar (?:el |tu )?reloj|le avisarias|forgot (?:to hit|to press)|would you tell|forgot (?:the|their) clock/],
+  ['identity',/te identificas|juegas como|cual es tu nivel|tipos de (?:jugadores|ajedrecistas)|que tipo de (?:jugador|ajedrecista)|what(?:'s| is) your (?:chess )?level|which (?:one|player) are you|types of chess players/],
+  ['flashback',/os acordais|te acuerdas|recuerdas|hace \d+ anos|remember when|do you remember|years ago|throwback/],
+  ['tandem',/\b(hand\s*(?:&|and|y)\s*brain|parejas de ajedrez|ajedrez por parejas)\b/],
+  ['host',/multiple challengers|hosting (?:a )?(?:gm|simul)|giving a simul/],
+  ['exhibition',/simultan|multiple challengers|simul\b|contra (?:todos|varios|[1-9]\d* (?:rivales|jugadores))/],
+  ['pieces',/valor de las piezas|piece values?|worth (?:a|the) (?:rook|knight|bishop)/],
+  ['attack',/\b(ataqu[e]+|ataca\w*|attack\w*|angriff|attaque|ataque|en prise)\b/],
+  ['forecast',/apuesta|pronostic|predicc|prediction|predict|who will win|quien ganara/],
+  ['gambit',/\b(gambit\w*|gambito)\b/],
+  ['sacrifice',/\b(sacrifi\w*|sacrifi[cz]\w*|opfer\w*)\b/],
+  ['shared',/solo si eres|solo los que|only chess players|only if you play/],
+  ['comic',/solo si eres|yo jugando|cuando (?:juegas|sabes|tu |te )|mi rival|my opponent|when (?:you|your)|pov\b|jajaja|humor|comedy|meme|😂|🤣|🙈/u],
+  ['community',/seguidores|suscriptores|comunidad|viewer\w*|followers|subscribers|chat decides|partida de un alumno/],
+  ['clock',/\b(reloj|apuros de tiempo|sin tiempo|time trouble|time scramble|flagged|clock|blitz|bullet|zeitnot)\b/],
+  ['finish',/\b(perfect game|partida perfecta|remate|jaque mate|checkmate|mate en \d|mate in \d)\b/],
+  ['lesson',/\b(elo|errores?|mistakes?|entren\w+|principiante\w*|aprende|beginner\w*|training|practi[sc]e|lesson\w*|improve|rating|nivel)\b/],
+  ['event',/\b(torneo|campeonato|mundial|tournament|championship|candidatos|candidates|fide|festival|olympiad)\b/],
+  ['people',/\b(carlsen|caruana|magnus|gukesh|sindarov|hikaru|nakamura|kasparov|fischer|capablanca|faustino oro|polgar|firouzja|nepomniachtchi|ding liren|karpov|kramnik|mikhail tal|praggnanandhaa|leontxo)\b/],
+  ['question',/[?¿]/]
+ ];
+ const thematic=['opening','ending','tactic','event','people','clock','lesson','comic'];
+ const names={
+  courtesy:['dilemas de juego limpio','fair play dilemmas'],identity:['tipos de jugador y nivel','player types and skill levels'],
+  flashback:['historias del pasado','chess memories'],tandem:['ajedrez por parejas','team chess'],host:['exhibiciones','exhibitions'],exhibition:['simultáneas','simuls'],
+  pieces:['valor de las piezas','piece values'],attack:['ataques','attacking play'],forecast:['pronósticos','predictions'],
+  gambit:['gambitos','gambits'],sacrifice:['sacrificios','sacrifices'],comic:['situaciones de humor','humorous situations'],
+  shared:['humor entre ajedrecistas','chess in-jokes'],community:['participación de la comunidad','community participation'],clock:['apuros de tiempo y blitz','time pressure and blitz'],
+  finish:['remates','finishing moves'],lesson:['aprendizaje y nivel','learning and rating'],event:['torneos y actualidad','events and news'],
+  people:['figuras del ajedrez','chess personalities'],question:['textos con pregunta','captions with a question'],
+  opening:['aperturas','openings'],ending:['finales','endgames'],tactic:['táctica y retos','tactics and puzzles']
+ };
+ function tags(p){
+  if(classified.has(p))return classified.get(p);
+  const s=clean(p),keys=new Set(tests.filter(([,re])=>re.test(s)).map(([key])=>key));
+  if(thematic[p[0]])keys.add(thematic[p[0]]);
+  classified.set(p,keys);return keys;
+ }
+ const metricFor=(p,rate)=>rate?(p[6]>=100&&p[7]!=null?1000*p[7]/p[6]:null):p[live(p)?9:6];
+ const measured=(items,rate)=>items.filter(p=>Number.isFinite(metricFor(p,rate)));
+ const middle=(items,rate)=>med(items.map(p=>metricFor(p,rate)));
+ const keyOf=p=>JSON.stringify([p[2],p[5]]);
+ const sampleKey=p=>live(p)?JSON.stringify([p[1],p[3]]):p[4]||JSON.stringify([p[1],p[3]]);
+ const unique=items=>[...new Map(items.map(p=>[sampleKey(p),p])).values()];
+ // Index one market/month window once. Every observation is compared only
+ // with other subjects on its own account, platform, format and month.
+ function index(end,market){
+  const key=JSON.stringify([end,market]);
+  if(markets.has(key))return markets.get(key);
+  const sets=new Map();
+  for(let k=end,i=0;i<3;i++,k=prev(k)){
+   for(const o of db.months[k]?.rows||[]){
+    if(o.market!==market)continue;
+    const groups=new Map();
+    for(const p of o.ps){
+     if(p[0]===-1||metricFor(p,false)==null)continue;
+     const id=groupKey(p);
+     if(!groups.has(id))groups.set(id,[]);
+     groups.get(id).push(p);
+    }
+    for(const raw of groups.values()){
+     if(raw.length<5)continue;
+     const items=live(raw[0])?unique(raw):uniqueClips(raw);
+     if(items.length<5)continue;
+     const fk=keyOf(items[0]);
+     if(!sets.has(fk))sets.set(fk,[]);
+     const stats=[];
+     for(const rate of live(items[0])?[false]:[false,true]){
+      const valid=measured(items,rate);
+      if(valid.length<5)continue;
+      const byTag=new Map();
+      for(const p of valid)for(const tag of tags(p)){
+       if(!byTag.has(tag))byTag.set(tag,[]);
+       byTag.get(tag).push(p);
+      }
+      for(const [tag,posts] of byTag){
+       const rest=valid.filter(p=>!tags(p).has(tag));
+       if(rest.length<3)continue;
+       const base=middle(rest,rate);
+       if(!(base>0))continue;
+       stats.push({tag,rate,posts,base});
+      }
+     }
+     sets.get(fk).push({name:o.n,handle:items[0][1].toLowerCase(),items,stats,k});
+    }
+   }
+  }
+  if(markets.size>=4)markets.delete(markets.keys().next().value);
+  markets.set(key,sets);return sets;
+ }
+ function peers(v,all=false){
+  const b=v.chosen,o=v.now.o,market=o.market,end=v.now.m;
+  if(!ranked()||!market||market==='OT')return {off:true,signals:[],n:0};
+  const data=index(end,market).get(keyOf(b.p))||[];
+  const history=all?[]:v.h.slice(-3);
+  const own=new Set(history.flatMap(x=>x.ps.filter(p=>keyOf(p)===keyOf(b.p)).map(p=>p[1].toLowerCase())));
+  const links=new Set(history.flatMap(x=>x.ps.map(sampleKey)));
+  const collected=new Map(),creators=new Set(),owners=new Map(),urlOwners=new Map();
+  for(const a of data){
+   if(!owners.has(a.handle))owners.set(a.handle,new Set());
+   owners.get(a.handle).add(a.name);
+   for(const p of a.items){
+    const id=sampleKey(p);
+    if(urlOwners.has(id)&&urlOwners.get(id)!==a.name)urlOwners.set(id,null);
+    else if(!urlOwners.has(id))urlOwners.set(id,a.name);
+   }
+  }
+  for(const a of data){
+   if((!all&&a.name===o.n)||own.has(a.handle)||owners.get(a.handle).size!==1)continue;
+   if(a.items.some(p=>links.has(sampleKey(p))||urlOwners.get(sampleKey(p))!==a.name))continue;
+   creators.add(a.name);
+   for(const {tag,rate,posts,base} of a.stats){
+    const id=tag+Number(rate);
+    if(!collected.has(id))collected.set(id,{tag,rate,by:new Map()});
+    const {by}=collected.get(id);
+    if(!by.has(a.name))by.set(a.name,new Map());
+    const seen=by.get(a.name);
+    for(const p of posts)if(!seen.has(sampleKey(p)))seen.set(sampleKey(p),{p,ratio:metricFor(p,rate)/base});
+   }
+  }
+  const signals=[];
+  for(const {tag,rate,by} of collected.values()){
+   const groups=[...by.values()].filter(g=>g.size>=2).map(g=>[...g.values()]);
+   if(groups.length<3)continue;
+   const ratios=groups.map(g=>med(g.map(r=>r.ratio))),ratio=med(ratios),up=ratios.filter(x=>x>1).length;
+   const supported=ratio>=1.15&&up/groups.length>=.6;
+   const examples=groups.flat().sort((a,b)=>Math.abs(a.ratio-ratio)-Math.abs(b.ratio-ratio));
+   signals.push({tag,rate,n:groups.length,count:examples.length,ratio,up,supported,example:examples.find(x=>x.p[4])?.p||examples[0].p});
+  }
+  signals.sort((a,b)=>Number(b.supported)-Number(a.supported)||b.up/b.n-a.up/a.n||b.n-a.n||b.ratio-a.ratio);
+  return {signals,n:creators.size,market,start:prev(prev(end)),end};
+ }
+
+ // Each brief has a concrete creative test and a distinct question for
+ // the caption. The selected subject comes from the source post, not a name.
+ const briefs={
+  courtesy:['¿Llamarías al árbitro?','Would you call the arbiter?',
+   '¿Y si hacemos una serie de dilemas de torneo? En el siguiente, alguien toca una pieza sin querer y el rival lo ve. Corta ahí y pregunta en el texto «¿Llamarías al árbitro?». Luego puedes contar las dos versiones.',
+   'How about a series of tournament dilemmas? Someone touches a piece by accident and their opponent sees it. Cut there and ask in the caption “Would you call the arbiter?” Then tell both sides of the story.',
+   'Tu rival se olvida del reloj y te quedan diez segundos. ¿Le avisas igualmente?','Your opponent forgets to hit the clock and you have ten seconds left. Do you still tell them?'],
+  identity:['Descubre tu estilo de juego','Find your playing style',
+   '¿Hacemos un test de estilo? Enseña tres posiciones para elegir entre atacar, cambiar piezas o mejorar la posición. Al final, que cada uno descubra qué tipo de jugador ha sido.',
+   'How about a playing style quiz? Show three positions and let people choose an attack, a trade or a quiet move. Reveal their playing style at the end.',
+   'Cuando vas ganando, ¿cambias damas o buscas el mate?','When you’re ahead, do you trade queens or go for mate?'],
+  flashback:['La partida detrás de la historia','The game behind the story',
+   '¿Te apetecería volver a esa partida y contarla sin dar los nombres? Muestra primero la jugada que cambió la evaluación y deja la historia de los protagonistas para el final.',
+   'Would you revisit that game without naming the players? Show the move that changed the evaluation first, then tell the story behind it.',
+   '¿De qué partida te acuerdas más por lo que pasó fuera del tablero que por las jugadas?','Which game do you remember more for what happened off the board than for the moves?'],
+  tandem:['Cambio de papeles en parejas','Trading roles in hand and brain',
+   '¿Y si repetís una posición intercambiando los papeles? Enseñad las dos jugadas y contad en qué momento dejasteis de entenderos.',
+   'Would you replay one position with your roles reversed? Show both moves and explain where your plans diverged.',
+   'Si tu pareja dice «caballo», ¿sabrías a cuál de los dos se refiere?','If your teammate says “knight”, would you know which one they mean?'],
+  host:['La mesa más difícil de la noche','The toughest board of the night',
+   'Si puedes volver a hablar con el protagonista de la exhibición, ¿le preguntarías en qué mesa tuvo que detenerse más tiempo? Podrías reconstruir esa posición y dejarnos probarla.',
+   'If you can catch up with the player who gave the exhibition, could you ask which board made them stop the longest? Recreate that position and let us try it.',
+   '¿En qué mesa habrías invertido más tiempo?','Which board would have taken most of your time?'],
+  exhibition:['La simultánea desde el otro lado','The other side of a simul',
+   '¿Le darías la palabra a uno de los rivales? Que cuente qué estaba preparando mientras el maestro recorría las otras mesas. Después, volved juntos a ese momento.',
+   'Could one of the challengers tell us what they were preparing while the master visited the other boards? Revisit that moment together.',
+   'Si pudieras hacerle una sola pregunta al maestro después de la partida, ¿cuál sería?','If you could ask the master one question after the game, what would it be?'],
+  pieces:['Cuando el caballo vale más que la torre','When a knight is worth more than a rook',
+   '¿Mostrarías dos posiciones con el mismo material? En una, un caballo domina a una torre. Mueve un solo peón en la otra y enseña cómo cambia la valoración.',
+   'Could you show two positions with the same material? In one, a knight dominates a rook. Change one pawn in the other and show how the evaluation changes.',
+   '¿En qué posición rechazarías ganar una torre por un caballo?','When would you turn down the chance to win a rook for a knight?'],
+  attack:['Salva al rey que está bajo ataque','Save the king under attack',
+   '¿Y si das la vuelta al tablero y nos pones en la piel del defensor? Retrocede hasta la última oportunidad de frenar el ataque y enseña la defensa que más te costó encontrar.',
+   'What if you flip the board and put us in the defender’s seat? Go back to the last chance to stop the attack and show the defense you found hardest to spot.',
+   '¿En qué jugada empezarías a preocuparte por tu rey?','At which move would you start worrying about your king?'],
+  forecast:['Revisar el pronóstico','Revisit the prediction',
+   '¿Recuperas tu pronóstico y eliges una posición que te hizo cambiar de opinión? Me gustaría ver juntos el corte original y lo que piensas ahora.',
+   'Would you revisit your prediction with a position that changed your mind? It would be fun to see the original take alongside your view now.',
+   '¿Qué partida te hizo cambiar de favorito?','Which game made you change your pick?'],
+  gambit:['La mejor respuesta al gambito','How to meet the gambit',
+   '¿Y si juegas contra tu propio gambito? Muestra primero cómo funciona la trampa y después dale al rival la defensa que menos te gustaría ver.',
+   'What if you play against your own gambit? Show the trap first, then give your opponent the defense you would least like to face.',
+   '¿Aceptarías el peón si tuvieras que jugar las próximas cinco jugadas sin pensar?','Would you take the pawn if you had to play the next five moves instantly?'],
+  sacrifice:['El sacrificio que casi funciona','The sacrifice that almost works',
+   '¿Comparas un sacrificio correcto con otro casi idéntico que pierde? Guarda para el final el detalle que hace que uno funcione.',
+   'Could you compare a sound sacrifice with an almost identical losing one? Save the detail that makes one work for the reveal.',
+   '¿Qué tendría que cambiar para que aceptaras el sacrificio?','What would have to change for you to take the sacrifice?'],
+  comic:['Lo que pienso y lo que juego','What I think and what I play',
+   '¿Grabarías dos versiones de la misma jugada? En la primera escuchamos tu cálculo de gran maestro. En la segunda vemos lo que terminaste jugando con cinco segundos.',
+   'Would you film the same move twice? First we hear the grandmaster calculation in your head. Then we see what you actually played with five seconds left.',
+   '¿Qué excusa has dado alguna vez después de colgarte la dama?','What excuse have you used after hanging your queen?'],
+  shared:['Solo lo entiende quien juega','Only chess players get it',
+   '¿Y si haces el mismo chiste con alguien que no juega? Que intente explicar por qué te quedas mirando un tablero al terminar la partida y después enseñas la jugada que se te escapó.',
+   'What about doing the joke with someone who doesn’t play? Have them guess why you’re staring at the board after the game, then reveal the move you missed.',
+   '¿Qué costumbre de ajedrecista le resulta más rara a tu familia?','Which of your chess habits does your family find strangest?'],
+  community:['El reto lo propone la comunidad','Let viewers set the challenge',
+   '¿Le pedirías a alguien de tu comunidad una partida que todavía le duela? Deja que explique primero su plan y luego enséñale una salida que pueda recordar.',
+   'Could a viewer send in a game they still think about? Let them explain their plan first and give them a way out they can remember.',
+   '¿Qué posición de una partida tuya te gustaría jugar de nuevo?','Which position from one of your games would you like to play again?'],
+  clock:['La misma posición con dos relojes','One position, two clocks',
+   '¿Juegas la misma posición con tres segundos y con un minuto? Me interesa ver qué amenaza dejó de ser invisible cuando tuviste tiempo.',
+   'Would you play the same position with three seconds and then with a minute? Show the threat that became visible with more time.',
+   'Con tres segundos, ¿darías jaques o buscarías una jugada segura?','With three seconds left, would you keep checking or play it safe?'],
+  finish:['Encuentra la única escapatoria','Find the escape',
+   '¿Enseñas primero el mate y rebobinas hasta donde el rival aún podía salvarse? Dale a la comunidad el bando perdedor y juega contra la mejor defensa que te propongan.',
+   'Could you start at checkmate and rewind to where the opponent could still escape? Give viewers the losing side and play against their best defense.',
+   '¿Cuántas jugadas antes del mate viste venir el final?','How many moves before checkmate did you see the finish?'],
+  lesson:['Una rutina que se pueda copiar','A routine viewers can try',
+   '¿Podrías abrir tu entrenamiento y enseñarnos un ejercicio que de verdad repites? Muéstralo una vez con tus pistas y deja un segundo ejemplo para que lo prueben solos.',
+   'Would you share a training exercise you actually repeat? Guide us through one example and leave a second one for viewers to try on their own.',
+   'Si solo tuvieras diez minutos al día para entrenar, ¿a qué los dedicarías?','If you had only ten minutes a day to train, how would you spend them?'],
+  event:['Un resultado cambia el torneo','A result that changes the tournament',
+   '¿Reconstruyes la clasificación justo antes de una decisión difícil? Enseña qué cambiaba con tablas o victoria y cómo ese dato afectaba al riesgo que convenía asumir.',
+   'Could you reconstruct the standings before a tough decision? Show what a draw or a win would change and how that affects the risk worth taking.',
+   'Si las tablas te aseguran un premio, ¿arriesgas para ganar el torneo?','If a draw secures a prize, would you risk it to win the event?'],
+  people:['Adivina quién hizo la jugada','Guess the player',
+   '¿Ocultas los nombres en dos partidas del mismo jugador? Elige una decisión muy de su estilo y otra que parezca de otra persona. Al final revela qué tienen en común.',
+   'Would you hide the names in two games by the same player? Show a trademark decision and one that looks out of character, then reveal what connects them.',
+   '¿Qué jugador reconocerías por una sola jugada?','Which player would you recognize from just one move?'],
+  opening:['Sobrevive sin memorizar','Play beyond memorization',
+   '¿Seguirías la variante hasta la primera jugada que ya no te sabes? Cuenta qué pieza quieres mejorar y cómo encuentras el plan sin memoria.',
+   'Could you play the line up to the first move you don’t remember? Explain which piece needs improving and how you find a plan from there.',
+   '¿En qué jugada de esta apertura se te acaba la teoría?','At which move in this opening do you run out of theory?'],
+  ending:['Un peón cambia el resultado','One pawn changes the result',
+   '¿Nos enseñas un final dos veces, con un peón una casilla más lejos? Deja que la gente decida en cuál se gana antes de demostrarlo.',
+   'Could you show an endgame twice with a pawn one square further up? Let viewers pick the winning version before showing why.',
+   '¿Qué peón moverías una casilla para salvar este final?','Which pawn would you move one square to save this endgame?'],
+  tactic:['La trampa dentro del problema','The trap inside the puzzle',
+   '¿Empezamos por la solución equivocada más tentadora? Enseña el recurso del rival y deja unos segundos para encontrar la jugada correcta.',
+   'Could you start with the most tempting wrong solution? Show the opponent’s resource and pause for viewers to find the right move.',
+   '¿Qué respuesta del rival estropea tu primera idea?','Which reply ruins your first idea?'],
+  question:['La respuesta más inesperada','The unexpected answer',
+   '¿Retomas la pregunta y escoges una respuesta que te haya hecho pensar? Pruébala sobre el tablero y cuenta en qué momento cambia tu opinión.',
+   'Could you revisit your question with a reply that made you think? Try it on the board and explain where your opinion changes.',
+   '¿Qué respuesta defenderías aunque nadie más la haya elegido?','Which answer would you defend even if nobody else picked it?'],
+  story:['El momento que no se vio','The moment we missed',
+   '¿Contarías qué pasó justo antes de ese momento? Empieza por el desenlace y vuelve atrás para enseñar el detalle que le da otro sentido.',
+   'Would you tell us what happened just before that moment? Start with the outcome and rewind to the detail that changes its meaning.',
+   '¿Qué parte de esta historia te gustaría ver desde el otro lado?','Which part of this story would you like to see from the other side?'],
+  live:['El chat dirige la primera partida','Let chat play the first game',
+   '¿Abrirías el siguiente directo con una partida dirigida por el chat? Déjales elegir el plan y reserva el cierre para revisar juntos la decisión más discutida.',
+   'Would you open your next stream with a game directed by chat? Let them pick the plan and save the ending to revisit the most debated decision.',
+   '¿Qué apertura queréis que juegue sin salir de la línea que elija el chat?','Which opening should I play entirely on chat’s instructions?']
+ };
+
+ function style(p){
+  return [...tags(p)].find(key=>key!=='question')||[...tags(p)][0]||'story';
+ }
+ function split(items,key,rate){
+  const valid=measured(items,rate),a=valid.filter(p=>tags(p).has(key)),b=valid.filter(p=>!tags(p).has(key));
+  if(a.length<3||b.length<3||!(middle(b,rate)>0))return null;
+  return {key,rate,n:a.length,rest:b.length,base:middle(b,rate),median:middle(a,rate)};
+ }
+ function options(v){
+  const key=ranked()?'scoped':'unscoped';
+  if(!memo.has(v))memo.set(v,{});
+  const cached=memo.get(v);
+  if(cached[key])return cached[key];
+  const b=v.chosen,items=unique(b.valid),market=peers(v),best=b.p;
+  const byStrength=items.slice().sort((a,c)=>c[b.k]-a[b.k]);
+  const support=market.signals.filter(x=>x.supported);
+  const ownTag=style(best);
+  const compatible=(p,tag)=>tags(p).has(tag)||tag==='comic'&&tags(p).has('shared');
+  const relevant=(p,tag)=>support.find(r=>!r.rate&&r.tag===tag)||
+   support.find(r=>!r.rate&&compatible(p,r.tag)&&r.tag!=='question')||
+   support.find(r=>!r.rate&&compatible(p,r.tag));
+  const result=[];
+  // A single standout is a starting point. Only call a pattern repeated
+  // if there are at least three examples and three other observations.
+  const comparisons=Object.keys(names).map(k=>split(items,k,false)).filter(Boolean)
+   .sort((a,c)=>c.median/c.base-a.median/a.base);
+  const lead=comparisons.find(x=>x.key===ownTag&&x.median>x.base)||
+   comparisons.find(x=>tags(best).has(x.key)&&x.median/x.base>=1.15);
+  const primary=b.s&&ownTag==='story'?'live':ownTag;
+  const mainSignal=ownTag==='courtesy'&&tags(best).has('question')?
+   support.find(x=>!x.rate&&x.tag==='question')||relevant(best,ownTag):relevant(best,ownTag);
+  result.push({role:'own',p:best,code:primary,local:lead,signal:mainSignal});
+  // Prefer proven fit, then a different experiment motivated by the market.
+  const choices=[];
+  for(const entry of support){
+   if(entry===mainSignal||entry.rate)continue;
+   const hit=byStrength.find(p=>compatible(p,entry.tag));
+   const test=entry.tag==='question';
+   if(!hit&&!test)continue;
+   const p=test?(ownTag==='finish'||ownTag==='shared'?byStrength.find(x=>x!==best&&style(x)!==ownTag&&style(x)!=='story'&&x[b.k]>=b.base)||best:best):hit;
+   const code=test?style(p):entry.tag;
+   if(!test&&(code===primary||code==='comic'&&primary==='shared'))continue;
+   const local=split(items,entry.tag,false);
+   if(local&&local.median/local.base<.8)continue;
+   const score=(test?2:hit?3:0)+(local&&local.median>local.base?1:0)+entry.up/entry.n;
+   choices.push({p,code,role:'market',signal:entry,local,test,score});
+  }
+  const marketPick=choices.sort((a,c)=>c.score-a.score)[0];
+  if(marketPick)result.push(marketPick);
+  const rates=measured(items,true);
+  if(!b.s&&rates.length>=5){
+   const rankedRates=rates.filter(p=>p[6]>=Math.max(100,b.base*.25)&&p[7]>0&&!/\b(escribeme|te lo envio|dm me|link in bio|inscri[bv]|signup|sign up)\b/i.test(clean(p))&&!result.some(r=>r.p===p))
+    .sort((a,c)=>metricFor(c,true)-metricFor(a,true));
+   const p=rankedRates.find(p=>metricFor(p,true)>1.15*middle(rates,true)&&!result.some(r=>r.code===style(p)))||
+    rankedRates.find(p=>metricFor(p,true)>1.15*middle(rates,true));
+   if(p&&middle(rates,true)>0)result.push({role:'participation',p,code:style(p),rate:metricFor(p,true),rateBase:middle(rates,true),rateN:rates.length,
+    signal:support.find(r=>r.rate&&compatible(p,r.tag))});
+  }
+  // With sparse data, ask the creator a useful question or suggest a
+  // low-cost comparison. A possible collaborator is never promised.
+  if(result.length<3){
+   const next=byStrength.find(p=>!result.some(r=>r.code===style(p)||r.p===p)&&style(p)!=='story'&&p[b.k]>=b.base);
+   if(next)result.push({role:'contrast',p:next,code:style(next),signal:relevant(next,style(next))});
+   else result.push({role:b.s?'live':'partner',p:best,code:primary});
+  }
+  if(result.length<3)result.push({role:'listen',p:best,code:primary});
+  return cached[key]={result,market};
+ }
+ function short(p){
+  const title=words(p).replace(/^[^\p{L}\p{N}¿¡]+/u,'').replace(/[\s.·,;:–—-]+$/u,'');
+  if(title.length<5)return '';
+  return title.length>68?title.slice(0,68).replace(/\s+\S*$/,'').replace(/[\uD800-\uDBFF]$/,'')+'…':title;
+ }
+ function editorial(v,en){
+  const ed=db.editorial;
+  if(ed?.month!==v.now.m)return '';
+  return ed.rows?.find(x=>x[0]===v.now.o.n)?.[en?2:1]||'';
+ }
+ function overview(agenda,en=false){
+  if(!ranked()||!agenda.length)return null;
+  const byFormat=new Map();
+  for(const {v} of agenda){
+   const k=keyOf(v.chosen.p);
+   if(!byFormat.has(k))byFormat.set(k,{v,count:0});
+   byFormat.get(k).count++;
+  }
+  const {v}=Array.from(byFormat.values()).sort((a,b)=>b.count-a.count)[0];
+  const sample=peers(v,true),p=v.chosen.p;
+  const rows=sample.signals.filter(x=>x.supported).slice(0,4).map(x=>({
+   ...x,label:names[x.tag][+en],unit:x.rate?(en?'interactions per 1,000 views':'interacciones por 1.000 vistas'):
+    live(p)?(en?'average viewers':'espectadores medios'):(en?'views':'vistas')
+  }));
+  return {...sample,rows,platform:net(p[2]),format:formatLabel(p[5],en)};
+ }
+ function describe(v,en=false,which=0){
+  if(!v?.chosen)return null;
+  const {result,market}=options(v),r=result[which]||result[0],{p,role,code,local,signal}=r;
+  const t=(a,b)=>en?b:a,n=x=>metric(x,en),label=key=>names[key]?.[+en]||'';
+  const b=v.chosen,s=v.now.o,when=monthLabel(v.now.m,en),format=formatLabel(p[5],en);
+  const source=net(p[2])+' · '+format+' · '+date(p,en);
+  const measure=b.s?t('espectadores medios','average viewers'):t('vistas','views');
+  const units=rate=>rate?t('interacciones por 1.000 vistas','interactions per 1,000 views'):measure;
+  const topic=briefs[code]||briefs.story;
+  const namesByRole={
+   own:t('Su contenido','Their content'),market:t('Mercado','Market'),participation:t('Interacción','Engagement'),
+   contrast:t('Otro tema','Another subject'),partner:t('Colaboración','Collaboration'),live:t('Directo','Live test'),listen:t('Preguntar','Ask first')
+  };
+  const buttonNames=result.map(x=>namesByRole[x.role]);
+  const title=role==='participation'?t('Dar voz a los seguidores','Give viewers a voice'):
+   role==='partner'?t('Dos miradas sobre la misma historia','Two perspectives on the same story'):
+   role==='live'?t('Una sección fija en directo','A recurring live segment'):
+   role==='listen'?t('Averiguar qué quiere repetir','Find out what they want to repeat'):
+   r.test?t('Una pregunta para la comunidad','A question for the audience'):topic[+en];
+  const caption=short(p),ref=caption?'«'+caption+'»':(b.s?t('el directo del ','the stream on '):t('la publicación del ','the post on '))+date(p,en);
+  const alias=s.alias?.name||s.channel;
+  const greetingName=(alias||p[1]).replace(/^@/,'').trim().replace(/\s+\|\s+.*$/,'');
+  const greeting=(en?'Hi ':'¡Hola, ')+greetingName+'!';
+  let claim=source+' · '+n(p[b.k])+' '+measure+'.';
+  if(role==='participation')claim+=' '+n(r.rate)+' '+units(true)+t(' frente a una mediana de ',' against a median of ')+n(r.rateBase)+' (n = '+r.rateN+').';
+  else if(local)claim+=' '+t('Mediana para ','Median for ')+label(local.key)+' (n = '+local.n+') · '+n(local.median)+t(' frente a ',' vs ')+n(local.base)+t(' en el resto',' for the rest')+' (n = '+local.rest+').';
+  else if(b.n<3)claim+=' '+t('Solo hay '+b.n+' observaciones. Es una idea exploratoria.','Only '+b.n+' observations. Treat this as exploratory.');
+  else claim+=' '+t('Mediana de la cuenta en este formato','Account median for this format')+' · '+n(b.base)+' (n = '+b.n+').';
+  const context=t('En ','In ')+when+', ';
+  const reached=b.s?t(' tuvo una media de ',' averaged '):t(' llegó a ',' reached ');
+  const reach=ref+reached+n(p[b.k])+' '+measure+t(' en ',' on ')+net(p[2])+'.';
+  let lead=context+reach;
+  if(role==='participation')lead=context+ref+t(' consiguió ',' earned ')+n(r.rate)+' '+units(true)+t(' en ',' on ')+net(p[2])+'.';
+  else if(local&&local.median>local.base&&v.kind!==0)
+   lead=context+t('destacaron tus publicaciones sobre ','your posts about ')+label(local.key)+
+    (en?' stood out. I was thinking of ':' en '+net(p[2])+'. Me acordé de ')+ref+'.';
+  else if(v.kind===2||b.n<3||role==='listen')
+   lead=t('Estuve mirando lo que publicaste en ','I looked through your ')+
+    (en?when+' posts on '+net(p[2])+'. '+ 'I was curious about ':net(p[2])+' en '+when+'. Me llamó la atención ')+ref+'.';
+  if(role==='own'&&!b.s){
+   if(code==='courtesy'&&/pulsado|reloj|clock/.test(clean(p))){
+    lead=t('El vídeo del reloj de '+when+' llegó a '+n(p[b.k])+' vistas en '+net(p[2])+'. Me quedé pensando en tu pregunta.',
+     'Your clock post from '+when+' reached '+n(p[b.k])+' views on '+net(p[2])+'. Your question stuck with me.');
+   }else if(v.kind===0&&code==='attack'){
+    lead=t('De tus '+b.n+' publicaciones en este formato en '+when+', la del ataque fue la más vista. '+ref+' llegó a '+n(p[b.k])+' vistas.',
+     'Of your '+b.n+' posts in this format in '+when+', the attack came out on top. '+ref+' reached '+n(p[b.k])+' views.');
+   }else if(v.kind===1){
+    lead=t('En '+when+' tu mediana en '+net(p[2])+' subió un '+n(b.change)+' %. Me gustó especialmente la idea de '+ref+'.',
+     'Your median on '+net(p[2])+' rose '+n(b.change)+'% in '+when+'. I especially liked the idea behind '+ref+'.');
+   }else if(b.n<3){
+    lead=t('Vi '+ref+' entre tus publicaciones de '+when+'. Me gustaría saber qué te parecería darle otra vuelta.',
+     'I noticed '+ref+' among your '+when+' posts. I’d love your take on a follow-up.');
+   }
+  }
+  let pitch=topic[2+Number(en)];
+  if(r.test){
+   pitch=t('¿Probamos a abrir el texto de la siguiente publicación con esta pregunta?','Could we start the next caption with this question?')+
+    '\n“'+topic[4+Number(en)]+'” '+t('Me gustaría que dieras tu respuesta al final.','I’d love to hear your own answer at the end.');
+  }else if(role==='participation'){
+   pitch=t('¿Te apetece pedir a la gente que mande sus propias versiones? Podrías elegir dos respuestas que se contradigan y probarlas en la siguiente entrega.',
+    'Would you invite viewers to send their own versions? Pick two opposing replies and put them to the test in your next piece.');
+  }else if(role==='partner'){
+   pitch=t('¿Con quién te gustaría volver a contar esa historia? Podríais preparar cada uno vuestra versión sin ver la del otro y comparar el resultado. Si te interesa, puedo ayudarte a buscar a la persona adecuada.',
+    'Who would you like to retell that story with? Each of you could prepare a version without seeing the other’s, then compare them. I can help find someone if you’re interested.');
+  }else if(role==='live'){
+   pitch=t('¿Te apetecería reservar los diez últimos minutos de dos directos para revisar partidas del chat? Podríamos comparar la audiencia con dos emisiones de la misma franja.',
+    'Would you save the last ten minutes of two streams for viewer game reviews? We could compare the audience with two streams in the same time slot.');
+  }else if(role==='listen'){
+   pitch=t('¿Qué parte de la preparación disfrutaste más? Si pudieras repetirla con ayuda de Chess.com, ¿qué te gustaría que te facilitáramos?',
+    'What did you enjoy most about making it? If you did it again with help from Chess.com, what would you like us to help with?');
+  }else if(role==='contrast')pitch=t('Para variar un poco, se me ocurre otra vía. ','Here’s a different direction to try. ')+pitch;
+  if(b.s&&role==='own'&&primaryNeedsChat(code))pitch+=t(' Haz que el chat vote antes de enseñar tu respuesta.','Let chat vote before you reveal your answer.');
+  if(role==='participation'&&code!=='story')pitch=t('Se me ocurre pedir respuestas a esta pregunta','I’d invite replies to this question')+' — “'+topic[4+Number(en)]+'” '+t('Podrías elegir dos opiniones opuestas y comentarlas en la siguiente entrega.','Pick two opposing views and discuss them in your next piece.');
+  const draft=greeting+' '+lead+'\n\n'+pitch;
+  const marketText=signal?
+   label(signal.tag)+' · '+signal.up+'/'+signal.n+t(' creadores superaron su referencia',' creators beat their baseline')+
+    ' · '+signal.ratio.toLocaleString(en?'en-US':'es-ES',{maximumFractionDigits:2})+'× '+units(signal.rate)+' · '+signal.count+t(' publicaciones',' posts'):
+   market.off?t('Elige un mercado asignado para comparar perfiles.','Select an assigned market to compare creators.'):
+   market.n<3?t('Faltan creadores comparables en este formato.','Too few comparable creators in this format.'):
+   t('La propuesta se basa en la cuenta. No hay un patrón de mercado suficientemente claro para este enfoque.',
+     'This idea draws on the account. No clear market pattern supports this angle.');
+  const metricPlan=role==='listen'?t('Anota el interés del creador y acuerda el siguiente paso.','Record the creator’s interest and agree on a next step.'):
+   b.s?t('Alterna dos directos de prueba y dos habituales en la misma franja. Compara los espectadores medios.',
+    'Alternate two test streams with two usual streams in the same slot. Compare average viewers.'):
+   t('Alterna dos pruebas y dos publicaciones habituales del mismo formato. Registra a los siete días la mediana de ',
+    'Alternate two tests with two usual posts in this format. At seven days record median ')+
+    units(role==='participation'||!!signal?.rate)+t(' de cada grupo.',' for each group.');
+  return {role,code,title,source,claim,caption,post:p,draft,pitch,buttonNames,market,marketText,signal,metricPlan,editorial:editorial(v,en),
+   rows:market.signals.map(x=>({key:x.tag,label:label(x.tag),unit:units(x.rate),...x}))};
+ }
+ function primaryNeedsChat(code){return !['live','community'].includes(code)}
+ return {describe,overview};
 }

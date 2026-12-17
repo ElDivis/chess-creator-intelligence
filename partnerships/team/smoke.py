@@ -227,8 +227,20 @@ with sync_playwright() as pw:
     assert [page.input_value('#'+k) for k in ('market','network','month')] == ['FR','youtube','2026-10']
     click('[data-action=reason]')
     assert page.input_value('#draft').startswith('Hi user2!')
+    assert page.locator('[data-action=angle]').count()==3
+    page.fill('#draft','draft kept in this tab')
+    click('[data-action=angle][data-id="1"]')
+    assert page.input_value('#draft')!='draft kept in this tab'
+    click('[data-action=angle][data-id="0"]')
+    assert page.input_value('#draft')=='draft kept in this tab'
     click('[data-action=language][data-id=ES]')
     assert page.input_value('#draft').startswith('¡Hola')
+    click('[data-action=language][data-id=EN]')
+    assert page.input_value('#draft')=='draft kept in this tab'
+    click('[data-action=original]')
+    assert page.input_value('#draft').startswith('Hi user2!')
+    click('.marketStudy summary')
+    assert 'three' in page.inner_text('.marketStudy')
     click('#closeDialog')
     with page.expect_download() as file:
         click('[data-action=report]')
@@ -251,6 +263,18 @@ with sync_playwright() as pw:
         assert 'November' in page.inner_text('#source')
     section('agenda')
     assert 'View suggestion' in page.inner_text('.agendaRow')
+    assert page.inner_text('.agendaLead')
+    click('[data-action=reason]')
+    assert page.input_value('#draft').startswith('Hi user2!')
+    for width in (320,390,1100):
+        page.set_viewport_size({'width':width,'height':820})
+        for i in range(3):
+            click(f'[data-action=angle][data-id="{i}"]')
+            assert page.locator('dialog').evaluate('(d)=>d.scrollWidth<=d.clientWidth'),(width,i)
+            assert len(page.input_value('#draft'))>35
+    click('#closeDialog')
+    print('Browser · creator-specific outreach, ES/EN edits, reset, method and mobile dialog OK')
+    page.set_viewport_size({'width':390,'height':844})
     section('campaign')
     click('[data-choose]')
     language('es')

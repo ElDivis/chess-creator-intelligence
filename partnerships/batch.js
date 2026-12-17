@@ -60,8 +60,14 @@ export async function openBatch({db,en,send}){
  document.body.append(panel);
  const $=id=>panel.querySelector('#'+id);
  let pending=[],running=false,seq=0;
- const stop=()=>{controller.abort();panel.remove()};
- $('batchClose').onclick=()=>panel.close();panel.onclose=stop;
+ const stop=()=>{
+  if(controller.signal.aborted)return;
+  controller.abort();
+  if(panel.open)panel.close();
+  panel.remove();
+ };
+ $('batchClose').onclick=stop;panel.onclose=stop;
+ panel.oncancel=e=>{e.preventDefault();stop()};
  window.addEventListener('pagehide',stop,{signal:controller.signal});
  panel.showModal();
  function header(){

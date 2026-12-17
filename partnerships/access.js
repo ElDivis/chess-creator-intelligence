@@ -16,7 +16,7 @@ export async function requestAccess(input,preview=false){
    if(response.ok&&!preview){
      learning=fetch('/api/partnerships/open',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
        headers:{'Content-Type':'application/octet-stream','X-Report-Learning':'1'},body:bits.slice(0,32),
-       signal:AbortSignal.timeout(12000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+       signal:AbortSignal.timeout?.(12000)}).then(r=>r.ok?r.json():null).catch(()=>null);
    }
    return {aes,response,learning};
  }finally{bits.fill(0)}

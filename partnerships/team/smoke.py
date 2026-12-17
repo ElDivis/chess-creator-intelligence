@@ -407,7 +407,7 @@ with sync_playwright() as pw:
     click('#runBatch')
     expect(page.locator('#batchStatus')).to_contain_text('1 saved',timeout=20000)
     click('#batchClose')
-    assert not page.locator('#batch').count()
+    page.locator('#batch').wait_for(state='detached')
     sample = b'Name,Username,Network,Timestamp,URL,Post Type,Video views,Text\nSample ES,user0,youtube,2026-09-04,https://example.org/news,video,123,Chess news\n'
     page.set_input_files('#exportFile',{'name':'sample.csv','mimeType':'text/csv','buffer':sample})
     page.check('#publish input')

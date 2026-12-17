@@ -29,6 +29,7 @@ const types={bin:'application/octet-stream',js:'text/javascript',html:'text/html
 // The same client-side decryption path as the monthly reports, using synthetic data only.
 const salt=JSON.parse(readFileSync('sealed/manifest.json')).salt
 const expected=pbkdf2Sync('only-local-fake-data',Buffer.from(salt,'hex'),600000,64,'sha256')
+metadata.verifier=Buffer.from(await crypto.subtle.digest('SHA-256',expected.subarray(0,32))).toString('hex')
 const months={}
 for(const month of ['2026-10','2026-11']){
  const rows=['ES','EN','FR','OT'].map((market,index)=>({
@@ -63,6 +64,10 @@ createServer(async(req,res)=>{
  if(req.url==='/favicon.ico')return send(204)
  if(req.method==='GET'&&/^\/partnerships\/personal\/((client|contract|domain|reports|desk|private-access|archive|reader|sideqik)\.js|desk\.css)?$/.test(req.url)){
   const file='site'+req.url+(req.url.endsWith('/')?'index.html':'')
+  if(req.url==='/partnerships/personal/'){
+   const page=await probe.fetch(new Request('https://chess-creator-intelligence.pages.dev/partnerships/personal/'),fake)
+   res.setHeader('Content-Security-Policy',page.headers.get('Content-Security-Policy'))
+  }
   if(existsSync(file))return send(200,readFileSync(file),types[file.split('.').at(-1)])
   return send(404)
  }

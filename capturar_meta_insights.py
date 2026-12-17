@@ -127,6 +127,13 @@ def main():
                       encoding="utf-8")
     count = sum(m["status"] == "available" for m in data["metrics"].values())
     print(f"Meta owner Insights: status={data['status']}, metrics_available={count}, media_checked={len(data['media'])}; valores privados no impresos.")
+    # Optional independent job after deployment. Never send public discovery media or log signed URLs.
+    if os.getenv("GITHUB_REF") == "refs/heads/main" and os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("TIKTOK_ADMIN_KEY") and TOKEN and IG_ID.isdigit():
+        try:
+            from partnerships.capture import run
+            run(graph, IG_ID)
+        except Exception:
+            print("::warning::Editorial capture unavailable. The owner Insights export is unchanged.")
     return 0
 
 

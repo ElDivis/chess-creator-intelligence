@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import compose from './bundle.cjs';
 import {createModel} from './model.js';
 import './video.test.mjs';
+import './learning.test.mjs';
 const origin='https://chess-creator-intelligence.pages.dev';
 const sha256=b=>crypto.createHash('sha256').update(b).digest('hex');
 const proof=crypto.randomBytes(32), data=crypto.randomBytes(105);

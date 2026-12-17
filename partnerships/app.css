@@ -230,3 +230,13 @@ textarea{resize:vertical;display:block;margin:14px 0;line-height:1.5}
  #videoReview h3{font-size:15px}.avChoose{padding:12px}
 }
 @media print{.avStandalone,.avSource,#videoReview,[data-action=videoPost]{display:none!important}}
+
+.learning{border:1px solid var(--edge);border-radius:11px;padding:12px 15px;margin-top:14px;color:var(--ink);background:#f8fafc}
+.learning summary{color:var(--teal);font-size:14px}
+.learning h3{margin:18px 0 6px;font-size:15px}
+.learning details{margin-top:14px}
+.learnOwner{display:inline-block;margin-top:10px}
+.learnRow{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:12px;border-top:1px solid var(--edge);padding:10px 0}
+.learnRow .caption{margin-top:2px}
+.learnStats{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:650;color:#23486b}
+@media(max-width:620px){.learnRow{grid-template-columns:1fr;gap:4px;justify-items:start}.learnRow .tag{font-size:11px}}

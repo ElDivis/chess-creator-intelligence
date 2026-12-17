@@ -1,14 +1,16 @@
 import {reviewVideo,closeVideo} from './video.js';
+import {catalog,attachClips,study,featureText,mediaKey} from './learning.js';
 import {createModel} from './model.js';
 import {requestAccess} from './access.js';
 import {openUpdates,attachUpdates} from './updates.js';
 import {english as en,t,setupLanguage,warning,busy,reportsURL} from './language.js';
 const $=id=>document.getElementById(id);
 let M, locked=true, lastActive, timer;
+let learningIndex,learningReady=false;
 const expire=30*60*1000;
 const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
 function closeSpace(){
-  locked=true; closeVideo();clearInterval(timer); M=null;
+  locked=true; closeVideo();clearInterval(timer); M=null;learningIndex=null;
   $('space').remove(); $('dialog').remove(); $('password').value='';
   location.replace(reportsURL());
 }
@@ -28,7 +30,7 @@ for(const event of ['pointerdown','keydown','scroll','touchstart']){
 document.addEventListener('visibilitychange',checkExpiry);
 async function unlock(){
  const encoder=new TextEncoder(),subtle=crypto.subtle;
- const {response,aes}=await requestAccess($('password'));
+ const {response,aes,learning}=await requestAccess($('password'));
  if(response.status===401)return null;
  if(!response.ok||response.headers.get('Content-Type')!=='application/octet-stream')throw Error();
  busy('Abriendo informes…','Opening reports…');
@@ -45,6 +47,10 @@ async function unlock(){
    catch{console.warn(t('Suplemento editorial no disponible. Se usarán las sugerencias del informe.','Editorial supplement unavailable. Using report suggestions.'))}
  }
  attachUpdates(db,updates);
+ const intake=await learning;
+ learningReady=!!intake;
+ learningIndex=catalog(db);
+ if(intake)try{await attachClips(learningIndex,intake)}catch{learningReady=false;learningIndex=catalog(db)}
  return createModel(db);
 }
 $('login').onsubmit=async e=>{
@@ -273,11 +279,65 @@ function marketOverview(){
  'Up to four patterns are shown with at least three creators, two posts per creator, 60% above baseline and a median of 1.15× or more. Individual comparisons exclude that creator and can differ. A single post may have several features. Results are descriptive.'))}
  </details>`;
 }
+function learningPanel(){
+ const results=study(learningIndex,{market:M.market(),month:M.monthKey(),network:M.filterNet()});
+ const section=video=>{
+  const rows=results.signals.filter(x=>x.video===video);
+  const head=video?t('Vídeo y sonido','Picture and sound'):t('Texto de las publicaciones','Post text');
+  const note=video&&!learningReady?t('No se pudieron leer las medidas guardadas.','Saved measurements unavailable.'):
+   video&&!results.videos?t('Todavía no hay vídeos analizados con resultados de Sideqik en este filtro.','No analyzed videos with matching Sideqik results in this filter yet.'):
+    t('Faltan comparaciones válidas en este grupo.','Not enough matched observations in this group.');
+  return `<h3>${head}</h3>`+(!rows.length?caption(note):rows.map(x=>`<div class="learnRow">
+    <div><b>${E(featureText(x.key,en))}</b>${caption(E(groups[x.market])+' · '+E(M.net(x.net))+' · '+E(format(x.format)))}</div>
+    <div><b>${ratioText(x.ratio)}</b> · ${x.up}/${x.people} ${t('creadores por encima','creators above baseline')}
+     ${caption(N(x.with)+t(' con el rasgo · ',' with feature · ')+N(x.n-x.with)+t(' sin él',' without'))}</div>
+    ${badge(x.supported?t('Probar','Test'):t('Observar','Watch'),x.supported?'mint':'blue')}
+   </div>`).join(''));
+ };
+ return `<details class="learning"><summary>${t('Aprendizaje editorial','Editorial learning')} · ${results.start} — ${results.month}</summary>
+   <div class="learnStats"><span>${N(results.people)} ${t('creadores','creators')}</span>
+   <span>${N(results.total)} ${t('publicaciones con vistas','posts with views')}</span>
+   <span>${learningReady?N(results.videos):'—'} ${t('vídeos analizados y vinculados','analyzed videos matched')}</span></div>
+   ${section(true)}
+   <a class="learnOwner" href="/partnerships/personal/?lang=${en?'en':'es'}" target="_blank" rel="noopener noreferrer">${t('Gestionar vídeos en Mi panel → Importar','Manage videos in My workspace → Import')} ↗</a>
+   ${section(false)}
+   <details><summary>${t('Cómo se comparan','How this works')}</summary>
+   <p>${t('Hasta 12 meses de publicaciones de ajedrez con enlace único y vistas en Sideqik. Se compara la mediana de vistas con y sin cada rasgo dentro de la misma cuenta, red, formato y mes. Se exigen dos publicaciones por lado. Las medidas ausentes quedan fuera. Cada creador aporta una mediana, con el mismo peso. Se separan los mercados y se omiten los que no estén asignados.',
+   'Up to 12 months of chess posts with unique links and Sideqik views. We compare median views with and without each feature within the same account, platform, format and month. Each side needs two posts. Missing measurements are excluded. Creators contribute one median each, with equal weight. Markets are separate and unassigned markets are omitted.')}</p>
+   <p>${t('Se muestran grupos de tres o más creadores. Probar requiere una mediana de al menos 1,15× y un 60 % por encima de su referencia. Los textos son extractos y las vistas corresponden al momento de exportación. La fecha, el tema y el alcance pueden influir. Los resultados son asociaciones. Un rostro puede ser una foto. Los cambios de plano y el sonido se estiman mediante muestreo.',
+   'Groups need three or more creators. Test requires a median of at least 1.15× and 60% above baseline. Post texts are excerpts and views are snapshots taken at export. Timing, topic and reach may affect results. These are associations. Faces may include photos. Visual changes and audio levels are sampled.')}</p></details></details>`;
+}
+function learningProposal(o,x){
+ const post=x.post;
+ const clip=learningIndex.get(mediaKey(post[4]))?.clip;
+ const rows=study(learningIndex,{month:M.monthKey(),market:o.market,network:post[2],format:post[5],exclude:o.n}).signals;
+ const signal=rows.find(s=>s.supported&&s.video)||rows.find(s=>s.supported);
+ composer.pattern=null;
+ let detail='';
+ if(clip){
+  const [,length,cut,sound,face]=clip;
+  detail=`<p><b>${t('Vídeo analizado','Analyzed video')}</b> · ${N(length/10)} s`+
+   (cut>=0?' · '+t('primer cambio fuerte','first strong change')+' ≈ '+N(cut/10)+' s':'')+
+   (sound>=0?' · '+t('sonido desde','sound from')+' ≈ '+N(sound/10)+' s':'')+
+   (face===1?' · '+t('posible rostro al inicio','possible face at start'):'')+'</p>';
+ }
+ if(!signal)return detail;
+ const item=english=>({name:featureText(signal.key,english),pitch:featureText(signal.key,english,true),
+   observation:ratioText(signal.ratio)+' · '+signal.up+'/'+signal.people+(english?' other creators above baseline':' otros creadores por encima de su referencia'),
+   test:english?'Change only this feature. Compare seven-day views on two tests and two usual posts in the same format.':
+    'Cambia solo este rasgo. Compara las vistas a siete días de dos pruebas y dos publicaciones habituales del mismo formato.'});
+ const hint=item(en);
+ composer.pattern={ES:item(false),EN:item(true)};
+ return detail+`<details class="marketStudy"><summary>${t('Prueba basada en otros creadores','Test based on other creators')} · ${E(hint.name)}</summary>
+  <p>${E(hint.observation)} · ${N(signal.n)} ${t('publicaciones en hasta 12 meses','posts over up to 12 months')}</p>
+  <p>${E(hint.pitch)}</p>${action('usePattern',t('Usar en el borrador','Use in draft'))}</details>`;
+}
 function agendaPage(){
  const list=agenda.filter(x=>state.kind==='all'||x.v.kind===+state.kind);
  return `<article>${title(t('A quién contactar · ','Who to contact · ')+list.length,`<select id="kind" aria-label="${t('Prioridad','Priority')}">${opts({all:t('Todas las prioridades','All priorities'),...labels.kinds.slice(0,5)},state.kind)}</select>`)}
  ${caption(t('Las propuestas combinan el historial de la cuenta y los resultados de su mercado. Elige un enfoque y edita el mensaje antes de copiarlo.','Suggestions combine account history with market performance. Pick an angle and edit the message before copying.'))}
  ${action('video',t('Analizar un vídeo','Review a video'),'','secondary avStandalone')}
+ ${learningPanel()}
  ${marketOverview()}
  ${list.map(({o,v})=>`<div class="agendaRow">${identity(o)}<div>${badge(E(labels.kinds[v.kind]),v.kind===2?'amber':'blue')}<h3 class="agendaLead">${E(M.outreach.describe(v,en).title)}</h3><p>${E(M.reason(v,en))}</p></div>${action('reason',t('Ver propuesta','View suggestion'),o.i,'secondary')}</div>`).join('')||empty(t('Sin prioridades en este filtro.','No priorities for this filter.'))}</article>`;
 }
@@ -353,6 +413,7 @@ function proposal(id,mode='open',value=''){
  ${x.personalText?`<p>${x.signal.conflict?badge(t('Resultados opuestos','Opposite results'),'amber')+' ':''}${E(x.personalText)}</p>`:''}
  <div class="avSource">${action('videoDraft',t('Analizar vídeo','Review video'),'','secondary')}
  ${review?`<span>${E(review.name)} · ${E(review.observation)}</span>`:''}</div>
+ ${learningProposal(o,x)}
  ${marketDetails(x)}</div>
  <div class="line"><label for="draft">${t('Borrador de contacto','Outreach draft')}</label>${langSwitch}</div>
  <textarea id="draft" rows="6" spellcheck="true"></textarea>
@@ -375,7 +436,9 @@ function openVideo(action,id){
  if(!p)return;
  const context=[o.label,M.net(p[2]),format(p[5]),M.date(p,en),p[12],
   p[6]!=null?N(p[6])+t(' vistas',' views'):''].filter(Boolean).join(' · ');
- function apply(review){
+ reviewVideo({...shared,context,source:p[4],apply:draft?review=>applyEvidence(c,v,review):null});
+}
+function applyEvidence(c,v,review){
   if(locked||checkExpiry()||composer!==c||!$('draft'))return;
   c.edits.set(c.choice+'-'+state.lang,$('draft').value);
   for(const lang of ['ES','EN']){
@@ -389,8 +452,6 @@ function openVideo(action,id){
   }
   $('draft').value=c.edits.get(c.choice+'-'+state.lang);
   proposal(c.id,'review');$('draft').focus();
- }
- reviewVideo({...shared,context,source:p[4],apply:draft?apply:null});
 }
 function download(name,data,type='text/html;charset=utf-8'){
  const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));
@@ -442,6 +503,10 @@ document.addEventListener('click',async e=>{
  }
  if(a==='csv')return csv();
  if(['video','videoPost','videoDraft'].includes(a))return openVideo(a,id);
+ if(a==='usePattern'&&composer?.pattern){
+  const o=active.find(o=>o.i===+composer.id);
+  if(o)return applyEvidence(composer,M.insight(o),composer.pattern);
+ }
  if(a==='reason')return proposal(id);
  if(a==='language'||a==='angle')return proposal($('draft').dataset.id,a,id);
   if(a==='original'&&composer){

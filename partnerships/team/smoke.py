@@ -1,7 +1,18 @@
 """Run against demo.mjs, never against a live team."""
 from pathlib import Path
+import sys
 from playwright.sync_api import expect, sync_playwright
 
+# Exercise the exact unattended decoder on the same tiny synthetic fixture used below.
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import capture
+import time
+assert capture.media_key({'username':'other','media_type':'VIDEO','media_product_type':'REELS','permalink':'https://www.instagram.com/reel/abc123/'}) is None
+assert not capture.trusted('https://cdninstagram.com.somewhere.invalid/vid.mp4')
+assert capture.trusted('https://scontent.cdninstagram.com/example')
+measured=capture.measure(Path('partnerships/team/video-test.webm').read_bytes(),time.monotonic()+25,'video/webm')
+assert measured[1:4]==[18,8,0],measured
+print('Browser · unattended owner capture and exact local measurement OK')
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel='chrome')
@@ -315,6 +326,8 @@ with sync_playwright() as pw:
         click(f'[data-action=sub][data-id="{key}"]')
         assert 'November' in page.inner_text('#source')
     section('agenda')
+    click('.learning summary')
+    assert '0 analyzed videos matched' in page.inner_text('.learnStats')
     click('.avStandalone')
     assert not page.locator('.avContext').count()
     page.set_input_files('#avFile','partnerships/team/video-test.webm')
@@ -382,6 +395,19 @@ with sync_playwright() as pw:
     click('#assign button')
     page.get_by_text('Market updated',exact=False).wait_for()
     tab('imports')
+    act('learning')
+    page.locator('#batch').wait_for()
+    assert 'Awaiting capture' in page.inner_text('#ownerStatus')
+    page.set_input_files('#batchFiles',[
+        {'name':name,'mimeType':'video/webm','buffer':Path('partnerships/team/video-test.webm').read_bytes()}
+        for name in ('youtube_clip2026110_0.webm','unknown.webm')])
+    expect(page.locator('#matches summary')).to_contain_text('1 ready out of 2')
+    assert page.locator('#runBatch').is_disabled()
+    page.check('#authorized')
+    click('#runBatch')
+    expect(page.locator('#batchStatus')).to_contain_text('1 saved',timeout=20000)
+    click('#batchClose')
+    assert not page.locator('#batch').count()
     sample = b'Name,Username,Network,Timestamp,URL,Post Type,Video views,Text\nSample ES,user0,youtube,2026-09-04,https://example.org/news,video,123,Chess news\n'
     page.set_input_files('#exportFile',{'name':'sample.csv','mimeType':'text/csv','buffer':sample})
     page.check('#publish input')
@@ -393,6 +419,15 @@ with sync_playwright() as pw:
     click('#enter')
     page.wait_for_selector('#month option[value="2026-09"]',state='attached')
     assert not page.locator('#market option[value=OT]').count()
+    page.select_option('#market','ES')
+    page.select_option('#month','2026-11')
+    section('agenda')
+    click('.learning summary')
+    assert '1 analyzed videos matched' in page.inner_text('.learnStats')
+    click('[data-action=reason]')
+    assert 'Analyzed video' in page.inner_text('.evidence')
+    click('#closeDialog')
+    print('Browser · authorized batch, exact matching and persisted editorial evidence OK')
     assert all(url.startswith(('http://127.0.0.1:4173/','blob:http://127.0.0.1:4173/')) for method,url in requests)
     print('Browser · identity review, market reassignment, import worker and encrypted monthly update OK')
     page.goto(Path('Partnerships-Demo.html').resolve().as_uri())

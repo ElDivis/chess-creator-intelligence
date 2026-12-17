@@ -10,7 +10,7 @@ const shared=randomBytes(32),admin=randomBytes(32).toString('hex')
 const config=generate(code,'ff'.repeat(32),randomBytes(32))
 const meta={version:1,salt:'ab'.repeat(16),sha256:'cd'.repeat(32),verifier:hash(shared),size:1}
 const vault=new Map()
-const env={TIKTOK_ADMIN_KEY:admin,TIKTOK_STORE:{
+const env={TIKTOK_ENCRYPTION_KEY:randomBytes(32).toString('base64'),TIKTOK_ADMIN_KEY:admin,TIKTOK_STORE:{
  async put(k,v){vault.set(k,v)},async get(k){return Array.isArray(k)?new Map(k.map(x=>[x,vault.get(x)])):vault.get(k)},
  async list({prefix,limit,cursor}){const keys=[...vault.keys()].filter(k=>k.startsWith(prefix)).sort(),i=Number(cursor||0)
   return {keys:keys.slice(i,i+limit).map(name=>({name})),list_complete:keys.length<=i+limit,cursor:String(i+limit)}}
@@ -65,4 +65,30 @@ console.log('Personal workspace · isolation, encrypted writes, pagination, para
  assert.equal((await publish('regions')).status,409)
  assert.equal((await publish('regions',revision)).status,200)
  console.log('Personal workspace · report updates isolated, closed months, repeated and stale submissions OK')
+}
+{
+ const edition=meta.sha256,sendCurrent=await setup(generate(code,edition,randomBytes(32)))
+ const write=(path,data,token)=>sendCurrent('/api/partnerships/'+path,{method:'POST',body:JSON.stringify(data),headers:{
+  'Content-Type':'application/json',Authorization:'Bearer '+token}})
+ const adminCall=data=>write('capture',data,admin)
+ const owner=action=>write('personal',{op:'learning',edition,action},accessKey(code).toString('hex'))
+ const read=proof=>sendCurrent('/api/partnerships/open',{method:'POST',body:proof,headers:{'Content-Type':'application/octet-stream','X-Report-Learning':'1'}})
+ const id=hash('test clip'),row=[id,150,12,5,0,2,-1],add={op:'save',revision:'',rows:[row],status:'ok'}
+ assert.equal((await write('capture',add,shared.toString('hex'))).status,403)
+ assert.equal((await read(randomBytes(32))).status,401)
+ assert.equal((await owner(add)).status,422)
+ assert.equal((await owner({...add,authorized:true,rows:[[...row,'secret']]})).status,422)
+ assert.equal((await adminCall(add)).status,200)
+ assert.equal((await adminCall(add)).status,409)
+ assert.equal((await owner({...add,authorized:true})).status,200)
+ assert(![...vault.values()].some(e=>typeof e==='string'&&e.includes(id)))
+ assert.deepEqual(await (await read(shared)).json(),{auto:[row],files:[row]})
+ const state=await (await owner({op:'list'})).json()
+ assert.equal((await owner({op:'switch',pause:true,revision:state.autoRev})).status,200)
+ const paused=await (await adminCall({op:'queue'})).json()
+ assert.equal(paused.paused,true)
+ assert.equal((await adminCall({...add,revision:paused.revision})).status,409)
+ assert.equal((await owner({op:'remove',ids:[id],revision:state.filesRev})).status,200)
+ assert.deepEqual(await (await read(shared)).json(),{auto:[],files:[]})
+ console.log('Editorial ledger · role separation, encryption, validation, revocation and stale writes OK')
 }

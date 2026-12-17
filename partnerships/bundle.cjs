@@ -18,6 +18,7 @@ function compose(meta,editorial=null,personal=null){
     read('partnerships/team/server.js')+'\n'+
     read('partnerships/team/personal-worker.js').replace('/*PERSONAL_CONFIG*/null',JSON.stringify(personal))+
     '\nreturn {handle,checkSetup,personalHandle,testPersonalStore}})()\n'+
+    read('partnerships/ledger.js')+'\n'+
     read('partnerships/gate.js').replace('/*SEALED_MANIFEST*/null',JSON.stringify(meta))
       .replace('/*SEALED_EDITORIAL*/""',JSON.stringify(supplement));
 }
@@ -28,7 +29,7 @@ if(require.main===module){
   assert.equal(hash.digest('hex'),meta.sha256);
   fs.mkdirSync('site/partnerships',{recursive:true});
   // Explicit allowlist. Neither the workbook nor its ciphertext is a static asset.
-  for(const name of ['app.js','app.css','model.js','index.html','access.js','language.js','updates.js','video.js','video-analysis.js']){
+  for(const name of ['app.js','app.css','model.js','index.html','access.js','language.js','updates.js','video.js','video-analysis.js','learning.js','batch.js']){
     fs.writeFileSync('site/partnerships/'+name,read('partnerships/'+name).replace('PUBLIC_SALT',meta.salt));
   }
   fs.copyFileSync('partnerships/facefinder.bin','site/partnerships/facefinder.bin');

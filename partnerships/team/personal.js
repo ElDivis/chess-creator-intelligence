@@ -4,6 +4,7 @@ const el=id=>document.getElementById(id)
 export function client(){
  let account,initial
  return {
+  learning:en=>account.learning(en),
   inspect:file=>account.inspect(file),
   publish:month=>account.publish(month),
   assign:(id,from,to)=>account.assign(id,from,to),

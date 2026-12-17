@@ -32,7 +32,7 @@ def probe():
         return False
     if "media-src blob:" not in h.get("Content-Security-Policy", "") or "no-store" not in h.get("Cache-Control", "") or "frame-ancestors 'none'" not in h.get("Content-Security-Policy", ""):
         return False
-    for name in ("app.js", "model.js", "app.css", "access.js", "language.js", "updates.js", "video.js", "video-analysis.js", "facefinder.bin"):
+    for name in ("app.js", "model.js", "app.css", "access.js", "language.js", "updates.js", "video.js", "video-analysis.js", "facefinder.bin", "batch.js", "learning.js"):
         code, asset, _ = request("GET", "/partnerships/" + name)
         if code != 200 or asset != Path("partnerships", name).read_bytes():
             return False
@@ -41,6 +41,8 @@ def probe():
         code, asset, h = request("GET", path)
         if code != 200 or asset != Path("site/partnerships/demo", name).read_bytes() or "no-store" not in h.get("Cache-Control", ""):
             return False
+    if request("POST", "/api/partnerships/capture", b"{}")[0] != 403:
+        raise RuntimeError("Capture endpoint must deny anonymous requests")
     route = "/api/partnerships/open"
     for filename in sorted(Path("site/partnerships/personal").iterdir()):
         name = "" if filename.name == "index.html" else filename.name

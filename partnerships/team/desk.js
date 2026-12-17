@@ -304,6 +304,7 @@ async function action(key,id){
    reviewMode='all'
    await load('OT')
    return navigate('directory')
+  case 'learning':if(user.personal)return api.learning(en);return
   case 'assign':return reviewMarket(p)
   case 'lang':en=!en;return render()
   case 'refresh':return user.personal?load(market):location.reload()
@@ -546,6 +547,7 @@ function importsPage(){
   metric:t('Hay métricas inválidas.','Invalid metrics.')
  }
  return heading(t('Importar Sideqik','Import Sideqik'),badge('Sideqik · '+user.month))+
+ card('<h2>'+t('Vídeos autorizados','Authorized videos')+'</h2>'+small(t('Captura de Instagram, lotes de originales y retirada de permisos.','Instagram capture, original files and permission withdrawal.'))+btn('learning',t('Gestionar vídeos','Manage videos')))+
  card('<h2>'+t('1. Selecciona la exportación mensual','1. Choose the monthly export')+'</h2>'+
  small(t('El Excel se analiza en tu navegador. Solo se publican datos cifrados de cuentas reconocidas tras revisar el resumen.','The workbook is processed in your browser. Only encrypted data from recognized accounts is published after review.'))+
  `<label class="picker">Campaign Dashboard · XLSX / CSV · 32 MB<input type="file" id="exportFile" accept=".xlsx,.csv"></label>`+

@@ -55,7 +55,7 @@ function surface(w,h){
  canvas.width=w;canvas.height=h;
  return canvas.getContext('2d',{alpha:false,willReadFrequently:true});
 }
-async function analyze(file,url,v,signal,progress){
+export async function analyze(file,url,v,signal,progress){
  await waitFor(v,'loadeddata',signal,()=>{v.src=url;v.load()});
  if(v.duration===Infinity)await waitFor(v,'seeked',signal,()=>{v.currentTime=1e10});
  const d=v.duration,{frames,windows}=samplePlan(d);

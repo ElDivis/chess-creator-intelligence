@@ -12,6 +12,12 @@ export async function requestAccess(input,preview=false){
    if(!preview)headers['X-Report-Updates']='1';
    const response=await fetch('/api/partnerships/open',{method:'POST',credentials:'omit',cache:'no-store',
      redirect:'error',headers,body:bits.slice(0,32)});
-   return {aes,response};
+   let learning;
+   if(response.ok&&!preview){
+     learning=fetch('/api/partnerships/open',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
+       headers:{'Content-Type':'application/octet-stream','X-Report-Learning':'1'},body:bits.slice(0,32),
+       signal:AbortSignal.timeout(12000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+   }
+   return {aes,response,learning};
  }finally{bits.fill(0)}
 }

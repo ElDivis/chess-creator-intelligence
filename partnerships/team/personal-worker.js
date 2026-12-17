@@ -54,6 +54,7 @@ async function personalHandle(req,env){
    roles:Object.fromEntries(pilotMarkets.map(m=>[m,'manager'])),
    book:ready?personalConfig.book:null,edition:ready?personalConfig.edition:null})
  }
+ if(op==='learning'&&personalConfig.edition===TEAM.sha256&&body.edition===TEAM.sha256&&body.action&&typeof body.action==='object')return writeLearning(env,body.action)
  if(op==='edition'&&personalConfig.edition===TEAM.sha256)return reportResponse(store,true,body.updates===true)
  if(op==='publish'&&personalConfig.edition===TEAM.sha256&&body.edition===TEAM.sha256){
   const {slot,payload}=body

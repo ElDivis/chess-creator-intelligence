@@ -111,5 +111,9 @@ export async function connect(code,send=fetch){
   archive.regions=next
   for(const row of records){row.market=target;row.why=target==='OT'?'Sin cruce':'Manual'}
  }
- return {session,load,inspect,publish,assign}
+ async function learning(en){
+  const {openBatch}=await import('../batch.js')
+  return openBatch({db,en,send:action=>request({op:'learning',edition:session.edition,action})})
+ }
+ return {session,load,inspect,publish,assign,learning}
 }

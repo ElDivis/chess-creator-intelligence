@@ -12,7 +12,7 @@ import {randomBytes,pbkdf2Sync,createCipheriv} from 'node:crypto'
 const trialCode='CCI2-'+'z'.repeat(43)
 const metadata={version:1,salt:'ab'.repeat(16),sha256:'cd'.repeat(32),verifier:'00'.repeat(32),size:1}
 const store=new Map()
-const fake={ASSETS:{fetch:async()=>new Response('demo')},TIKTOK_STORE:{
+const fake={TIKTOK_ENCRYPTION_KEY:randomBytes(32).toString('base64'),ASSETS:{fetch:async()=>new Response('demo')},TIKTOK_STORE:{
  async put(k,v){store.set(k,v)},async get(k){return Array.isArray(k)?new Map(k.map(x=>[x,store.get(x)])):store.get(k)},
  async list({prefix}){return {keys:[...store.keys()].filter(k=>k.startsWith(prefix)).sort().map(name=>({name})),list_complete:true}}
 }}
@@ -35,7 +35,7 @@ for(const month of ['2026-10','2026-11']){
   market,n:'Sample '+market,why:market==='OT'?'Sin cruce':'Programa '+market,
   ps:Array.from({length:18},(_,i)=>[
    0,'user'+index,'youtube',Date.parse(month+'-04T20:00Z')/1000+i,
-   'https://example.org/'+month+'/'+i,'Vídeo ≤3 min',i===0?25000:1200+i,50,null,null,null,null,'Opening '+i
+   'https://youtube.com/watch?v=clip'+month.replace('-','')+index+'_'+i,'Vídeo ≤3 min',i===0?25000:1200+i,50,null,null,null,null,'Opening '+i
   ])
  }))
  months[month]={rows,date:'2026-12-16'}
@@ -77,7 +77,7 @@ createServer(async(req,res)=>{
   if(result.ok&&JSON.parse(data).op==='feed')return send(200,gzipSync(JSON.stringify(sample)),'application/gzip')
   return send(result.status,Buffer.from(await result.arrayBuffer()),result.headers.get('Content-Type'))
  }
- if(req.method==='GET'&&/^\/partnerships\/((app|model|access|language|updates|video|video-analysis)\.js|facefinder\.bin|app\.css|demo\/((entry|preview)\.js|desk\.css)?)?$/.test(req.url)){
+ if(req.method==='GET'&&/^\/partnerships\/((app|model|access|language|updates|video|video-analysis|learning|batch)\.js|facefinder\.bin|app\.css|demo\/((entry|preview)\.js|desk\.css)?)?$/.test(req.url)){
   const file='site'+req.url+(req.url.endsWith('/')?'index.html':'')
   if(req.url==='/partnerships/'){
    const page=await probe.fetch(new Request('https://chess-creator-intelligence.pages.dev/partnerships/'),fake)
@@ -93,6 +93,11 @@ createServer(async(req,res)=>{
   if(req.headers['x-workspace-demo']==='1')
    return send(200,JSON.stringify({names:['Aurora','Bruno','Celia','Dani','Elo','Fran','Gala','Hugo','Inés']}))
   const production='https://chess-creator-intelligence.pages.dev'
+  if(req.headers['x-report-learning']==='1'){
+   const response=await probe.fetch(new Request(production+req.url,{method:'POST',body:expected.subarray(0,32),
+    headers:{Origin:production,'Content-Type':'application/octet-stream','Content-Length':'32','X-Report-Learning':'1'}}),fake)
+   return send(response.status,Buffer.from(await response.arrayBuffer()))
+  }
   const data=Buffer.from(JSON.stringify({op:'edition',updates:true}))
   const proof=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('CCI/personal/proof/1/'+trialCode))
   const headers={'Content-Type':'application/json','Content-Length':String(data.length),Origin:production,Authorization:'Bearer '+Buffer.from(proof).toString('hex')}

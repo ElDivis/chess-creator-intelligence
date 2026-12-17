@@ -55,14 +55,15 @@ async function teamAccess(req,env,url){
     const teamPage=/^\/partnerships\/team(?:\/(?:index\.html|desk\.css|(?:desk|client|contract|domain|reports)\.js)?)?$/.test(path);
     const preview=/^\/partnerships\/demo(?:\/(?:index\.html|desk\.css|(?:entry|preview)\.js)?)?$/.test(path);
     const ownerPage=/^\/partnerships\/personal(?:\/(?:index\.html|desk\.css|(?:desk|client|contract|domain|reports|archive|reader|sideqik|private-access)\.js)?)?$/.test(path);
-    if(!teamPage&&!preview&&!ownerPage&&!['/partnerships','/partnerships/','/partnerships/index.html','/partnerships/app.css','/partnerships/model.js','/partnerships/app.js','/partnerships/access.js','/partnerships/language.js','/partnerships/updates.js','/partnerships/video.js','/partnerships/video-analysis.js','/partnerships/facefinder.bin'].includes(path))return teamResponse(404);
+    if(!teamPage&&!preview&&!ownerPage&&!['/partnerships','/partnerships/','/partnerships/index.html','/partnerships/app.css','/partnerships/model.js','/partnerships/app.js','/partnerships/access.js','/partnerships/language.js','/partnerships/updates.js','/partnerships/video.js','/partnerships/video-analysis.js','/partnerships/facefinder.bin','/partnerships/batch.js','/partnerships/learning.js'].includes(path))return teamResponse(404);
     const asset=await env.ASSETS.fetch(req);
     const res=new Response(asset.body,asset);
     for(const [k,v] of Object.entries(teamHeaders))res.headers.set(k,v);
-    if(!teamPage&&!preview&&!ownerPage)res.headers.set('Content-Security-Policy',teamHeaders['Content-Security-Policy']+'; media-src blob:');
+    if(!teamPage&&!preview)res.headers.set('Content-Security-Policy',teamHeaders['Content-Security-Policy']+'; media-src blob:');
     return res;
   }
   if(req.method!=='POST')return teamResponse(405);
+  if(path==='/api/partnerships/capture')return captureLearning(req,env);
   if(path==='/api/partnerships/personal')return personalApi(req,env);
   if(path==='/api/partnerships/team'||path==='/api/partnerships/job')return teamApi(req,env,path.endsWith('/job'));
   const store=env.TIKTOK_STORE, key='cci:partnerships:v1:'+TEAM.sha256;
@@ -75,6 +76,7 @@ async function teamAccess(req,env,url){
     if(req.headers.get('X-Workspace-Demo')==='1')return teamResponse(200,JSON.stringify({
       names:['Aurora','Bruno','Celia','Dani','Elo','Fran','Gala','Hugo','Inés']
     }),'application/json');
+    if(req.headers.get('X-Report-Learning')==='1')return readLearning(env);
     return reportResponse(store,req.headers.get('X-Report-Ideas')==='1',req.headers.get('X-Report-Updates')==='1');
   }
   // Release job can install only the exact, pre-encrypted artifact pinned to this deployment.

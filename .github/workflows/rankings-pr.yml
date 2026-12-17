@@ -6,6 +6,7 @@ on:
       - 'creator_rankings.py'
       - 'partnerships_radar.py'
       - 'radar/**'
+      - 'sideqik/**'
       - 'creator_rating.py'
       - 'vidiq_provisional.py'
       - 'data/vidiq_backfill/**'
@@ -103,3 +104,22 @@ jobs:
           node --check tiktok/worker.js
           node tiktok/tests.mjs
           python instagram/test_meta.py
+  sideqik:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar sesiones locales sin datos privados
+        run: |
+          node sideqik/test.cjs
+          python sideqik/test_web.py
+          python -m pip install playwright==1.51.0 openpyxl==3.1.5
+          python sideqik/test_browser.py

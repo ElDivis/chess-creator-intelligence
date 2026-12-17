@@ -517,6 +517,12 @@ jobs:
             Referrer-Policy: no-referrer
             X-Content-Type-Options: nosniff
           HEADERS
+      - name: Preparar Sideqik local sin datos privados
+        if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' && vars.SIDEQIK_LOCAL_ENABLED == 'true' && vars.CLOUDFLARE_ACCESS_VERIFIED == 'true' }}
+        run: |
+          node sideqik/test.cjs
+          python sideqik/test_web.py
+          python sideqik/web.py site
       - name: Publicar en Cloudflare Pages (sitio actualmente público)
         if: ${{ vars.CLOUDFLARE_PAGES_PROJECT != '' }}
         uses: cloudflare/wrangler-action@v4

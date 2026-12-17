@@ -1,0 +1,12 @@
+*
+!.gitignore
+!README.md
+!build.py
+!test.cjs
+!core.js
+!features.js
+!index.template.html
+
+!web.py
+!test_web.py
+!test_browser.py

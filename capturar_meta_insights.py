@@ -130,10 +130,16 @@ def main():
     # Optional independent job after deployment. Never send public discovery media or log signed URLs.
     if os.getenv("GITHUB_REF") == "refs/heads/main" and os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("TIKTOK_ADMIN_KEY") and TOKEN and IG_ID.isdigit():
         try:
-            from partnerships.capture import run
-            run(graph, IG_ID)
-        except Exception:
-            print("::warning::Editorial capture unavailable. The owner Insights export is unchanged.")
+            import runpy
+            capture = runpy.run_path(str(Path(__file__).parent / 'partnerships' / 'capture.py'))
+            capture['run'](graph, IG_ID)
+        except Exception as exc:
+            # Only the type and code location are safe. Network exceptions may contain a signed URL.
+            frame = exc.__traceback__
+            while frame.tb_next:
+                frame = frame.tb_next
+            where = Path(frame.tb_frame.f_code.co_filename).name
+            print(f"::warning::Editorial capture unavailable ({type(exc).__name__} in {where} at {frame.tb_lineno}). Owner Insights export unchanged.")
     return 0
 
 

@@ -1,5 +1,6 @@
 """Authorized Instagram owner ingestion. Never fetch Business Discovery, embeds or arbitrary links."""
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -15,7 +16,7 @@ from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 ROOT = Path(__file__).resolve().parent
-API = 'https://chess-creator-intelligence.pages.dev/api/partnerships/capture'
+HOST = 'chess-creator-intelligence.pages.dev'
 LIMIT = 64 * 1024**2
 BUDGET = 95
 
@@ -26,12 +27,28 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def service(body):
-    req = Request(API, data=json.dumps(body).encode(), headers={
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + os.environ['TIKTOK_ADMIN_KEY'],
-    })
-    with build_opener(NoRedirect()).open(req, timeout=12) as res:
-        return json.load(res)
+    # Pages can briefly serve the previous worker while a deployment propagates.
+    # Use the same fixed production host as release.py. Do not follow redirects or print response bodies.
+    headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + os.environ['TIKTOK_ADMIN_KEY']}
+    for delay in (0, 3, 5, 8):
+        time.sleep(delay)
+        conn = http.client.HTTPSConnection(HOST, timeout=10)
+        try:
+            conn.request('POST', '/api/partnerships/capture', json.dumps(body).encode(), headers)
+            res = conn.getresponse()
+            status = res.status
+            if status == 200 and res.getheader('Content-Type', '').startswith('application/json'):
+                data = json.loads(res.read(2_000_000))
+                if isinstance(data, dict):
+                    return data
+        except (OSError, ValueError, http.client.HTTPException):
+            status = 0
+        finally:
+            conn.close()
+        print(f"Editorial service · {body['op']} · HTTP {status}", flush=True)
+        if status in (401, 403, 409, 413, 422):
+            break
+    raise RuntimeError('service')
 
 
 def media_key(row):
@@ -112,7 +129,7 @@ def measure(blob, deadline, mime='video/mp4'):
             self.send_response(204)
             self.end_headers()
 
-    with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp, ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:
         server.timeout = .3
         origin = 'http://127.0.0.1:' + str(server.server_port)
         clean = {'HOME': tmp, 'TMPDIR': tmp, 'PATH': os.environ['PATH'], 'LANG': 'C.UTF-8'}
@@ -138,12 +155,13 @@ def measure(blob, deadline, mime='video/mp4'):
 
 def run(graph, user_id):
     # The operation is deliberately capped so a slow CDN cannot exhaust the daily workflow.
-    deadline = time.monotonic() + BUDGET
     queue = service({'op': 'queue'})
+    deadline = time.monotonic() + BUDGET
     if queue['paused']:
         print('Editorial capture · paused by owner')
         return
     known = set(queue['known'])
+    print(f"Editorial capture · authorized queue ready · known={len(known)}", flush=True)
     status, rows, available, skipped = 'ok', [], 0, 0
     try:
         # Owner token and an exact account check. No inference from tags, usernames in captions or coauthors.
@@ -152,6 +170,7 @@ def run(graph, user_id):
             status = 'denied'
         else:
             posts = graph(user_id + '/media', {'fields': 'id,username,media_type,media_product_type,permalink,media_url', 'limit': 80})
+            print(f"Editorial capture · owner media returned={len(posts.get('data', []))}", flush=True)
             candidates = {}
             for row in posts.get('data', []):
                 key = media_key(row)
@@ -168,13 +187,17 @@ def run(graph, user_id):
                 if time.monotonic() >= deadline - 3:
                     break
                 try:
+                    stage = 'download'
                     media = fetch_video(url, deadline)
                     try:
+                        stage = 'decode'
                         result = measure(media, min(deadline, time.monotonic() + 28))
                         rows.append([key, *result])
                     finally:
                         del media
-                except Exception:
+                except Exception as error:
+                    reason = str(error) if isinstance(error, ValueError) and str(error) in ('video','host','type','size','size or time','decode') else type(error).__name__
+                    print(f"Editorial capture · {stage} · {reason}", flush=True)
                     skipped += 1
             if skipped or len(fresh) > len(rows):
                 status = 'partial'
@@ -182,5 +205,8 @@ def run(graph, user_id):
                 status = 'decoder'
     except Exception as error:
         status = 'denied' if getattr(error, 'code', None) in {190, 200, 36104, 102} else 'unavailable'
+        code = getattr(error, 'code', None)
+        print(f"Editorial capture · Graph · {type(error).__name__} · {code if isinstance(code,int) else '-'}", flush=True)
+    print(f"Editorial capture · processing={status} · eligible={available} · prepared={len(rows)}", flush=True)
     saved = service({'op': 'save', 'status': status, 'revision': queue['revision'], 'rows': rows})
     print(f"Editorial capture · {status} · eligible={available} · new={len(rows)} · skipped={skipped} · stored={saved['total']}")

@@ -148,7 +148,7 @@ book.save(sys.argv[2])`,path,excel])
  env.SEND_SLACK='yes'
  await run(env,today)
  const sent=notices.length
- assert(sent>0)
+ assert.equal(sent,0)
  await run(env,today)
  assert.equal(notices.length,sent)
  assert.equal(prompts.length,4)
@@ -157,4 +157,55 @@ book.save(sys.argv[2])`,path,excel])
 }finally{
  globalThis.fetch=original
  rmSync(dir,{recursive:true,force:true})
+}
+import {campaignCSV,pipeline,identityIssues,languageHint} from './domain.js'
+import {plan,outcomes} from './reports.js'
+import {inspectExport,archiveIndex} from './sideqik.js'
+import {sealUpdate,openUpdates,attachUpdates} from '../updates.js'
+{
+ const rows=[{id,name:'=formula',source:'Sideqik',at:today,posts:[post(20,40),post(21,50),post(22,70),post(23,60)]
+  .map((x,i)=>({...x,title:'Una partida de ajedrez '+i}))}]
+ const events=[campaign,{type:'member',stage:'accepted',day:today,id,cid},{type:'commitment',id,cid,due:shift(today,-1)}]
+ const s=project(rows,events,today),p=s.people.get(id),c=s.campaigns.get(cid)
+ assert(languageHint(p)?.code==='ES')
+ assert.equal(identityIssues([p,{...p,id:'other:1'}]).size,2)
+ assert.equal(pipeline(c,s)[0].late,true)
+ assert(campaignCSV(c,s,'ES').includes("'=formula"))
+ const trial=plan(p,'2026-11',today,3)
+ assert(validEvent(trial,today)&&trial.baseline===55)
+ assert(!validEvent({...trial,idea:6},today))
+ assert(!plan(p,'2026-12',today))
+ rows[0].posts.push(post(-1,115),post(-2,110),post(-3,95),post(-4,1),{...post(-5,5),account:'different'})
+ const future=project(rows,[...events,trial],shift(today,31)).people.get(id)
+ assert.equal(outcomes(future,shift(today,2))[0].score,null)
+ assert.equal(outcomes(future,shift(today,31))[0].change,100)
+}
+{
+ const base={months:{'2026-09':{rows:[{n:'Demo',market:'OT',ps:[[1,'user0','youtube']]}]}}}
+ const index=archiveIndex(base)
+ const head='Name,Username,Network,Timestamp,URL,Post Type,Video views,Text\n'
+ const sample='Demo,user0,youtube,2026-11-03,https://example.test/1,video,120,Chess\n'
+ const check=s=>inspectExport(new File([head+s],'test.csv'),index,today)
+ const data=await check(sample+sample.replace('user0','unknown').replace('/1','/2'))
+ assert.equal(data.month,'2026-11')
+ assert.equal(data.kept,1)
+ assert.equal(data.skipped.length,1)
+ assert(!data.existing)
+ await assert.rejects(check(sample+sample),{code:'duplicate'})
+ await assert.rejects(check(sample.replace('2026','2029')),{code:'date'})
+ await assert.rejects(check(sample.replace('https://','javascript:')),{code:'url'})
+ await assert.rejects(check(sample+sample.replace('-11-','-09-')),{code:'month'})
+ const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ const bytes=Buffer.from(await sealUpdate(key,'edition',data.month,data.record),'base64')
+ const response=new Response(null,{headers:{'X-Archive-Id':'edition','X-Update-Layout':JSON.stringify([[data.month,bytes.length]])}})
+ const packed=new Uint8Array([1,2,...bytes])
+ const {original,updates}=await openUpdates(response,packed.buffer,key)
+ assert.equal(original.byteLength,2)
+ updates.set('regions',[['Demo','FR']])
+ attachUpdates(base,updates)
+ assert.equal(base.months[data.month].rows[0].market,'FR')
+ assert.equal(base.months['2026-09'].rows[0].market,'FR')
+ packed[3]^=1
+ await assert.rejects(openUpdates(response,packed.buffer,key))
+ console.log('Team · identity, campaign deadlines, experiment windows, imports and authenticated archive updates OK')
 }

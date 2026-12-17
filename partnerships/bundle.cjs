@@ -28,7 +28,7 @@ if(require.main===module){
   assert.equal(hash.digest('hex'),meta.sha256);
   fs.mkdirSync('site/partnerships',{recursive:true});
   // Explicit allowlist. Neither the workbook nor its ciphertext is a static asset.
-  for(const name of ['app.js','app.css','model.js','index.html','access.js','language.js']){
+  for(const name of ['app.js','app.css','model.js','index.html','access.js','language.js','updates.js']){
     fs.writeFileSync('site/partnerships/'+name,read('partnerships/'+name).replace('PUBLIC_SALT',meta.salt));
   }
   fs.mkdirSync('site/partnerships/team',{recursive:true});
@@ -40,7 +40,7 @@ if(require.main===module){
   const personal=fs.existsSync('sealed/personal.json')?JSON.parse(read('sealed/personal.json')):null;
   const dest='site/partnerships/personal/';
   fs.mkdirSync(dest,{recursive:true});
-  for(const name of ['desk.css','desk.js','contract.js','domain.js','reports.js','archive.js','private-access.js']){
+  for(const name of ['desk.css','desk.js','contract.js','domain.js','reports.js','archive.js','private-access.js','reader.js','sideqik.js']){
     fs.copyFileSync('partnerships/team/'+name,dest+name);
   }
   fs.copyFileSync('partnerships/team/personal.js',dest+'client.js');

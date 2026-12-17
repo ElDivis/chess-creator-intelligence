@@ -1,5 +1,6 @@
 import {createModel} from './model.js';
 import {requestAccess} from './access.js';
+import {openUpdates,attachUpdates} from './updates.js';
 import {english as en,t,setupLanguage,warning,busy,reportsURL} from './language.js';
 const $=id=>document.getElementById(id);
 let M, locked=true, lastActive, timer;
@@ -30,7 +31,7 @@ async function unlock(){
  if(response.status===401)return null;
  if(!response.ok||response.headers.get('Content-Type')!=='application/octet-stream')throw Error();
  busy('Abriendo informes…','Opening reports…');
- const buf=await response.arrayBuffer();
+ const {original:buf,updates}=await openUpdates(response,await response.arrayBuffer(),aes);
  async function decode(bytes,context){
    const data=await subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:encoder.encode(context)},aes,bytes.slice(12));
    const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -42,6 +43,7 @@ async function unlock(){
    try{db.editorial=await decode(buf.slice(limit),'CCI/partnerships/editorial/1')}
    catch{console.warn(t('Suplemento editorial no disponible. Se usarán las sugerencias del informe.','Editorial supplement unavailable. Using report suggestions.'))}
  }
+ attachUpdates(db,updates);
  return createModel(db);
 }
 $('login').onsubmit=async e=>{

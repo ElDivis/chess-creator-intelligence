@@ -11,9 +11,6 @@ import {randomBytes,pbkdf2Sync,createCipheriv} from 'node:crypto'
 // Synthetic integration harness on loopback only. No account data or service secrets.
 const trialCode='CCI2-'+'z'.repeat(43)
 const metadata={version:1,salt:'ab'.repeat(16),sha256:'cd'.repeat(32),verifier:'00'.repeat(32),size:1}
-const testConfig=generate(trialCode,'ff'.repeat(32),randomBytes(32))
-const server=compose(metadata,null,testConfig)
-const {default:probe}=await import('data:text/javascript;base64,'+Buffer.from(server).toString('base64'))
 const store=new Map()
 const fake={TIKTOK_STORE:{
  async put(k,v){store.set(k,v)},async get(k){return Array.isArray(k)?new Map(k.map(x=>[x,store.get(x)])):store.get(k)},
@@ -34,8 +31,8 @@ const salt=JSON.parse(readFileSync('sealed/manifest.json')).salt
 const expected=pbkdf2Sync('only-local-fake-data',Buffer.from(salt,'hex'),600000,64,'sha256')
 const months={}
 for(const month of ['2026-10','2026-11']){
- const rows=['ES','EN','FR'].map((market,index)=>({
-  market,n:'Sample '+market,why:'Programa '+market,
+ const rows=['ES','EN','FR','OT'].map((market,index)=>({
+  market,n:'Sample '+market,why:market==='OT'?'Sin cruce':'Programa '+market,
   ps:Array.from({length:18},(_,i)=>[
    0,'user'+index,'youtube',Date.parse(month+'-04T20:00Z')/1000+i,
    'https://example.org/'+month+'/'+i,'Vídeo ≤3 min',i===0?25000:1200+i,50,null,null,null,null,'Opening '+i
@@ -47,7 +44,16 @@ const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',expected.subarray(3
 cipher.setAAD(Buffer.from('CCI/partnerships/1'))
 const bytes=gzipSync(JSON.stringify({version:1,months,topics:['Aperturas','Otros temas de ajedrez']}))
 const sampleReports=Buffer.concat([iv,cipher.update(bytes),cipher.final(),cipher.getAuthTag()])
+metadata.size=sampleReports.length
+store.set('cci:partnerships:v1:'+metadata.sha256,sampleReports)
+const testConfig=generate(trialCode,metadata.sha256,expected.subarray(32))
+const server=compose(metadata,null,testConfig)
+const {default:probe}=await import('data:text/javascript;base64,'+Buffer.from(server).toString('base64'))
 createServer(async(req,res)=>{
+ function reportHeaders(result){
+  for(const key of ['X-Update-Layout','X-Archive-Id','X-Edition-Bytes'])
+   if(result.headers.has(key))res.setHeader(key,result.headers.get(key))
+ }
  function send(code,body='',type='application/json'){
   res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store'})
   res.end(body)
@@ -55,7 +61,7 @@ createServer(async(req,res)=>{
  if(req.headers.host!=='127.0.0.1:'+port)return send(403)
  req.url=req.url.split('?')[0]
  if(req.url==='/favicon.ico')return send(204)
- if(req.method==='GET'&&/^\/partnerships\/personal\/((client|contract|domain|reports|desk|private-access|archive)\.js|desk\.css)?$/.test(req.url)){
+ if(req.method==='GET'&&/^\/partnerships\/personal\/((client|contract|domain|reports|desk|private-access|archive|reader|sideqik)\.js|desk\.css)?$/.test(req.url)){
   const file='site'+req.url+(req.url.endsWith('/')?'index.html':'')
   if(existsSync(file))return send(200,readFileSync(file),types[file.split('.').at(-1)])
   return send(404)
@@ -67,10 +73,11 @@ createServer(async(req,res)=>{
   const production='https://chess-creator-intelligence.pages.dev'
   const headers={'Content-Type':'application/json','Content-Length':String(data.length),Origin:production,Authorization:req.headers.authorization||''}
   const result=await probe.fetch(new Request(production+req.url,{method:'POST',headers,body:data}),fake)
+  reportHeaders(result)
   if(result.ok&&JSON.parse(data).op==='feed')return send(200,gzipSync(JSON.stringify(sample)),'application/gzip')
   return send(result.status,Buffer.from(await result.arrayBuffer()),result.headers.get('Content-Type'))
  }
- if(req.method==='GET'&&/^\/partnerships\/((app|model|access|language)\.js|app\.css|demo\/((entry|preview)\.js|desk\.css)?)?$/.test(req.url)){
+ if(req.method==='GET'&&/^\/partnerships\/((app|model|access|language|updates)\.js|app\.css|demo\/((entry|preview)\.js|desk\.css)?)?$/.test(req.url)){
   const file='site'+req.url+(req.url.endsWith('/')?'index.html':'')
   if(existsSync(file))return send(200,readFileSync(file),types[file.split('.').at(-1)])
   return send(404)
@@ -81,7 +88,13 @@ createServer(async(req,res)=>{
   if(!Buffer.concat(chunks).equals(expected.subarray(0,32)))return send(401)
   if(req.headers['x-workspace-demo']==='1')
    return send(200,JSON.stringify({names:['Aurora','Bruno','Celia','Dani','Elo','Fran','Gala','Hugo','Inés']}))
-  return send(200,sampleReports,'application/octet-stream')
+  const production='https://chess-creator-intelligence.pages.dev'
+  const data=Buffer.from(JSON.stringify({op:'edition',updates:true}))
+  const proof=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('CCI/personal/proof/1/'+trialCode))
+  const headers={'Content-Type':'application/json','Content-Length':String(data.length),Origin:production,Authorization:'Bearer '+Buffer.from(proof).toString('hex')}
+  const result=await probe.fetch(new Request(production+'/api/partnerships/personal',{method:'POST',headers,body:data}),fake)
+  reportHeaders(result)
+  return send(result.status,Buffer.from(await result.arrayBuffer()),'application/octet-stream')
  }
  if(req.url==='/'){res.writeHead(302,{location:'/partnerships/team/'});return res.end()}
  if(req.url==='/api/partnerships/team'&&req.method==='POST'&&req.headers.origin===origin){

@@ -38,7 +38,7 @@ async function testPersonalStore(env){
 }
 async function personalHandle(req,env){
  if(!personalConfig||req.headers.get('Origin')!==TEAM_ORIGIN||req.headers.get('Content-Type')!=='application/json')return reply(403)
- if(Number(req.headers.get('Content-Length')||Infinity)>125000)return reply(413)
+ if(Number(req.headers.get('Content-Length')||Infinity)>4200000)return reply(413)
  const m=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.get('Authorization')||'')
  if(!m)return reply(401)
  const proof=Uint8Array.from(m[1].match(/../g),s=>parseInt(s,16))
@@ -54,7 +54,18 @@ async function personalHandle(req,env){
    roles:Object.fromEntries(pilotMarkets.map(m=>[m,'manager'])),
    book:ready?personalConfig.book:null,edition:ready?personalConfig.edition:null})
  }
- if(op==='edition'&&personalConfig.edition===TEAM.sha256)return reportResponse(store,true)
+ if(op==='edition'&&personalConfig.edition===TEAM.sha256)return reportResponse(store,true,body.updates===true)
+ if(op==='publish'&&personalConfig.edition===TEAM.sha256&&body.edition===TEAM.sha256){
+  const {slot,payload}=body
+  if(typeof slot!=='string'||! /^(regions|20\d\d-(0[1-9]|1[0-2]))$/.test(slot)||
+     typeof payload!=='string'||payload.length<60||!/^[a-zA-Z0-9+/]+={0,2}$/.test(payload))return reply(422)
+  const path=updatesPrefix()+slot
+  if(slot!=='regions'&&(slot>=new Date().toISOString().slice(0,7)||await store.get(path,'arrayBuffer')))return reply(409)
+  const bytes=unbase(payload)
+  await store.put(path,bytes)
+  return reply(200,{saved:true})
+ }
+ if(Number(req.headers.get('Content-Length'))>125000)return reply(413)
  if(!pilotMarkets.includes(market))return reply(403)
  if(op==='feed')return teamResponse(200,unbase(dailyFeed[market]||dailyFeed.empty),'application/gzip')
  const prefix=pilotPrefix+market+':'
@@ -70,7 +81,7 @@ async function personalHandle(req,env){
  }
  if(op!=='append')return reply(403)
  const at=new Date().toISOString()
- if(!validEvent(event,at.slice(0,10))||!['profile','log','snooze','campaign','selection','member','review','metrics'].includes(event.type))return reply(422)
+ if(!validEvent(event,at.slice(0,10))||!['profile','log','snooze','campaign','selection','member','review','metrics','commitment','trial'].includes(event.type))return reply(422)
  if(event.type==='log'&&event.note!==''||event.type==='profile'&&event.interests!=='')return reply(422)
  // An immutable key for each action prevents concurrent KV writes from replacing one another.
  const eid=crypto.randomUUID(),record={...event,actor:'Personal',recorded:at,eid}

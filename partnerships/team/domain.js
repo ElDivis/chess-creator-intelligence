@@ -18,7 +18,7 @@ const group=(items,key)=>{
 }
 // Keep account and format keys intact for comparisons across languages.
 export function mediaLabel(value,en=false){
- const names={'Vídeo ≤3 min':'Video ≤3 min','Vídeo >3 min':'Video >3 min','Vídeo':'Video','Directo':'Live stream','Historia · vídeo':'Video story','Imagen':'Image','Historia · imagen':'Photo story',text:'Post',unknown:'Unknown'}
+ const names={'Carrusel':'Carousel','Vídeo ≤3 min':'Video ≤3 min','Vídeo >3 min':'Video >3 min','Vídeo':'Video','Directo':'Live stream','Historia · vídeo':'Video story','Imagen':'Image','Historia · imagen':'Photo story',text:'Post',unknown:'Unknown'}
  return en&&Object.hasOwn(names,value)?names[value]:value
 }
 export const comparable=p=>JSON.stringify([p.net,p.account,p.format])
@@ -69,7 +69,8 @@ export function project(feed,events,today){
    continue
   }
   const p=person(e.id)
-  if(e.type==='profile')Object.assign(p,{type:'profile',name:e.name,owner:e.owner,next:e.next,action:e.action,interests:e.interests,aliases:e.aliases})
+  if(e.type==='profile')Object.assign(p,{type:'profile',name:e.name,owner:e.owner,next:e.next,action:e.action,interests:e.interests,aliases:e.aliases,program:e.program})
+  if(e.type==='trial')p.log.unshift({...e,kind:'recommendation'})
   if(e.type==='snooze')p.until=e.until
   if(e.type==='advice')p.advice.set(e.month,e.body)
   if(e.type==='log')p.log.unshift(e)
@@ -88,6 +89,7 @@ export function project(feed,events,today){
    if(e.stage==='contacted')p.log.unshift({...e,kind:'contact',note:c.name})
   }
   if(e.type==='assessment')m.ratings.set(postKey(e),e.relevance)
+  if(e.type==='commitment')m.due=e.due
   if(e.type==='review')m.reviews.set(postKey(e),e)
   if(e.type==='metrics')m.metrics=e
  }
@@ -95,6 +97,9 @@ export function project(feed,events,today){
   p.log.sort(byDay)
   p.last=p.log.find(e=>['contact','conversation','proposal','recommendation'].includes(e.kind))?.day
   p.posts=[...p.postMap.values()].sort(byDay)
+  p.accounts=[...new Set(p.observations.flatMap(o=>o.accounts||o.posts.map(x=>x.net+' · '+x.account)))]
+  p.programAsOf=p.observations.map(o=>o.labelMonth).filter(Boolean).sort().at(-1)
+  p.archive=p.observations.find(o=>o.archiveName)
   p.latest=p.observations.filter(o=>o.source!=='Sideqik').at(-1)||p.observations.at(-1)
   p.prospect=!!p.latest&&p.observations.every(o=>o.prospect)&&p.type!=='profile'&&!p.owner&&!p.log.length&&!p.members.length
   const counter=p.observations.filter(o=>o.source==='YouTube'&&o.subs!=null).at(-1)
@@ -135,10 +140,18 @@ export function tracking(c,id,market){
 export function matches(m,p){
  const c=m.campaign
  const rank={likely:3,uncertain:2,unlikely:0}
- const terms=c.terms.toLowerCase().split(',').map(t=>t.trim()).filter(Boolean)
+ const terms=[...new Set(c.terms.toLowerCase().split(',').map(t=>t.trim()).filter(Boolean))]
+ const has=(x,term)=>{
+  const raw=(x.title+' '+x.url).toLowerCase()
+  if(!term.startsWith('#')&&!term.startsWith('@'))return raw.includes(term)
+  for(let i=raw.indexOf(term);i>=0;i=raw.indexOf(term,i+1)){
+   if(!/[\p{L}\p{N}_]/u.test(raw[i-1]||'')&&!/[\p{L}\p{N}_]/u.test(raw[i+term.length]||''))return true
+  }
+  return false
+ }
  if(c.link)terms.push(c.link.toLowerCase())
- return p.posts.filter(x=>x.day>=c.start&&x.day<=c.end&&c.nets.includes(x.net)&&webURL(x.url)&&!m.reviews.has(postKey(x)))
- .map(x=>({...x,relevance:m.ratings?.get(postKey(x)),hits:terms.filter(t=>(x.title+' '+x.url).toLowerCase().includes(t))}))
+ return p.posts.filter(x=>x.day>=c.start&&x.day<=(m.due&&m.due>c.end?m.due:c.end)&&c.nets.includes(x.net)&&webURL(x.url)&&!m.reviews.has(postKey(x)))
+ .map(x=>({...x,relevance:m.ratings?.get(postKey(x)),hits:terms.filter(t=>has(x,t))}))
  .filter(x=>x.hits.length).sort((a,b)=>(rank[b.relevance]??1)-(rank[a.relevance]??1)||b.hits.length-a.hits.length)
 }
 export function recommend(c,state){
@@ -170,8 +183,8 @@ export function signals(p,today,en=false){
  if(p.until>today||p.last&&days(today,p.last)<7&&!(p.next>p.last&&p.next<=today))return []
  if(p.next&&p.next<=today&&(!p.last||p.last<p.next))
   add('due',130,t('Seguimiento pendiente','Follow-up due')+' · '+p.next,p.action||t('Retomar el contacto','Get in touch'))
- for(const m of p.members)if(m.current==='accepted'&&days(m.campaign.end,today)<=3)
-  add('campaign',120,m.campaign.name+' · '+m.campaign.end,t('Confirmar cuándo publicará','Confirm publication date'))
+ for(const m of p.members)if(m.current==='accepted'&&days(m.due||m.campaign.end,today)<=3)
+  add('campaign',120,m.campaign.name+' · '+(m.due||m.campaign.end),t('Confirmar cuándo publicará','Confirm publication date'))
  for(const posts of group(p.posts.filter(x=>days(today,x.day)<=45&&value(x)!=null),comparable)){
   const recent=posts.filter(x=>days(today,x.day)<=(live(x)?14:30))
   if(!recent.length)continue
@@ -209,4 +222,68 @@ export function scouting(state,en=false){
   if(p.subs>=500000)reasons.push(t('Gran audiencia · verificar perfil','Large audience · verify profile'))
   return {p,reasons,rate,score:reasons.length*100+Math.min(99,p.growth||0)}
  }).sort((a,b)=>b.score-a.score)
+}
+// Language evidence is a review hint. It cannot grant permissions or reassign a market.
+const vocab={
+ ES:/\b(ajedrez|jugada|partida|jaque|contra el|apertura|peones|blancas|negras)\b/,
+ EN:/\b(the|how to|best move|with|against|chess game|i played|winning|opening|endgame|checkmate|blunder|your|this is)\b/,
+ PT:/\b(xadrez|torneio|voce|abertura|jogada|brancas|pretas|contra o|xeque)\b/,
+ FR:/\b(echecs|ouverture|mat en|avec|partie|contre|tournoi|blancs)\b/,
+ DE:/\b(schach|gegen|schachmatt|turnier|eroffnung|partie des|weiss|schwarz)\b/,
+ IT:/\b(scacchi|partita|contro|aperture|impara|torneo di|bianco|nero)\b/,
+ PL:/\b(szachy|szachowy|partia|turniej|debiut|szachach)\b/,
+ TR:/\b(satranc|hamle|oyun|acilis|turnuva)\b/,
+ IN:/शतरंज|चाल|சதுரங்கம்|చెస్|చదరంగం/
+}
+export function languageHint(p){
+ const examples=[]
+ for(const x of p.posts.slice(0,100)){
+  const s=x.title.replace(/https?:\/\/\S+|[#@]\S+/gi,' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  const hit=Object.keys(vocab).filter(k=>vocab[k].test(s))
+  if(hit.length===1)examples.push({code:hit[0],x})
+ }
+ const best=group(examples,x=>x.code).sort((a,b)=>b.length-a.length)[0]
+ if(!best||best.length<4||best.length/examples.length<.8||new Set(best.map(x=>x.x.title)).size<3)return null
+ return {code:best[0].code,n:best.length,total:examples.length,examples:best.slice(0,3).map(e=>e.x)}
+}
+export function identityIssues(people){
+ const result=new Map(),index=new Map()
+ for(const p of people){
+  const key=p.name.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+  const accounts=p.accounts.map(x=>'handle:'+x.toLowerCase().replace(' · @',' · '))
+  if(key.length>=4)accounts.push('name:'+key)
+  for(const a of accounts){
+   if(!index.has(a))index.set(a,new Set())
+   index.get(a).add(p)
+  }
+ }
+ for(const s of index.values())if(s.size>1)for(const p of s){
+  if(!result.has(p.id))result.set(p.id,new Set())
+  for(const q of s)if(q!==p)result.get(p.id).add(q)
+ }
+ return result
+}
+export function pipeline(c,state){
+ return [...c.members.values()].map(m=>{
+  const p=state.people.get(m.id),due=m.due||c.end
+  const hits=matches(m,p)
+  const pending=m.current==='accepted'
+  const late=pending&&due<state.today
+  const waiting=['contacted','received'].includes(m.current)
+  return {m,p,due,hits,pending,late,waiting,priority:late?0:hits.length?1:pending?2:waiting?3:4}
+ }).sort((a,b)=>a.priority-b.priority||a.due.localeCompare(b.due)||a.p.name.localeCompare(b.p.name))
+}
+export function campaignCSV(c,state,market,en=false,items=pipeline(c,state)){
+ const header=en?['Market','Campaign','Creator','ID','Owner','Stage','Sent','Received','Responded','Accepted','Due','Overdue','Confirmed posts','Verified views','Pending review','Registrations','Conversions','Tracking URL','Evidence']:
+ ['Mercado','Campaña','Creador','ID','Responsable','Estado','Enviado','Recibido','Respondió','Aceptó','Plazo','Vencido','Publicaciones confirmadas','Vistas verificadas','En revisión','Registros','Conversiones','URL de seguimiento','Evidencia']
+ const stagesES={selected:'Seleccionado',contacted:'Enviado',received:'Recibido',responded:'Respondió',accepted:'Aceptó',published:'Publicado',declined:'Declinó'}
+ const body=items.map(({p,m,hits,due,late})=>{
+  const day=stage=>m.history.findLast(x=>x.stage===stage)?.day
+  const views=m.confirmed.map(x=>x.views).filter(Number.isFinite)
+  return [market,c.name,p.name,p.id,p.owner,en?m.current:stagesES[m.current],m.sentOn,m.receivedOn,day('responded'),day('accepted'),due,
+   late?(en?'Yes':'Sí'):'No',m.confirmed.length,views.length?views.reduce((a,b)=>a+b,0):'',hits.length,
+   m.metrics?.registrations,m.metrics?.conversions,tracking(c,p.id,market),m.confirmed.map(x=>x.url).join(' ')]
+ })
+ const cell=x=>'"'+(/^[\s]*[=@+\-]/.test(String(x))?"'":'')+String(x??'').replaceAll('"','""')+'"'
+ return '\ufeff'+[header,...body].map(row=>row.map(cell).join(en?',':';')).join('\r\n')
 }

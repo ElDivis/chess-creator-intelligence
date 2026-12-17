@@ -9,6 +9,7 @@ export async function requestAccess(input,preview=false){
  try{
    const aes=preview?null:await crypto.subtle.importKey('raw',bits.subarray(32),'AES-GCM',false,['decrypt']);
    const headers={'Content-Type':'application/octet-stream',[preview?'X-Workspace-Demo':'X-Report-Ideas']:'1'};
+   if(!preview)headers['X-Report-Updates']='1';
    const response=await fetch('/api/partnerships/open',{method:'POST',credentials:'omit',cache:'no-store',
      redirect:'error',headers,body:bits.slice(0,32)});
    return {aes,response};

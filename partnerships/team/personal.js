@@ -4,6 +4,9 @@ const el=id=>document.getElementById(id)
 export function client(){
  let account,initial
  return {
+  inspect:file=>account.inspect(file),
+  publish:month=>account.publish(month),
+  assign:(id,from,to)=>account.assign(id,from,to),
   load:market=>{
    if(initial&&market==='ES'){const cached=initial;initial=null;return cached}
    return account.load(market)

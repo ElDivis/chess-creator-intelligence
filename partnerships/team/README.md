@@ -12,6 +12,16 @@ On a trusted local machine run `node partnerships/team/provision.mjs /private/re
 
 The authenticated deployment check writes a synthetic random value to an isolated namespace with a three-minute expiration. It never uses the owner's proof or writes a contact. For local checks run `node partnerships/team/personal.test.mjs`. The browser test uses an independent synthetic credential with a loopback-only Worker and in-memory storage.
 
+### Monthly operations
+
+The owner can review unassigned identities, inspect accounts, record an owner and distinguish historical Sideqik labels from verified program status. Language clues use publication titles. Market changes require review and apply across the shared reports. The personal panel refuses to move a profile with saved activity. No operational history or private notes are included in these report updates.
+
+Import accepts a single closed month from a Campaign Dashboard workbook or a posts CSV. A browser worker checks the source, totals, dates and account matches. Review skipped accounts and discrepancies before confirming. The source file stays on the device. Only the encrypted additions are stored. No automatic download from Sideqik is configured. Additions are bound to the current edition. Incorporate them and the reviewed market map in the next edition before rotating the archive. Keep the original exports for recovery.
+
+Campaign stages and deadlines are recorded by a person. Candidate posts need confirmation. Exports follow the active filter. Internal briefings, follow-up text and advisor downloads are for manual review. There is no outbound messaging integration.
+
+Use the advisor after a month closes. A recorded test fixes the median of the most frequently observed account and format with at least three measurements. The next three comparable posts in 28 days provide a descriptive comparison. Verify adoption independently. A missing sample produces no estimate.
+
 ## Local review
 
 Run these commands from the repository root with Node 24, Python 3.12 and openpyxl 3.1.5. The local demo listens on loopback. ES uses fictional profiles and temporary events. EN uses read-only public counters. Never enter private data in either demo.
@@ -38,6 +48,10 @@ Open http://127.0.0.1:4173/partnerships/team/ or run `python partnerships/team/s
 6. Generate `TEAM_KEY` as 32 independent random bytes encoded in base64. Keep a recoverable copy in the corporate vault. D1 stores market and revision in plaintext and encrypts each event with AES-GCM using both as authenticated data. Changing the key without re-encrypting records makes the old data unreadable. Plan backup, restore, deletion and retention with the data owner before collecting real correspondence. No client-side database or shared-password fallback is used. Forms and in-memory data expire on logout or idle timeout.
 7. Deploy, verify unauthenticated and cross-market rejection, run a synthetic contact with two colleagues, try a simultaneous edit, reload and verify persistence. Use separate staging credentials for testing. A stale revision yields HTTP 409. Save any unsent edits before refreshing. Multi-market campaigns share a campaign ID and have independent market transactions. The UI lists successful markets on partial failure. Only approved people should receive downloads, which are plaintext.
 
+### Administering a market
+
+Run the full idempotent schema to install both tables before enabling Access. Bootstrap admins in TEAM_USERS are protected. An admin can grant viewing or management and revoke access in their own market. The Permissions page uses encrypted, ordered changes in team_roles with a separate revision sequence per market. Each authenticated request applies these changes after loading initial roles. To revoke a database grant, select No access. For offboarding, also revoke the employee at the identity provider. Existing grants are independent of removing a non-admin entry from TEAM_USERS.
+
 ## Private daily job
 
 The release check verifies the deployed reports and corporate assets separately. Only the authenticated deployment job can request the setup flags. These check the presence and shape of Access settings, role mappings, encryption key, D1 table and optional batch credentials. They do not authenticate an employee or send any messages. A pending setting can coexist with a successful publication of the historical reports. Test with approved accounts before inviting the team.
@@ -58,7 +72,6 @@ Provision `TEAM_JOBS` in Pages as a JSON mapping from market codes to unique hig
 | ENABLE_SCOUT=yes | Use YOUTUBE_API_KEY and/or TWITCH_CLIENT_ID plus TWITCH_ACCESS_TOKEN. Override SCOUT_TERM and SCOUT_LANGUAGE for regional queries. Check API budgets before enabling additional markets. |
 | ENABLE_AI=yes | Use an approved HTTPS Chat Completions-compatible AI_ENDPOINT, AI_KEY and AI_MODEL. AI_BATCH_SIZE defaults to 25 missing previous-month drafts per run. Extra runs fill the backlog. Only derived observations, public titles and peer examples go to the model. |
 | ENABLE_AI_REVIEW=yes | Score up to AI_REVIEW_SIZE keyword matches per run, default 30. Sends titles and matched keywords to the approved model. A human must confirm all posts. |
-| SEND_SLACK=yes | Use a separate SLACK_WEBHOOK for each restricted market channel. Daily priorities, Monday trends, previous month on day one and exceptional alerts run on the UTC schedule. Alerts run at collection time. Messages use plain text and include campaign names, never note text. Default is no sending. |
 
 ### Sideqik inputs
 
@@ -72,6 +85,6 @@ Import is append-only, with deterministic batch hashes and validation before wri
 - Campaign recommendations use recent observed performance, with prior publication history as a tie-breaker. Sent and Received count only explicit dated events, once per member. Neither is inferred from a post. Responses and acceptances include later stages. Declines count as responses. The member detail keeps the history. Verified post URLs count once per campaign. Manual published status can count without views. Numbers are current cumulative observations, not incremental impressions or causal lift. UTM links require conversion-side integration.
 - Advisor reports are computed per creator/month. AI drafts are optional. Log the recommendation when actually shared. Monthly impact uses the month of the intervention. Compare equal 28-day windows on the same account, network and format with at least three measurements each. Control medians use at least three peers in the market within half to twice the baseline, without logged activity around the intervention. Adjusted change is the difference in percentage points. YouTube subscribers use a baseline up to seven days before and a reading 28–35 days afterwards. Reactivation needs a logged intervention, prior observed post, observed gap and new post within 28 days. Missing coverage, different post ages and selection bias can distort comparisons. These are associations.
 - The embedded feed covers up to three recent monthly files for ES and EN. Other markets require imports or discovery. Scouting flags keyword hits, crossover clues, scale and engagement. Human verification is required for public identity, geography, first-ever chess activity and suitability. Recent unassigned accounts and leads in the market export help plan capacity.
-- The encrypted log is read in pages and projected in memory. Load-test realistic volumes before broad rollout. Plan a retention and compaction procedure for long-lived markets. This version does not automatically purge records. The monthly export and Slack preview are management aids, not an audit of attributable revenue.
+- The encrypted log is read in pages and projected in memory. Load-test realistic volumes before broad rollout. Plan a retention and compaction procedure for long-lived markets. This version does not automatically purge records. The monthly export and on-screen briefings are management aids, not an audit of attributable revenue.
 
 To reproduce the historical keyword exercise, run `node partnerships/team/replay.mjs` from the repository root against the November and December 2026 capture files. This is a retrospective search, not evidence that any creator was contracted.

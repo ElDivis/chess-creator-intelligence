@@ -60,3 +60,16 @@ article{border-top:1px solid var(--line);padding:15px 0}
 :focus-visible{outline:3px solid #419cdc;outline-offset:2px}
 @media(max-width:760px){.task{grid-template-columns:1fr;gap:9px}.task .actions{grid-column:auto}.card{padding:15px}.tools small{display:none}.bar{padding:13px 0}.tools{gap:5px}main{padding-top:20px}nav{gap:12px}}
 @media print{header,button,.tools,details,form{display:none}.card{break-inside:avoid}body{background:white}.table{overflow:visible}}
+.pills,.toolsInline{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:15px 0 10px}
+.pills button{border-radius:18px;font-size:13px;padding:7px 12px}
+.picker{border:1px dashed #829ea6;background:#f6fafb;border-radius:12px;padding:16px;margin:18px 0}
+.picker input{width:100%;margin-top:7px}
+.advice,.internal,.muted,label{overflow-wrap:anywhere}
+.advice li{margin:10px 0}
+.advice ol{padding-left:24px}
+.advice h2{font-size:26px}
+.advice h3,.internal h3{margin:22px 0 8px}
+.advice .experiment{padding:16px 18px;background:#eef7f2;border-left:4px solid var(--green);border-radius:6px}
+.advice .experiment h3{margin-top:0}
+select,input,.toolsInline,.row>*{max-width:100%}
+@media print{.internal,.pills,#notice,.card:has(#creator){display:none}.card:has(.advice){break-inside:auto;border:none;padding:0}.advice h3{break-after:avoid}.experiment,.advice li{break-inside:avoid}}

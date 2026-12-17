@@ -1,10 +1,11 @@
 import {client} from './client.js'
 import {kinds,goals,platforms,stages,webURL,validEvent} from './contract.js'
-import {mediaLabel,project,signals,priorities,matches,tracking,funnel,recommend,scouting,shift,previous,fmt,days} from './domain.js'
-import {advisor,summary,impact,digest} from './reports.js'
+import {mediaLabel,project,signals,priorities,matches,tracking,funnel,recommend,scouting,shift,previous,fmt,days,pipeline,campaignCSV,languageHint,identityIssues} from './domain.js'
+import {advisor,summary,impact,digest,plan,outcomes} from './reports.js'
 const $=id=>document.getElementById(id)
 const api=client(),data=new Map()
 let user,market,state,tab='today',personId,cid,search='',busy=false,timer,selected
+let reviewMode='all',participantFilter='all',importPreview=null,importError='',teamMembers
 const requestedLanguage=new URLSearchParams(location.search).get('lang')
 let en=requestedLanguage==='en'||requestedLanguage!=='es'&&!/^es\b/i.test(navigator.language||'es')
 const today=new Date().toISOString().slice(0,10)
@@ -12,6 +13,9 @@ let month=previous(today.slice(0,7))
 const t=(a,b)=>en?b:a,N=x=>fmt(x,en)
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const labels={
+ directory:['Identidades','Identities'],imports:['Importar','Import'],permissions:['Permisos','Permissions'],
+ unknown:['Sin confirmar','Unverified'],active:['En el programa','In program'],inactive:['Fuera del programa','Outside program'],
+ viewer:['Lectura','Viewer'],manager:['Gestión','Manager'],admin:['Administración','Admin'],none:['Sin acceso','No access'],
  likely:['Probable','Likely'],uncertain:['Dudoso','Uncertain'],unlikely:['Poco probable','Unlikely'],
  today:['Hoy','Today'],crm:['Creadores','Creators'],campaigns:['Campañas','Campaigns'],advisor:['Asesor','Advisor'],scout:['Talento','Scouting'],
  impact:['Impacto','Impact'],contact:['Contacto','Contact'],conversation:['Conversación','Conversation'],proposal:['Propuesta','Proposal'],
@@ -57,7 +61,7 @@ function notice(msg){
 }
 function modal(title,html){
  $('modal').innerHTML=`<h2>${E(title)}</h2>${html}`
- $('dialog').showModal()
+ if(!$('dialog').open)$('dialog').showModal()
 }
 function heading(title,tools=''){
  return `<div class="title"><div><div class="kicker">${E(market)} · ${today} UTC</div><h1>${E(title)}</h1></div><div class="tools">${tools}</div></div>`
@@ -81,8 +85,8 @@ function todayPage(){
  <div>${E(a.action)}</div>
  <div class="actions">${btn('person',t('Ver análisis','View analysis'),a.p.id,'primary')}${btn('draft',t('Preparar mensaje','Draft message'),a.p.id)}
  ${edit()?btn('contact',t('Marcar como contactado','Mark contacted'),a.p.id)+btn('snooze',t('Recordar más adelante','Remind me later'),a.p.id):''}</div></section>`).join('')||empty())+
- details(t('Avisos para Slack · vista previa','Slack messages · preview'),
- small(t('Revisa el texto antes de compartirlo. Copiar no envía mensajes.','Review before sharing. Copying does not send anything.'))+
+ details(t('Resúmenes y alertas','Briefings and alerts'),
+ small(t('Resúmenes para uso interno.','Internal summaries.'))+
  ['daily','weekly','monthly','alert'].map(f=>{
   const text=digest(state,f,en)
   return card('<h3>'+L(f)+'</h3><pre>'+E(text||t('Sin novedades','No updates'))+'</pre>'+(text?btn('digest',t('Copiar texto','Copy text'),f):''))
@@ -91,24 +95,27 @@ function todayPage(){
 function crm(){
  if(person())return profile(person())
  const people=all().filter(p=>!p.prospect)
- return heading(L('crm'),edit()?btn('new',t('Añadir creador','Add creator')):'')+
+ return heading(L('crm'),btn('tab',L('directory'),'directory')+(edit()?btn('new',t('Añadir creador','Add creator')):''))+
  card(`<input id="search" type="search" aria-label="Search" placeholder="${t('Nombre, ID o responsable','Name, ID or owner')}" value="${E(search)}">`+
  table([creator(),owner(),last(),next(),t('Fuente y fecha','Source and date')],people.sort((a,b)=>(a.next||'z').localeCompare(b.next||'z')).map(p=>
- [personButton(p)+small(p.id),E(p.owner||noOwner()),E(p.last||'—'),E([p.next,p.action,p.until>today?'⏰ '+p.until:''].filter(Boolean).join(' · ')),quality(p)])))
+ [personButton(p)+small(p.id)+small(p.accounts.slice(0,3).join(' · ')),E(p.owner||noOwner()),E(p.last||'—'),E([p.next,p.action,p.until>today?'⏰ '+p.until:''].filter(Boolean).join(' · ')),quality(p)])))
 }
 function profileForm(p={}){
  return `<form id="profile"><div class="grid">${field('name',t('Nombre','Name'),p.name,'text','required maxlength="180"')}
  ${field('owner',owner(),p.owner,'text','maxlength="200"')}${field('next',t('Fecha de seguimiento','Follow-up date'),p.next,'date')}
- ${field('action',next(),p.action,'text','maxlength="500"')}</div>
+ ${field('action',next(),p.action,'text','maxlength="500"')}
+ <label>${t('Programa de streamers','Streamer program')}<select name="program">${opts(['unknown','active','inactive'],p.program||'unknown')}</select></label></div>
  ${user.personal?'<input type="hidden" name="interests" value="">':area('interests',t('Preferencias e intereses','Preferences and interests'),p.interests,1200)}
  ${details(t('Vincular identidades','Link identities'),small(t('IDs estables separados por comas. Comprueba la titularidad antes de unir cuentas.','Comma-separated stable IDs. Verify ownership before linking accounts.'))+
- field('aliases','IDs',p.aliases?.join(', ')))}${save()}</form>`
+ field('aliases','IDs',p.aliases?.join(', '))+
+ '<label>'+t('Añadir una cuenta verificada','Add a verified account')+'<select name="linkAccount"><option value="">—</option>'+
+ all().filter(o=>o.id!==p.id&&!o.type&&!o.members.length).map(o=>'<option value="'+E(o.id)+'">'+E(o.name+' · '+o.id)+'</option>').join('')+'</select></label>')}${save()}</form>`
 }
 function profile(p){
  const signalsNow=signals(p,today,en)
  return heading(p.name,btn('back','← '+L('crm'))+btn('advice',L('advisor'),p.id))+
  quality(p)+small(p.id+' · '+last()+' '+(p.last||'—')+' · '+(p.owner||noOwner()))+
- (p.until>today?badge('⏰ '+p.until):'')+
+ (p.until>today?badge('⏰ '+p.until):'')+small(programLabel(p))+small(p.accounts.join('  /  '))+
  signalsNow.map(a=>card('<b>'+E(a.reason)+'</b> · '+E(a.action)+small(a.evidence)+link(a.url,t('Ver fuente','Source')))).join('')+
  card(`<h2>${next()}</h2>${E([p.next,p.action,p.interests].filter(Boolean).join(' · ')||'—')}
  ${edit()?details(t('Editar ficha','Edit profile'),profileForm(p)):''}`)+
@@ -145,18 +152,14 @@ function campaigns(){
  const title=heading(L('campaigns'),edit()?btn('create',t('Nueva campaña','New campaign')):'')
  if(!list.length)return title+empty()
  if(!c)return title+list.map(x=>card(btn('campaign',x.name,x.cid,'primary')+' '+badge(L(x.goal))+
- small(x.start+' → '+x.end+' · '+x.nets.join(', '))+stats(Object.entries(funnel(x)).slice(0,6)))).join('')
+ small(x.start+' → '+x.end+' · '+x.nets.join(', '))+stats(Object.entries(funnel(x)).filter(([k])=>['selected','contacted','accepted','published','pending','views'].includes(k))))).join('')
  const f=funnel(c),rec=recommend(c,state)
  return title+card(btn('campaign','← '+L('campaigns'))+' <h2>'+E(c.name)+'</h2>'+badge(L(c.goal))+
  small([c.start+' → '+c.end,c.nets.join(', '),c.terms].join(' · '))+
  stats(Object.entries(f).filter(([k])=>!['posts','measured'].includes(k)))+
  small(t('Envío y recepción requieren registro manual. Las respuestas y aceptaciones incluyen etapas posteriores.','Sent and received require a manual record. Responses and acceptances include later stages.'))+
  small(t('Enlaces confirmados con vistas','Confirmed links with views')+' · '+f.measured+'/'+f.posts))+
- card('<h2>'+t('Participantes','Participants')+'</h2>'+
- table([creator(),t('Estado','Stage'),L('contacted'),L('received'),t('Coincidencias','Matches'),''],[...c.members.values()].map(m=>{
-  const p=state.people.get(m.id)
-  return [personButton(p),badge(L(m.current)),E(m.sentOn||'—'),E(m.receivedOn||'—'),matches(m,p).length,btn('manage',review(),p.id)]
- })) )+
+ participantList(c)+
  card('<h2>'+t('Recomendaciones','Recommendations')+'</h2>'+
  small(t('Últimos 90 días · mediana de vistas, interacción/vistas (%), espectadores medios o variación de suscriptores (%).','Last 90 days · median views, interactions/views (%), average viewers or subscriber change (%).'))+
  (edit()&&rec.length?'<form id="bulk" class="row">'+field('limit',t('Seleccionar los primeros','Select top'),Math.min(10,rec.length),'number','min="1" required max="'+Math.min(500,rec.length)+'"')+save()+'</form>':'')+
@@ -170,7 +173,11 @@ function manage(p){
  const url=tracking(c,p.id,market)
  modal(p.name,badge(L(m.current))+' '+E(c.name)+small(last()+' · '+(p.last||'—'))+
  small(m.history.map(h=>h.day+' '+L(h.stage)).join(' · '))+
- (edit()?`<form id="stage"><div class="row"><select name="stage">${opts(stages,m.stage)}</select>${save()}</div></form>`:'')+
+ (edit()?`<form id="stage"><div class="row"><select name="stage">${opts(stages.filter(s=>s!=='published'),m.stage)}</select>
+ ${field('day',t('Fecha real','Actual date'),today,'date','required max="'+today+'"')}${save()}</div></form>
+ <form id="commitment" class="row">${field('due',t('Plazo acordado','Agreed deadline'),m.due||c.end,'date','min="'+c.start+'"')}${save()}</form>`:'')+
+ (!['declined','published'].includes(m.current)?btn('followUp',t('Preparar mensaje','Draft message')):'')+
+ small(t('Para marcar como publicado, confirma un enlace.','Confirm a link to record publication.'))+
  (url?field('url','UTM',url,'text','readonly'):'')+
  (edit()?`<form id="metrics"><div class="grid">${['registrations','conversions'].map(k=>field(k,L(k),m.metrics?.[k],'number','required min="0"')).join('')}</div>${save()}</form>`:'')+
  '<h3>'+t('Publicaciones para revisar','Posts for review')+'</h3>'+
@@ -178,7 +185,7 @@ function manage(p){
  ${edit()?btn('approve',t('Confirmar','Confirm'),i)+btn('reject',t('Descartar','Dismiss'),i):''}</article>`).join('')+
  [...m.reviews.values()].map(r=>`<article>${r.accept?'✓':'×'} ${link(r.url,r.day)} · ${N(r.views)} ${edit()?btn('reverse',t('Corregir','Reverse'),r.url):''}</article>`).join('')+
  (edit()?details(t('Añadir enlace verificado','Add verified link'),`<form id="manual">${field('url','HTTPS','','url','required')}
- ${field('day',t('Fecha','Date'),c.start,'date',`required min="${c.start}" max="${c.end<today?c.end:today}"`)}
+ ${field('day',t('Fecha','Date'),c.start,'date',`required min="${c.start}" max="${(m.due||c.end)<today?(m.due||c.end):today}"`)}
  ${field('views',L('views'),'','number','min="0"')}${save()}</form>`):''))
 }
 function talent(){
@@ -194,11 +201,11 @@ function advicePage(){
  const p=person()||list[0]
  if(!p)return empty()
  personId=p.id
- const text=advisor(p,state,month,en)
+ const report=advisor(p,state,month,en,true)
  return heading(L('advisor'),monthPicker())+card(`<select id="creator">${list.map(x=>`<option value="${E(x.id)}" ${x.id===p.id?'selected':''}>${E(x.name)}</option>`).join('')}</select> ${quality(p)}`)+
- (text?card(`<h2>${E(p.name)} · ${month}</h2><pre>${E(text)}</pre>`+
+ (report?card(adviceBody(p,report)+
  (p.advice.has(month)?details(t('Borrador de IA · revisar','AI draft · review'),'<pre>'+E(p.advice.get(month))+'</pre>'):'')+
- btn('print',t('Imprimir / PDF','Print / PDF'))+' '+(edit()?btn('record',t('Registrar recomendación compartida','Log shared recommendation'),p.id):'')):empty())
+ '<div class="pills">'+btn('downloadPlan',t('Descargar informe','Download report'),p.id,'primary')+btn('print',t('Imprimir / PDF','Print / PDF'))+'</div>')+trialForm(p,report):empty())+trialHistory(p)
 }
 function impactPage(){
  const rows=impact(state,month)
@@ -218,7 +225,9 @@ function render(){
  state=project(d.feed,d.events,today)
  $('tools').innerHTML=`<small>${E(user.email)} · ${E(({viewer:t('Lectura','Viewer'),manager:t('Gestión','Manager'),admin:t('Administración','Admin')})[user.roles[market]])}</small>
  <select id="market" aria-label="${t('Mercado','Market')}">${opts(user.markets,market)}</select>${btn('lang',en?'ES':'EN')}<a href="${user.personal?'/partnerships/':'/cdn-cgi/access/logout'}">${t('Salir','Exit')}</a>`
- const tabs={today:todayPage,crm,campaigns,advisor:advicePage,scout:talent,impact:impactPage}
+ const tabs={today:todayPage,crm,campaigns,advisor:advicePage,scout:talent,impact:impactPage,directory:identities}
+ if(user.personal&&user.month)tabs.imports=importsPage
+ if(user.roles[market]==='admin')tabs.permissions=permissions
  $('nav').innerHTML=Object.keys(tabs).map(k=>btn('tab',L(k),k,k===tab?'active':'')).join('')
  $('view').innerHTML=tabs[tab]()
  filter()
@@ -228,6 +237,8 @@ function filter(){
  document.querySelectorAll('tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(search.toLowerCase()))
 }
 function navigate(page,id){
+ participantFilter='all'
+ teamMembers=undefined
  tab=page
  personId=['crm','advisor'].includes(page)?id:null
  cid=page==='campaigns'?id:null
@@ -271,7 +282,21 @@ async function action(key,id){
  const c=state.campaigns.get(cid)
  const m=c?.members.get(selected)
  switch(key){
-  case 'tab':return navigate(id)
+  case 'tab':
+   navigate(id)
+   if(id==='permissions'){teamMembers=await api.permissions(market);render()}
+   return
+  case 'setRole':
+   $('grant').elements.email.value=id
+   $('grant').elements.role.value=teamMembers.members.find(x=>x.email===id).role
+   $('grant').elements.role.focus()
+   return
+  case 'reviewMode':reviewMode=id;return render()
+  case 'unassigned':
+   reviewMode='all'
+   await load('OT')
+   return navigate('directory')
+  case 'assign':return reviewMarket(p)
   case 'lang':en=!en;return render()
   case 'refresh':return user.personal?load(market):location.reload()
   case 'person':return navigate('crm',id)
@@ -287,12 +312,22 @@ async function action(key,id){
   case 'new':personId=null;return modal(creator(),profileForm())
   case 'create':return modal(L('campaigns'),campaignForm())
   case 'manage':return manage(p)
+  case 'markets':return marketsReport(c)
+  case 'participantFilter':participantFilter=id;return render()
+  case 'pipelineCSV':return downloadFile('Campaign-'+market+'-'+today+'.csv',campaignCSV(c,state,market,en,pipelineRows(c)),'text/csv')
+  case 'followUp':return followUp(state.people.get(selected),c,m)
   case 'draft':return draft(signals(p,today,en)[0])
   case 'copy':await navigator.clipboard.writeText($('modal').querySelector('textarea').value);$('dialog').close();return notice(t('Copiado','Copied'))
   case 'snooze':
    selected=id
    return modal(p.name,`<form id="later">${field('until',t('Recordar el','Remind on'),shift(today,3),'date',`required min="${shift(today,1)}"`)}${save()}</form>`)
-  case 'record':await write({type:'log',kind:'recommendation',id,day:today,note:advisor(p,state,month,en).slice(0,4000)});break
+  case 'downloadPlan':return downloadPlan(p)
+  case 'record':{
+   const trial=plan(p,month,today,Number($('ideaChoice')?.value||0),en)
+   if(p.log.some(e=>e.kind==='recommendation'&&e.day===today))return
+   await write(trial||{type:'log',kind:'recommendation',id,day:today,note:advisor(p,state,month,en).slice(0,4000)})
+   break
+  }
   case 'contact':await write({type:'log',kind:'contact',day:today,id,note:signals(p,today,en)[0].reason});break
   case 'add':await write({type:'member',stage:'selected',cid,id,day:today});break
   case 'adopt':await write({type:'profile',id,name:p.name,owner:user.email,action:'',next:'',interests:'',aliases:[]});break
@@ -326,9 +361,36 @@ async function action(key,id){
 async function submit(form){
  const fd=new FormData(form),v=Object.fromEntries(fd)
  switch(form.id){
+  case 'grant':{
+   if(teamMembers?.market!==market)throw {status:409}
+   await api.grant(market,v.email,v.role,teamMembers.revision)
+   teamMembers=await api.permissions(market)
+   break
+  }
+  case 'publish':{
+   const next=importPreview.month
+   await api.publish(next)
+   importPreview=null
+   data.clear()
+   await load(market)
+   navigate('imports')
+   notice(next+t(' publicado. La sincronización puede tardar un minuto.',' published. Allow a minute for synchronization.'))
+   return
+  }
+  case 'assign':{
+   await api.assign(selected,market,v.to)
+   importPreview=null
+   $('dialog').close()
+   data.clear()
+   await load(market)
+   navigate('directory')
+   notice(t('Mercado actualizado · ','Market updated · ')+v.to)
+   return
+  }
   case 'profile':{
    const id=personId||'crm:'+crypto.randomUUID()
-   const aliases=[...new Set(v.aliases.split(',').map(s=>s.trim()).filter(Boolean))]
+   const aliases=[...new Set([...v.aliases.split(','),v.linkAccount].map(s=>s.trim()).filter(Boolean))]
+   delete v.linkAccount
    if(aliases.some(a=>state.people.get(a)?.type==='profile'||all().some(p=>p.id!==id&&p.aliases?.includes(a))))throw {status:422}
    await write({...v,id,type:'profile',aliases})
    personId=id
@@ -363,7 +425,8 @@ async function submit(form){
    break
   }
   case 'select':await write({type:'member',cid,id:v.id,stage:'selected',day:today});break
-  case 'stage':await write({type:'member',cid,id:selected,stage:v.stage,day:today});break
+  case 'stage':await write({type:'member',cid,id:selected,stage:v.stage,day:v.day});break
+  case 'commitment':await write({type:'commitment',cid,id:selected,due:v.due});break
   case 'metrics':await write({type:'metrics',cid,id:selected,registrations:Number(v.registrations),conversions:Number(v.conversions)});break
   case 'manual':await write({type:'review',cid,id:selected,accept:true,url:v.url,day:v.day,views:v.views?Number(v.views):null});break
  }
@@ -380,7 +443,9 @@ document.addEventListener('submit',e=>{
 })
 document.addEventListener('change',e=>{
  const {id,value}=e.target
+ if(id==='exportFile')return run(()=>inspectFile(e.target.files[0]))
  if(id==='market'){
+  reviewMode='all'
   e.target.value=market
   run(()=>load(value))
  }
@@ -413,4 +478,184 @@ try{
  const home='https://chess-creator-intelligence.pages.dev/partnerships/'
  const lang='?lang='+document.documentElement.lang
  $('view').innerHTML=card('<h2>'+t('Panel del equipo','Team workspace')+'</h2><p>'+message+'</p><div class="row"><a href="'+home+lang+'">'+t('Abrir informes','Open reports')+'</a><a href="'+home+'demo/'+lang+'">'+t('Probar con datos ficticios','Try the demo')+'</a><a href="/partnerships/team/">'+t('Reintentar','Retry')+'</a></div>')
+}
+function programLabel(p){
+ return (p.program&&p.program!=='unknown'?L(p.program):L('unknown'))+
+  (p.programAsOf?' · Sideqik “Program Streamer New” · '+p.programAsOf:'')
+}
+function identities(){
+ const people=all().filter(p=>!p.prospect)
+ const conflicts=identityIssues(people)
+ const list=people.map(p=>({p,clash:conflicts.get(p.id),hint:market==='OT'?languageHint(p):null}))
+ const filters={all:t('Todos','All'),duplicates:t('Posibles duplicados','Possible duplicates'),unowned:t('Sin responsable','Without owner'),signals:t('Con pista de idioma','Language clues')}
+ const selectedRows=list.filter(({p,clash,hint})=>reviewMode==='duplicates'?clash:reviewMode==='unowned'?!p.owner:reviewMode==='signals'?hint:true)
+  .sort((a,b)=>Number(!!b.clash)-Number(!!a.clash)||Number(!!b.hint)-Number(!!a.hint)||b.p.posts.length-a.p.posts.length)
+ return heading(L('directory'),market!=='OT'&&user.markets.includes('OT')?btn('unassigned',t('Revisar sin asignar','Review unassigned'),'','primary'):'')+
+ stats([[t('Perfiles','Profiles'),people.length],[filters.unowned,people.filter(p=>!p.owner).length],[filters.duplicates,conflicts.size],[t('Con etiqueta del programa','With program label'),people.filter(p=>p.programAsOf).length]])+
+ card('<div class="row">'+Object.entries(filters).filter(([key])=>key!=='signals'||market==='OT').map(([key,title])=>btn('reviewMode',title,key,reviewMode===key?'primary':'')).join('')+
+ `<input type="search" id="search" value="${E(search)}" aria-label="${t('Buscar cuenta','Search accounts')}" placeholder="${t('Nombre o cuenta','Name or account')}"></div>`+
+ small(t('La pista de idioma procede de los títulos. Verifica quién gestiona la cuenta antes de asignarla. La etiqueta de Sideqik es histórica.','Language clues come from titles. Check who manages the account before assigning it. The Sideqik label is historical.'))+
+ table([creator(),owner(),t('Cuentas','Accounts'),t('Verificación','Review'),''],selectedRows.map(({p,clash,hint})=>[
+  personButton(p)+small(p.id),E(p.owner||noOwner())+small(programLabel(p)),
+  small(p.accounts.join(' / ')||'—'),
+  (clash?badge(t('Revisar coincidencia','Check match'),true)+small([...clash].map(o=>o.name).join(' · ')):'')+
+  (p.archive?.disputed?badge(t('Conflicto','Conflict'),true):'')+
+  (hint?details(hint.code+' · '+hint.n+'/'+hint.total,hint.examples.map(x=>'<p>'+link(x.url,x.title)+'</p>').join('')):'')+
+  (!clash&&!hint&&!p.archive?.disputed?'—':''),
+  user.personal&&p.archive&&(market==='OT'||p.archive.assigned)&&!p.archive.disputed&&!clash?
+   (p.log.length||p.members.length||p.type||p.until?small(t('Tiene historial','Has history')):btn('assign',t('Asignar mercado','Assign market'),p.id)):''
+ ])))
+}
+function reviewMarket(p){
+ selected=p.id
+ const hint=languageHint(p)
+ modal(p.name,small(p.accounts.join(' · '))+
+  (hint?'<p>'+E(t('Pista de idioma','Language clue')+' · '+hint.code+' · '+hint.n+'/'+hint.total)+'</p>':'')+
+  '<p>'+t('La asignación se aplicará a los informes compartidos de todos los meses y a tu panel. El responsable y la actividad del CRM se mantienen privados.','The assignment applies to all months in the shared reports and your workspace. Ownership and CRM activity remain private.')+'</p>'+
+  `<form id="assign"><label>${t('Mercado verificado','Verified market')}<select name="to" required><option value="">—</option>${opts(user.markets.filter(k=>k!==market))}</select></label>${save()}</form>`)
+}
+function importsPage(){
+ const x=importPreview
+ const errors={
+  headers:t('Revisa las hojas y columnas de Sideqik.','Check Sideqik sheets and headers.'),
+  totals:t('Los totales de las hojas no coinciden.','Sheet totals do not match.'),
+  identity:t('Hay cuentas sin identificar o en conflicto.','Missing or conflicting account identity.'),
+  duplicate:t('Hay publicaciones repetidas.','Duplicate posts found.'),
+  date:t('Hay fechas inválidas o futuras.','Invalid or future dates.'),
+  month:t('Se espera un archivo de un solo mes.','Expected one month per file.'),
+  url:t('Falta un enlace válido.','Missing or invalid link.'),
+  size:t('Archivo demasiado grande o lectura incompleta.','File too large or could not finish reading.'),
+  metric:t('Hay métricas inválidas.','Invalid metrics.')
+ }
+ return heading(t('Importar Sideqik','Import Sideqik'),badge('Sideqik · '+user.month))+
+ card('<h2>'+t('1. Selecciona la exportación mensual','1. Choose the monthly export')+'</h2>'+
+ small(t('El Excel se analiza en tu navegador. Solo se publican datos cifrados de cuentas reconocidas tras revisar el resumen.','The workbook is processed in your browser. Only encrypted data from recognized accounts is published after review.'))+
+ `<label class="picker">Campaign Dashboard · XLSX / CSV · 32 MB<input type="file" id="exportFile" accept=".xlsx,.csv"></label>`+
+ details(t('Formato admitido','Supported format'),small(t('Excel original con Summary, Influencers y Posts. El CSV necesita como mínimo estas columnas.','Original Excel with Summary, Influencers and Posts. A CSV needs these columns at a minimum.'))+
+  '<pre>Name,Username,Network,Timestamp,URL,Post Type,Video views,Text</pre>'+
+  small(t('Usa fechas ISO y una fila por publicación. El CSV no tiene hoja de control.','Use ISO dates and one row per post. CSV has no control sheet.')))+
+ '<div id="importStatus" role="status">'+(importError?badge(errors[importError]||t('No se pudo leer el archivo.','Could not read the file.'),true):'')+'</div>')+
+ (!x?'':card('<h2>2. '+E(x.month)+' · '+t('Validación','Validation')+'</h2>'+
+ badge(x.excel?t('Totales conciliados','Totals reconciled'):t('CSV sin Summary','CSV without Summary'),!x.excel)+
+ stats([[t('Filas originales','Original rows'),x.count],[t('Vistas originales','Original views'),x.allViews],[t('Perfiles incluidos','Included profiles'),x.profiles],
+ [t('Publicaciones incluidas','Included posts'),x.kept],[t('De ajedrez','Chess posts'),x.matched],[t('Duplicados combinados','Duplicates combined'),x.dedup]])+
+ (x.engagementWarning?'<p>'+badge(t('Las interacciones del detalle y Summary difieren. Se usa el detalle.','Engagement totals differ. Post-level data is used.'),true)+'</p>':'')+
+ (x.edge?small(x.edge+t(' filas en el límite del mes según UTC. Se conserva el mes del archivo.',' rows at the UTC month boundary. The export month is used.')):'')+
+ (x.skipped.length?details(t('Cuentas omitidas','Skipped accounts')+' · '+x.skipped.length,table([t('Plataforma','Platform'),t('Cuenta','Account'),t('Motivo','Reason')],x.skipped.map(r=>[E(r.net),E(r.account),
+  ({new:t('Sin coincidencia','No match'),conflict:t('Conflicto','Conflict'),excluded:t('Excluida','Excluded')})[r.reason]]))):'')+
+ (x.existing?badge(t('Mes ya publicado. Se conserva la edición existente.','Already published. Existing edition retained.')):
+  !x.closed||!x.kept?badge(t('Se necesita un mes cerrado con cuentas reconocidas.','A closed month with matched accounts is required.'),true):
+  `<form id="publish"><label class="check"><input type="checkbox" required>${t('He revisado las exclusiones y quiero añadir este mes a los informes compartidos.','I reviewed exclusions and want to add this month to shared reports.')}</label><button class="primary">${t('Publicar mes cifrado','Publish encrypted month')}</button></form>`)))
+}
+async function inspectFile(file){
+ if(!file||!user.personal)return
+ importError='';importPreview=null
+ $('importStatus').textContent=t('Validando datos y cuentas…','Validating data and accounts…')
+ try{importPreview=await api.inspect(file)}
+ catch(error){importError=error.code||'xlsx'}
+ render()
+}
+function pipelineRows(c){
+ return pipeline(c,state).filter(r=>participantFilter==='all'||(participantFilter==='matches'?r.hits.length:
+  participantFilter==='late'?r.late:participantFilter==='pending'?r.pending:participantFilter==='waiting'?r.waiting:r.m.current===participantFilter))
+}
+function participantList(c){
+ const items=pipeline(c,state)
+ const filters={all:t('Todos','All'),selected:L('selected'),waiting:t('Sin respuesta','Awaiting reply'),pending:L('pending'),late:t('Vencidos','Overdue'),matches:t('Por revisar','For review'),published:L('published'),declined:L('declined')}
+ const rows=pipelineRows(c)
+ const count=k=>items.filter(r=>k==='matches'?r.hits.length:k==='late'?r.late:k==='pending'?r.pending:k==='waiting'?r.waiting:k==='all'||r.m.current===k).length
+ const rate=(a,b)=>b?N(100*a/b)+'%':'—'
+ const f=funnel(c)
+ return card('<div class="title"><h2>'+t('Participantes','Participants')+'</h2><div class="toolsInline">'+
+  btn('markets',t('Comparar mercados','Compare markets'))+' '+(rows.length?btn('pipelineCSV',t('Exportar selección','Export selection')+' · CSV'):'')+'</div></div>'+
+  small(t('Publicaron / seleccionados','Published / selected')+' · '+rate(f.published,f.selected)+'   ·   '+t('Publicaron / aceptaron','Published / accepted')+' · '+rate(f.published,f.accepted))+
+  '<div class="pills">'+Object.entries(filters).map(([k,label])=>btn('participantFilter',label+' · '+count(k),k,k===participantFilter?'primary':'')).join('')+'</div>'+
+  (rows.length?table([creator(),t('Estado','Stage'),L('contacted'),L('received'),t('Plazo','Due'),t('Coincidencias','Matches'),''],rows.map(({p,m,hits,due,late})=>[
+   personButton(p)+small(p.owner||noOwner()),badge(L(m.current)),E(m.sentOn||'—'),E(m.receivedOn||'—'),
+   m.current==='published'||m.current==='declined'?'—':badge((late?t('Vencido · ','Overdue · '):'')+due,late),
+   N(hits.length),btn('manage',review(),p.id)
+  ])):small(t('No hay participantes con este filtro.','No participants match this filter.'))))
+}
+async function marketsReport(c){
+ const rows=[]
+ for(const k of user.markets){
+  const d=k===market?data.get(k):await api.load(k)
+  const local=project(d.feed,d.events,today)
+  const other=local.campaigns.get(c.cid)
+  if(!other)continue
+  const f=funnel(other)
+  rows.push([E(k),N(f.selected),N(f.contacted),N(f.received),N(f.accepted),N(f.published),N(f.pending),N(f.views)])
+ }
+ modal(c.name,small(t('Mercados autorizados. Un creador puede aparecer en más de un mercado.','Authorized markets. A creator may appear in multiple markets.'))+
+ table([t('Mercado','Market'),L('selected'),L('contacted'),L('received'),L('accepted'),L('published'),L('pending'),L('views')],rows))
+}
+function downloadFile(filename,text,type){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}))
+ a.download=filename
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+function followUp(p,c,m){
+ const due=m.due||c.end
+ const msg=m.current==='accepted'?
+  t('¿Cómo vas con la publicación de '+c.name+' prevista para el '+due+'? ¿Te puedo ayudar con algo?','How is your post for '+c.name+' coming along for '+due+'? Can I help with anything?'):
+  m.sentOn?t('Quería saber si has podido ver la propuesta de '+c.name+'. ¿Qué te parece?','Have you had a chance to look at the proposal for '+c.name+'? What do you think?'):
+  t('Nos encantaría contar contigo para '+c.name+'. ¿Te interesa que te pase los detalles?','We would love to have you join '+c.name+'. Would you like the details?')
+ const text=(en?'Hi ':'¡Hola ')+p.name+'! '+msg+(c.link?'\n\n'+tracking(c,p.id,market):'')
+ modal(p.name,area('draft',t('Borrador editable','Editable draft'),text)+btn('copy',t('Copiar','Copy')))
+}
+function permissions(){
+ const title=heading(L('permissions'),btn('tab',t('Actualizar','Refresh'),'permissions'))
+ if(teamMembers?.market!==market)return title+small(t('Consultando permisos…','Loading permissions…'))
+ return title+card('<h2>'+t('Acceso a ','Access to ')+E(market)+'</h2>'+
+ small(t('Cada empleado entra con su cuenta corporativa. Lectura permite consultar el mercado. Gestión permite editarlo. Los permisos de administración se configuran por separado.','Employees sign in with their work account. Viewers can read this market. Managers can edit it. Administrators are configured separately.'))+
+ `<form id="grant"><div class="row">${field('email',t('Correo de Chess.com','Chess.com email'),'','email','required maxlength="254" pattern=".+@chess[.]com" autocomplete="off"')}
+ <label>${t('Permiso','Role')}<select name="role">${opts(['viewer','manager','none'],'viewer')}</select></label>${save()}</div></form>`+
+ table([t('Empleado','Employee'),t('Permiso','Role'),''],teamMembers.members.sort((a,b)=>a.email.localeCompare(b.email)).map(x=>[
+ E(x.email),E(L(x.role)),x.role==='admin'?'':btn('setRole',t('Editar','Edit'),x.email)])))
+}
+function adviceBody(p,r){
+ return `<section class="advice"><div class="kicker">Chess.com · Partnerships · ${month}</div>
+ <h2>${E(p.name)}</h2>
+ <h3>${t('Qué ha funcionado','What worked')}</h3>
+ ${r.lines.map(text=>'<p>'+E(text)+'</p>').join('')}
+ ${link(r.best.url,t('Ver publicación destacada','View featured post'))}
+ <p><strong>${t('Oportunidad','Opportunity')}</strong> · ${E(r.opportunity)}</p>
+ <h3>${E(r.heading)}</h3><ol>${r.ideas.map(idea=>'<li>'+E(idea)+'</li>').join('')}</ol>
+ <div class="experiment"><h3>${t('Experimento del próximo mes','Next month’s experiment')}</h3>${E(r.experiment)}</div></section>`
+}
+function downloadPlan(p){
+ const report=advisor(p,state,month,en,true)
+ if(!report)return
+ const html=`<!doctype html><html lang="${en?'en':'es'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="referrer" content="no-referrer"><title>${E(p.name)} · ${month}</title>
+ <style>body{margin:4vw auto;max-width:760px;padding:22px;font:17px/1.5 system-ui;color:#162f38;overflow-wrap:anywhere}h2{font-size:2em;margin:.2em 0}li{margin:12px 0}.kicker,h3,a{color:#176757}.kicker{font-size:.85em;letter-spacing:.04em}.experiment{background:#edf6f1;border-left:4px solid #297b66;padding:6px 20px 20px;break-inside:avoid}h3{break-after:avoid}</style>
+ <body>${adviceBody(p,report)}</body></html>`
+ const name=p.name.replace(/[^\p{L}\d_-]+/gu,'-').slice(0,60)
+ downloadFile('Chess-'+name+'-'+month+(en?'-EN':'-ES')+'.html',html,'text/html')
+}
+function trialForm(p,r){
+ if(!edit())return ''
+ if(p.log.some(e=>e.kind==='recommendation'&&e.day===today))return '<div class="internal">'+badge(t('Recomendación registrada hoy','Recommendation logged today'))+'</div>'
+ const trial=plan(p,month,today,0,en)
+ return '<div class="card internal"><h3>'+t('Seguimiento interno','Internal follow-up')+'</h3>'+
+ (trial?`<label>${t('Qué vas a probar','What to test')}<select id="ideaChoice"><option value="0">${t('Experimento del próximo mes','Next month’s experiment')}</option>${r.ideas.map((s,i)=>`<option value="${i+1}">${i+1}. ${E(s)}</option>`).join('')}</select></label>`+
+ small(trial.account+' · '+mediaLabel(trial.format,en)+' · '+t('Mediana de referencia','Baseline median')+' '+N(trial.baseline)+' (n='+trial.n+'). '+
+ t('Se medirán las tres primeras publicaciones comparables de los próximos 28 días.','The first three comparable posts in the next 28 days will be measured.')):
+ small(t('Para medir un experimento hace falta un mes cerrado, tres publicaciones comparables y una mediana positiva.','Tracking requires a closed month, three comparable posts and a positive median.')))+
+ '<div class="pills">'+btn('record',t('Registrar recomendación compartida','Log shared recommendation'),p.id)+'</div>'+
+ small(t('Solo registra la acción. No se envía ningún mensaje.','Logs the action only. No message is sent.'))+'</div>'
+}
+function trialHistory(p){
+ const rows=outcomes(p,today)
+ if(!rows.length)return ''
+ return '<div class="internal card"><h3>'+t('Resultados de los experimentos','Experiment results')+'</h3>'+
+ small(t('Comparación descriptiva. Verifica si el creador aplicó la idea antes de interpretar el cambio.','Descriptive comparison. Check whether the creator tried the idea before interpreting the change.'))+
+ rows.map(({e,until,posts,score,change,closed})=>'<article><strong>'+E(e.month+' · '+e.account+' · '+mediaLabel(e.format,en))+'</strong> '+
+ badge(e.idea?'Idea '+e.idea:t('Experimento','Experiment'))+
+ small(e.day+' → '+until+' · '+posts.length+'/3')+
+ (score==null?badge(closed?t('Muestra insuficiente','Insufficient sample'):t('En seguimiento','Tracking'),closed):
+ '<p>'+N(e.baseline)+' → '+N(score)+' · <strong>'+(change>0?'+':'')+N(change)+'%</strong></p>')+
+ (posts.length?details(t('Publicaciones comparadas','Compared posts'),posts.map(x=>'<p>'+link(x.url,x.day+' · '+x.title)+'</p>').join('')):'')+'</article>').join('')+'</div>'
 }

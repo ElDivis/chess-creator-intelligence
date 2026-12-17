@@ -41,9 +41,29 @@ export async function combineArchive(db,feed,market,today){
  }))
  for(const [key,name] of claimed)if(name&&key.startsWith('ig:'))aliases.set(key,ids.get(name))
  const rows=editionRows(db,market,today,o=>ids.get(o.n))
+ const history=new Set(rows.map(r=>r.name))
+ const programs=new Set(db.editorial?.program||[])
+ for(const name of names)if(!history.has(name)){
+  const [month,data]=Object.entries(db.months).sort(([a],[b])=>b.localeCompare(a)).find(([,x])=>x.rows.some(r=>r.market===market&&r.n===name))
+  rows.push({id:ids.get(name),name,source:'Sideqik',at:data.date||today,month,posts:[]})
+ }
+ const meta=new Map()
+ for(const [month,data] of Object.entries(db.months))for(const r of data.rows){
+  if(r.market!==market)continue
+  if(!meta.has(r.n))meta.set(r.n,{accounts:new Set(),why:r.why})
+  const item=meta.get(r.n)
+  for(const p of r.ps)item.accounts.add(p[2]+' · '+p[1])
+  if((month===db.editorial?.month&&programs.has(r.n))||r.program)item.labelMonth=month
+ }
  const ideas=new Map((db.editorial?.rows||[]).map(([name,es,en])=>[name,[es,en]]))
  const labels=new Map(source.map(o=>[o.n,o.alias?.name||o.channel||o.n]))
  for(const row of rows){
+  const m=meta.get(row.name)
+  row.archiveName=row.name
+  row.accounts=[...m.accounts]
+  row.labelMonth=m.labelMonth
+  row.disputed=m.why?.includes('Conflicto')
+  row.assigned=m.why==='Manual'
   if(row.month===db.editorial?.month&&ideas.has(row.name))row.idea=ideas.get(row.name)
   row.name=labels.get(row.name)
  }

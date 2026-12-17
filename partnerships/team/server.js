@@ -26,9 +26,34 @@ async function employee(req,env) {
  const p=JSON.parse(decode(unbase(payload))), now=Date.now()/1000
  if(p.iss!==issuer||![].concat(p.aud).includes(env.TEAM_AUD)||!Number.isFinite(p.exp)||
     p.exp<=now||p.nbf>now||p.iat>now+60||!p.sub||!p.email)return
- const email=p.email.toLowerCase(), users=JSON.parse(env.TEAM_USERS||'{}')
- if(!/^[^@\s]+@chess\.com$/.test(email)||!Object.hasOwn(users,email))return
- return {email,roles:users[email]}
+ const email=p.email.toLowerCase()
+ if(!corporate(email))return
+ const directory=await accessList(env)
+ return {email,roles:directory.users.get(email),directory}
+}
+const corporate=s=>typeof s==='string'&&s.length<=254&&/^[a-z0-9][a-z0-9._+-]*@chess\.com$/.test(s)
+async function accessList(env){
+ const users=new Map(),sequence=new Map()
+ for(const [email,roles] of Object.entries(JSON.parse(env.TEAM_USERS))){
+  if(!corporate(email)||!roles)continue
+  users.set(email,Object.fromEntries(Object.entries(roles).filter(([m,r])=>
+   /^[A-Z]{2}$/.test(m)&&['viewer','manager','admin'].includes(r))))
+ }
+ // Replay in order. Never fall back to stale permissions on read or authentication errors.
+ const {results}=await env.PARTNERSHIPS_DB.prepare('SELECT market, revision, payload FROM team_roles ORDER BY market, revision').all()
+ for(const {market,revision,payload} of results){
+  if(!/^[A-Z]{2}$/.test(market)||revision!==(sequence.get(market)||0)+1)throw Error('Sequence')
+  const {email,role}=await crypt(env,'access/'+market,revision,payload)
+  if(!corporate(email)||!['viewer','manager','none'].includes(role))throw Error('Grant')
+  const roles=users.get(email)||{}
+  if(roles[market]!=='admin'){
+   if(role==='none')delete roles[market]
+   else roles[market]=role
+   users.set(email,roles)
+  }
+  sequence.set(market,revision)
+ }
+ return {users,sequence}
 }
 async function crypt(env,market,rev,event) {
  const key=await crypto.subtle.importKey('raw',unbase(env.TEAM_KEY),'AES-GCM',false,['encrypt','decrypt'])
@@ -61,7 +86,8 @@ async function checkSetup(env){
  }catch{}
  try{
   const check=await env.PARTNERSHIPS_DB.prepare('SELECT market, revision, payload FROM team_events LIMIT 0').all()
-  result.schema=check.success!==false&&Array.isArray(check.results)
+  const grants=await env.PARTNERSHIPS_DB.prepare('SELECT market, revision, payload FROM team_roles LIMIT 0').all()
+  result.schema=[check,grants].every(r=>r.success!==false&&Array.isArray(r.results))
  }catch{}
  return reply(200,result)
 }
@@ -92,6 +118,25 @@ async function handle(req,env,job) {
  const {market,op,revision,event}=body
  if(op==='session')return reply(200,{email,markets,roles})
  if(!markets.includes(market))return reply(403)
+ if(op==='permissions'||op==='grant'){
+  if(job||roles[market]!=='admin')return reply(403)
+  const {users,sequence}=user.directory,current=sequence.get(market)||0
+  if(op==='permissions'){
+   const members=[...users].filter(([,r])=>r[market]).map(([email,r])=>({email,role:r[market]}))
+   return reply(200,{market,revision:current,members})
+  }
+  const target=typeof body.email==='string'?body.email.trim().toLowerCase():'',role=body.role
+  if(!corporate(target)||!['viewer','manager','none'].includes(role))return reply(422)
+  const prior=users.get(target)?.[market]||'none'
+  if(prior==='admin'||target===email)return reply(403)
+  if(revision!==current)return reply(409)
+  if(role===prior)return reply(200,{revision})
+  const record={email:target,role,actor:email,recorded:new Date().toISOString()}
+  const payload=await crypt(env,'access/'+market,revision+1,record)
+  const result=await db.prepare('INSERT OR IGNORE INTO team_roles (market,revision,payload) SELECT ?,?,? WHERE (SELECT COALESCE(MAX(revision),0) FROM team_roles WHERE market=?)=?')
+   .bind(market,revision+1,payload,market,revision).run()
+  return result.meta.changes===1?reply(200,{revision:revision+1}):reply(409)
+ }
  if(op==='feed')return teamResponse(200,unbase(dailyFeed[market]||dailyFeed.empty),'application/gzip')
  if(!Number.isSafeInteger(revision)||revision<0)return reply(400)
  if(op==='read'){

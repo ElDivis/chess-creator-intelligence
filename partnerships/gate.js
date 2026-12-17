@@ -8,20 +8,34 @@ const teamHeaders = {
   'X-Content-Type-Options':'nosniff',
   'X-Frame-Options':'DENY',
   'Cross-Origin-Resource-Policy':'same-origin',
-  'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  'Content-Security-Policy':"default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 };
 const teamHash = async b => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
 const teamResponse = (status,body=null,type='text/plain')=>new Response(body,{status,headers:{...teamHeaders,'Content-Type':type}});
-async function reportResponse(store,ideas){
+const updatesPrefix=()=> 'cci:reports:additions:1:'+TEAM.sha256+':';
+async function reportResponse(store,ideas,updates=false){
     const key='cci:partnerships:v1:'+TEAM.sha256;
     const file=await store.get(key,'arrayBuffer');
     if(!file||file.byteLength!==TEAM.size)return teamResponse(503);
     // Older clients still get the exact original encrypted payload.
     const editorial=/*SEALED_EDITORIAL*/"";
-    if(editorial&&ideas){
-      const supplement=Uint8Array.from(atob(editorial),c=>c.charCodeAt(0));
-      const res=teamResponse(200,new Blob([file,supplement]),'application/octet-stream');
+    if((editorial&&ideas)||updates){
+      const parts=[file],layout=[];
+      if(editorial&&ideas)parts.push(Uint8Array.from(atob(editorial),c=>c.charCodeAt(0)));
+      if(updates&&store.list){
+       const prefix=updatesPrefix();
+       const page=await store.list({prefix,limit:60});
+       if(!page.list_complete)return teamResponse(503);
+       for(const {name} of page.keys){
+        const bytes=await store.get(name,'arrayBuffer');
+        if(!bytes||!name.startsWith(prefix))return teamResponse(503);
+        layout.push([name.slice(prefix.length),bytes.byteLength]);parts.push(bytes);
+       }
+      }
+      const res=teamResponse(200,new Blob(parts),'application/octet-stream');
       res.headers.set('X-Edition-Bytes',String(TEAM.size));
+      res.headers.set('X-Update-Layout',JSON.stringify(layout));
+      res.headers.set('X-Archive-Id',TEAM.sha256);
       return res;
     }
     return teamResponse(200,file,'application/octet-stream');
@@ -40,8 +54,8 @@ async function teamAccess(req,env,url){
     if(!['GET','HEAD'].includes(req.method))return teamResponse(405);
     const teamPage=/^\/partnerships\/team(?:\/(?:index\.html|desk\.css|(?:desk|client|contract|domain|reports)\.js)?)?$/.test(path);
     const preview=/^\/partnerships\/demo(?:\/(?:index\.html|desk\.css|(?:entry|preview)\.js)?)?$/.test(path);
-    const ownerPage=/^\/partnerships\/personal(?:\/(?:index\.html|desk\.css|(?:desk|client|contract|domain|reports|archive|private-access)\.js)?)?$/.test(path);
-    if(!teamPage&&!preview&&!ownerPage&&!['/partnerships','/partnerships/','/partnerships/index.html','/partnerships/app.css','/partnerships/model.js','/partnerships/app.js','/partnerships/access.js','/partnerships/language.js'].includes(path))return teamResponse(404);
+    const ownerPage=/^\/partnerships\/personal(?:\/(?:index\.html|desk\.css|(?:desk|client|contract|domain|reports|archive|reader|sideqik|private-access)\.js)?)?$/.test(path);
+    if(!teamPage&&!preview&&!ownerPage&&!['/partnerships','/partnerships/','/partnerships/index.html','/partnerships/app.css','/partnerships/model.js','/partnerships/app.js','/partnerships/access.js','/partnerships/language.js','/partnerships/updates.js'].includes(path))return teamResponse(404);
     const asset=await env.ASSETS.fetch(req);
     const res=new Response(asset.body,asset);
     for(const [k,v] of Object.entries(teamHeaders))res.headers.set(k,v);
@@ -60,7 +74,7 @@ async function teamAccess(req,env,url){
     if(req.headers.get('X-Workspace-Demo')==='1')return teamResponse(200,JSON.stringify({
       names:['Aurora','Bruno','Celia','Dani','Elo','Fran','Gala','Hugo','Inés']
     }),'application/json');
-    return reportResponse(store,req.headers.get('X-Report-Ideas')==='1');
+    return reportResponse(store,req.headers.get('X-Report-Ideas')==='1',req.headers.get('X-Report-Updates')==='1');
   }
   // Release job can install only the exact, pre-encrypted artifact pinned to this deployment.
   if(path==='/api/partnerships/install'){

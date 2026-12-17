@@ -12,7 +12,7 @@ const cert={...publicKey.export({format:'jwk'}),kid:'k'}
 const realFetch=globalThis.fetch
 globalThis.fetch=async()=>Response.json({keys:[cert]})
 const email='tester@chess.com',secret=randomBytes(32).toString('hex')
-const env={TEAM_USERS:JSON.stringify({[email]:{ES:'manager',FR:'viewer'}}),TEAM_AUD:'team',
+const env={TEAM_USERS:JSON.stringify({[email]:{ES:'manager',FR:'viewer'},'admin@chess.com':{ES:'admin'}}),TEAM_AUD:'team',
  TEAM_JOBS:JSON.stringify({ES:secret}),TEAM_KEY:randomBytes(32).toString('base64'),
  TEAM_ISSUER:'https://test.cloudflareaccess.com',
  PARTNERSHIPS_DB:{prepare(sql){
@@ -76,6 +76,23 @@ try{
  assert.equal(read.status,200)
  assert(!(await read.text()).includes(event.note))
  assert.equal((await call({op:'read',market:'FR'})).status,200)
+ const admin=jwt({email:'admin@chess.com'}),newcomer=jwt({email:'new@chess.com'})
+ const grant={op:'grant',email:'New@chess.com',role:'viewer'}
+ for(const [req,auth,code] of [
+  [{op:'permissions'},token,403],[grant,token,403],[{...grant,market:'FR'},admin,403],
+  [{...grant,email:'admin@chess.com'},admin,403],[{...grant,role:'admin'},admin,422],
+  [{...grant,email:'new@chess.com.test'},admin,422],[{op:'session'},newcomer,403],
+  [grant,admin,200],[grant,admin,409],[{op:'read'},newcomer,200],[append,newcomer,403],
+  [{op:'read',market:'FR'},newcomer,403],[{...grant,role:'manager',revision:1},admin,200],
+  [{...append,revision:2},newcomer,200],[{...grant,role:'none',revision:2},admin,200],
+  [{op:'read'},newcomer,403]
+ ])assert.equal((await call(req,auth)).status,code)
+ const list=await (await call({op:'permissions'},admin)).json()
+ assert.equal(list.revision,3)
+ assert.deepEqual(list.members.map(x=>x.email).sort(),['admin@chess.com',email])
+ assert.equal((await call(grant,'',machine,true)).status,403)
+ assert(!JSON.stringify(db.prepare('SELECT * FROM team_roles').all()).includes('@chess.com'))
+ console.log('Team · scoped grants, revocation on next request, revision conflicts and encrypted audit OK')
  env.TEAM_ORIGIN='https://workspace.example.org'
  assert.equal((await call({op:'session'})).status,404)
  assert.equal((await worker.fetch(new Request(env.TEAM_ORIGIN+'/partnerships/'),env)).status,404)

@@ -9,7 +9,7 @@ function groups(posts){
  }
  return [...map.values()].sort((a,b)=>b.length-a.length)
 }
-export function advisor(p,state,month,en=false){
+export function advisor(p,state,month,en=false,structured=false){
  const t=(a,b)=>en?b:a,n=x=>fmt(x,en)
  const posts=measured(p,month),before=measured(p,previous(month))
  const formats=groups(posts)
@@ -54,12 +54,16 @@ export function advisor(p,state,month,en=false){
   peer&&peer.x.title?t('Prueba el formato de “','Test the format of “')+compact(peer.x.title)+t('” con una partida de tu comunidad.','” with a game from your community.'):
     t('Pide a tus seguidores una partida que recuerde a ','Ask for a viewer game reminiscent of ')+anchor+'.',
   t('Cierra la serie con una alternativa propuesta en los comentarios de ','Close the series with an alternative suggested in the comments on ')+anchor+'.']
- lines.push(t('Oportunidad','Opportunity')+' · '+opportunity,'',t('Cinco ideas para ','Five ideas for ')+label(best)+' · '+theme,
+ const experiment=(live(best)?t('Abre tres directos con una votación.','Start three streams with a poll.'):
+   t('Empieza tres vídeos con la posición final.','Start three videos with the final position.'))+
+  (main.length>=3&&base>0?t(' Compara la mediana del mismo formato con ',' Compare the same format’s median with ')+n(base)+'.':
+  t(' Reúne al menos tres publicaciones comparables antes de medir el cambio.','Collect at least three comparable posts before measuring change.'))
+ const heading=t('Cinco ideas para ','Five ideas for ')+label(best)
+ if(structured)return {lines,opportunity,heading,ideas,experiment,best,base,count:main.length,theme}
+ lines.push(t('Oportunidad','Opportunity')+' · '+opportunity,'',heading+' · '+theme,
   ...ideas.map((s,i)=>(i+1)+'. '+s),
   '',t('Experimento del próximo mes','Next month’s experiment')+' · '+
-  (live(best)?t('Abre tres directos con una votación.','Start three streams with a poll.'):
-   t('Empieza tres vídeos con la posición final.','Start three videos with the final position.'))+
-  t(' Compara la mediana del mismo formato con ',' Compare the same format’s median with ')+n(base)+'.')
+  experiment)
  return lines.join('\n')
 }
 // Symmetric, non-overlapping publication windows. Never treat missing data as zero.
@@ -145,4 +149,21 @@ export function digest(state,frequency,en=false){
   lines.push([a.p.name,a.reason,a.evidence,action,a.url].filter(Boolean).join(' · '))
  }
  return lines.join('\n')
+}
+// The proposed test uses one account and format. Keep the original benchmark fixed.
+export function plan(p,month,today,idea=0,en=false){
+ const sample=groups(measured(p,month))[0]
+ if(!sample||sample.length<3||median(sample.map(value))<=0||month>=today.slice(0,7))return null
+ const {net,account,format}=sample[0]
+ return {type:'trial',id:p.id,day:today,month,net,account,format,idea,lang:en?'en':'es',
+  baseline:median(sample.map(value)),n:sample.length}
+}
+export function outcomes(p,today){
+ return p.log.filter(e=>e.type==='trial').map(e=>{
+  const until=shift(e.day,28)
+  const posts=p.posts.filter(x=>x.day>e.day&&x.day<=until&&x.day<=today&&comparable(x)===comparable(e)&&value(x)!=null)
+   .sort((a,b)=>a.day.localeCompare(b.day)).slice(0,3)
+  const score=posts.length===3?median(posts.map(value)):null
+  return {e,until,posts,score,change:score==null?null:100*(score/e.baseline-1),closed:today>until||score!=null}
+ })
 }

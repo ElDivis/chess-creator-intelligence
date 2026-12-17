@@ -33,7 +33,7 @@ export function validEvent(e, today) {
    list(x.posts,p=>post(p)&&p.day<=x.at,10000)
  if(!e || typeof e!=='object'||!allowedKeys(e))return false
  switch(e.type){
-  case 'profile': return id(e.id)&&str(e.name,180,1)&&str(e.owner)&&str(e.interests,1200)&&
+  case 'profile': return (e.program===undefined||['unknown','active','inactive'].includes(e.program))&&id(e.id)&&str(e.name,180,1)&&str(e.owner)&&str(e.interests,1200)&&
     (e.next===''||dateOK(e.next))&&str(e.action,500)&&list(e.aliases,id,60)&&!e.aliases.includes(e.id)
   case 'log': return id(e.id)&&kinds.includes(e.kind)&&past(e.day)&&str(e.note,4000)
   case 'snooze': return id(e.id)&&dateOK(e.until)&&e.until>today
@@ -42,6 +42,10 @@ export function validEvent(e, today) {
     (e.link===''||webURL(e.link))&&e.nets?.length>0&&list(e.nets,n=>platforms.includes(n))
   case 'selection': return id(e.cid)&&past(e.day)&&e.ids?.length>0&&list(e.ids,id,500)&&new Set(e.ids).size===e.ids.length
   case 'member': return id(e.cid)&&id(e.id)&&stages.includes(e.stage)&&past(e.day)
+  case 'commitment': return id(e.cid)&&id(e.id)&&(e.due===''||dateOK(e.due))
+  case 'trial': return id(e.id)&&past(e.day)&&dateOK(e.month+'-01')&&e.month<e.day.slice(0,7)&&
+    str(e.account,180,1)&&str(e.format,80,1)&&platforms.includes(e.net)&&num(e.idea)&&e.idea<=5&&
+    metric(e.baseline)&&e.baseline>0&&num(e.n)&&e.n>=3&&['es','en'].includes(e.lang)
   case 'review': return id(e.cid)&&id(e.id)&&webURL(e.url)&&typeof e.accept==='boolean'&&
     metric(e.views)&&past(e.day)
   case 'assessment': return id(e.cid)&&id(e.id)&&webURL(e.url)&&['likely','uncertain','unlikely'].includes(e.relevance)
@@ -56,7 +60,9 @@ export function validEvent(e, today) {
 // state and audit fields. Only a verified employee can set a CRM field.
 export function allowedKeys(event) {
  const schema={
-  profile:'id name owner next action interests aliases',
+  profile:'id name owner next action interests aliases program',
+  commitment:'cid id due',
+  trial:'id day month account net format idea baseline n lang',
   log:'id day kind note',
   snooze:'id until',
   campaign:'cid name start end goal nets terms link',

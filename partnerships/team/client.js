@@ -19,5 +19,7 @@ export function client(endpoint='/api/partnerships/team',headers={}){
    events.push(r.event)
   }}
  }
- return {load,session:()=>request({op:'session'})}
+ return {load,session:()=>request({op:'session'}),
+  permissions:market=>request({op:'permissions',market}),
+  grant:(market,email,role,revision)=>request({op:'grant',market,email,role,revision})}
 }

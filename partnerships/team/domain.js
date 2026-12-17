@@ -16,6 +16,11 @@ const group=(items,key)=>{
  }
  return [...g.values()]
 }
+// Keep account and format keys intact for comparisons across languages.
+export function mediaLabel(value,en=false){
+ const names={'Vídeo ≤3 min':'Video ≤3 min','Vídeo >3 min':'Video >3 min','Vídeo':'Video','Directo':'Live stream','Historia · vídeo':'Video story','Imagen':'Image','Historia · imagen':'Photo story',text:'Post',unknown:'Unknown'}
+ return en&&Object.hasOwn(names,value)?names[value]:value
+}
 export const comparable=p=>JSON.stringify([p.net,p.account,p.format])
 export const live=p=>['live','directo','stream'].includes(p.format.toLowerCase())
 export const value=p=>live(p)?p.avg:p.views
@@ -171,7 +176,7 @@ export function signals(p,today,en=false){
   const recent=posts.filter(x=>days(today,x.day)<=(live(x)?14:30))
   if(!recent.length)continue
   const top=recent.reduce((a,b)=>value(a)>value(b)?a:b),med=median(posts.map(value))
-  const evidence=top.net+' · '+top.format+' · '+n(value(top))+' / '+n(med)+' · n='+posts.length+' · '+top.day
+  const evidence=top.net+' · '+mediaLabel(top.format,en)+' · '+n(value(top))+' / '+n(med)+' · n='+posts.length+' · '+top.day
   if(!live(top)&&posts.length>=10&&med>0&&value(top)>=med*5&&days(today,top.day)<=30){
    const ratio=value(top)/med
    add('viral',Math.min(118,80+ratio),n(ratio)+t(' × su mediana',' × usual median'),t('Felicitar y proponer una continuación','Congratulate and suggest a sequel'),evidence,top.url)

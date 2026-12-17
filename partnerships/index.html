@@ -27,19 +27,22 @@
  <div class="login">
   <a class="brand" href="/"><span class="mark"><svg><use href="#knight"/></svg></span>Chess Creator Intelligence</a>
   <div class="loginCard">
-   <div class="eyebrow"><svg class="icon"><use href="#lock"/></svg> Acceso privado</div>
+   <div class="gateTop">
+    <div class="eyebrow"><svg class="icon"><use href="#lock"/></svg><span id="accessTitle">Acceso privado</span></div>
+    <div class="locale" role="group" aria-label="Idioma"></div>
+   </div>
    <h1>Partnerships</h1>
    <p>Informes de creadores y tendencias de Sideqik.</p>
    <form id="login" method="post">
     <label for="password">Contraseña del equipo</label>
     <div class="password"><input type="password" id="password" autocomplete="current-password" maxlength="96" required spellcheck="false" autocapitalize="off"><button type="button" id="reveal" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="icon"><use href="#eye"/></svg></button></div>
     <div id="warning" role="alert"></div>
-    <button class="primary" id="enter">Ver informes <svg class="icon"><use href="#arrow"/></svg></button>
+    <button class="primary" id="enter"><span>Ver informes</span><svg class="icon"><use href="#arrow"/></svg></button>
    </form>
    <a class="ownerLink" href="/partnerships/personal/"><span>Mi panel <small>Acciones diarias, creadores y campañas</small></span><svg class="icon"><use href="#arrow"/></svg></a>
    <a class="teamLink" href="/partnerships/team/"><span>Panel del equipo <small>Acceso corporativo</small></span><svg class="icon"><use href="#arrow"/></svg></a>
    <a class="demoLink" href="/partnerships/demo/">Probar con datos ficticios →</a>
-   <noscript>Activa JavaScript para entrar.</noscript>
+   <noscript>Activa JavaScript para entrar. <span lang="en">Enable JavaScript to sign in.</span></noscript>
   </div>
   <a class="backHome" href="/">← Volver al panel público</a>
  </div>
@@ -48,7 +51,10 @@
  <header><div class="wrap bar">
   <a href="/" class="brand" title="Volver a Chess Creator Intelligence"><span class="mark"><svg><use href="#knight"/></svg></span><span><small>CHESS CREATOR INTELLIGENCE</small>Partnerships</span></a>
   <nav aria-label="Partnerships" id="tabs"></nav>
-  <button id="leave" aria-label="Cerrar sesión"><svg class="icon"><use href="#exit"/></svg> Salir</button>
+  <div class="sessionTools">
+   <div class="locale" role="group" aria-label="Idioma"></div>
+   <button id="leave" aria-label="Cerrar sesión"><svg class="icon"><use href="#exit"/></svg><span>Salir</span></button>
+  </div>
  </div></header>
  <main class="wrap" id="desk">
   <div class="heading">

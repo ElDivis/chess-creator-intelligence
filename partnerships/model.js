@@ -17,7 +17,7 @@ function bestObservation(a,b){
  return a
 }
 const sum=(a,k)=>a.reduce((t,p)=>t+(p[k]||0),0),median=a=>{a.sort((x,y)=>x-y);let k=Math.floor(a.length/2);return a.length%2?a[k]:(a[k-1]+a[k])/2};
-const date=p=>new Date(p[3]*1000).toISOString().slice(5,10).split('-').reverse().join('/'),
+const date=(p,en=false)=>en?new Date(p[3]*1000).toLocaleString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):new Date(p[3]*1000).toISOString().slice(5,10).split('-').reverse().join('/'),
  prev=m=>{let d=new Date(m+'-01');d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7)},agg=(a,k)=>a.length&&a.some(x=>x[k]!=null)?sum(a,k):null;
 function months(){return Object.keys(db.months).sort()}
 function detect(rows){let out=[];for(let o of rows){const groups=new Map();for(let p of o.ps){if(!thematic(p)||p[6]==null||p[5]==='Directo')continue;let key=JSON.stringify([p[1],p[2],p[5]]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)}
@@ -35,7 +35,19 @@ const hitCount=(ps,k)=>ps.filter(p=>p[k]!=null).length;
 const best=(a,key)=>a.reduce((b,x)=>b==null||key(x)>key(b)?x:b,null);
 const med=a=>a.length?median([...a]):null;
 const metric=(x,en=false)=>x==null?'—':x.toLocaleString(en?'en-US':'de-DE',{maximumFractionDigits:1});
-const formatLabel=(x,en=false)=>en?({'Vídeo ≤3 min':'Video ≤3 min','Vídeo >3 min':'Video >3 min','Vídeo':'Video','Directo':'Live','Historia · vídeo':'Story','Imagen':'Image','Historia · imagen':'Story','text':'Post'})[x]||x:x;
+const formats={'Vídeo ≤3 min':'Video ≤3 min','Vídeo >3 min':'Video >3 min','Vídeo':'Video','Directo':'Live stream','Historia · vídeo':'Video story','Imagen':'Image','Historia · imagen':'Photo story',text:'Post',unknown:'Unknown'};
+const formatLabel=(x,en=false)=>en?(Object.hasOwn(formats,x)?formats[x]:x):x==='text'?'Publicación':x==='unknown'?'Sin identificar':x;
+// Translate only the matching rules, never account names or the posts themselves.
+function matchLabel(why,en=false){
+ if(!en||!why)return why;
+ return why.split(' / ').map(part=>part
+   .replace(/^Mismo nombre y cuenta de YouTube en otro mes · /,'Same name and YouTube account in another month · ')
+   .replace(/^(\d+) filas activas agrupadas por nombre · /,'$1 active rows grouped by name · ')
+   .replace(/^Programa ([A-Z]{2})$/,'$1 program').replace(/^Etiqueta ES$/,'ES tag')
+   .replace(/^Etiqueta de programa en otro mes$/,'Program tag in another month')
+   .replace(/^Sin cruce$/,'No account match').replace(/^Conflicto$/,'Conflicting matches')
+ ).join(' / ');
+}
 const acct=(p,en=false)=>net(p[2])+' · '+formatLabel(p[5],en)+' · '+p[1];
 function historyFor(n,m,network=filterNet(),len=12){
  let v=[];
@@ -104,8 +116,8 @@ function experiment(v,en=false){
 
 function draftText(x,en=false){
  let b=x.v.chosen,p=b.p,name=p[1],link=p[4]&&/^https?:\/\//.test(p[4])?' '+p[4]:'';
- let value=metric(p[b.k],en),intro=en?'Hi '+name+'! I was looking at your '+net(p[2])+' results for '+monthKey()+'. ':'¡Hola, '+name+'! Estaba viendo tus resultados de '+net(p[2])+' de '+monthName(monthKey())+'. ';
- let lead=b.s?(en?'Your stream on '+date(p)+' averaged '+value+' viewers.':'Tu directo del '+date(p)+' tuvo una media de '+value+' espectadores.'):(en?'Your post on '+date(p)+' reached '+value+' views.':'Tu publicación del '+date(p)+' llegó a '+value+' vistas.');
+ let value=metric(p[b.k],en),intro=en?'Hi '+name+'! I was looking at your '+net(p[2])+' results for '+monthLabel(monthKey(),true)+'. ':'¡Hola, '+name+'! Estaba viendo tus resultados de '+net(p[2])+' de '+monthName(monthKey())+'. ';
+ let lead=b.s?(en?'Your stream on '+date(p,true)+' averaged '+value+' viewers.':'Tu directo del '+date(p)+' tuvo una media de '+value+' espectadores.'):(en?'Your post on '+date(p,true)+' reached '+value+' views.':'Tu publicación del '+date(p)+' llegó a '+value+' vistas.');
  return intro+lead+link+'\n\n'+(en?'Here is an idea to test. ':'Te propongo una prueba. ')+experiment(x.v,en)+'\n\n'+(en?'Would you like to try it together?':'¿Te apetece que lo probemos juntos?')
 }
 const readableName=(v,o)=>v.chosen?.p[1]||v.now.ps[0]?.[1]||o.n;
@@ -139,7 +151,7 @@ function monthlyReport(o,en=false){
  html+='<h2>'+t('Para volver a ver','Worth revisiting')+'</h2>';
  for(let p of examples){
   let label=live(p)?t('Canal del directo','Stream channel'):titleOf(p).slice(0,100)||t('Publicación','Post');
-  html+='<p><b>'+date(p)+' · '+esc(net(p[2]))+'</b> &nbsp; '+(/^https?:\/\//i.test(p[4])?'<a rel="noopener noreferrer" href="'+esc(p[4])+'">'+esc(label)+' ↗</a>':esc(label))+'</p>'
+  html+='<p><b>'+date(p,en)+' · '+esc(net(p[2]))+'</b> &nbsp; '+(/^https?:\/\//i.test(p[4])?'<a rel="noopener noreferrer" href="'+esc(p[4])+'">'+esc(label)+' ↗</a>':esc(label))+'</p>'
  }
  html+='<footer>'+t('Fuente · Sideqik, mes de publicación. Selección automática por categoría Chess, título o texto. Puede omitir contenido o incluir menciones incidentales. Las vistas se acumulan hasta la fecha de extracción, por lo que las publicaciones antiguas han tenido más tiempo. Las publicaciones en distintas redes se cuentan por separado. Una raya indica que falta el dato.','Source · Sideqik, grouped by publication month. Selection uses the Chess category, title or text. Some posts may be missed or included on incidental mentions. Views accumulate until export, giving older posts more time. Cross-platform posts are counted separately. A dash means data is unavailable.')+' '+(db.months[m].date?t('Corte del mes','Report snapshot')+' · '+esc(db.months[m].date):'')+'</footer></body></html>';
  return html
@@ -160,6 +172,17 @@ function zipReports(items){
 }
 const goals={reach:'Alcance habitual',react:'Interacción por vista',live:'Directos · ChessTV',growth:'Mejora de rendimiento'};
 const objectives={reach:'Mediana de vistas por vídeo',react:'Mediana de interacciones por 1.000 vistas',live:'Mediana de espectadores medios por directo',growth:'Cambio de la mediana de vistas frente al mes anterior'};
+const monthLabel=(key,en=false)=>en?new Date(key+'-01T12:00Z').toLocaleString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}):monthName(key);
+const topicsEN={'Aperturas':'Openings','Finales de partida':'Endgames','Táctica y retos':'Puzzles and tactics','Torneos y actualidad':'Events and news','Figuras del ajedrez':'Chess players','Rápidas y blitz':'Speed chess','Aprendizaje y nivel':'Learning and rating','Humor y comunidad':'Humor and community','Otros temas de ajedrez':'General chess'};
+function labels(en=false){
+ if(!en)return {kinds,goals,objectives,topics:db.topics};
+ return {
+  kinds:['Build on a hit','Make the most of growth','Review the format','Suggest a stream','Plan a test','Fill in missing data'],
+  goals:{reach:'Typical reach',react:'Engagement per view',live:'Live streams · ChessTV',growth:'Performance growth'},
+  objectives:{reach:'Median views per video',react:'Median interactions per 1,000 views',live:'Median average viewer count per stream',growth:'Change in median views compared with last month'},
+  topics:db.topics.map(name=>Object.hasOwn(topicsEN,name)?topicsEN[name]:name)
+ };
+}
 function candidates(active,goal,channel,theme='any',minN=5){
  if(!ranked())return [];
   let network=filterNet()||channel;
@@ -235,7 +258,7 @@ function agenda(active){
      a.v.kind<=2?Math.abs(b.v.chosen.change)-Math.abs(a.v.chosen.change):b.v.chosen.n-a.v.chosen.n));
 }
 return {months,networks,markets,filters,rows,totals,timeline,agenda,detect,trends,insight,monthlyReport,zipReports,reportFile,
- monthKey,filterNet,market:()=>market,ranked,monthName,prev,metric,net,compactName,esc,date,groupedBy,
+ monthKey,filterNet,market:()=>market,ranked,monthName,monthLabel,labels,matchLabel,formatLabel,prev,metric,net,compactName,esc,date,groupedBy,
  kinds,reason,experiment,draftText,candidates,goals,objectives,tests,topics:db.topics,med,agg,uniqueClips,
  snapshot:()=>db.months[m].date,allPosts:o=>db.months[m].rows[o.i].ps.filter(p=>!network||network===p[2])};
 }

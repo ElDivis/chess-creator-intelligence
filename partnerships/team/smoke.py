@@ -167,6 +167,113 @@ with sync_playwright() as pw:
     page.locator('#tools a').click()
     assert 'Partnerships' in page.inner_text('h1')
     print('Browser · individual access, contact and campaign persistence, mobile, session exit OK')
+
+    # Read-only monthly reports. The loopback server encrypts a tiny synthetic edition.
+    base = 'http://127.0.0.1:4173/partnerships/'
+    page.goto(base + '?lang=en')
+    assert page.inner_text('#enter') == 'View reports'
+    assert page.locator('.teamLink').get_attribute('href').endswith('?lang=en')
+    assert page.locator('#reveal').get_attribute('aria-label') == 'Show password'
+    page.fill('#password','invalid-demo')
+    click('#enter')
+    page.get_by_text('Incorrect password.', exact=False).wait_for()
+    def language(code):
+        click(f'.locale:visible button[lang="{code}"]')
+        assert page.locator('html').get_attribute('lang') == code
+        assert page.locator(f'.locale:visible button[lang="{code}"]').get_attribute('aria-pressed') == 'true'
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    language('es')
+    assert 'Contraseña incorrecta.' in page.inner_text('#warning')
+    page.fill('#password','only-local-fake-data')
+    language('en')
+    click('#enter')
+    page.wait_for_selector('#space:not([hidden])')
+    assert page.inner_text('#page') == 'Monthly overview'
+    assert 'November 2026' in page.inner_text('#source')
+    assert page.input_value('#market') == 'ES'
+    assert page.input_value('#password') == ''
+    page.select_option('#market','FR')
+    page.select_option('#network','youtube')
+    page.select_option('#month','2026-10')
+    def section(key):
+        click(f'#tabs [data-id="{key}"]')
+    section('directory')
+    page.fill('#query','Sample FR')
+    assert 'Videos' in page.evaluate("""getComputedStyle(document.querySelector('.directory td[data-label]'),'::before').content""")
+    click('#result .person')
+    click('.profile summary')
+    assert 'FR program' in page.inner_text('.profile details')
+    assert 'Video ≤3 min' in page.inner_text('main#desk')
+    language('es')
+    assert page.inner_text('#page') == 'Informe individual'
+    assert 'Programa FR' in page.inner_text('.profile details')
+    assert page.locator('.profile details').evaluate('(e)=>e.open')
+    language('en')
+    assert page.inner_text('#page') == 'Creator report'
+    assert [page.input_value('#'+k) for k in ('market','network','month')] == ['FR','youtube','2026-10']
+    click('[data-action=reason]')
+    assert page.input_value('#draft').startswith('Hi user2!')
+    click('[data-action=language][data-id=ES]')
+    assert page.input_value('#draft').startswith('¡Hola')
+    click('#closeDialog')
+    with page.expect_download() as file:
+        click('[data-action=report]')
+    assert file.value.suggested_filename.endswith('2026-10_EN.html')
+    assert 'Your chess month' in file.value.path().read_text()
+    click('[data-action=back]')
+    assert page.input_value('#query') == 'Sample FR'
+    with page.expect_download() as file:
+        click('[data-action=zip]')
+    import zipfile
+    with zipfile.ZipFile(file.value.path()) as archive:
+        assert len(archive.namelist()) == 1
+        assert b'Your chess month' in archive.read(archive.namelist()[0])
+    page.select_option('#month','2026-11')
+    section('trends')
+    assert 'Openings' in page.inner_text('.topics')
+    assert 'Show the first move' in page.inner_text('.topics .idea')
+    for key in ('highlights','series'):
+        click(f'[data-action=sub][data-id="{key}"]')
+        assert 'November' in page.inner_text('#source')
+    section('agenda')
+    assert 'View suggestion' in page.inner_text('.agendaRow')
+    section('campaign')
+    click('[data-choose]')
+    language('es')
+    language('en')
+    assert page.is_checked('[data-choose]')
+    with page.expect_download() as file:
+        click('[data-action=csv]')
+    assert file.value.path().read_text(encoding='utf-8-sig').startswith('"Month","Market","Creator"')
+    click('[data-action=method]')
+    assert page.inner_text('#modalHeading') == 'How to read the reports'
+    click('#closeDialog')
+    for width in (320,390,1100,1440):
+        page.set_viewport_size({'width':width,'height':830})
+        for key in ('home','directory','trends','agenda','campaign'):
+            section(key)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width,key)
+    click('#leave')
+    page.wait_for_selector('#gate:visible')
+    page.goto(base)
+    assert page.inner_text('#enter') == 'View reports'
+    assert page.evaluate('Object.values(localStorage)') == ['en']
+    assert not page.is_visible('#space')
+    page.goto(base+'?lang=es')
+    assert page.inner_text('#enter') == 'Ver informes'
+    page.goto(base+'?lang=en')
+    click('.demoLink')
+    assert page.inner_text('h1') == 'Team demo'
+    trial()
+    assert 'Today' in page.inner_text('main')
+    page.goto(base)
+    click('.ownerLink')
+    assert page.inner_text('h1') == 'My workspace'
+    page.fill('#password','CCI2-'+'z'*43)
+    click('#enter')
+    tasks()
+    assert 'Today' in page.inner_text('main')
+    print('Browser · bilingual sign-in, read-only reports, language persistence, drafts, downloads, campaigns, mobile OK')
     page.goto(Path('Partnerships-Demo.html').resolve().as_uri())
     tasks()
     click('[data-a=contact]')

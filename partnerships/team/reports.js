@@ -1,4 +1,4 @@
-import {median,days,previous,live,value,comparable,fmt,funnel,priorities,scouting,shift} from './domain.js'
+import {mediaLabel,median,days,previous,live,value,comparable,fmt,funnel,priorities,scouting,shift} from './domain.js'
 const measured=(p,month)=>p.posts.filter(x=>x.day.startsWith(month)&&value(x)!=null)
 function groups(posts){
  const map=new Map()
@@ -16,7 +16,7 @@ export function advisor(p,state,month,en=false){
  if(!formats.length)return null
  const top=items=>items.reduce((a,b)=>value(a)>value(b)?a:b)
  const lines=[],main=formats[0],best=top(main),base=median(main.map(value))
- const label=x=>x.net+' · '+x.format
+ const label=x=>x.net+' · '+mediaLabel(x.format,en)
  for(const a of formats){
   const winner=top(a)
   const prior=before.filter(x=>comparable(x)===comparable(winner))

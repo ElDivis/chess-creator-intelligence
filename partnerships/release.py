@@ -32,7 +32,7 @@ def probe():
         return False
     if "no-store" not in h.get("Cache-Control", "") or "frame-ancestors 'none'" not in h.get("Content-Security-Policy", ""):
         return False
-    for name in ("app.js", "model.js", "app.css", "access.js"):
+    for name in ("app.js", "model.js", "app.css", "access.js", "language.js"):
         code, asset, _ = request("GET", "/partnerships/" + name)
         if code != 200 or asset != Path("partnerships", name).read_bytes():
             return False

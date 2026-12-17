@@ -1,7 +1,7 @@
 name: Partnerships team checks
 on:
   push:
-    branches: ['main', 'codex/partnerships-team', 'codex/partnerships-integration-65', 'codex/partnerships-activation']
+    branches: ['main', 'codex/partnerships-team', 'codex/partnerships-integration-65', 'codex/partnerships-activation', 'codex/partnerships-language']
     paths: ['partnerships/**', 'sealed/**', '.github/workflows/partnerships-team.yml']
   pull_request:
     paths: ['partnerships/**', '.github/workflows/partnerships-team.yml']

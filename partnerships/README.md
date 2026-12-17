@@ -2,6 +2,12 @@
 
 La ruta /partnerships/ es de consulta. Los enlaces del menú Informes llevan al formulario común del equipo. Las cuentas públicas y sus actualizaciones diarias permanecen independientes de esta edición mensual.
 
+## Idioma
+
+Se puede abrir directamente [en inglés](/partnerships/?lang=en) o [en español](/partnerships/?lang=es). El enlace tiene prioridad sobre la preferencia del dispositivo. Sin preferencia, se usa español para navegadores en español e inglés para los demás. Elegir ES o EN en la interfaz guarda únicamente el código de idioma en `cci.partnerships.language` si el navegador lo permite. El mercado, el mes y la plataforma son independientes del idioma. La sesión y los datos privados se descartan al recargar.
+
+Se mantienen los títulos originales de las publicaciones, los nombres y los identificadores. Las descargas de informes y los borradores admiten elegir otro idioma. El CSV usa comas en inglés y punto y coma en español.
+
 ## Edición mensual
 
 1. En la copia local de trabajo de Sideqik v8, incorpora el Excel del mes, confirma la selección y guarda la nueva copia local. Conserva los originales fuera del repositorio.

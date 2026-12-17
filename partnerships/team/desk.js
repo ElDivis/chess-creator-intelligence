@@ -1,11 +1,12 @@
 import {client} from './client.js'
 import {kinds,goals,platforms,stages,webURL,validEvent} from './contract.js'
-import {project,signals,priorities,matches,tracking,funnel,recommend,scouting,shift,previous,fmt,days} from './domain.js'
+import {mediaLabel,project,signals,priorities,matches,tracking,funnel,recommend,scouting,shift,previous,fmt,days} from './domain.js'
 import {advisor,summary,impact,digest} from './reports.js'
 const $=id=>document.getElementById(id)
 const api=client(),data=new Map()
 let user,market,state,tab='today',personId,cid,search='',busy=false,timer,selected
-let en=navigator.language.startsWith('en')
+const requestedLanguage=new URLSearchParams(location.search).get('lang')
+let en=requestedLanguage==='en'||requestedLanguage!=='es'&&!/^es\b/i.test(navigator.language||'es')
 const today=new Date().toISOString().slice(0,10)
 let month=previous(today.slice(0,7))
 const t=(a,b)=>en?b:a,N=x=>fmt(x,en)
@@ -117,7 +118,7 @@ function profile(p){
  ${p.members.map(m=>`<article>${btn('campaign',m.campaign.name,m.campaign.cid)} ${badge(L(m.current))}${small(m.history.map(h=>h.day+' '+L(h.stage)).join(' · '))}</article>`).join('')}</div>`)+
  card(`<h2>${t('Evolución y evidencia','Performance and evidence')}</h2>`+
  table([t('Fecha','Date'),t('Fuente','Source'),t('Suscriptores','Subscribers'),t('Publicaciones observadas','Observed posts')],p.observations.slice().reverse().map(o=>[E(o.at),E(o.source),N(o.subs),N(o.posts.length)]))+
- details(t('Contenido','Content'),table(['',t('Título','Title'),L('views'),t('Espectadores medios','Average viewers')],p.posts.map(x=>[E(x.day),link(x.url,x.title)+small(x.net+' · '+x.format+' · '+x.source+' · '+x.at),N(x.views),N(x.avg)]))))
+ details(t('Contenido','Content'),table(['',t('Título','Title'),L('views'),t('Espectadores medios','Average viewers')],p.posts.map(x=>[E(x.day),link(x.url,x.title)+small(x.net+' · '+mediaLabel(x.format,en)+' · '+x.source+' · '+x.at),N(x.views),N(x.avg)]))))
 }
 function draft(a){
  const name=a.p.name
@@ -210,10 +211,13 @@ function impactPage(){
 }
 function render(){
  document.documentElement.lang=en?'en':'es'
+ const sample=document.querySelector('.sampleNotice')
+ if(sample)sample.textContent=t('DEMO · Datos ficticios. No introduzcas datos reales. Los cambios se borran al salir.','DEMO · Sample data only. Do not enter real information. Changes reset on exit.')
+ document.querySelector('.close')?.setAttribute('aria-label',t('Cerrar','Close'))
  const d=data.get(market)
  state=project(d.feed,d.events,today)
  $('tools').innerHTML=`<small>${E(user.email)} · ${E(({viewer:t('Lectura','Viewer'),manager:t('Gestión','Manager'),admin:t('Administración','Admin')})[user.roles[market]])}</small>
- <select id="market" aria-label="Market">${opts(user.markets,market)}</select>${btn('lang',en?'ES':'EN')}<a href="${user.personal?'/partnerships/':'/cdn-cgi/access/logout'}">${t('Salir','Exit')}</a>`
+ <select id="market" aria-label="${t('Mercado','Market')}">${opts(user.markets,market)}</select>${btn('lang',en?'ES':'EN')}<a href="${user.personal?'/partnerships/':'/cdn-cgi/access/logout'}">${t('Salir','Exit')}</a>`
  const tabs={today:todayPage,crm,campaigns,advisor:advicePage,scout:talent,impact:impactPage}
  $('nav').innerHTML=Object.keys(tabs).map(k=>btn('tab',L(k),k,k===tab?'active':'')).join('')
  $('view').innerHTML=tabs[tab]()
@@ -399,11 +403,14 @@ addEventListener('pagehide',()=>{document.body.hidden=true})
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 try{
  user=await api.session()
+ if(document.documentElement.dataset.ui)en=document.documentElement.dataset.ui==='en'
  await load(user.markets[0])
 }catch(error){
  const message=error.status===503?
    t('El CRM aún no está disponible. Los informes privados siguen accesibles con contraseña.','The CRM is currently unavailable. Password-protected reports remain available.'):
    t('Para entrar al CRM necesitas una sesión corporativa y permisos para tu mercado.','Sign in with your work account and request access to your market to use the CRM.')
+ document.documentElement.lang=en?'en':'es'
  const home='https://chess-creator-intelligence.pages.dev/partnerships/'
- $('view').innerHTML=card('<h2>'+t('Panel del equipo','Team workspace')+'</h2><p>'+message+'</p><div class="row"><a href="'+home+'">'+t('Abrir informes','Open reports')+'</a><a href="'+home+'demo/">'+t('Probar con datos ficticios','Try the demo')+'</a><a href="/partnerships/team/">'+t('Reintentar','Retry')+'</a></div>')
+ const lang='?lang='+document.documentElement.lang
+ $('view').innerHTML=card('<h2>'+t('Panel del equipo','Team workspace')+'</h2><p>'+message+'</p><div class="row"><a href="'+home+lang+'">'+t('Abrir informes','Open reports')+'</a><a href="'+home+'demo/'+lang+'">'+t('Probar con datos ficticios','Try the demo')+'</a><a href="/partnerships/team/">'+t('Reintentar','Retry')+'</a></div>')
 }

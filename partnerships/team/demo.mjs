@@ -7,7 +7,7 @@ import {validEvent} from './contract.js'
 import feed from './feed.cjs'
 import {generate} from './provision.mjs'
 import compose from '../bundle.cjs'
-import {randomBytes} from 'node:crypto'
+import {randomBytes,pbkdf2Sync,createCipheriv} from 'node:crypto'
 // Synthetic integration harness on loopback only. No account data or service secrets.
 const trialCode='CCI2-'+'z'.repeat(43)
 const metadata={version:1,salt:'ab'.repeat(16),sha256:'cd'.repeat(32),verifier:'00'.repeat(32),size:1}
@@ -29,12 +29,31 @@ const sample=Array.from({length:9},(_,i)=>({
  views:j===0?(10+i)*100:100,interactions:10}))
 }))
 const types={js:'text/javascript',html:'text/html',css:'text/css'}
+// The same client-side decryption path as the monthly reports, using synthetic data only.
+const salt=JSON.parse(readFileSync('sealed/manifest.json')).salt
+const expected=pbkdf2Sync('only-local-fake-data',Buffer.from(salt,'hex'),600000,64,'sha256')
+const months={}
+for(const month of ['2026-10','2026-11']){
+ const rows=['ES','EN','FR'].map((market,index)=>({
+  market,n:'Sample '+market,why:'Programa '+market,
+  ps:Array.from({length:18},(_,i)=>[
+   0,'user'+index,'youtube',Date.parse(month+'-04T20:00Z')/1000+i,
+   'https://example.org/'+month+'/'+i,'Vídeo ≤3 min',i===0?25000:1200+i,50,null,null,null,null,'Opening '+i
+  ])
+ }))
+ months[month]={rows,date:'2026-12-16'}
+}
+const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',expected.subarray(32),iv)
+cipher.setAAD(Buffer.from('CCI/partnerships/1'))
+const bytes=gzipSync(JSON.stringify({version:1,months,topics:['Aperturas','Otros temas de ajedrez']}))
+const sampleReports=Buffer.concat([iv,cipher.update(bytes),cipher.final(),cipher.getAuthTag()])
 createServer(async(req,res)=>{
  function send(code,body='',type='application/json'){
   res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store'})
   res.end(body)
  }
  if(req.headers.host!=='127.0.0.1:'+port)return send(403)
+ req.url=req.url.split('?')[0]
  if(req.url==='/favicon.ico')return send(204)
  if(req.method==='GET'&&/^\/partnerships\/personal\/((client|contract|domain|reports|desk|private-access|archive)\.js|desk\.css)?$/.test(req.url)){
   const file='site'+req.url+(req.url.endsWith('/')?'index.html':'')
@@ -51,22 +70,18 @@ createServer(async(req,res)=>{
   if(result.ok&&JSON.parse(data).op==='feed')return send(200,gzipSync(JSON.stringify(sample)),'application/gzip')
   return send(result.status,Buffer.from(await result.arrayBuffer()),result.headers.get('Content-Type'))
  }
- if(req.method==='GET'&&/^\/partnerships\/((app|model|access)\.js|app\.css|demo\/((entry|preview)\.js|desk\.css)?)?$/.test(req.url)){
+ if(req.method==='GET'&&/^\/partnerships\/((app|model|access|language)\.js|app\.css|demo\/((entry|preview)\.js|desk\.css)?)?$/.test(req.url)){
   const file='site'+req.url+(req.url.endsWith('/')?'index.html':'')
   if(existsSync(file))return send(200,readFileSync(file),types[file.split('.').at(-1)])
   return send(404)
  }
- if(req.url==='/api/partnerships/open'){
-  if(req.headers['x-workspace-demo']==='1'){
-   const chunks=[]
-   for await(const part of req)chunks.push(part)
-   const {pbkdf2Sync}=await import('node:crypto')
-   const salt=JSON.parse(readFileSync('sealed/manifest.json')).salt
-   const expected=pbkdf2Sync('only-local-fake-data',Buffer.from(salt,'hex'),600000,64,'sha256')
-   if(Buffer.concat(chunks).equals(expected.subarray(0,32)))
-    return send(200,JSON.stringify({names:['Aurora','Bruno','Celia','Dani','Elo','Fran','Gala','Hugo','Inés']}))
-  }
-  return send(401)
+ if(req.url==='/api/partnerships/open'&&req.method==='POST'&&req.headers.origin===origin){
+  const chunks=[]
+  for await(const part of req)chunks.push(part)
+  if(!Buffer.concat(chunks).equals(expected.subarray(0,32)))return send(401)
+  if(req.headers['x-workspace-demo']==='1')
+   return send(200,JSON.stringify({names:['Aurora','Bruno','Celia','Dani','Elo','Fran','Gala','Hugo','Inés']}))
+  return send(200,sampleReports,'application/octet-stream')
  }
  if(req.url==='/'){res.writeHead(302,{location:'/partnerships/team/'});return res.end()}
  if(req.url==='/api/partnerships/team'&&req.method==='POST'&&req.headers.origin===origin){

@@ -28,7 +28,7 @@ if(require.main===module){
   assert.equal(hash.digest('hex'),meta.sha256);
   fs.mkdirSync('site/partnerships',{recursive:true});
   // Explicit allowlist. Neither the workbook nor its ciphertext is a static asset.
-  for(const name of ['app.js','app.css','model.js','index.html','access.js']){
+  for(const name of ['app.js','app.css','model.js','index.html','access.js','language.js']){
     fs.writeFileSync('site/partnerships/'+name,read('partnerships/'+name).replace('PUBLIC_SALT',meta.salt));
   }
   fs.mkdirSync('site/partnerships/team',{recursive:true});

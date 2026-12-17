@@ -25,6 +25,7 @@ for(const url of ['/','/partnerships-radar.html','/reports.html']){
 }
 assert.equal((await run('/api/tiktok/health')).status,200);
 const page=await run('/partnerships/');
+assert.equal((await run('/partnerships/language.js')).status,200);
 assert.match(page.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);
 assert.equal((await run('/partnerships/manifest.json')).status,404);
 assert.equal((await run(open)).status,405);
@@ -68,6 +69,13 @@ assert.equal(a.length,1);assert.equal(M.detect(a)[0].ratio,10);
 assert.equal(M.agenda(a)[0].v.chosen.change,100);assert.equal(M.candidates(a,'growth','youtube')[0].score,100);
 assert(!M.monthlyReport(a[0]).includes('<script>'));
 assert(M.monthlyReport(a[0],true).includes('Measured videos'));
+assert.equal(M.monthLabel('2026-11',true),'November 2026');
+assert.equal(M.metric(12345.6,true),'12,345.6');
+assert.equal(M.matchLabel('Mismo nombre y cuenta de YouTube en otro mes · Programa FR / Etiqueta ES',true),'Same name and YouTube account in another month · Programa FR / ES tag');
+assert.equal(M.matchLabel('Programa IT',false),'Programa IT');
+assert.equal(M.formatLabel('Historia · imagen',true),'Photo story');
+assert.match(M.draftText(M.agenda(a)[0],true),/January 2026/);
+assert.match(M.reason(M.agenda(a)[0].v,true),/Best result/);
 const personal=createModel({version:1,topics:['Pruebas'],months:{'2025-12':{rows:[row('ES')]},'2026-01':{rows:[row('ES')]}},
  editorial:{month:'2026-01',rows:[['ES','Idea privada <b>','Sample idea']]}});
 assert(personal.monthlyReport(personal.rows()[0]).includes('Idea privada &lt;b&gt;'));

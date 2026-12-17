@@ -1,3 +1,4 @@
+import {setupLanguage,warning,busy} from '../language.js'
 import {connect} from './private-access.js'
 const el=id=>document.getElementById(id)
 export function client(){
@@ -8,33 +9,15 @@ export function client(){
    return account.load(market)
   },
   session:()=>new Promise(resolve=>{
-   const input=el('password'),submit=el('enter'),warning=el('warning')
-   const en=navigator.language.startsWith('en')
-   const t=(a,b)=>en?b:a
-   if(en){
-    document.documentElement.lang='en'
-    document.querySelector('.loginCard h1').textContent='My workspace'
-    document.querySelector('.loginCard p').textContent='Daily priorities, creators and campaigns. Sign in with your individual key.'
-    document.querySelector('label[for="password"]').textContent='Personal key'
-    document.querySelector('.demoLink').textContent='← Back to reports'
-    document.querySelector('.backHome').textContent='← Public dashboard'
-    document.querySelector('.eyebrow').lastChild.textContent=' Private access'
-    submit.textContent='Open workspace'
-   }
-   el('reveal').onclick=()=>{
-    const show=input.type==='password'
-    input.type=show?'text':'password'
-    el('reveal').setAttribute('aria-pressed',String(show))
-    el('reveal').setAttribute('aria-label',show?t('Ocultar clave','Hide key'):t('Mostrar clave','Show key'))
-   }
+   const input=el('password'),submit=el('enter')
+   setupLanguage('personal')
    addEventListener('pagehide',()=>{input.value=''})
    el('login').onsubmit=async e=>{
     e.preventDefault()
     e.stopPropagation()
     if(submit.disabled)return
-    submit.disabled=true
-    warning.textContent=''
-    submit.textContent=t('Abriendo mi panel…','Opening workspace…')
+    warning()
+    busy('Abriendo mi panel…','Opening workspace…')
     try{
      const pending=connect(input.value.trim())
      input.value=''
@@ -48,12 +31,11 @@ export function client(){
      document.body.replaceChildren(el('pilot').content.cloneNode(true))
      resolve(account.session)
     }catch(error){
-     warning.textContent=error.status===401?t('Usa tu clave personal. La contraseña compartida solo abre los informes y la demo.','Enter your personal key. The shared password only opens reports and the demo.'):
-      t('No se pudo cargar el panel. Vuelve a intentarlo.','Could not load the workspace. Try again.')
+     if(error.status===401)warning('Usa tu clave personal. La contraseña compartida solo abre los informes y la demo.','Enter your personal key. The shared password only opens reports and the demo.')
+     else warning('No se pudo cargar el panel. Vuelve a intentarlo.','Could not load the workspace. Try again.')
      input.focus()
     }finally{
-     submit.disabled=false
-     submit.textContent=t('Abrir mi panel','Open workspace')
+     busy()
     }
    }
   })

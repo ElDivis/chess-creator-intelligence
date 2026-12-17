@@ -1,23 +1,18 @@
+import {setupLanguage,warning,busy} from '../language.js'
 import {requestAccess} from '../access.js'
 const el=id=>document.getElementById(id)
-const input=el('password'),submit=el('enter'),warning=el('warning')
-el('reveal').onclick=()=>{
- const show=input.type==='password'
- input.type=show?'text':'password'
- el('reveal').setAttribute('aria-pressed',String(show))
- el('reveal').setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña')
-}
+const input=el('password'),submit=el('enter')
+setupLanguage('demo')
 addEventListener('pagehide',()=>{input.value=''})
 el('login').onsubmit=async e=>{
  e.preventDefault()
  if(submit.disabled)return
- submit.disabled=true
- warning.textContent=''
- submit.textContent='Comprobando…'
+ warning()
+ busy('Comprobando…','Checking password…')
  try{
   const {response}=await requestAccess(input,true)
   if(response.status===401){
-   warning.textContent='Contraseña incorrecta. Vuelve a intentarlo.'
+   warning('Contraseña incorrecta. Vuelve a intentarlo.','Incorrect password. Please try again.')
    input.focus()
    return
   }
@@ -37,11 +32,10 @@ el('login').onsubmit=async e=>{
   document.body.replaceChildren(el('sample').content.cloneNode(true))
   await preview(names)
  }catch{
-  if(!warning.isConnected){location.reload();return}
-  warning.textContent='No se ha podido abrir la prueba. Vuelve a intentarlo.'
+  if(!input.isConnected){location.reload();return}
+  warning('No se ha podido abrir la prueba. Vuelve a intentarlo.','Could not open the demo. Try again.')
  }finally{
   input.value=''
-  submit.disabled=false
-  submit.textContent='Probar el panel'
+  busy()
  }
 }

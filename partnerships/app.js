@@ -1,22 +1,16 @@
 import {createModel} from './model.js';
 import {requestAccess} from './access.js';
+import {english as en,t,setupLanguage,warning,busy,reportsURL} from './language.js';
 const $=id=>document.getElementById(id);
 let M, locked=true, lastActive, timer;
 const expire=30*60*1000;
 const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
-const teach='No se ha podido abrir el panel. Recarga la página y vuelve a intentarlo.';
 function closeSpace(){
   locked=true; clearInterval(timer); M=null;
   $('space').remove(); $('dialog').remove(); $('password').value='';
-  location.replace('/partnerships/');
+  location.replace(reportsURL());
 }
 $('leave').onclick=closeSpace;
-$('reveal').onclick=()=>{
- const on=$('password').type==='password';
- $('password').type=on?'text':'password';
- $('reveal').setAttribute('aria-pressed',String(on));
- $('reveal').setAttribute('aria-label',on?'Ocultar contraseña':'Mostrar contraseña');
-};
 window.addEventListener('pagehide',()=>{
  $('password').value='';
  if(!locked){$('space').hidden=true;$('dialog').close();}
@@ -35,7 +29,7 @@ async function unlock(){
  const {response,aes}=await requestAccess($('password'));
  if(response.status===401)return null;
  if(!response.ok||response.headers.get('Content-Type')!=='application/octet-stream')throw Error();
- $('enter').textContent='Abriendo informes…';
+ busy('Abriendo informes…','Opening reports…');
  const buf=await response.arrayBuffer();
  async function decode(bytes,context){
    const data=await subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:encoder.encode(context)},aes,bytes.slice(12));
@@ -46,52 +40,83 @@ async function unlock(){
  const db=await decode(buf.slice(0,limit),'CCI/partnerships/1');
  if(limit<buf.byteLength){
    try{db.editorial=await decode(buf.slice(limit),'CCI/partnerships/editorial/1')}
-   catch{console.warn('Suplemento editorial no disponible. Se usarán las sugerencias del informe.')}
+   catch{console.warn(t('Suplemento editorial no disponible. Se usarán las sugerencias del informe.','Editorial supplement unavailable. Using report suggestions.'))}
  }
  return createModel(db);
 }
 $('login').onsubmit=async e=>{
  e.preventDefault();
  if($('enter').disabled)return;
- $('enter').disabled=true;$('warning').textContent='';$('enter').textContent='Comprobando…';
+ warning();busy('Comprobando…','Checking password…');
  try{
-   if(!globalThis.DecompressionStream||!crypto.subtle){$('warning').textContent='Abre el panel en un navegador actualizado con HTTPS.';return}
+   if(!globalThis.DecompressionStream||!crypto.subtle){warning('Abre el panel en un navegador actualizado con HTTPS.','Use an up-to-date browser over HTTPS to open the dashboard.');return}
    M=await unlock();
-   if(!M){$('warning').textContent='Contraseña incorrecta. Vuelve a intentarlo.';$('password').focus();return}
+   if(!M){warning('Contraseña incorrecta. Vuelve a intentarlo.','Incorrect password. Please try again.');$('password').focus();return}
    start(); $('gate').hidden=true;$('space').hidden=false;
    locked=false;lastActive=Date.now();timer=setInterval(checkExpiry,15000);
    $('page').focus({preventScroll:true});
- }catch{M=null;$('content').replaceChildren();$('warning').textContent=teach}
- finally{$('password').value='';$('enter').disabled=false;$('enter').innerHTML='Ver informes '+icon('arrow')}
+ }catch{M=null;$('content').replaceChildren();warning('No se ha podido abrir el panel. Recarga la página y vuelve a intentarlo.','Could not open the dashboard. Reload the page and try again.')}
+ finally{$('password').value='';busy()}
 };
-const groups={ES:'Español',EN:'Inglés',PT:'Portugués',FR:'Francés',IT:'Italiano',DE:'Alemán',TR:'Turco',PL:'Polaco',IN:'India',OT:'Otros / sin asignar',ALL:'Todos los mercados'};
-const tabs={home:'Resumen',directory:'Informes',trends:'Tendencias',agenda:'Agenda',campaign:'Campañas'};
-const fields={views:'Vistas de vídeo',hours:'Horas vistas',n:'Vídeos medidos',s:'Directos',creators:'Creadores',interactions:'Interacciones'};
-const state={tab:'home',name:null,back:'home',q:'',order:'views',full:false,trends:'topics',graph:'views',topic:-1,goal:'reach',theme:'any',kind:'all',picks:new Set(),lang:'ES',postType:'all',postLimit:10};
-const E=x=>M.esc(x),N=x=>M.metric(x),fmt=x=>x==null?'—':x>=1e6?N(x/1e6)+' M':x>=10000?N(x/1000)+' mil':N(x);
+let groups,tabs,fields,labels;
+function chrome(){
+ groups=en?{ES:'Spanish',EN:'English',PT:'Portuguese',FR:'French',IT:'Italian',DE:'German',TR:'Turkish',PL:'Polish',IN:'India',OT:'Other / unassigned',ALL:'All markets'}:
+  {ES:'Español',EN:'Inglés',PT:'Portugués',FR:'Francés',IT:'Italiano',DE:'Alemán',TR:'Turco',PL:'Polaco',IN:'India',OT:'Otros / sin asignar',ALL:'Todos los mercados'};
+ tabs=en?{home:'Overview',directory:'Reports',trends:'Trends',agenda:'Outreach',campaign:'Campaigns'}:
+  {home:'Resumen',directory:'Informes',trends:'Tendencias',agenda:'Agenda',campaign:'Campañas'};
+ fields=en?{views:'Video views',hours:'Hours watched',n:'Measured videos',s:'Live streams',creators:'Creators',interactions:'Interactions'}:
+  {views:'Vistas de vídeo',hours:'Horas vistas',n:'Vídeos medidos',s:'Directos',creators:'Creadores',interactions:'Interacciones'};
+ $('leave').setAttribute('aria-label',t('Cerrar sesión','Sign out'));
+ $('leave').querySelector('span').textContent=t('Salir','Sign out');
+ document.querySelector('#space .brand').title=t('Volver a Chess Creator Intelligence','Back to Chess Creator Intelligence');
+ for(const [key,name] of Object.entries({market:t('Mercado','Market'),month:t('Mes','Month'),network:t('Plataforma','Platform')}))$(key).setAttribute('aria-label',name);
+ document.querySelector('[data-action="method"]').textContent=t('Cómo se calculan los datos','How the metrics are calculated');
+ $('closeDialog').textContent=t('Cerrar','Close');
+}
+const state={tab:'home',name:null,back:'home',q:'',order:'views',full:false,trends:'topics',graph:'views',topic:-1,goal:'reach',theme:'any',kind:'all',picks:new Set(),lang:en?'EN':'ES',postType:'all',postLimit:10};
+const E=x=>M.esc(x),N=x=>M.metric(x,en),fmt=x=>x==null?'—':x>=1e6?N(x/1e6)+' M':x>=10000?N(x/1000)+t(' mil','K'):N(x);
 const differ=x=>x==null?'—':(x>0?'+':'')+N(x);
 const cap=x=>x[0].toUpperCase()+x.slice(1);
-const monthText=k=>cap(M.monthName(k).replace(' de ',' '));
+const monthText=k=>cap(M.monthLabel(k,en).replace(' de ',' '));
+const format=x=>M.formatLabel(x,en);
+const snapshotDate=d=>en?new Date(d.slice(0,10)+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):d.slice(0,10).split('-').reverse().join('/');
+const pct=()=>t(' %','%');
 const opts=(obj,value)=>Object.entries(obj).map(([v,n])=>`<option value="${E(v)}" ${String(value)===v?'selected':''}>${E(n)}</option>`).join('');
 const action=(a,text,value='',cls='link')=>`<button class="${cls}" data-action="${a}" data-id="${E(value)}">${text}</button>`;
-const empty=msg=>`<div class="empty">${msg||'Sin resultados con estos filtros.'} ${action('reset','Restablecer filtros')}</div>`;
+const empty=msg=>`<div class="empty">${msg||t('Sin resultados con estos filtros.','No results for these filters.')} ${action('reset',t('Restablecer filtros','Reset filters'))}</div>`;
 const title=(name,right='')=>`<div class="line"><h2>${name}</h2>${right}</div>`;
-const smallLink=(page,label='Ver todo')=>action('tab',label+' '+icon('arrow'),page);
+const smallLink=(page,label=t('Ver todo','View all'))=>action('tab',label+' '+icon('arrow'),page);
 const caption=t=>`<span class="caption">${t}</span>`;
 const badge=(s,c='')=>`<span class="tag ${c}">${s}</span>`;
 const segmented=(obj,current,key)=>`<div class="seg">${Object.entries(obj).map(([k,v])=>`<button data-action="${key}" data-id="${k}" aria-pressed="${current===k}">${v}</button>`).join('')}</div>`;
 const table=(heads,lines)=>lines.length?`<div class="overflow"><table><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${lines.join('')}</tbody></table></div>`:empty();
 const href=(p,text)=>/^https?:\/\//i.test(p[4])?`<a href="${E(p[4])}" rel="noopener noreferrer" target="_blank">${text} ↗</a>`:text;
-const search=()=>`<label class="search">${icon('search')}<input type="search" aria-label="Buscar creador o cuenta" id="query" autocomplete="off" placeholder="Nombre, canal o @usuario" value="${E(state.q)}"></label>`;
+const search=()=>`<label class="search">${icon('search')}<input type="search" aria-label="${t('Buscar creador o cuenta','Search for a creator or account')}" id="query" autocomplete="off" placeholder="${t('Nombre, canal o @usuario','Name, channel or @handle')}" value="${E(state.q)}"></label>`;
 const avatar=o=>`<span class="avatar a${o.i%5}" aria-hidden="true">${E(o.label.trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase())}</span>`;
 const identity=(o,sub='')=>action('person',avatar(o)+`<span><b>${E(o.label)}</b><small>${sub||E(o.n===o.label?o.handles.slice(0,2).join(' · '):o.n)}</small></span>`,o.i,'person');
 let active=[],inventory=[],agenda=[],highlights=[],topics=[],series=[],campaign=[],directory=[],searchable=[];
+function filtersUI(market,month,network){
+ labels=M.labels(en);
+ $('market').innerHTML=opts(Object.fromEntries(Object.entries(groups).filter(([k])=>M.markets.has(k)||k==='ALL')),market);
+ $('month').innerHTML=opts(Object.fromEntries(M.months().reverse().map(k=>[k,monthText(k)])),month);
+ $('network').innerHTML=opts({'':t('Todas las redes','All platforms'),...Object.fromEntries([...M.networks].sort().map(k=>[k,M.net(k)]))},network);
+}
 function start(){
- $('market').innerHTML=opts(Object.fromEntries(Object.entries(groups).filter(([k])=>M.markets.has(k)||k==='ALL')),M.markets.has('ES')?'ES':'ALL');
- $('month').innerHTML=opts(Object.fromEntries(M.months().reverse().map(k=>[k,monthText(k)])),M.monthKey());
- $('network').innerHTML=opts({'':'Todas las redes',...Object.fromEntries([...M.networks].sort().map(k=>[k,M.net(k)]))},'');
+ filtersUI(M.markets.has('ES')?'ES':'ALL',M.monthKey(),'');
  refresh();
 }
+// A language switch is a view change only. Keep the current report, filters and campaign selection.
+function languageChanged(){
+ chrome();
+ state.lang=en?'EN':'ES';
+ if(!M||locked)return;
+ const open=document.querySelector('.profile details')?.open;
+ filtersUI(M.market(),M.monthKey(),M.filterNet());
+ render();
+ if(open&&document.querySelector('.profile details'))document.querySelector('.profile details').open=true;
+}
+setupLanguage('reports',languageChanged);
+chrome();
 function refresh(){
  M.filters($('month').value,$('market').value,$('network').value);
  active=M.rows(); inventory=M.rows(M.monthKey(),true);
@@ -104,13 +129,15 @@ function refresh(){
  render();
 }
 function render(){
- const t=state.tab;
- $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-action="tab" data-id="${k}" ${k===(state.name?'directory':t)?'aria-current="page"':''}>${v}</button>`).join('');
+ const tab=state.tab;
+ $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-action="tab" data-id="${k}" ${k===(state.name?'directory':tab)?'aria-current="page"':''}>${v}</button>`).join('');
  $('scope').innerHTML=icon('lock')+' Sideqik &nbsp; / &nbsp; '+E(groups[M.market()]);
- $('page').textContent=state.name?'Informe individual':({home:'Resumen del mes',directory:'Informes individuales',trends:'Tendencias',agenda:'Agenda de contactos',campaign:'Selección para campañas'})[t];
- $('source').textContent='Sideqik · '+monthText(M.monthKey())+(M.snapshot()?' · Corte '+M.snapshot().slice(0,10).split('-').reverse().join('/'):'');
- $('content').innerHTML=state.name?profile():({home,directory:reports,trends:trendPage,agenda:agendaPage,campaign:campaignPage})[t]();
- if(!state.name&&['directory','home'].includes(t))lookup();
+ $('page').textContent=state.name?(en?'Creator report':'Informe individual'):(en?
+  {home:'Monthly overview',directory:'Creator reports',trends:'Trends',agenda:'Outreach priorities',campaign:'Campaign shortlist'}:
+  {home:'Resumen del mes',directory:t('Informes individuales','Creator reports'),trends:t('Tendencias','Trends'),agenda:'Agenda de contactos',campaign:'Selección para campañas'})[tab];
+ $('source').textContent='Sideqik · '+monthText(M.monthKey())+(M.snapshot()?t(' · Corte ',' · Snapshot ')+snapshotDate(M.snapshot()):'');
+ $('content').innerHTML=state.name?profile():({home,directory:reports,trends:trendPage,agenda:agendaPage,campaign:campaignPage})[tab]();
+ if(!state.name&&['directory','home'].includes(tab))lookup();
 }
 function nav(tab,name=null){
  if(!name&&tab!==state.tab&&!(state.tab==='home'&&tab==='directory'))state.q='';
@@ -122,7 +149,7 @@ function kpis(now,before,personal=false){
  return '<div class="kpis">'+(personal?['views','n','hours','s']:['creators','views','n','hours']).map(key=>{
    const a=now?.[key],b=before?.[key];
    const change=b>0&&a!=null?(a/b-1)*100:null;
-   const delta=change==null?'Sin referencia':badge(differ(change)+' %',change<0?'amber':'mint')+' vs. '+M.monthName(before.k).split(' ')[0];
+   const delta=change==null?t('Sin referencia','No baseline'):badge(differ(change)+pct(),change<0?'amber':'mint')+' vs. '+M.monthLabel(before.k,en).split(' ')[0];
    return `<article class="kpi"><div>${icon(({creators:'people',views:'eye',n:'video',hours:'clock',s:'video'})[key])}${fields[key]}</div><strong>${N(a)}</strong><small>${delta}</small></article>`;
  }).join('')+'</div>';
 }
@@ -130,107 +157,122 @@ function graph(data,individual=false){
  const key=state.graph,peak=Math.max(1,...data.map(x=>x[key]||0));
  const max=Math.ceil(peak/(10**Math.floor(Math.log10(peak))))*(10**Math.floor(Math.log10(peak)));
  const bars=data.map((x,i)=>{
-   const v=x[key],label=M.monthName(x.k).slice(0,3),desc=monthText(x.k)+' · '+N(v);
+   const v=x[key],label=M.monthLabel(x.k,en).slice(0,3),desc=monthText(x.k)+' · '+N(v);
    const h=v==null?0:Math.max(v?1:0,Math.round(v/max*136));
    return `<button data-action="period" aria-label="${desc}" title="${desc}" data-id="${x.k}" class="barItem ${i===data.length-1?'current':''}"><svg width="100%" height="140" aria-hidden="true"><rect x="17%" y="${140-h}" width="66%" height="${h}" rx="4"/></svg><span>${label}</span></button>`
  }).join('');
- const panel=segmented({views:'Vistas',hours:'Horas'},key,'graph');
- return `<article class="chart">${title('Evolución',panel)}<p class="muted" id="chartLabel">${fields[key]} · ${monthText(data[0].k)} – ${monthText(data.at(-1).k)}</p>
+ const panel=segmented({views:t('Vistas','Views'),hours:t('Horas','Hours')},key,'graph');
+ return `<article class="chart">${title(t('Evolución','Performance over time'),panel)}<p class="muted" id="chartLabel">${fields[key]} · ${monthText(data[0].k)} – ${monthText(data.at(-1).k)}</p>
  <div class="plot"><div class="ticks">${[max,max/2,0].map(v=>'<span>'+fmt(v)+'</span>').join('')}</div><div class="bars">${bars}</div></div>
- <div class="footnote"><span>${individual?'Histórico del creador':'Actividad de las cuentas seleccionadas'}</span><b id="readout">${monthText(data.at(-1).k)} · ${N(data.at(-1)[key])}</b></div></article>`;
+ <div class="footnote"><span>${individual?t('Histórico del creador','Creator history'):t('Actividad de las cuentas seleccionadas','Selected accounts')}</span><b id="readout">${monthText(data.at(-1).k)} · ${N(data.at(-1)[key])}</b></div></article>`;
 }
 function home(){
- if(!active.length)return empty('Sin actividad de ajedrez en esta selección.')+action('all','Ver todo el perfil de las cuentas','', 'secondary');
+ if(!active.length)return empty(t('Sin actividad de ajedrez en esta selección.','No chess activity for this selection.'))+action('all',t('Ver todo el perfil de las cuentas','View all account activity'),'', 'secondary');
  return kpis(series.at(-1),series.at(-2))+`<div class="grid wide">${graph(series)}
- <article class="find">${title('Informes individuales',smallLink('directory','Ver todos'))}${search()}<div id="result"></div></article></div>
- <div class="grid"><article>${title('Prioridades de contacto',smallLink('agenda','Agenda'))}
- ${agenda.slice(0,3).map(({o,v})=>`<div class="row">${identity(o,E(M.net(v.chosen.p[2]))+' · '+N(v.chosen.p[v.chosen.k])+(v.chosen.s?' esp. medios':' vistas'))}${action('reason',E(M.kinds[v.kind]),o.i,'tag blue')}</div>`).join('')||caption('Faltan métricas de audiencia.')}</article>
- <article>${title('Temas en alza',smallLink('trends','Tendencias'))}${topics.filter(t=>t.shift>0&&t.i<M.topics.length-1).slice(0,3).map(t=>`<div class="row">${action('topic',E(t.title),t.i,'plain')}${badge(differ(t.shift)+' pp','mint')}</div>`).join('')||caption('No hay subidas comparables en este mercado y mes.')}</article></div>`;
+ <article class="find">${title(t('Informes individuales','Creator reports'),smallLink('directory',t('Ver todos','View all')))}${search()}<div id="result"></div></article></div>
+ <div class="grid"><article>${title(t('Prioridades de contacto','Outreach priorities'),smallLink('agenda',t('Agenda','Outreach')))}
+ ${agenda.slice(0,3).map(({o,v})=>`<div class="row">${identity(o,E(M.net(v.chosen.p[2]))+' · '+N(v.chosen.p[v.chosen.k])+(v.chosen.s?t(' esp. medios',' avg. viewers'):t(' vistas',' views')))}${action('reason',E(labels.kinds[v.kind]),o.i,'tag blue')}</div>`).join('')||caption(t('Faltan métricas de audiencia.','Audience metrics are unavailable.'))}</article>
+ <article>${title(t('Temas en alza','Rising topics'),smallLink('trends',t('Tendencias','Trends')))}${topics.filter(t=>t.shift>0&&t.i<labels.topics.length-1).slice(0,3).map(t=>`<div class="row">${action('topic',E(labels.topics[t.i]),t.i,'plain')}${badge(differ(t.shift)+' pp','mint')}</div>`).join('')||caption(t('No hay subidas comparables en este mercado y mes.','No comparable increases for this market and month.'))}</article></div>`;
 }
 
 function reports(){
  return `<article class="directory">
  <div class="line"><div>${search()}</div><div class="controls">
- ${segmented({chess:'Ajedrez · '+active.length,full:'Toda la actividad · '+inventory.length},state.full?'full':'chess','scope')}
- <select id="sort" aria-label="Ordenar por">${opts({views:'Más vistas',hours:'Más horas vistas',videos:'Más vídeos',interactions:'Más interacciones',label:'Nombre A–Z'},state.order)}</select></div></div>
+ ${segmented({chess:t('Ajedrez · ','Chess · ')+active.length,full:t('Toda la actividad · ','All activity · ')+inventory.length},state.full?'full':'chess','scope')}
+ <select id="sort" aria-label="${t('Ordenar por','Sort by')}">${opts({views:t('Más vistas','Most views'),hours:t('Más horas vistas','Most hours watched'),videos:t('Más vídeos','Most videos'),interactions:t('Más interacciones','Most interactions'),label:t('Nombre A–Z','Name A–Z')},state.order)}</select></div></div>
  <div id="result"></div></article>`;
 }
 const matches=(list,q)=>list.filter(o=>o.search.includes(M.compactName(q)));
 function lookup(){
  if(!$('result'))return;
  const full=state.tab==='directory'&&state.full,order=state.tab==='home'?'views':state.order;
- const rows=matches(full?inventory:active,state.q).sort((a,b)=>(order==='label'?0:(b[order]??-1)-(a[order]??-1))||a.label.localeCompare(b.label,'es'));
+ const rows=matches(full?inventory:active,state.q).sort((a,b)=>(order==='label'?0:(b[order]??-1)-(a[order]??-1))||a.label.localeCompare(b.label,t('es','en')));
  directory=rows;
  let other='';
  if(!rows.length&&state.q){
-   if(!full&&matches(inventory,state.q).length)other=action('all','Buscar en toda la actividad');
-   else if(M.market()!=='ALL'||M.filterNet())other=action('global','Buscar en todos los mercados y redes');
+   if(!full&&matches(inventory,state.q).length)other=action('all',t('Buscar en toda la actividad','Search all activity'));
+   else if(M.market()!=='ALL'||M.filterNet())other=action('global',t('Buscar en todos los mercados y redes','Search all markets and platforms'));
  }
- if(!rows.length){$('result').innerHTML=`<div class="empty">No hay coincidencias. ${other||action('clear','Limpiar filtros')}</div>`;return}
+ if(!rows.length){$('result').innerHTML=`<div class="empty">${t('No hay coincidencias.','No matches.')} ${other||action('clear',t('Limpiar filtros','Clear filters'))}</div>`;return}
  if(state.tab==='home'){
-  $('result').innerHTML=rows.slice(0,4).map(o=>`<div class="row">${identity(o)}${action('person','Ver informe '+icon('arrow'),o.i)}</div>`).join('');
+  $('result').innerHTML=rows.slice(0,4).map(o=>`<div class="row">${identity(o)}${action('person',t('Ver informe ','View report ')+icon('arrow'),o.i)}</div>`).join('');
   return;
  }
- const list=rows.map(o=>`<tr><td>${identity(o)}</td><td>${E(o.market)}</td><td>${N(o.videos)}</td><td>${N(o.views)}</td><td>${N(o.hours)}</td><td>${N(o.interactions)}</td><td>${action('person','Ver informe '+icon('arrow'),o.i)}</td></tr>`);
+ const list=rows.map(o=>`<tr><td>${identity(o)}</td><td>${E(o.market)}</td><td data-label="${t('Vídeos','Videos')}">${N(o.videos)}</td><td data-label="${t('Vistas','Views')}">${N(o.views)}</td><td data-label="${fields.hours}">${N(o.hours)}</td><td>${N(o.interactions)}</td><td>${action('person',t('Ver informe ','View report ')+icon('arrow'),o.i)}</td></tr>`);
  const canDownload=rows.some(o=>active.some(a=>a.i===o.i));
- $('result').innerHTML=`<div class="line listHead">${caption(rows.length+' perfiles · '+(full?'Toda la actividad de las cuentas seleccionadas':'Publicaciones con indicios de ajedrez'))}${!full&&canDownload?`<div class="controls">${action('zip',icon('download')+' ZIP español','ES','secondary')}${action('zip','ZIP English','EN','secondary')}</div>`:''}</div>`+
- table(['Creador','Mercado','Vídeos','Vistas','Horas vistas','Interacciones',''],list)+caption('Cada ficha permite consultar todas las publicaciones de la cuenta. Los informes descargables incluyen solo contenido de ajedrez.');
+ $('result').innerHTML=`<div class="line listHead">${caption(N(rows.length)+t(' perfiles · ',' profiles · ')+(full?t('Toda la actividad de las cuentas seleccionadas','All activity for the selected accounts'):t('Publicaciones con indicios de ajedrez','Posts identified as chess content')))}${!full&&canDownload?`<div class="controls">${downloads('zip')}</div>`:''}</div>`+
+ table([t('Creador','Creator'),t('Mercado','Market'),t('Vídeos','Videos'),t('Vistas','Views'),t('Horas vistas','Hours watched'),t('Interacciones','Interactions'),''],list)+caption(t('Cada ficha permite consultar todas las publicaciones de la cuenta. Los informes descargables incluyen solo contenido de ajedrez.','Open a profile to see all posts for the account. Downloaded reports cover chess content only.'));
+}
+function downloads(kind){
+ return (en?['EN','ES']:['ES','EN']).map((id,i)=>{
+  const label=kind==='zip'?'ZIP':t('Informe','Report');
+  return action(kind,(i?'':icon('download')+' ')+label+' '+id,id,kind==='report'&&!i?'primary':'secondary');
+ }).join('');
 }
 function profile(){
  const o=inventory.find(o=>o.n===state.name);
- let back=action('back','← Volver a '+tabs[state.back].toLowerCase());
- if(!o)return back+empty('Sin actividad para este creador con los filtros actuales.');
+ let back=action('back',t('← Volver a ','← Back to ')+tabs[state.back].toLowerCase());
+ if(!o)return back+empty(t('Sin actividad para este creador con los filtros actuales.','No activity for this creator with the current filters.'));
  const data=M.timeline(o),v=M.insight(o),has=v.now.ps.length>0;
  const source=o.alias?.instagram?` · <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/${encodeURIComponent(o.alias.instagram)}/">@${E(o.alias.instagram)} ↗</a>`:'';
- const actions=has?`<div class="controls">${action('report',icon('download')+' Informe ES','ES','primary')}${action('report','Report EN','EN','secondary')}${action('print','Imprimir','','secondary')}</div>`:'';
- let out=`<div class="subnav">${back}${actions}</div><article class="profile"><div class="bio">${avatar(o)}<div><h2>${E(o.label)}</h2>${caption(E(o.n)+' · '+E(groups[o.market])+' · '+monthText(M.monthKey())+' · '+E(M.filterNet()?M.net(M.filterNet()):'Todas las redes')+source)}</div></div>
- <details><summary>Cuentas y origen del cruce</summary><p>${E(o.why)}</p>${[...M.groupedBy(o.ps,p=>p[2])].map(([n,ps])=>`<p><b>${E(M.net(n))}</b> · ${E([...new Set(ps.map(p=>p[1]))].join(', '))}</p>`).join('')}
- ${o.counters?.length?table(['Referencia de canal','Fecha','Seguidores','Cambio 30 d'],o.counters.map(([k,user,d,s,c])=>`<tr><td>${E(M.net(k))} · ${E(user)}</td><td>${E(d)}</td><td>${N(s)}</td><td>${differ(c)}</td></tr>`))+caption('Corte de canal independiente del mes de Sideqik.'):''}</details></article>`;
+ const actions=has?`<div class="controls">${downloads('report')}${action('print',t('Imprimir','Print'),'','secondary')}</div>`:'';
+ let out=`<div class="subnav">${back}${actions}</div><article class="profile"><div class="bio">${avatar(o)}<div><h2>${E(o.label)}</h2>${caption(E(o.n)+' · '+E(groups[o.market])+' · '+monthText(M.monthKey())+' · '+E(M.filterNet()?M.net(M.filterNet()):t('Todas las redes','All platforms'))+source)}</div></div>
+ <details><summary>${t('Cuentas y origen del cruce','Accounts and how they were matched')}</summary><p>${E(M.matchLabel(o.why,en))}</p>${[...M.groupedBy(o.ps,p=>p[2])].map(([n,ps])=>`<p><b>${E(M.net(n))}</b> · ${E([...new Set(ps.map(p=>p[1]))].join(', '))}</p>`).join('')}
+ ${o.counters?.length?table([t('Referencia de canal','Channel'),t('Fecha','Date'),t('Seguidores','Followers'),t('Cambio 30 d','30-day change')],o.counters.map(([k,user,d,s,c])=>`<tr><td>${E(M.net(k))} · ${E(user)}</td><td>${E(en&&/^\d{4}-\d{2}-\d{2}/.test(d)?snapshotDate(d):d)}</td><td>${N(s)}</td><td>${differ(c)}</td></tr>`))+caption(t('Corte de canal independiente del mes de Sideqik.','The channel snapshot date is independent of the selected Sideqik month.')):''}</details></article>`;
  if(has){
-   const f=v.briefs.sort((a,b)=>b.n-a.n).map(b=>`<tr><td><b>${E(M.net(b.p[2]))} · ${E(b.p[5])}</b>${caption(E(b.p[1]))}</td><td>${N(b.n)}</td><td>${N(b.base)}</td><td>${N(b.prior.length>=3?b.before:null)}</td><td>${differ(b.change)}${b.change!=null?' %':''}</td><td>${href(b.p,N(b.p[b.k]))}</td></tr>`);
-   out+=kpis(data.at(-1),data.at(-2),true)+`<div class="grid wide">${graph(data,true)}<article class="idea">${badge('Siguiente paso','mint')}<h2>${E(M.kinds[v.kind])}</h2><p>${E(M.reason(v))}</p><p>${E(M.experiment(v))}</p>${v.chosen?action('reason','Preparar mensaje '+icon('arrow'),o.i):''}</article></div>`;
-   if(f.length)out+='<article>'+title('Rendimiento por formato')+table(['Cuenta y formato','Muestra','Mediana','Mes anterior','Cambio','Mejor resultado'],f)+caption('Vídeos en vistas y directos en espectadores medios. El cambio necesita al menos tres publicaciones por periodo.')+'</article>';
+   const f=v.briefs.sort((a,b)=>b.n-a.n).map(b=>`<tr><td><b>${E(M.net(b.p[2]))} · ${E(format(b.p[5]))}</b>${caption(E(b.p[1]))}</td><td>${N(b.n)}</td><td>${N(b.base)}</td><td>${N(b.prior.length>=3?b.before:null)}</td><td>${differ(b.change)}${b.change!=null?pct():''}</td><td>${href(b.p,N(b.p[b.k]))}</td></tr>`);
+   out+=kpis(data.at(-1),data.at(-2),true)+`<div class="grid wide">${graph(data,true)}<article class="idea">${badge(t('Siguiente paso','Next step'),'mint')}<h2>${E(labels.kinds[v.kind])}</h2><p>${E(M.reason(v,en))}</p><p>${E(M.experiment(v,en))}</p>${v.chosen?action('reason',t('Preparar mensaje ','Draft message ')+icon('arrow'),o.i):''}</article></div>`;
+   if(f.length)out+='<article>'+title(t('Rendimiento por formato','Performance by format'))+table([t('Cuenta y formato','Account and format'),t('Muestra','Sample'),t('Mediana','Median'),t('Mes anterior','Previous month'),t('Cambio','Change'),t('Mejor resultado','Best result')],f)+caption(t('Vídeos en vistas y directos en espectadores medios. El cambio necesita al menos tres publicaciones por periodo.','Videos show views and live streams show average viewers. A comparison requires at least three posts in each period.'))+'</article>';
  }else{
-   out+='<article>Sin publicaciones identificadas como ajedrez con estos filtros. Puedes revisar la actividad completa debajo.</article>';
+   out+='<article>'+t('Sin publicaciones identificadas como ajedrez con estos filtros. Puedes revisar la actividad completa debajo.','No chess posts were identified with these filters. You can review all activity below.')+'</article>';
    state.postType='full';
  }
  const posts=(state.postType==='full'?o.ps:v.now.ps).filter(p=>state.postType==='videos'?p[5]!=='Directo'&&p[6]!=null:state.postType==='live'?p[5]==='Directo':true);
- const postRows=[...posts].sort((a,b)=>(b[6]??-1)-(a[6]??-1)||(b[8]??-1)-(a[8]??-1)||b[3]-a[3]).slice(0,state.postLimit).map(p=>`<tr><td class="post">${href(p,E(p[12]||p[1]))}${caption(M.date(p)+' · '+E(M.net(p[2]))+' · '+E(p[1])+' · '+E(p[5]))}</td><td>${N(p[6])}</td><td>${N(p[7])}</td><td>${N(p[8])}</td><td>${N(p[9])}</td><td>${N(p[10])}</td></tr>`);
- const options=has?{all:'Ajedrez',videos:'Vídeos',live:'Directos',full:'Toda la actividad'}:{full:'Toda la actividad'};
- return out+`<article id="posts">${title('Publicaciones · '+N(posts.length),segmented(options,state.postType,'posts'))}${table(['Contenido','Vistas','Interacciones','Horas vistas','Media en vivo','Pico'],postRows)}${posts.length>state.postLimit?action('more','Ver más publicaciones'):''}</article>`;
+ const postRows=[...posts].sort((a,b)=>(b[6]??-1)-(a[6]??-1)||(b[8]??-1)-(a[8]??-1)||b[3]-a[3]).slice(0,state.postLimit).map(p=>`<tr><td class="post">${href(p,E(p[12]||p[1]))}${caption(M.date(p,en)+' · '+E(M.net(p[2]))+' · '+E(p[1])+' · '+E(format(p[5])))}</td><td>${N(p[6])}</td><td>${N(p[7])}</td><td>${N(p[8])}</td><td>${N(p[9])}</td><td>${N(p[10])}</td></tr>`);
+ const options=has?{all:t('Ajedrez','Chess'),videos:t('Vídeos','Videos'),live:t('Directos','Live streams'),full:t('Toda la actividad','All activity')}:{full:t('Toda la actividad','All activity')};
+ return out+`<article id="posts">${title(t('Publicaciones · ','Posts · ')+N(posts.length),segmented(options,state.postType,'posts'))}${table([t('Contenido','Content'),t('Vistas','Views'),t('Interacciones','Interactions'),t('Horas vistas','Hours watched'),t('Media en vivo','Avg. viewers'),t('Pico','Peak viewers')],postRows)}${posts.length>state.postLimit?action('more',t('Ver más publicaciones','Show more posts')):''}</article>`;
 }
 function trendPage(){
  const sub=state.trends;
- let out=`<div class="subnav">${segmented({topics:'Temas',highlights:'Destacados',series:'Evolución'},sub,'sub')}</div>`;
- if(sub==='series')return out+graph(series)+'<article>'+title('Histórico mensual')+table(['Mes','Creadores','Vídeos','Vistas','Directos','Horas vistas','Interacciones'],[...series].reverse().map(x=>`<tr><td>${action('period',monthText(x.k),x.k)}</td>${['creators','n','views','s','hours','interactions'].map(k=>'<td>'+N(x[k])+'</td>').join('')}</tr>`))+caption('Cada mes agrupa el contenido por publicación. Las vistas se acumulan hasta la fecha de extracción.')+'</article>';
+ let out=`<div class="subnav">${segmented({topics:t('Temas','Topics'),highlights:t('Destacados','Highlights'),series:t('Evolución','Performance over time')},sub,'sub')}</div>`;
+ if(sub==='series')return out+graph(series)+'<article>'+title(t('Histórico mensual','Monthly history'))+table([t('Mes','Month'),t('Creadores','Creators'),t('Vídeos','Videos'),t('Vistas','Views'),t('Directos','Live streams'),t('Horas vistas','Hours watched'),t('Interacciones','Interactions')],[...series].reverse().map(x=>`<tr><td>${action('period',monthText(x.k),x.k)}</td>${['creators','n','views','s','hours','interactions'].map(k=>'<td>'+N(x[k])+'</td>').join('')}</tr>`))+caption(t('Cada mes agrupa el contenido por publicación. Las vistas se acumulan hasta la fecha de extracción.','Posts are grouped by publication month. Views are cumulative up to the export date.'))+'</article>';
  if(sub==='highlights'){
-   const lines=highlights.map(({o,p,ratio,med,n})=>`<tr><td class="post">${href(p,E(p[12]||p[1]))}${caption(E(M.net(p[2]))+' · '+M.date(p)+' · '+E(p[5]))}</td><td>${action('person',E(o.label),o.i)}</td><td>${N(p[6])}</td><td>${N(med)}</td><td>${N(n)}</td><td>${badge(N(ratio)+' ×','blue')}</td></tr>`);
-   return out+'<article>'+title('Vídeos destacados · '+lines.length)+caption('Al menos cinco veces la mediana de la misma cuenta, red y formato en el mes. Mínimo de diez vídeos medidos.')+table(['Publicación','Creador','Vistas','Mediana','Muestra','Resultado'],lines)+'</article>';
+   const lines=highlights.map(({o,p,ratio,med,n})=>`<tr><td class="post">${href(p,E(p[12]||p[1]))}${caption(E(M.net(p[2]))+' · '+M.date(p,en)+' · '+E(format(p[5])))}</td><td>${action('person',E(o.label),o.i)}</td><td>${N(p[6])}</td><td>${N(med)}</td><td>${N(n)}</td><td>${badge(N(ratio)+' ×','blue')}</td></tr>`);
+   return out+'<article>'+title(t('Vídeos destacados · ','Standout videos · ')+lines.length)+caption(t('Al menos cinco veces la mediana de la misma cuenta, red y formato en el mes. Mínimo de diez vídeos medidos.','At least five times the monthly median for the same account, platform and format. At least ten measured videos are required.'))+table([t('Publicación','Post'),t('Creador','Creator'),t('Vistas','Views'),t('Mediana','Median'),t('Muestra','Sample'),t('Resultado','Result')],lines)+'</article>';
  }
- if(!M.ranked())return out+empty('Elige un mercado concreto para comparar temas. Puedes consultar los destacados y el histórico con los filtros actuales.');
- if(!topics.length)return out+empty('No hay vídeos medidos en este mes y red.');
- const t=topics.find(t=>t.i===state.topic)||topics.find(t=>t.shift>0&&t.makers>=2&&t.share<=.5&&t.i<M.topics.length-1)||topics[0];
- const lines=topics.map(z=>`<tr ${t===z?'class="chosen"':''}><td>${action('topic',E(z.title),z.i)}</td><td>${N(z.seen.length)}</td><td>${N(z.makers)}</td><td>${N(z.pre.length)} → ${N(z.cur.length)}</td><td>${badge(z.shift==null?'—':differ(z.shift)+' pp',z.shift==null?'':z.shift>=0?'mint':'amber')}</td></tr>`);
- const details=`<article class="idea">${badge('Tema seleccionado','blue')}<h2>${E(t.title)}</h2><p>${t.shift==null?'Sin muestra comparable suficiente.':`La cuota de vídeos varió <b>${differ(t.shift)} puntos</b> frente al mes anterior.`} ${t.share>.5?`Una cuenta aporta el ${N(t.share*100)} % de los vídeos comparables de este tema.`:''}</p><b>Idea para probar</b><p>${E(M.tests[t.i][0])}</p>${t.leader?`<b>Ejemplo del mes</b><p>${href(t.leader.p,E(t.leader.p[12]||t.leader.o.label))}</p>${identity(t.leader.o,N(t.leader.p[6])+' vistas · '+E(M.net(t.leader.p[2])))}`:''}</article>`;
- return out+`<div class="grid topics"><article>${title('Cuota de publicación')}${caption('Cambio en puntos porcentuales (pp) entre las mismas cuentas y redes. Mide la frecuencia de publicación.')}${table(['Tema','Vídeos','Creadores¹','Comparables¹','Cambio'],lines)}${caption('¹ Muestra común del mes anterior y el seleccionado. Mínimo de 15 vídeos por periodo y 5 del tema entre ambos.')}</article>${details}</div>`;
+ if(!M.ranked())return out+empty(t('Elige un mercado concreto para comparar temas. Puedes consultar los destacados y el histórico con los filtros actuales.','Choose a specific market to compare topics. You can still view highlights and history with the current filters.'));
+ if(!topics.length)return out+empty(t('No hay vídeos medidos en este mes y red.','No measured videos for this month and platform.'));
+ const current=topics.find(t=>t.i===state.topic)||topics.find(t=>t.shift>0&&t.makers>=2&&t.share<=.5&&t.i<labels.topics.length-1)||topics[0];
+ const lines=topics.map(z=>`<tr ${current===z?'class="chosen"':''}><td>${action('topic',E(labels.topics[z.i]),z.i)}</td><td>${N(z.seen.length)}</td><td>${N(z.makers)}</td><td>${N(z.pre.length)} → ${N(z.cur.length)}</td><td>${badge(z.shift==null?'—':differ(z.shift)+' pp',z.shift==null?'':z.shift>=0?'mint':'amber')}</td></tr>`);
+ const change=current.shift==null?t('Sin muestra comparable suficiente.','Not enough comparable videos.'):
+  t('La cuota de vídeos varió <b>'+differ(current.shift)+' puntos</b> frente al mes anterior.','The share of videos changed by <b>'+differ(current.shift)+' percentage points</b> from last month.');
+ const concentration=current.share>.5?t('Una cuenta aporta el '+N(current.share*100)+' % de los vídeos comparables de este tema.','One account contributed '+N(current.share*100)+'% of comparable videos on this topic.'):'';
+ const details=`<article class="idea">${badge(t('Tema seleccionado','Selected topic'),'blue')}<h2>${E(labels.topics[current.i])}</h2><p>${change} ${concentration}</p>
+ <b>${t('Idea para probar','Idea to try')}</b><p>${E(M.tests[current.i][+en])}</p>
+ ${current.leader?`<b>${t('Ejemplo del mes','Example from this month')}</b><p>${href(current.leader.p,E(current.leader.p[12]||current.leader.o.label))}</p>${identity(current.leader.o,N(current.leader.p[6])+t(' vistas · ',' views · ')+E(M.net(current.leader.p[2])))}`:''}</article>`;
+ return out+`<div class="grid topics"><article>${title(t('Cuota de publicación','Share of videos'))}${caption(t('Cambio en puntos porcentuales (pp) entre las mismas cuentas y redes. Mide la frecuencia de publicación.','Change in each topic’s share of videos, in percentage points (pp), using the same accounts and platforms in both months.'))}${table(en?['Topic','Videos','Creators¹','Comparable videos¹','Change']:['Tema',t('Vídeos','Videos'),'Creadores¹','Comparables¹',t('Cambio','Change')],lines)}${caption(t('¹ Muestra común del mes anterior y el seleccionado. Mínimo de 15 vídeos por periodo y 5 del tema entre ambos.','¹ Accounts active in both months. At least 15 videos per month and 5 on the topic across both months are required.'))}</article>${details}</div>`;
 }
 function agendaPage(){
  const list=agenda.filter(x=>state.kind==='all'||x.v.kind===+state.kind);
- return `<article>${title('A quién contactar · '+list.length,`<select id="kind" aria-label="Prioridad">${opts({all:'Todas las prioridades',...M.kinds.slice(0,5)},state.kind)}</select>`)}
- ${caption('Primero los destacados, después los cambios de mediana del 30 % o más, los directos regulares y las pruebas. Los mensajes son borradores.')}
- ${list.map(({o,v})=>`<div class="agendaRow">${identity(o)}<div>${badge(E(M.kinds[v.kind]),v.kind===2?'amber':'blue')}<p>${E(M.reason(v))}</p></div>${action('reason','Ver propuesta',o.i,'secondary')}</div>`).join('')||empty('Sin prioridades en este filtro.')}</article>`;
+ return `<article>${title(t('A quién contactar · ','Who to contact · ')+list.length,`<select id="kind" aria-label="${t('Prioridad','Priority')}">${opts({all:t('Todas las prioridades','All priorities'),...labels.kinds.slice(0,5)},state.kind)}</select>`)}
+ ${caption(t('Primero los destacados, después los cambios de mediana del 30 % o más, los directos regulares y las pruebas. Los mensajes son borradores.','Standout videos come first, followed by median changes of at least 30%, regular streams and suggested tests. Messages are drafts.'))}
+ ${list.map(({o,v})=>`<div class="agendaRow">${identity(o)}<div>${badge(E(labels.kinds[v.kind]),v.kind===2?'amber':'blue')}<p>${E(M.reason(v,en))}</p></div>${action('reason',t('Ver propuesta','View suggestion'),o.i,'secondary')}</div>`).join('')||empty(t('Sin prioridades en este filtro.','No priorities for this filter.'))}</article>`;
 }
 function campaignPage(){
- if(!M.ranked())return empty('Selecciona un mercado concreto para comparar candidatos.');
+ if(!M.ranked())return empty(t('Selecciona un mercado concreto para comparar candidatos.','Choose a specific market to compare creators.'));
  const live=state.goal==='live',options=(live?['twitch','kick','youtube']:['youtube','instagram','tiktok','facebook','twitch','twitter']).filter(n=>M.networks.has(n));
  const channel=M.filterNet()||options[0];
  const incompatible=!options.includes(channel);
  campaign=incompatible?[]:M.candidates(active,state.goal,channel,state.theme,live?3:5);
- const controls=`<div class="controls"><select id="goal" aria-label="Objetivo">${opts(M.goals,state.goal)}</select><select id="channel" aria-label="Red de campaña">${opts(Object.fromEntries((incompatible?[channel,...options]:options).map(n=>[n,M.net(n)])),channel)}</select>
- ${!live?`<select id="theme" aria-label="Tema">${opts({any:'Cualquier tema',...M.topics},state.theme)}</select>`:''}</div>`;
- const lines=campaign.map(r=>`<tr><td><label class="choose"><input type="checkbox" data-choose="${r.o.i}" aria-label="Seleccionar ${E(r.o.label)}" ${state.picks.has(r.o.i)?'checked':''}> ${E(r.o.label)}</label>${caption(E(r.p[1]))}</td><td>${E(r.p[5])}</td><td>${N(r.n)}</td><td><b>${N(r.score)}${state.goal==='growth'?' %':''}</b></td><td>${action('person','Ver informe',r.o.i)}</td></tr>`);
- return `<article>${title('Buscar candidatos',controls)}<p>${E(M.objectives[state.goal])} · ${live?'3 directos':'5 vídeos'} como mínimo por cuenta y formato. ${state.goal==='react'?'Se requieren 100 vistas e interacciones registradas por vídeo.':''}${state.goal==='growth'?'El mínimo se exige en ambos meses.':''}</p>
- ${lines.length?`<div class="line">${caption('Se muestra el mejor formato elegible de cada creador.')}${action('csv',icon('download')+' Exportar CSV <span id="picked">'+(state.picks.size||lines.length)+'</span>','','secondary')}</div>`+table(['Creador','Formato','Muestra','Resultado',''],lines):empty(incompatible?'Elige una red compatible con el objetivo.':'Ninguna cuenta alcanza el mínimo con estos filtros.')}</article>`;
+ const controls=`<div class="controls"><select id="goal" aria-label="${t('Objetivo','Goal')}">${opts(labels.goals,state.goal)}</select><select id="channel" aria-label="${t('Red de campaña','Campaign platform')}">${opts(Object.fromEntries((incompatible?[channel,...options]:options).map(n=>[n,M.net(n)])),channel)}</select>
+ ${!live?`<select id="theme" aria-label="${t('Tema','Topic')}">${opts({any:t('Cualquier tema','Any topic'),...labels.topics},state.theme)}</select>`:''}</div>`;
+ const lines=campaign.map(r=>`<tr><td><label class="choose"><input type="checkbox" data-choose="${r.o.i}" aria-label="${t('Seleccionar','Select')} ${E(r.o.label)}" ${state.picks.has(r.o.i)?'checked':''}> ${E(r.o.label)}</label>${caption(E(r.p[1]))}</td><td>${E(format(r.p[5]))}</td><td>${N(r.n)}</td><td><b>${N(r.score)}${state.goal==='growth'?pct():''}</b></td><td>${action('person',t('Ver informe','View report'),r.o.i)}</td></tr>`);
+ const minimum=live?t('3 directos','3 streams'):t('5 vídeos','5 videos');
+ const rule=t(minimum+' como mínimo por cuenta y formato.','At least '+minimum+' per account and format.');
+ const extra=state.goal==='react'?t('Cada vídeo necesita al menos 100 vistas y un registro de interacciones.','Each video needs at least 100 views and a recorded interaction count.'):
+  state.goal==='growth'?t('El mínimo se exige en ambos meses.','The minimum applies to both months.'):'';
+ return `<article>${title(t('Buscar candidatos','Find creators'),controls)}<p>${E(labels.objectives[state.goal])} · ${rule} ${extra}</p>
+ ${lines.length?`<div class="line">${caption(t('Se muestra el mejor formato elegible de cada creador.','Each creator is shown with their best qualifying format.'))}${action('csv',icon('download')+t(' Exportar CSV ',' Export CSV ')+'<span id="picked">'+(state.picks.size||lines.length)+'</span>','','secondary')}</div>`+table([t('Creador','Creator'),t('Formato','Format'),t('Muestra','Sample'),t('Resultado','Result'),''],lines):empty(incompatible?t('Elige una red compatible con el objetivo.','Choose a platform that supports this goal.'):t('Ninguna cuenta alcanza el mínimo con estos filtros.','No accounts meet the minimum with these filters.'))}</article>`;
 }
 
 function modal(html){
@@ -239,10 +281,10 @@ function modal(html){
 }
 function proposal(id){
  const o=active.find(o=>o.i===+id); if(!o)return;
- const v=M.insight(o),en=state.lang==='EN';
+ const v=M.insight(o),draftEN=state.lang==='EN';
  if(!v.chosen)return;
- modal(`<h2 id="modalHeading">${E(o.label)}</h2><p>${E(M.reason(v))}</p><div class="line"><b>Borrador de contacto</b>${segmented({ES:'ES',EN:'EN'},state.lang,'language')}</div><textarea aria-label="Borrador de contacto" id="draft" rows="9"></textarea>${action('copy','Copiar mensaje','','primary')}`);
- $('draft').value=M.draftText({v},en);$('draft').dataset.id=id;
+ modal(`<h2 id="modalHeading">${E(o.label)}</h2><p>${E(M.reason(v,en))}</p><div class="line"><b>${t('Borrador de contacto','Outreach draft')}</b>${segmented({ES:'ES',EN:'EN'},state.lang,'language')}</div><textarea aria-label="${t('Borrador de contacto','Outreach draft')}" id="draft" rows="9"></textarea>${action('copy',t('Copiar mensaje','Copy message'),'','primary')}`);
+ $('draft').value=M.draftText({v},draftEN);$('draft').lang=state.lang.toLowerCase();$('draft').dataset.id=id;
 }
 function download(name,data,type='text/html;charset=utf-8'){
  const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));
@@ -250,9 +292,9 @@ function download(name,data,type='text/html;charset=utf-8'){
 }
 function csv(){
  const rows=campaign.filter(r=>!state.picks.size||state.picks.has(r.o.i));
- const lines=[['Mes','Mercado','Creador','Red','Cuenta','Formato','Objetivo','Muestra','Resultado','Ejemplo'],...rows.map(r=>[M.monthKey(),M.market(),r.o.label,M.net(r.p[2]),r.p[1],r.p[5],M.objectives[state.goal],r.n,N(r.score),r.p[4]])];
+ const lines=[[t('Mes','Month'),t('Mercado','Market'),t('Creador','Creator'),t('Red','Platform'),t('Cuenta','Account'),t('Formato','Format'),t('Objetivo','Goal'),t('Muestra','Sample'),t('Resultado','Result'),t('Ejemplo','Example')],...rows.map(r=>[M.monthKey(),M.market(),r.o.label,M.net(r.p[2]),r.p[1],format(r.p[5]),labels.objectives[state.goal],r.n,N(r.score),r.p[4]])];
  const cell=x=>'"'+(/^[\s]*[=@+\-]/.test(String(x))?"'":'')+String(x).replaceAll('"','""')+'"';
- download('Campaña_'+M.market()+'_'+M.monthKey()+'.csv','\ufeff'+lines.map(row=>row.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8');
+ download(t('Campaña_','Campaign_')+M.market()+'_'+M.monthKey()+'.csv','\ufeff'+lines.map(row=>row.map(cell).join(t(';',','))).join('\r\n'),'text/csv;charset=utf-8');
 }
 $('closeDialog').onclick=()=>$('dialog').close();
 document.addEventListener('click',async e=>{
@@ -290,16 +332,21 @@ document.addEventListener('click',async e=>{
  }
  if(a==='zip'){
    const items=directory.map(o=>[M.reportFile(o,id==='EN'),M.monthlyReport(o,id==='EN')]);
-   return download('Informes_'+M.market()+'_'+M.monthKey()+'_'+id+'.zip',M.zipReports(items));
+   return download(t('Informes_','Reports_')+M.market()+'_'+M.monthKey()+'_'+id+'.zip',M.zipReports(items));
  }
  if(a==='csv')return csv();
  if(a==='reason')return proposal(id);
  if(a==='language'){state.lang=id;return proposal($('draft').dataset.id)}
  if(a==='copy'){
-   try{await navigator.clipboard.writeText($('draft').value);b.textContent='Copiado'}
-   catch{$('draft').select();b.textContent='Texto seleccionado · usa Ctrl/Cmd + C'}
+   try{await navigator.clipboard.writeText($('draft').value);b.textContent=t('Copiado','Copied')}
+   catch{$('draft').select();b.textContent=t('Texto seleccionado · usa Ctrl/Cmd + C','Text selected · press Ctrl/Cmd + C')}
  }
- if(a==='method')modal(`<h2 id="modalHeading">Cómo leer los informes</h2>
+ if(a==='method')modal(en?`<h2 id="modalHeading">How to read the reports</h2>
+  <p><b>Coverage.</b> The same roster applies to every month. Market assignments come from program data and account matches. They do not describe where the audience lives.</p>
+  <p><b>Chess.</b> We identify posts using the Chess category and keywords in the title or text. The filter can miss posts or include passing mentions. “All activity” expands the directory and post list. Creator analysis and downloads cover chess content only.</p>
+  <p><b>Views.</b> Views are grouped by publication month and reflect the count at export. We keep the best observation for each platform, account and link. A post published on two platforms counts twice.</p>
+  <p><b>Live streams.</b> Hours watched and average viewers are separate metrics. A dash means data is unavailable. Recordings and broadcasts may overlap.</p>
+  <p><b>Access.</b> Reloading the page or being inactive for 30 minutes signs you out. Downloads open without a password. Share them only with the intended recipients.</p>`:`<h2 id="modalHeading">Cómo leer los informes</h2>
   <p><b>Alcance.</b> La selección del equipo se aplica a todos los meses. Los mercados se asignan por el programa y las coincidencias de cuentas. No indican dónde vive la audiencia.</p>
   <p><b>Ajedrez.</b> El filtro usa la categoría Chess y palabras del título o texto. Puede omitir contenido o incluir menciones accidentales. «Toda la actividad» amplía la tabla y las publicaciones de las cuentas seleccionadas. La ficha y las descargas se centran en ajedrez.</p>
   <p><b>Vistas.</b> Se agrupan por mes de publicación y reflejan el contador en el momento de la extracción. Se conserva la mejor observación por red, cuenta y enlace. Una publicación en dos redes cuenta dos veces.</p>

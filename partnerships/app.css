@@ -16,6 +16,13 @@ h2{font-size:18px;line-height:1.3;letter-spacing:-.025em;font-weight:700}
 #gate{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:30px 20px;background-color:#0b2132;background-image:radial-gradient(ellipse at 50% 24%,#17605c6b,transparent 58%),linear-gradient(123deg,#102e4270,#091c2bf0),conic-gradient(#ffffff07 25%,transparent 0 50%,#ffffff07 0 75%,transparent 0);background-size:auto,auto,144px 144px}
 .login{width:min(418px,100%);margin-top:-2vh}.login .brand{justify-content:center;margin-bottom:28px}
 .loginCard{background:white;border-radius:21px;padding:38px 36px 36px;box-shadow:0 25px 65px #00111f4d}
+.gateTop,.sessionTools,.locale{display:flex;align-items:center;gap:10px}
+.gateTop{justify-content:space-between}.gateTop .eyebrow{margin:0}
+.locale{border-radius:10px;gap:2px;padding:3px;background:#edf3f5}
+.locale button{font-weight:680;letter-spacing:.03em;font-size:12px;padding:7px 10px;line-height:1.35;border-radius:7px;color:#455c71}
+.locale button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #102a4233;color:var(--teal)}
+.sessionTools .locale{background:#203c50}.sessionTools .locale button{color:#d7e4eb}
+.sessionTools .locale button[aria-pressed=true]{background:var(--mint);color:var(--nav)}
 .eyebrow{gap:6px;color:var(--teal);letter-spacing:.12em;text-transform:uppercase;font-size:11px;font-weight:750;margin-bottom:6px}
 .eyebrow .icon{width:14px;height:14px;stroke-width:2.1}
 .loginCard h1{font-size:34px;margin-top:12px}.loginCard p{margin:7px 0 26px;color:var(--weak)}
@@ -80,7 +87,7 @@ td.post{white-space:normal;min-width:240px;max-width:430px;overflow-wrap:anywher
 details{font-size:13px;max-width:100%}details[open]{width:100%;padding-top:12px;border-top:1px solid var(--edge)}summary{cursor:pointer;font-weight:600;color:var(--teal)}.idea h2{font-size:21px;margin:12px 0 8px}.idea .person{margin-top:16px}
 dialog{color:var(--ink);width:min(560px,92vw);max-height:88vh;overflow:auto;box-shadow:0 30px 90px #05182e40}dialog::backdrop{background:#0b2038a0}dialog h2{font-size:22px}#closeDialog{margin-top:14px}
 textarea{resize:vertical;display:block;margin:14px 0;line-height:1.5}
-@media(max-width:1000px){
+@media(max-width:1060px){
  .wrap{width:94%}.bar{height:auto;flex-wrap:wrap;gap:0;padding:14px 0 0}nav{width:100%;justify-content:space-between;order:3;height:50px;gap:0}
  .grid.wide,.grid.topics,.grid{grid-template-columns:minmax(0,1fr)}.plot{margin:18px 0}article{padding:18px}.kpi{padding:15px 13px}.grid,.kpis{gap:12px}.heading{flex-wrap:wrap;gap:15px;margin-top:23px}.topic .idea{scroll-margin:20px}.kpi small{flex-wrap:wrap}
 }
@@ -110,7 +117,7 @@ textarea{resize:vertical;display:block;margin:14px 0;line-height:1.5}
  .directory td,.directory td:first-child,.directory td:last-child{display:block;position:static;background:transparent;max-width:none;min-width:0;padding:0;border:0;text-align:left;font-size:12px}
  .directory td:first-child{grid-row:1;grid-column:1/3;min-width:0}.directory td:last-child{grid-row:1;grid-column:3;text-align:right}
  .directory td:nth-child(2),.directory td:nth-child(6){display:none}
- .directory td:nth-child(3)::before{content:"Vídeos"}.directory td:nth-child(4)::before{content:"Vistas"}.directory td:nth-child(5)::before{content:"Horas vistas"}
+ .directory td[data-label]::before{content:attr(data-label)}
  .directory td::before{display:block;font-size:11px;color:var(--weak)}
  .directory td .link{font-size:11px;gap:3px}.directory .link .icon{width:12px}.directory td .person{max-width:100%}
  .topics .overflow{margin-right:0}.topics td:nth-child(3),.topics th:nth-child(3),.topics td:nth-child(4),.topics th:nth-child(4){display:none}
@@ -119,3 +126,13 @@ textarea{resize:vertical;display:block;margin:14px 0;line-height:1.5}
  .grid.wide:has(.find) .find{grid-row:1}
 }
 @media(max-width:365px){nav{gap:7px}nav button{font-size:10.5px}.kpi small{font-size:10px}.directory td:last-child svg{display:none}.directory td{font-size:11px}}
+@media(max-width:540px){
+ .sessionTools{gap:6px}#leave span,.bar .brand small{display:none}#leave{padding:9px}
+ .bar .brand{gap:6px;font-size:15px}.bar .mark{width:32px;height:32px}
+ .locale button{padding:8px}.loginCard .eyebrow{font-size:10px;letter-spacing:.08em}
+ .gateTop{gap:5px}.kpi strong{font-size:clamp(16px,5.25vw,23px)}
+}
+@media(max-width:345px){
+ #gate{padding:20px 12px}.loginCard{padding:24px 17px}.bar .mark{display:none}
+ .sessionTools .locale button{padding:8px 6px}
+}

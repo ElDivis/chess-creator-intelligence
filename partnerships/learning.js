@@ -103,16 +103,17 @@ const middle=a=>{const s=[...a].sort((a,b)=>a-b),k=s.length>>1;return s.length%2
 function bucket(map,id,create){if(!map.has(id))map.set(id,create());return map.get(id)}
 // One comparison per matched month/account, then one median per creator.
 // Unknown observations never enter the control group. No comparisons across markets, platforms or formats.
-export function study(index,{month,market='ALL',network='',format='',exclude=''}){
+export function study(index,{month,market='ALL',network='',format='',exclude='',owner='',account=''}){
  const from=new Date(month+'-01T00:00:00Z');from.setUTCMonth(from.getUTCMonth()-11);
  const start=from.toISOString().slice(0,7);
- const groups=new Map(),panel=new Map(),names=new Set();
+ const groups=new Map(),panel=new Map(),names=new Set(),unassigned=new Set();
  let total=0,videos=0;
  for(const r of index.values()){
   const {p,o}=r;
-  if(r.month<start||r.month>month||o.n===exclude||market!=='ALL'&&market!==o.market||
+  if(owner&&o.n!==owner||account&&p[1]!==account||r.month<start||r.month>month||o.n===exclude||market!=='ALL'&&market!==o.market||
      network&&network!==p[2]||format&&format!==p[5])continue;
   names.add(o.n);total++;if(r.clip)videos++;
+  if(o.market==='OT')unassigned.add(o.n);
   const group=JSON.stringify([o.market,p[2],p[5],r.month,p[1],o.n]);
   bucket(groups,group,()=>[]).push(r);
  }
@@ -127,20 +128,22 @@ export function study(index,{month,market='ALL',network='',format='',exclude=''}
    if(without.length<2||withFeature.length<2)continue;
    const control=middle(without);
    if(control<=0)continue;
-   const k=JSON.stringify([o.market,p[2],p[5],key]);
-   const group=bucket(panel,k,()=>({market:o.market,net:p[2],format:p[5],key,byCreator:new Map(),n:0,with:0}));
+   const k=JSON.stringify([owner?p[1]:o.market,p[2],p[5],key]);
+   const group=bucket(panel,k,()=>({market:o.market,account:owner?p[1]:'',net:p[2],format:p[5],key,units:new Map(),n:0,with:0}));
    group.n+=without.length+withFeature.length;group.with+=withFeature.length;
-   bucket(group.byCreator,o.n,()=>[]).push(middle(withFeature)/control);
+   bucket(group.units,owner?rows[0].month:o.n,()=>[]).push(middle(withFeature)/control);
   }
  }
  const signals=[];
- for(const {byCreator,...item} of panel.values()){
-  const ratios=[...byCreator.values()].map(middle),up=ratios.filter(r=>r>1).length;
-  const people=ratios.length,ratio=middle(ratios),video=!['question','brief','number'].includes(item.key);
-  if(people<3||item.market==='OT')continue;
-  signals.push({...item,people,ratio,up,video,supported:ratio>=1.15&&up/people>=.6});
+ for(const {units,...item} of panel.values()){
+  const ratios=[...units.values()].map(middle),up=ratios.filter(r=>r>1).length;
+  const count=ratios.length,ratio=middle(ratios),video=!['question','brief','number'].includes(item.key);
+  if(!owner&&(count<3||item.market==='OT'))continue;
+  signals.push({...item,people:owner?1:count,months:owner?count:null,ratio,up,video,
+    supported:count>=3&&ratio>=1.15&&up/count>=.6,
+    opposite:count>=3&&ratio<=.85&&ratios.filter(r=>r<1).length/count>=.6});
  }
- signals.sort((a,b)=>Number(b.supported)-Number(a.supported)||b.people-a.people||b.ratio-a.ratio||b.n-a.n);
- return {start,month,total,videos,people:names.size,signals};
+ signals.sort((a,b)=>Number(b.supported)-Number(a.supported)||(b.months||b.people)-(a.months||a.people)||b.ratio-a.ratio||b.n-a.n);
+ return {start,month,total,videos,people:names.size,unassigned:unassigned.size,signals};
 }
 export function featureText(k,en,pitch=false){return features.find(r=>r[0]===k)[(pitch?3:1)+Number(en)]}

@@ -34,3 +34,16 @@ assert(matchBatch([{name:'real.mov'}],index,'real.mov\thttps://instagram.com/ree
 assert.throws(()=>matchBatch([vid],index,'file.mp4\tbad'));
 assert(!matchBatch([vid],index,vid.name+'\thttps://instagram.com/reel/id00010/')[0].row);
 console.log('Editorial learning · stable links, matched controls, missing features, outliers, scope and excluded creator OK');
+
+// Personal signals do not require a market or borrow the creator's performance from a different account.
+const solo=new Map();
+for(const month of ['2026-06','2026-07','2026-08'])for(const row of index.values())if(row.o.n==='actor0'&&row.clip){
+ solo.set(month+row.key,{...row,month,o:{...row.o,market:'OT'}});
+}
+const personal=study(solo,{owner:'actor0',month:'2026-08'});
+assert.equal(personal.unassigned,1);
+assert(personal.signals.some(r=>r.video&&r.supported&&r.months===3&&r.people===1));
+assert.equal(study(solo,{market:'ALL',month:'2026-08'}).signals.length,0);
+assert(!study(solo,{owner:'actor0',month:'2026-07'}).signals.some(r=>r.supported));
+for(const r of solo.values())r.p=[...r.p.slice(0,6),r.clip[2]===10?10:100,...r.p.slice(7)];
+assert(study(solo,{owner:'actor0',month:'2026-08'}).signals.some(r=>r.video&&r.opposite&&!r.supported));

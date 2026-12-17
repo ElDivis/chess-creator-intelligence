@@ -229,6 +229,9 @@ with sync_playwright() as pw:
     click('.profile summary')
     assert 'FR program' in page.inner_text('.profile details')
     assert 'Video ≤3 min' in page.inner_text('main#desk')
+    click('.ownStudy summary')
+    assert '18 posts with views' in page.inner_text('.ownStudy')
+    click('.ownStudy summary')
     language('es')
     assert page.inner_text('#page') == 'Informe individual'
     assert 'Programa FR' in page.inner_text('.profile details')

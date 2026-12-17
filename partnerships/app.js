@@ -232,6 +232,7 @@ function profile(){
    const f=v.briefs.sort((a,b)=>b.n-a.n).map(b=>`<tr><td><b>${E(M.net(b.p[2]))} · ${E(format(b.p[5]))}</b>${caption(E(b.p[1]))}</td><td>${N(b.n)}</td><td>${N(b.base)}</td><td>${N(b.prior.length>=3?b.before:null)}</td><td>${differ(b.change)}${b.change!=null?pct():''}</td><td>${href(b.p,N(b.p[b.k]))}</td></tr>`);
    out+=kpis(data.at(-1),data.at(-2),true)+`<div class="grid wide">${graph(data,true)}<article class="idea">${badge(t('Siguiente paso','Next step'),'mint')}<h2>${E(labels.kinds[v.kind])}</h2><p>${E(M.reason(v,en))}</p><p>${E(v.chosen?M.outreach.describe(v,en).pitch:M.experiment(v,en))}</p>${v.chosen?action('reason',t('Preparar mensaje ','Draft message ')+icon('arrow'),o.i):''}</article></div>`;
    if(f.length)out+='<article>'+title(t('Rendimiento por formato','Performance by format'))+table([t('Cuenta y formato','Account and format'),t('Muestra','Sample'),t('Mediana','Median'),t('Mes anterior','Previous month'),t('Cambio','Change'),t('Mejor resultado','Best result')],f)+caption(t('Vídeos en vistas y directos en espectadores medios. El cambio necesita al menos tres publicaciones por periodo.','Videos show views and live streams show average viewers. A comparison requires at least three posts in each period.'))+'</article>';
+   out+=creatorLearning(o);
  }else{
    out+='<article>'+t('Sin publicaciones identificadas como ajedrez con estos filtros. Puedes revisar la actividad completa debajo.','No chess posts were identified with these filters. You can review all activity below.')+'</article>';
    state.postType='full';
@@ -279,6 +280,21 @@ function marketOverview(){
  'Up to four patterns are shown with at least three creators, two posts per creator, 60% above baseline and a median of 1.15× or more. Individual comparisons exclude that creator and can differ. A single post may have several features. Results are descriptive.'))}
  </details>`;
 }
+function creatorLearning(o){
+ const own=study(learningIndex,{owner:o.n,month:M.monthKey(),network:M.filterNet()});
+ if(!own.total)return '';
+ const label=t('Qué le funciona a esta cuenta','What works for this account');
+ const sorted=[...own.signals].sort((a,b)=>Number(b.video)-Number(a.video));
+ return `<details class="learning ownStudy"><summary>${label} · ${own.start} — ${own.month}</summary>
+  <p>${N(own.total)} ${t('publicaciones con vistas','posts with views')} · ${learningReady?N(own.videos):'—'} ${t('vídeos analizados y vinculados','analyzed videos matched')}</p>
+  ${caption(t('Comparamos la mediana de vistas con y sin cada rasgo dentro del mismo mes, red, cuenta y formato. Se necesitan dos publicaciones por lado. Cada mes pesa igual. Probar exige tres meses comparables, un 60 % por encima de la referencia y una mediana de 1,15× o más. Es una pista editorial.',
+   'We compare median views with and without each feature within the same month, platform, account and format. Two posts per side are required. Months have equal weight. Test requires three comparable months, 60% above baseline and a median of 1.15× or more. This is an editorial clue.'))}
+  ${sorted.map(x=>`<div class="learnRow"><div><b>${E(featureText(x.key,en))}</b>${caption(E(x.account)+' · '+E(M.net(x.net))+' · '+E(format(x.format)))}</div>
+   <div><b>${ratioText(x.ratio)}</b> · ${x.up}/${x.months} ${t('meses por encima','months above baseline')}
+   ${caption(N(x.with)+t(' con el rasgo · ',' with feature · ')+N(x.n-x.with)+t(' sin él',' without'))}</div>
+   ${badge(x.supported?t('Probar','Test'):x.opposite?t('Revisar','Review'):t('Observar','Watch'),x.supported?'mint':'blue')}</div>`).join('')||
+   caption(t('Aún no hay meses con muestras en ambos grupos.','No months with samples on both sides yet.'))}</details>`;
+}
 function learningPanel(){
  const results=study(learningIndex,{market:M.market(),month:M.monthKey(),network:M.filterNet()});
  const section=video=>{
@@ -298,6 +314,7 @@ function learningPanel(){
    <div class="learnStats"><span>${N(results.people)} ${t('creadores','creators')}</span>
    <span>${N(results.total)} ${t('publicaciones con vistas','posts with views')}</span>
    <span>${learningReady?N(results.videos):'—'} ${t('vídeos analizados y vinculados','analyzed videos matched')}</span></div>
+   ${results.unassigned?caption(N(results.unassigned)+t(' perfiles sin mercado aportan datos a su informe individual y se excluyen de la comparación por mercados.',' profiles without an assigned market contribute to their own report and are excluded from market comparisons.')):''}
    ${section(true)}
    <a class="learnOwner" href="/partnerships/personal/?lang=${en?'en':'es'}" target="_blank" rel="noopener noreferrer">${t('Gestionar vídeos en Mi panel → Importar','Manage videos in My workspace → Import')} ↗</a>
    ${section(false)}
@@ -310,7 +327,10 @@ function learningPanel(){
 function learningProposal(o,x){
  const post=x.post;
  const clip=learningIndex.get(mediaKey(post[4]))?.clip;
- const rows=study(learningIndex,{month:M.monthKey(),market:o.market,network:post[2],format:post[5],exclude:o.n}).signals;
+ const scope={month:M.monthKey(),network:post[2],format:post[5]};
+ const own=study(learningIndex,{...scope,owner:o.n,account:post[1]}).signals;
+ const peers=study(learningIndex,{...scope,market:o.market,exclude:o.n}).signals;
+ const rows=[...own,...peers.filter(s=>!own.some(r=>r.key===s.key&&r.opposite))];
  const signal=rows.find(s=>s.supported&&s.video)||rows.find(s=>s.supported);
  composer.pattern=null;
  let detail='';
@@ -323,12 +343,14 @@ function learningProposal(o,x){
  }
  if(!signal)return detail;
  const item=english=>({name:featureText(signal.key,english),pitch:featureText(signal.key,english,true),
-   observation:ratioText(signal.ratio)+' · '+signal.up+'/'+signal.people+(english?' other creators above baseline':' otros creadores por encima de su referencia'),
+   observation:ratioText(signal.ratio)+' · '+signal.up+'/'+(signal.months?
+    signal.months+(english?' months above baseline':' meses por encima de su referencia'):
+    signal.people+(english?' other creators above baseline':' otros creadores por encima de su referencia')),
    test:english?'Change only this feature. Compare seven-day views on two tests and two usual posts in the same format.':
     'Cambia solo este rasgo. Compara las vistas a siete días de dos pruebas y dos publicaciones habituales del mismo formato.'});
  const hint=item(en);
  composer.pattern={ES:item(false),EN:item(true)};
- return detail+`<details class="marketStudy"><summary>${t('Prueba basada en otros creadores','Test based on other creators')} · ${E(hint.name)}</summary>
+ return detail+`<details class="marketStudy"><summary>${signal.months?t('Prueba basada en su historial','Test based on their history'):t('Prueba basada en otros creadores','Test based on other creators')} · ${E(hint.name)}</summary>
   <p>${E(hint.observation)} · ${N(signal.n)} ${t('publicaciones en hasta 12 meses','posts over up to 12 months')}</p>
   <p>${E(hint.pitch)}</p>${action('usePattern',t('Usar en el borrador','Use in draft'))}</details>`;
 }

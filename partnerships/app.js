@@ -167,11 +167,17 @@ function graph(data,individual=false){
  const max=Math.ceil(peak/(10**Math.floor(Math.log10(peak))))*(10**Math.floor(Math.log10(peak)));
  const bars=data.map((x,i)=>{
    const v=x[key],label=M.monthLabel(x.k,en).slice(0,3),desc=monthText(x.k)+' · '+N(v);
+   if(x.missing){
+     const gap=monthText(x.k)+' · '+t('Sin datos','No data');
+     return `<button disabled aria-label="${gap}" title="${gap}" class="barItem"><svg width="100%" height="140" aria-hidden="true"><text x="50%" y="130" text-anchor="middle" fill="currentColor">—</text></svg><span>${label}</span></button>`;
+   }
    const h=v==null?0:Math.max(v?1:0,Math.round(v/max*136));
    return `<button data-action="period" aria-label="${desc}" title="${desc}" data-id="${x.k}" class="barItem ${i===data.length-1?'current':''}"><svg width="100%" height="140" aria-hidden="true"><rect x="17%" y="${140-h}" width="66%" height="${h}" rx="4"/></svg><span>${label}</span></button>`
  }).join('');
+ const gaps=data.filter(x=>x.missing).map(x=>monthText(x.k));
+ const coverage=gaps.length?'<p class="muted">'+t('Sin datos en ','No data for ')+gaps.join(', ')+'.</p>':'';
  const panel=segmented({views:t('Vistas','Views'),hours:t('Horas','Hours')},key,'graph');
- return `<article class="chart">${title(t('Evolución','Performance over time'),panel)}<p class="muted" id="chartLabel">${fields[key]} · ${monthText(data[0].k)} – ${monthText(data.at(-1).k)}</p>
+ return `<article class="chart">${title(t('Evolución','Performance over time'),panel)}<p class="muted" id="chartLabel">${fields[key]} · ${monthText(data[0].k)} – ${monthText(data.at(-1).k)}</p>${coverage}
  <div class="plot"><div class="ticks">${[max,max/2,0].map(v=>'<span>'+fmt(v)+'</span>').join('')}</div><div class="bars">${bars}</div></div>
  <div class="footnote"><span>${individual?t('Histórico del creador','Creator history'):t('Actividad de las cuentas seleccionadas','Selected accounts')}</span><b id="readout">${monthText(data.at(-1).k)} · ${N(data.at(-1)[key])}</b></div></article>`;
 }

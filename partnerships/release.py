@@ -106,18 +106,20 @@ def check_team():
         print("::warning::Team workspace requires additional configuration. Private reports remain independent.")
 
 
-def install():
+def install(artifact, prefix):
+    digest = artifact["sha256"]
+    label = "Private encrypted edition" if prefix == "part" else "Encrypted monthly history"
     headers = {"Authorization": "Bearer " + admin, "X-Release": digest, "Content-Type": "application/octet-stream"}
     path = "/api/partnerships/install"
     uploaded = False
     for attempt in range(19):
         status, data, _ = request("POST", path, headers=headers)
         if status == 200 and data == digest.encode():
-            print("Private encrypted edition verified by SHA-256 after storage readback", flush=True)
+            print(label, "verified by SHA-256 after storage readback", flush=True)
             return
         if status == 428 and not uploaded:
-            payload = b"".join(Path("sealed", f"part-{i:03}.bin").read_bytes() for i in range(manifest["parts"]))
-            if hashlib.sha256(payload).hexdigest() != digest:
+            payload = b"".join(Path("sealed", f"{prefix}-{i:03}.bin").read_bytes() for i in range(artifact["parts"]))
+            if len(payload) != artifact["size"] or hashlib.sha256(payload).hexdigest() != digest:
                 raise RuntimeError("Edition integrity failure")
             status, _, _ = request("POST", path, payload, headers)
             if status not in (200, 202):
@@ -132,7 +134,13 @@ def install():
 
 for _ in range(15):
     if probe():
-        install()
+        install(manifest, "part")
+        history = Path("sealed/history.json")
+        if history.exists():
+            backfill = json.loads(history.read_text())
+            if backfill["edition"] != digest:
+                raise RuntimeError("History belongs to another edition")
+            install(backfill, "history")
         check_team()
         break
     time.sleep(5)

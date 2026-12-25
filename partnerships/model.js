@@ -242,7 +242,12 @@ function totals(posts){
     median:med(clips.map(p=>p[6])),audience:med(streams.map(p=>p[9]).filter(x=>x!=null)),count:posts.length};
 }
 function timeline(person=null){
- return months().filter(k=>k<=m).slice(-12).map(k=>{
+ // Calendar months, including gaps. A missing month is never a zero or
+ // a reason to compare two non-consecutive months.
+ const keys=[],first=months()[0];
+ for(let k=m;k>=first&&keys.length<12;k=prev(k))keys.unshift(k);
+ return keys.map(k=>{
+   if(!db.months[k])return {k,missing:true,creators:null,views:null,n:null,hours:null,s:null,interactions:null};
    const a=person?getRows(db.months[k]).filter(o=>o.n===person.n).map(o=>({...o,ps:o.ps.filter(p=>thematic(p)&&(!network||network===p[2]))})).filter(o=>o.ps.length):rows(k);
    return {k,creators:a.length,...totals(a.flatMap(o=>o.ps))};
  });

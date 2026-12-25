@@ -1,7 +1,25 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const read=f=>fs.readFileSync(f,'utf8');
-function compose(meta,editorial=null,personal=null){
+function compose(meta,editorial=null,personal=null,history=null){
+  if(history){
+    assert.deepEqual(Object.keys(history).sort(),['edition','layout','parts','sha256','size','version']);
+    assert(history.version===1&&history.edition===meta.sha256);
+    assert(/^[a-f0-9]{64}$/.test(history.sha256)&&history.sha256!==meta.sha256);
+    assert(Number.isSafeInteger(history.size)&&history.size>0&&history.size<24*1024*1024);
+    assert(Number.isInteger(history.parts)&&history.parts===Math.ceil(history.size/510000));
+    assert(Array.isArray(history.layout)&&history.layout.length>0&&history.layout.length<=120);
+    const slots=new Set();
+    let size=0;
+    for(const entry of history.layout){
+      assert(Array.isArray(entry)&&entry.length===2);
+      const [month,n]=entry;
+      assert(typeof month==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(month)&&!slots.has(month));
+      assert(Number.isSafeInteger(n)&&n>28);
+      slots.add(month);size+=n;
+    }
+    assert.equal(size,history.size);
+  }
   if(personal){
     assert.deepEqual(Object.keys(personal).sort(),['book','edition','vault','verifier','version']);
     assert(personal.version===1&&[personal.verifier,personal.edition].every(s=>/^[a-f0-9]{64}$/.test(s)));
@@ -20,6 +38,7 @@ function compose(meta,editorial=null,personal=null){
     '\nreturn {handle,checkSetup,personalHandle,testPersonalStore}})()\n'+
     read('partnerships/ledger.js')+'\n'+
     read('partnerships/gate.js').replace('/*SEALED_MANIFEST*/null',JSON.stringify(meta))
+      .replace('/*SEALED_HISTORY*/null',JSON.stringify(history))
       .replace('/*SEALED_EDITORIAL*/""',JSON.stringify(supplement));
 }
 if(require.main===module){
@@ -57,6 +76,18 @@ if(require.main===module){
     .replace('<noscript>','<a class="demoLink" href="/partnerships/">← Volver a los informes</a><noscript>');
   const shell=read('partnerships/team/index.html').split('<body>')[1].split('</body>')[0];
   fs.writeFileSync(dest+'index.html',gate+'<template id="pilot">'+shell+'</template></body></html>\n');
-  fs.writeFileSync('site/_worker.js',compose(meta,editorial,personal));
+  const history=fs.existsSync('sealed/history.json')?JSON.parse(read('sealed/history.json')):null;
+  const worker=compose(meta,editorial,personal,history);
+  if(history){
+    const hash=crypto.createHash('sha256');
+    let bytes=0;
+    for(let i=0;i<history.parts;i++){
+      const data=fs.readFileSync('sealed/history-'+String(i).padStart(3,'0')+'.bin');
+      hash.update(data);bytes+=data.length;
+    }
+    assert.equal(bytes,history.size);
+    assert.equal(hash.digest('hex'),history.sha256);
+  }
+  fs.writeFileSync('site/_worker.js',worker);
 }
 module.exports=compose;

@@ -156,3 +156,68 @@ console.log('Partnerships · access, isolation, publication, market rules and re
  assert(l.metricPlan.includes('average viewers')&&!l.metricPlan.includes('views at'))
  console.log('Outreach · evidence by creator, scope, market window, small samples, languages and streams OK')
 }
+
+// A gap in a monthly report is not a zero and does not expand the year.
+{
+ const gaps=createModel({version:1,topics:['Pruebas'],months:{
+  '2024-06':{rows:[row('ES')]},'2025-07':{rows:[row('ES')]},'2025-09':{rows:[row('ES',3)]}
+ }});
+ assert.deepEqual(gaps.months(),['2024-06','2025-07','2025-09']);
+ for(const series of [gaps.timeline(),gaps.timeline(gaps.rows()[0])]){
+   assert.equal(series.length,12);
+   assert.equal(series[0].k,'2024-10');
+   assert.deepEqual(series.slice(-3).map(x=>[x.k,x.views]),[['2025-07',190],['2025-08',null],['2025-09',570]]);
+   assert.equal(series.at(-2).creators,null);
+ }
+ assert.equal(gaps.insight(gaps.rows()[0]).then.missing,true);
+}
+
+// Pinned history uses the same authenticated update stream as personal uploads.
+{
+ const {openUpdates,sealUpdate,attachUpdates}=await import('./updates.js');
+ const key=await crypto.webcrypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const seal=async(slot,source)=>Buffer.from(await sealUpdate(key,manifest.sha256,slot,{rows:[],source}),'base64');
+ const slots=['2025-01','2025-02','2025-03'];
+ const parts=await Promise.all(slots.map(k=>seal(k,k)));
+ const packed=Buffer.concat(parts);
+ const history={version:1,edition:manifest.sha256,sha256:sha256(packed),size:packed.length,parts:1,
+  layout:slots.map((k,i)=>[k,parts[i].length])};
+ for(const changes of [{edition:'f'.repeat(64)},{size:packed.length+1},{layout:[['regions',packed.length]]},
+                        {layout:[[slots[0],60],[slots[0],packed.length-60]]}]){
+   assert.throws(()=>compose(manifest,null,null,{...history,...changes}));
+ }
+ const src=compose(manifest,{edition:manifest.sha256,sealed:supplement.toString('base64')},null,history);
+ assert(!src.includes(packed.toString('base64')));
+ const {default:withHistory}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
+ const add='cci:reports:additions:1:'+manifest.sha256+':';
+ const releases={...admin,'X-Release':history.sha256};
+ const call=(path,body,headers)=>withHistory.fetch(new Request(origin+path,{
+  method:'POST',body,headers:{Origin:origin,'Content-Type':'application/octet-stream',
+   'Content-Length':String(body.length),...headers}}),env);
+ env.TIKTOK_STORE.list=async({prefix})=>({list_complete:true,keys:[...store.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name}))});
+ const read=async()=>{
+  const result=await call(open,proof,{...extras,'X-Report-Updates':'1'});
+  assert.equal(result.status,200);
+  assert.equal(result.headers.get('X-Archive-Id'),manifest.sha256);
+  const bytes=await result.arrayBuffer();
+  const {original,updates}=await openUpdates(result,bytes,key);
+  assert.deepEqual(Buffer.from(original),Buffer.concat([data,supplement]));
+  return updates;
+ };
+ assert.equal((await read()).size,0);
+ assert.equal((await call(install,packed,{'X-Release':history.sha256})).status,403);
+ assert.equal((await call(install,packed,{...admin,'X-Release':'x'})).status,409);
+ assert.equal((await call(install,Buffer.alloc(0),releases)).status,428);
+ assert.equal((await call(install,Buffer.alloc(packed.length),releases)).status,400);
+ assert.equal((await call(install,packed,releases)).status,202);
+ assert.equal(await (await call(install,Buffer.alloc(0),releases)).text(),history.sha256);
+ assert.equal((await call(open,crypto.randomBytes(32),{'X-Report-Updates':'1'})).status,401);
+ assert.deepEqual(Buffer.from(await (await call(open,proof,{})).arrayBuffer()),data);
+ assert.deepEqual([...(await read()).keys()],slots);
+ store.set(add+slots[1],Uint8Array.from(await seal(slots[1],'owner')).buffer);
+ const updates=await read(), result={months:{[slots[0]]:{source:'base',rows:[]}}};
+ assert.equal(updates.size,3);
+ attachUpdates(result,updates);
+ assert.deepEqual(slots.map(k=>result.months[k].source),['base','owner',slots[2]]);
+ console.log('Encrypted history · edition pin, owner precedence, calendar gaps and authenticated readback OK');
+}

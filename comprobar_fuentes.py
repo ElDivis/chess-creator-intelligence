@@ -16,12 +16,12 @@ def load(filename, default):
         return default
 
 
-def source(label, latest, count, expected=None, note=None):
+def source(label, latest, count, expected=None, note=None, *, allow_empty=False):
     try:
         age = (NOW-date.fromisoformat(latest)).days
     except (ValueError, TypeError):
         age = None
-    ok = age is not None and 0 <= age <= 1 and count > 0
+    ok = age == 0 and (count > 0 or allow_empty)
     status = ("fresh" if ok else "stale" if age is not None else "missing")
     if expected is not None and count < expected and ok:
         status = "partial"
@@ -33,11 +33,19 @@ def main():
     yt = load("api_rolling.json", [])
     d = yt[-1] if yt else {}
     insta = load("instagram_official.json", {})
+    twitch = load("twitch_official.json", {})
+    # A successful Helix request can legitimately find no live channels.
+    streams = twitch.get("streams")
+    twitch_info = source("Twitch Helix", (twitch.get("capturedAt") or "")[:10] or None,
+                         len(streams) if isinstance(streams, list) else 0,
+                         allow_empty=isinstance(streams, list))
     trends_yt = load("youtube_trends.json", {})
     trends_ig = load("instagram_trends.json", {})
     meta_result = load("meta_run_status.json", {})
     expected = len(json.loads((ROOT.parent/"datos_dashboard.json").read_text(encoding="utf-8"))["creators"])
-    yt_info = source("YouTube Data API", d.get("date"), len(d.get("channels", [])), expected)
+    measured = sum(type(c.get("views")) is int and c["views"] >= 0
+                   for c in d.get("channels", []))
+    yt_info = source("YouTube Data API", d.get("date"), measured, expected)
     ig_info = source("Instagram Meta", insta.get("capturedAt"),
                      insta.get("successfulProfiles", 0),
                      len(insta.get("profiles", [])) or None,
@@ -51,8 +59,10 @@ def main():
     ig_info["missingHandles"] = missing
     if missing and ig_info["note"] == "success":
         ig_info["note"] = "Perfiles sin captura actual"
+        if ig_info["status"] == "fresh":
+            ig_info["status"] = "partial"
     health = {"generatedAt": datetime.now(timezone.utc).isoformat(),
-              "sources": {"youtube": yt_info, "instagram": ig_info},
+              "sources": {"youtube": yt_info, "instagram": ig_info, "twitch": twitch_info},
               "history": {
                   "youtubeDays": trends_yt.get("availableDays", 0),
                   "instagramDays": trends_ig.get("availableDays", 0),
@@ -63,6 +73,7 @@ def main():
     STATUS.write_text(json.dumps(health, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
     lines = ["### Estado de fuentes", f"YouTube: {yt_info['status']} · {yt_info['count']}/{expected} canales · {yt_info['date']}",
              f"Instagram: {ig_info['status']} · {ig_info['count']} cuentas · {ig_info['date'] or 'sin captura'}",
+             f"Twitch: {twitch_info['status']} · {twitch_info['count']} directos · {twitch_info['date'] or 'sin captura'}",
              f"Histórico: YouTube {health['history']['youtubeDays']} días · Instagram {health['history']['instagramDays']} días"]
     if missing:
         lines.append("Instagram sin lectura: " + ", ".join("@" + h for h in missing))

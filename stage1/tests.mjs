@@ -76,7 +76,10 @@ if(officialReady){
  assert.ok(ui.weeklyPulseCards.innerHTML.includes(top.name),"Weekly leader must reflect measured API reach");
  assert.ok(ui.weeklyPulseFoot.textContent.includes("YouTube Data API"),"Official 7d data should supersede historical vidIQ");
 }else{
- assert.ok(ui.weeklyPulseCards.innerHTML.includes("JaqueMati"),"Historical sample leader is source-derived");
+ const historical=all.filter(c=>(c.growthAsOf||roster.meta.growthAsOf)===roster.meta.growthAsOf&&
+  Number.isFinite(c.v7)&&c.v7>=0&&Number.isFinite(c.v30)&&c.v30>=0);
+ const leader=historical.sort((a,b)=>b.v7-a.v7)[0];
+ assert.ok(leader&&ui.weeklyPulseCards.innerHTML.includes(leader.name),"Historical sample leader is source-derived");
  assert.ok(ui.weeklyPulseFoot.textContent.includes("vidIQ"),"Before 7d official coverage, preserve vidIQ provenance");
 }
 assert.ok(!ui.weeklyPulseCards.innerHTML.includes("Chess.com ES"),"Corporate channel excluded");
@@ -138,5 +141,30 @@ console.log("Stage 1: five grouped navigation menus, accessible mobile menu, 5-l
  assert.match(elements.csv,/"B";"Últimos 7 días";"";"";"80"/);
  assert.doesNotMatch(elements.csv,/"A"/);
  assert.equal(run("youtubeTrends.channels.A.deltas[30].latestDate='2026-12-15';recentCreator(D.creators[0]).v30"),null);
+ // The browser must flag an old build even if the server marked it fresh.
+ const now=Date.parse("2026-12-25T02:00:00Z");
+ assert.equal(example.captureState({date:"2026-12-24",status:"fresh"},now),"fresh");
+ assert.equal(example.captureState({date:"2026-12-24",status:"partial"},now),"partial");
+ assert.equal(example.captureState({date:"2026-12-23",status:"fresh"},now),"stale");
+ assert.equal(example.captureState({date:"2026-12-26",status:"fresh"},now),"missing");
+ assert.equal(example.captureState({date:"2026-02-31",status:"fresh"},now),"missing");
+ assert.equal(example.captureState(null,now),"missing");
+ run("dataHealth.sources={youtube:{date:'2001-01-01',status:'fresh'},instagram:{status:'error'}};renderDataReliability()");
+ assert.equal(el("captureAlert").hidden,false);
+ assert.match(el("captureAlert").innerHTML,/YouTube · Sin actualizar/);
+ assert.match(el("captureAlert").innerHTML,/Instagram · Error de API/);
+ assert.match(el("captureAlert").innerHTML,/Twitch · Sin captura/);
+ run("uiLanguage='en';renderDataReliability()");
+ assert.match(el("captureAlert").innerHTML,/YouTube · Outdated/);
+ assert.match(el("reliabilityPanel").innerHTML,/Outdated/);
+ const today=new Date().toISOString().slice(0,10);
+ example.dataHealth.sources=Object.fromEntries(["youtube","instagram","twitch"].map(key=>[key,{date:today,status:"fresh",count:key==="twitch"?0:2}]));
+ run("renderDataReliability()");
+ assert.match(el("captureAlert").innerHTML,/7 days · 1\/2 comparable channels/);
+ run("youtubeTrends.channels.A.deltas[30].latestDate=recentCut;youtubeTrends.channels.B.deltas[7].views=250;renderDataReliability()");
+ assert.equal(el("captureAlert").hidden,true);
+ assert.match(el("reliabilityPanel").innerHTML,/0 live channels/);
+ run("dataHealth.sources.instagram.status='partial';uiLanguage='es';renderDataReliability()");
+ assert.match(el("captureAlert").innerHTML,/Instagram · Parcial/);
  console.log('Recent dashboard, filters, source dates, missing data and CSV agree.');
 }

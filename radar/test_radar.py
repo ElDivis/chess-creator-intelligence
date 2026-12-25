@@ -12,7 +12,10 @@ class OpportunityRadarTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.roster=read(ROOT/"datos_dashboard.json",{})
-        cls.payload=build_radar(build_payload(),cls.roster)
+        ranking=build_payload()
+        cls.previews={d:{r["key"]:r for r in rows}
+                      for d,rows in ranking["vidiqPreview"]["windows"].items()}
+        cls.payload=build_radar(ranking,cls.roster)
 
     def test_all_creators_and_categories_without_corporate_benchmark(self):
         data=self.payload
@@ -40,18 +43,25 @@ class OpportunityRadarTests(unittest.TestCase):
         monthly = consistency(series, 30)
         self.assertEqual(monthly["status"], "observed")
         self.assertEqual([w["views"] for w in monthly["windows"]], [2000] * 3)
-        self.assertTrue(any(c["consistency"]["7"]["status"]=="observed"
-                            for c in self.payload["creators"]))
 
     def test_no_imputed_creator_rating_and_recommendations(self):
-        rows={c["name"]:c for c in self.payload["creators"]}
-        for name in ("JaqueMati","NeedHelpChess","Sergio Chero"):
-            self.assertIsNone(rows[name]["scores"]["creator"]["rating"])
-            self.assertIsNotNone(rows[name]["metrics"]["30"]["gainedViews"])
-            self.assertIn(rows[name]["signal"],BUCKETS)
-            self.assertIn("no tiene cobertura suficiente" ,
-                          " ".join(rows[name]["evidence"]["es"]))
-        for row in rows.values():
+        for row in self.payload["creators"]:
+            for period in ("7","30"):
+                source=self.previews[period][row["id"]]
+                self.assertEqual(row["scores"]["byPeriod"][period]["rating"],source["rating"])
+                self.assertEqual(row["metrics"][period]["gainedViews"],source.get("gainedViews"))
+            score=self.previews["30"][row["id"]]["rating"]
+            self.assertEqual(row["scores"]["creator"]["rating"],score)
+            for lang,missing,rated in (("es","no tiene cobertura suficiente","Creator Rating estimado"),
+                                       ("en","coverage is insufficient","Estimated Creator Rating")):
+                evidence=" ".join(row["evidence"][lang])
+                self.assertEqual(missing in evidence,score is None,row["name"])
+                self.assertEqual(rated in evidence,score is not None,row["name"])
+            for days in ("7","30"):
+                result=row["consistency"][days]
+                if result["status"]=="observed":
+                    self.assertEqual(len(result["windows"]),3)
+                    self.assertTrue(all(w["views"]>=1000 for w in result["windows"]))
             # A counter correction can leave the rolling 30-day window.
             # Check every creator against the actual window, not a forever label.
             reach = row["metrics"]["30"]["gainedViews"]

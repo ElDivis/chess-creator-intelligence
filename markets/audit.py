@@ -102,7 +102,7 @@ def build_audit(roster, ranking, radar, snapshot, market_data):
         elif not c.get("benchmark") and p30.get("confidence")=="low":
             flags.insert(0,"Provisional rating · low confidence; not comparable to a verified score")
         elif not c.get("benchmark"):
-            flags.insert(0,"Provisional rating · medium confidence; per-video increment history is still incomplete")
+            flags.insert(0,"Provisional rating · medium confidence based on recent uploads")
         row={
             "id":cid,"name":c["name"],"benchmark":bool(c.get("benchmark")),
             "url":c.get("url"),"sourceDate":end,
@@ -165,13 +165,13 @@ def build_audit(roster, ranking, radar, snapshot, market_data):
         "basis":"Dated vidIQ channel counters for reach (public), current YouTube API lifetime reactions on recent uploads for provisional engagement",
         "limits":[
           "12 accounts: 11 creator/editorial channels and Chess.com as non-scored corporate benchmark",
-          "0–100 provisional Creator Rating is NOT verified; per-video reactions were not historically observed on 2 comparable dates",
+          "The provisional score uses recent uploads. Verified scores require separate evidence from consecutive periods.",
           "Recent-upload lifetime views divided by channel 30d views is only a sampling heuristic, not a true coverage percentage",
           "Brief videos <=180s are a proxy for Shorts, not the official Shorts category",
           "Absolute audience reach does not scale indefinitely inside the 0–100 visibility dimension (15m monthly saturates)",
           "Subscriber counts are rounded; modeled community-acquisition points can carry substantial uncertainty",
           "Radar weekly stability is a separate statistical observation, not a verified Consistency Rating",
-          "One upload snapshot: reach history does not replace dated historical engagement",
+          "Verified 30-day scores require matched channel counters and video observations across two consecutive windows.",
         ],
       },
     }

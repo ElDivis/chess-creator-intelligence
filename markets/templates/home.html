@@ -16,6 +16,7 @@ header p{font-size:15px;max-width:850px;color:#c0d5df}.note{font-size:12px;color
 </style></head><body><main>
 <nav><a href="/">← Chess Creator Intelligence</a><span>Market intelligence · YouTube</span><a href="/creator-rankings.html">Creator Ratings</a><a href="/partnerships-radar.html">Partnerships Radar</a><a href="/creator-compare.html">Creator Comparison</a><a href="/intelligence.html">Intelligence Briefing</a><a href="/strategy-lab.html">Strategy Lab 3.0</a><a href="/markets/en/growth-intelligence.html">Growth Intelligence</a><a href="/campaign-shortlist.html">Campaign Shortlist</a><a href="/campaign-learning.html">Campaign Learning</a><a href="/reports.html">Executive Reports</a></nav>
 <header><div class="eyebrow">PARTNERSHIPS · ENGLISH MARKET PILOT</div><h1>English-language chess creators, in numbers.</h1><p>Explore a dedicated English-market roster without mixing it with Spanish creators. Compare reach, monitor momentum and shortlist possible partnership candidates—all using the same methodology, with independent 2025–2026 history.</p>
+<div class="note" id="captureAlert" style="border-color:#e8b771;color:#ffdaa0" role="status" hidden></div>
 <div class="note" id="coverageNote">Source: vidIQ dated counters since 30 December 2024 plus daily YouTube API snapshots. Measured 7/30-day reach uses real counter differences. Verified engagement ratings require separate video evidence.</div></header>
 <div class="stats"><div class="stat"><strong id="count">—</strong><span>Channels in the market</span></div><div class="stat"><strong id="tracked">—</strong><span>Official API captures</span></div><div class="stat"><strong id="ready">—</strong><span>Measured 30-day reach</span></div><div class="stat"><strong id="scoreReady">—</strong><span>Provisional 30-day ratings</span></div></div>
 <section class="links">
@@ -36,6 +37,23 @@ const fmt=x=>valid(x)?new Intl.NumberFormat("en-US",{notation:"compact",maximumF
 const num=x=>valid(x)?new Intl.NumberFormat("en-US").format(x):"—";
 const escape=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const list=d.creators.filter(c=>!c.benchmark),categories=[...new Set(list.map(x=>x.category))].sort();
+function updateCaptureAlert(){
+ const date=d.captureDate,stamp=Date.parse(date+"T00:00:00Z"),now=Date.now();
+ const missing=!Number.isFinite(stamp)||stamp>now||new Date(stamp).toISOString().slice(0,10)!==date;
+ const status=$("captureAlert");
+ const notes=[];
+ if(missing)notes.push("No official YouTube capture available for this build.");
+ else if(now-stamp>=2*86400000)notes.push("YouTube data is out of date. Last capture on "+date+".");
+ for(const days of [7,30]){
+  const n=list.filter(c=>valid(c["v"+days])).length;
+  if(n<Math.ceil(list.length*.75))notes.push(days+" days · "+n+"/"+list.length+" comparable channels.");
+ }
+ status.textContent=notes.join(" ");
+ status.hidden=!notes.length;
+}
+updateCaptureAlert();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateCaptureAlert()});
+setInterval(()=>{if(!document.hidden)updateCaptureAlert()},30*60*1000);
 $("count").textContent=list.length;
 $("tracked").textContent=num(d.officialSnapshots);
 $("ready").textContent=list.filter(c=>valid(c.v30)).length;

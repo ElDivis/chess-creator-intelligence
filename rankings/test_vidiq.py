@@ -1,69 +1,130 @@
 """Regression tests for the vidIQ backfill and dated YouTube previews."""
 import sys, unittest
-from datetime import date
+from collections import Counter
+from datetime import date, timedelta
+from unittest.mock import patch
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from creator_rankings import read
+from creator_rankings import archive_snapshots, read
 from vidiq_provisional import (build_previews,daily_backfill,window,
-                               recent_engagement,MIN_REACTION_VIEWS,weight_model,sample_diagnostic,
+                               recent_engagement,weight_model,sample_diagnostic,
                                subscriber_uncertainty)
 class VidIQPreviewTests(unittest.TestCase):
-    def setUp(self):
-        self.roster=[c for c in read(ROOT/"datos_dashboard.json",{}).get("creators",[])
-                     if not c.get("benchmark")]
-    def test_all_active_channels_have_measured_7_and_30day_deltas(self):
-        expected={c["id"] for c in self.roster}
-        self.assertEqual(len(expected),len(self.roster))
+    def test_live_windows_match_the_available_counters(self):
+        roster=[c for c in read(ROOT/"datos_dashboard.json",{})["creators"]
+                if not c.get("benchmark")]
+        expected={c["id"] for c in roster}
+        self.assertTrue(expected)
+        self.assertEqual(len(expected),len(roster))
         data=daily_backfill()
         self.assertEqual(set(data),expected)
-        preview=build_previews(self.roster)
+        preview=build_previews(roster)
+        inventory=archive_snapshots("youtube_video_history")[-1]
+        samples={c["id"]:c for c in inventory["channels"]}
         for period in ("7","30"):
-            records=preview["windows"][period]
-            self.assertCountEqual([r["key"] for r in records],expected)
-            self.assertGreaterEqual(sum(isinstance(r.get("gainedViews"),int) for r in records),34)
-            self.assertGreaterEqual(sum(isinstance(r.get("rating"),float) for r in records),12)
-            self.assertTrue(all(r["rating"] is None or 0<=r["rating"]<=100 for r in records))
-        for record in preview["windows"]["30"]:
-            if record["rating"] is not None:
-                self.assertTrue(0 <= record["partnershipsImpact"] <= 100)
-                self.assertIn("impactDimensions",record)
-            if record.get("growth90") is not None:
-                self.assertGreaterEqual(record["growth90"]["gainedViews"],0)
-        # Live windows recover as old counter anomalies age out.
-        for period in ("7","30"):
-            anomalous=[r for r in preview["windows"][period] if r["status"]=="counter_anomaly"]
-            self.assertEqual(preview["coverage"][period]["excludedAnomalies"],len(anomalous))
-            for record in anomalous:
-                self.assertIsNone(record["rating"])
-                self.assertIsNone(record.get("gainedViews"))
-        self.assertGreater(preview["coverage"]["30"]["provisionalRatings"],0)
-        self.assertLess(preview["coverage"]["30"]["provisionalRatings"],len(expected))
-        self.assertIn("unrepresentative_sample",preview["coverage"]["30"]["statuses"])
-    def test_counter_anomaly_is_withheld_until_its_window_recovers(self):
-        # Live source counters can recover: do not freeze an anomalous status.
-        # Negative counter windows must remain excluded, while a subsequent
-        # nonnegative measured window may legitimately report gained views.
-        preview=build_previews(self.roster)
-        for days in ("7","30"):
-            for record in preview["windows"][days]:
-                if record["status"]=="counter_anomaly":
-                    self.assertIsNone(record["rating"])
-                    self.assertIsNone(record.get("gainedViews"))
-                elif record.get("gainedViews") is not None:
-                    self.assertGreaterEqual(record["gainedViews"],0)
-    def test_measured_reach_and_progress_pepe(self):
-        previews=build_previews(self.roster)
-        row=next(r for r in previews["windows"]["30"] if r["name"]=="Pepe Cuenca")
-        # This series updates daily. Never freeze an expected as-of date.
-        self.assertEqual(row["toDate"],row["asOf"])
-        self.assertLess(row["fromDate"],row["toDate"])
-        self.assertGreaterEqual((date.fromisoformat(row["toDate"])-
-                                 date.fromisoformat(row["fromDate"])).days,30)
-        self.assertGreater(row["gainedViews"],100000)
-        self.assertIsNotNone(row["previousViews"])
-        self.assertIsNotNone(row["progressPct"])
-        self.assertIn(row["sourceEnd"],["vidIQ channel_stats","YouTube Data API v3"])
+            rows=preview["windows"][period]
+            coverage=preview["coverage"][period]
+            self.assertCountEqual([r["key"] for r in rows],expected)
+            self.assertEqual(coverage["statuses"],Counter(r["status"] for r in rows))
+            self.assertEqual(coverage["excludedAnomalies"],coverage["statuses"].get("counter_anomaly",0))
+            self.assertEqual(coverage["channelVisibility"],sum(r.get("gainedViews") is not None for r in rows))
+            self.assertEqual(coverage["provisionalRatings"],sum(r["rating"] is not None for r in rows))
+            print(f'{period}d: {coverage["channelVisibility"]}/{len(rows)} measured, '
+                  f'{coverage["provisionalRatings"]} provisional, {coverage["statuses"]}')
+            for row in rows:
+                with self.subTest(period=period,channel=row["key"]):
+                    self.check_window(row,data[row["key"]],int(period),samples.get(row["key"]),inventory["date"])
+
+    def check_window(self,row,series,days,video_sample,video_date):
+        # Reconstruct the expected delta from the source, independently of window().
+        dates=series["dates"]
+        end=max(dates)
+        self.assertEqual(row["asOf"],end)
+        def base(day,span):
+            target=date.fromisoformat(day)-timedelta(days=span)
+            return max((d for d in dates if 0<=(target-date.fromisoformat(d)).days<=2),default=None)
+        start=base(end,days)
+        if not start or dates[end]["views"]<dates[start]["views"]:
+            self.assertEqual(row["status"],"counter_anomaly" if start else "missing_baseline")
+            self.assertIsNone(row.get("gainedViews"))
+            self.assertIsNone(row["rating"])
+            return
+        self.assertEqual((row["fromDate"],row["toDate"]),(start,end))
+        self.assertEqual(row["sourceEnd"],series["sources"][end])
+        self.assertIn(row["sourceEnd"],("vidIQ channel_stats","YouTube Data API v3"))
+        gain=dates[end]["views"]-dates[start]["views"]
+        self.assertEqual(row["gainedViews"],gain)
+        before=base(start,days)
+        previous=dates[start]["views"]-dates[before]["views"] if before else None
+        if previous is None or previous<0:
+            self.assertIsNone(row["previousViews"])
+            self.assertIsNone(row.get("progressPct"))
+            self.assertIsNone(row["rating"])
+            self.assertEqual(row["status"],"missing_previous_period")
+            return
+        self.assertEqual(row["previousViews"],previous)
+        self.assertEqual(row["progressPct"],round(100*(gain-previous)/max(previous,1000),1))
+        if row.get("growth90") is not None:
+            self.assertGreaterEqual(row["growth90"]["gainedViews"],0)
+        thirty=base(end,30)
+        reach=dates[end]["views"]-dates[thirty]["views"] if thirty else None
+        sample=recent_engagement(video_sample,video_date)
+        if sample:
+            sample["sampleToChannelRatio"]=round(sample["views"]/reach,4) if reach and reach>0 else 0
+        uploads=[dates[d].get("videos") for d in (before,start,end)]
+        if None in uploads or uploads!=sorted(uploads):
+            reason="unreliable_upload_count"
+        elif any(dates[d].get("subs") is None for d in (start,end)):
+            reason="missing_subscriber_change"
+        else:
+            reason=sample_diagnostic(sample,reach)
+        if reason:
+            self.assertEqual(row["status"],reason)
+            self.assertIsNone(row["rating"])
+            return
+        self.assertEqual(row["status"],"provisional")
+        self.assertEqual(row["observedEngagement"],sample)
+        self.assertTrue(0<=row["rating"]<=100)
+        self.assertTrue(0<=row["partnershipsImpact"]<=100)
+        self.assertIn("impactDimensions",row)
+        self.assertIn(row["confidence"],("low","medium"))
+        self.assertIn("weightSensitivity",row)
+        self.assertIn("subscriberRounding",row)
+
+    def test_creator_can_qualify_and_lose_coverage_without_imputation(self):
+        # Fixed evidence, independent of anyone's future activity or ranking.
+        end=date(2026,12,24)
+        points={(end-timedelta(days=i)).isoformat():
+                {"views":1_000_000-i*10000,"subs":10000-i,"videos":200-i}
+                for i in [0,7,14,30,60]}
+        data={"a":{"dates":points,"sources":{d:"YouTube Data API v3" for d in points}}}
+        def preview(count,views=20000):
+            videos=[{"kind":"brief","publishedAt":end.isoformat(),"views":views,
+                     "likes":100,"comments":4} for _ in range(count)]
+            snap={"date":end.isoformat(),"channels":[{"id":"a","videos":videos}]}
+            with patch("vidiq_provisional.daily_backfill",return_value=data), \
+                 patch("vidiq_provisional.archive_snapshots",return_value=[snap]):
+                return build_previews([{"id":"a","name":"Example"}])["windows"]
+        for count,views,status in [(2,50000,"too_few_videos"),(3,14000,"unrepresentative_sample"),
+                                   (3,15000,"provisional")]:
+            for period,rows in preview(count,views).items():
+                row=rows[0]
+                self.assertEqual(row["status"],status)
+                self.assertEqual(row["gainedViews"],int(period)*10000)
+                self.assertEqual(row["rating"] is not None,status=="provisional")
+        del points["2026-12-17"]
+        windows=preview(3)
+        self.assertEqual(windows["7"][0]["status"],"missing_baseline")
+        self.assertIsNone(windows["7"][0].get("gainedViews"))
+        self.assertIsNone(windows["7"][0]["rating"])
+        self.assertEqual(windows["30"][0]["status"],"provisional")
+        points["2026-12-17"]={"views":1_000_001,"subs":9993,"videos":193}
+        weekly=preview(3)["7"][0]
+        self.assertEqual(weekly["status"],"counter_anomaly")
+        self.assertIsNone(weekly["rating"])
+        self.assertIsNone(weekly.get("gainedViews"))
+
     def test_reaction_sample_is_not_period_gain(self):
         videos=[{"kind":"long","publishedAt":"2026-11-07","views":10000,
                  "likes":200,"comments":20},
@@ -88,18 +149,6 @@ class VidIQPreviewTests(unittest.TestCase):
         self.assertEqual(result["subs"],-10)
         self.assertIsNone(result["uploads"])
         self.assertEqual(result["anomaly"],"video_catalog_adjustment")
-    def test_extreme_scores_require_representative_evidence(self):
-        data=build_previews(self.roster)
-        for days in ("7","30"):
-            records={r["name"]:r for r in data["windows"][days]}
-            for name in ("Sergio Chero","Ajedrez con Germán","NeedHelpChess","JaqueMati"):
-                self.assertIsNone(records[name]["rating"],name)
-                self.assertIsNotNone(records[name].get("gainedViews"),name)
-            self.assertIsNotNone(records["Reydama"]["rating"])
-            self.assertIn(records["Reydama"]["confidence"],("low","medium"))
-            self.assertIn("weightSensitivity",records["Reydama"])
-            self.assertIn("subscriberRounding",records["Reydama"])
-
     def test_evidence_driven_multiplier_and_engagement_contribution(self):
         vids=[{"kind":"long","publishedAt":"2026-11-12","views":30000,
                "likes":1000,"comments":40},

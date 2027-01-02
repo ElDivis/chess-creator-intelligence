@@ -121,3 +121,15 @@ test('official reports isolate corporate accounts and retain local peers as cont
   assert.doesNotMatch(html,/NaN|undefined|DivisTV/);
   assert.match(officialView(channels,true),/Team priorities/);
 });
+
+test('official directory includes the 25 supplied channels across 14 markets', () => {
+  const channels = officialChannels(publicData);
+  assert.equal(new Set(channels.map(c => c.id)).size,25);
+  assert.equal(new Set(channels.map(c => c.code)).size,14);
+  assert.equal(channels.filter(c => c.role === 'main').length,13);
+  assert.equal(channels.filter(c => c.role === 'events').length,6);
+  assert.equal(channels.filter(c => c.role === 'chess24').length,3);
+  const french = officialView(channels.filter(c => c.code === 'FR'));
+  assert.match(french,/chess24 en français/);
+  assert.doesNotMatch(french,/Chess.com ES|NaN|undefined/);
+});

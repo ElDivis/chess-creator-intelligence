@@ -2,14 +2,34 @@ import {median, publicAnnual} from './annual.mjs';
 import {annualLabels, escape} from './annual-view.mjs';
 
 export function officialChannels(markets) {
-  return Object.entries(markets).flatMap(([code, market]) => market.channels
-    .filter(channel => channel.reference)
-    .map(channel => ({...channel, code, market})));
+  return markets.official.channels.map(entry => {
+    const market = markets[entry.code.toLowerCase()] || {channels:[]};
+    const source = market.channels.find(row => row.id === entry.id);
+    return {...source, ...entry, market};
+  });
+}
+
+export function roleNames(en) {
+  return en ? {main:'Main',events:'Events',clips:'Clips',community:'Community',plus:'Plus',chess24:'chess24'}
+    : {main:'Principal',events:'Eventos',clips:'Clips',community:'Comunidad',plus:'Plus',chess24:'chess24'};
+}
+
+export function regions(en) {
+  const codes = ['EN','ES','IN','PT','FR','DE','IT','PL','TR','RU','AR','ID','KR','NO'];
+  const names = en ? ['English','Spanish','India','Portuguese','French','German','Italian','Polish','Turkish','Russian','Arabic','Indonesian','Korean','Norwegian']
+    : ['Inglés','Español','India','Portugués','Francés','Alemán','Italiano','Polaco','Turco','Ruso','Árabe','Indonesio','Coreano','Noruego'];
+  return Object.fromEntries(codes.map((code,i)=>[code,names[i]]));
+}
+
+function channelLink(channel) {
+  const path = channel.handle.startsWith('@') ? '@' + encodeURIComponent(channel.handle.slice(1)) : 'channel/' + encodeURIComponent(channel.id);
+  return '<a href="https://www.youtube.com/' + path + '">' + escape(channel.name) + '</a>';
 }
 
 function examples(channel, en) {
   const {t,number} = annualLabels(en);
   const items = [];
+  if (channel.partial) return '<p>' + t('Captura de vídeos parcial. Pendiente de revisión.', 'Partial video sample. Review pending.') + '</p>';
   for (const [kind,label] of [['long',t('Largos','Long-form')],['brief',t('Breves ≤180 s','Brief ≤180s')],['live',t('Directos','Live')]]) {
     const posts = (channel.posts || []).filter(post => {
       const age = (Date.parse(channel.snapshot) - Date.parse(post.publishedAt)) / 86400000;
@@ -34,14 +54,26 @@ export function officialView(channels, en=false) {
   const {t,number:n,pct,month,months} = annualLabels(en);
   const sections = [];
   const summary = [];
+  const directory = [];
+  let covered = 0;
+  const labels = roleNames(en), names = regions(en);
   for (const channel of channels) {
     const report = publicAnnual(channel.market,channel.id);
     const c = report.creator;
-    const title = '<h2><a href="https://www.youtube.com/channel/' + encodeURIComponent(channel.id) + '">' + escape(channel.name) + '</a></h2>';
+    const label = names[channel.code] + ' · ' + labels[channel.role];
+    const title = '<h2>' + channelLink(channel) + '</h2><p>' + escape(label) + '</p>';
+    const current = channel.counters;
+    const previous = channel.prior;
+    const delta = current && previous ? current.views - previous.views : null;
+    const recent = delta === null ? '—' : delta < 0 ? t('Revisión','Revision') : n(delta);
+    directory.push('<tr><td>' + names[channel.code] + '</td><td>' + channelLink(channel) + '</td><td>' + labels[channel.role] +
+      '</td><td>' + (c ? pct(c.growth) : '—') + '</td><td>' + recent + '</td><td>' + escape(channel.asOf || '—') + '</td></tr>');
+    if (!c && !channel.snapshot) continue;
     if (!c) {
-      sections.push('<article class="annual-card">' + title + '<p>' + t('Serie interanual incompleta.', 'Incomplete annual series.') + '</p>' + examples(channel,en) + '</article>');
+      sections.push('<article class="annual-card">' + title + examples(channel,en) + '</article>');
       continue;
     }
+    covered++;
     const rows = [...c.differences].sort((a,b)=>a.delta-b.delta);
     const [worst] = rows;
     const best = rows.at(-1);
@@ -75,6 +107,20 @@ export function officialView(channels, en=false) {
       (c.revised ? '<p>' + t('Hay revisiones en los contadores. Contrastar con Studio antes de cambiar presupuesto.', 'Counter revisions present. Verify in Studio before reallocating budget.') + '</p>' : '') +
       '<h3>' + decision + '</h3><p>' + test + '</p>' + examples(channel,en) + '</article>');
   }
-  return '<article class="annual-card annual-lead"><h3>' + t('Prioridades por equipo', 'Team priorities') +
-    '</h3><ul>' + summary.join('') + '</ul><p>' + t('Cobertura parcial de canales oficiales. Las vistas incluyen el catálogo. Las cifras de suscriptores son aproximadas.', 'Partial coverage of official channels. Views include the back catalogue. Subscriber counts are approximate.') + '</p></article>' + sections.join('');
+  const pairs = channels.filter(channel => channel.role === 'main' &&
+    channels.some(other => other.code === channel.code && other.role === 'events'));
+  if (pairs.length) {
+    const teams = pairs.map(channel => names[channel.code]).join(', ');
+    sections.unshift('<article class="annual-card"><h3>' + t('Prueba entre el canal principal y Eventos', 'Main and Events channel test') +
+      '</h3><p>' + teams + '</p><p>' + t('En las próximas seis rondas de un torneo, alternad tres rondas con un avance en el canal principal y tres con la promoción habitual. Usad una posición para plantear una decisión y enlazad el directo de Eventos. Comparad la mediana de espectadores simultáneos de los primeros 15 minutos. Anotad emparejamientos y horarios para interpretar la diferencia.',
+      'Across six successive rounds, alternate three main-channel previews with three rounds of normal promotion. Ask viewers to make a decision in one position and link the Events stream. Compare median concurrent viewers in the first 15 minutes. Record matchups and start times to interpret the difference.') + '</p></article>');
+  }
+  const coverage = '<p>' + channels.length + t(' canales en la selección · ', ' channels selected · ') + covered +
+    t(' con comparación interanual. Los guiones indican datos pendientes.', ' with annual comparisons. Dashes mark missing data.') + '</p>';
+  const table = '<article class="annual-card"><h3>' + t('Cobertura por equipo','Team coverage') + '</h3><div class="overflow"><table><thead><tr>' +
+    (en ? ['Market','Channel','Role','YoY views','Views · 28d','Counter date'] : ['Mercado','Canal','Función','Vistas interanuales','Vistas · 28 d','Corte del contador'])
+      .map(h=>'<th>'+h+'</th>').join('') + '</tr></thead><tbody>' + directory.join('') + '</tbody></table></div></article>';
+  if (!covered) return coverage + table + sections.join('');
+  return coverage + '<article class="annual-card annual-lead"><h3>' + t('Prioridades por equipo', 'Team priorities') +
+    '</h3><ul>' + summary.join('') + '</ul><p>' + t('Cobertura parcial de canales oficiales. Las vistas incluyen el catálogo. Las cifras de suscriptores son aproximadas.', 'Partial coverage of official channels. Views include the back catalogue. Subscriber counts are approximate.') + '</p></article>' + sections.join('') + table;
 }

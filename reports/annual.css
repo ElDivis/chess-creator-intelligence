@@ -28,3 +28,6 @@
   .annual-result .annual-card { break-inside:avoid }
   .annual-result a { color:#125f55 }
 }
+
+.annual-controls label[hidden] { display:none }
+.annual-result { grid-template-columns:minmax(0,1fr) }

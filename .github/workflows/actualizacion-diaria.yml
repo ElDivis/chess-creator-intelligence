@@ -144,6 +144,11 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python actualizar_largos.py
+      - name: Actualizar canales oficiales de Chess.com
+        continue-on-error: true
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python -m reports.annual_collect
       - name: Consultar Instagram Graph API (Meta)
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
@@ -179,7 +184,7 @@ jobs:
         run: |
           git config user.name "chess-creator-intelligence[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for file in data/youtube_history data/youtube_video_history data/youtube_trends.json data/instagram_history data/instagram_trends.json markets/en/data/youtube_history markets/en/data/youtube_video_history markets/en/data/youtube_trends.json scout/data/en_history; do
+          for file in data/official data/youtube_history data/youtube_video_history data/youtube_trends.json data/instagram_history data/instagram_trends.json markets/en/data/youtube_history markets/en/data/youtube_video_history markets/en/data/youtube_trends.json scout/data/en_history; do
             if [[ -e "$file" ]]; then git add "$file"; fi
           done
           if git diff --cached --quiet; then

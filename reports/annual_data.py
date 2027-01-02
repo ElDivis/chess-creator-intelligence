@@ -1,5 +1,6 @@
 """Build the public annual report inputs from the approved public datasets."""
 import json
+from datetime import date, timedelta
 from pathlib import Path
 
 from markets.history import load_series, yoy_entry
@@ -81,4 +82,22 @@ def build(root: Path, output: Path):
                     {field: post.get(field) for field in ("title", "id", "publishedAt", "kind", "views")}
                     for post in by_id[channel["id"]]["videos"]
                 ]
+    archive = root / "data/official/channels.json"
+    records = json.loads(archive.read_text(encoding="utf-8")) if archive.exists() else {}
+    official = []
+    for code, role, name, key, *known in read("reports/annual-channels.json"):
+        record = records.get(key, {})
+        channel_id = known[0] if known else record.get("id", key)
+        history = record.get("history", {})
+        latest = max(history, default=None)
+        entry = {"id": channel_id, "name": name, "handle": key, "reference": True,
+                 "code": code, "role": role, "asOf": latest, "counters": history.get(latest)}
+        if latest:
+            prior = (date.fromisoformat(latest) - timedelta(days=28)).isoformat()
+            entry["prior"] = history.get(prior)
+        for field in ("snapshot", "posts", "partial", "title"):
+            if field in record:
+                entry[field] = record[field]
+        official.append(entry)
+    markets["official"] = {"name": "Chess.com · YouTube", "channels": official}
     output.write_text(json.dumps(markets, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")

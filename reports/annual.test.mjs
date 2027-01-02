@@ -89,3 +89,23 @@ test('a late or small sample does not generate an annual recommendation', () => 
   assert.equal(sideqikAnnual(tiny,{market:'ES'}).comparable.length,0);
   assert.equal(sideqikAnnual(tiny,{market:'ES'}).themes.length,0);
 });
+
+test('market examples require different peer channels in the same format', () => {
+  const channels = ['self','other','third'].map(id => ({id, name:id}));
+  const post = (creatorId, format='Largo') => ({creatorId, format, title:'Faustino Oro', breakout:3, url:'https://example.test/'+creatorId});
+  const examples = [post('self'),post('other'),post('other'),post('third','Short')];
+  assert.equal(publicAnnual({channels,examples},'self').ideas.length,0);
+  examples.push(post('third'));
+  const r = publicAnnual({channels,examples},'self');
+  assert.deepEqual(r.ideas[0].posts.map(p=>p.name),['other','third']);
+});
+
+test('Sideqik market suggestions exclude the creator and carry only aggregates', () => {
+  const db = fixture();
+  const result = () => sideqikAnnual(db,{creatorId:'A',market:'ES'});
+  assert.equal(result().peerThemes[0].n,5);
+  assert.equal(result().peerThemes[0].lift,1.6);
+  assert.doesNotMatch(JSON.stringify(result().peerThemes),/example.test/);
+  for (const month of Object.values(db.months)) month.rows = month.rows.slice(0,5);
+  assert.deepEqual(result().peerThemes,[]);
+});

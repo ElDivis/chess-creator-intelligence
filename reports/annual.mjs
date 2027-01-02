@@ -23,6 +23,51 @@ export function pairedMonths(keys, first = 2025, last = 2026) {
     .filter(month => available.has(first + '-' + month) && available.has(last + '-' + month));
 }
 
+// Title cues generate hypotheses. The selected breakout feed has no denominator.
+const cues = [
+  ['faustino', /\bfaustino\b/],
+  ['magnus', /\b(magnus|carlsen)\b/],
+  ['sacrifice', /sacrific/],
+  ['traps', /trampa|truco|apertura/],
+  ['errors', /error|errores|equivoc/],
+  ['mate', /\bmate\b/],
+  ['endgame', /\bfinal(es)?\b/]
+];
+
+function marketIdeas(market, creatorId, independent) {
+  const people = new Map(independent.map(row => [row.id, row]));
+  const category = people.get(creatorId)?.category;
+  const samples = new Map();
+  for (const post of market.examples || []) {
+    const peer = people.get(post.creatorId);
+    if (!peer || peer.id === creatorId || !(post.breakout >= 2) || !post.url) continue;
+    const title = String(post.title).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    for (const [cue, pattern] of cues) {
+      if (!pattern.test(title)) continue;
+      const key = cue + ':' + post.format;
+      if (!samples.has(key)) samples.set(key, {cue, format: post.format, channels: new Map()});
+      const {channels} = samples.get(key);
+      const current = channels.get(peer.id);
+      if (!current || current.breakout < post.breakout) {
+        channels.set(peer.id, {...post, name: peer.name, same: !!category && peer.category === category});
+      }
+    }
+  }
+  const options = [];
+  for (const {cue, format, channels} of samples.values()) {
+    if (channels.size < 2) continue;
+    const posts = [...channels.values()].sort((a,b) => Number(b.same) - Number(a.same) || b.breakout - a.breakout);
+    options.push({cue, format, posts: posts.slice(0, 2), matches: posts.filter(p => p.same).length});
+  }
+  options.sort((a,b) => b.matches - a.matches || b.posts[1].breakout - a.posts[1].breakout);
+  const used = new Set();
+  return options.filter(item => {
+    if (used.has(item.format)) return false;
+    used.add(item.format);
+    return true;
+  });
+}
+
 export function publicAnnual(market, creatorId = '') {
   const channels = market.channels || [];
   const months = market.months || [];
@@ -63,7 +108,7 @@ export function publicAnnual(market, creatorId = '') {
   });
   const biggest = [...cohort].sort((a, b) => b.delta - a.delta);
   const gain = sum(cohort.map(row => Math.max(0, row.delta)));
-  return {months, source: market.source || 'vidIQ', roster: independent.length, cohort, creator, selected, before, after, monthly, peerExamples,
+  return {months, ideas: marketIdeas(market, creatorId, independent), examplesAsOf: market.examplesAsOf, source: market.source || 'vidIQ', roster: independent.length, cohort, creator, selected, before, after, monthly, peerExamples,
     growth: change(before, after), median: median(peers.map(row => row.growth)),
     benchmark: benchmark.length >= 5 ? {n: benchmark.length, sameCategory: benchmark === category,
       median: median(benchmark.map(row => row.growth))} : null,
@@ -134,25 +179,36 @@ export function sideqikAnnual(db, {market = 'ALL', creatorId = '', network = ''}
       peerMedian: creatorId && peers.length >= 5 ? median(peers) : null});
   }
   const normalized = [];
-  for (const rows of group(own.filter(p => p.year === '2026'), p => JSON.stringify([accountKey(p), p.month])).values()) {
+  for (const rows of group(posts.filter(p => p.year === '2026'), p => JSON.stringify([accountKey(p), p.month])).values()) {
     if (rows.length < 5) continue;
     const baseline = median(rows.map(p => p.views));
     if (baseline <= 0) continue;
     normalized.push(...rows.filter(p => p.topic).map(p => ({...p, lift: p.views / baseline})));
   }
-  const themes = [];
+  const themes = [], peerThemes = [];
   for (const rows of group(normalized, p => JSON.stringify([contentKey(p), p.topic])).values()) {
-    const creators = group(rows, p => p.creator);
-    const distinctMonths = new Set(rows.map(p => p.month)).size;
-    if (rows.length < 5 || distinctMonths < 2 || (!creatorId && creators.size < 3)) continue;
+    if (creatorId && market !== 'ALL' && market !== 'OT') {
+      const peers = group(rows.filter(p => p.creator !== creatorId), p => p.creator);
+      const medians = [...peers.values()].filter(items => new Set(items.map(p => p.month)).size >= 2)
+        .map(items => median(items.map(p => p.lift)));
+      const lift = median(medians);
+      if (medians.length >= 5 && lift >= 1.2) {
+        const {platform, format, topic} = rows[0];
+        peerThemes.push({platform, format, topic, lift, n: medians.length});
+      }
+    }
+    const selected = creatorId ? rows.filter(p => p.creator === creatorId) : rows;
+    const creators = group(selected, p => p.creator);
+    const distinctMonths = new Set(selected.map(p => p.month)).size;
+    if (selected.length < 5 || distinctMonths < 2 || (!creatorId && creators.size < 3)) continue;
     const lift = median([...creators.values()].map(p => median(p.map(x => x.lift))));
-    const [example] = [...rows].sort((a, b) => Math.abs(a.lift - lift) - Math.abs(b.lift - lift));
+    const [example] = [...selected].sort((a, b) => Math.abs(a.lift - lift) - Math.abs(b.lift - lift));
     themes.push({platform: example.platform, format: example.format, topic: example.topic,
-      n: rows.length, creators: creators.size, months: distinctMonths, lift, example});
+      n: selected.length, creators: creators.size, months: distinctMonths, lift, example});
   }
   const selectedPosts = own.filter(p => p.year === '2026');
   const in2026 = [...new Set(selectedPosts.map(p => p.month))].sort();
-  return {months, in2026, edition2026, comparable: comparable.sort((a, b) => b.after - a.after),
+  return {months, in2026, edition2026, peerThemes: peerThemes.sort((a,b) => b.lift - a.lift), comparable: comparable.sort((a, b) => b.after - a.after),
     themes: themes.sort((a, b) => b.lift - a.lift), measured: selectedPosts.length,
     creators: new Set(selectedPosts.map(p => p.creator)).size};
 }

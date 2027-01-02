@@ -45,7 +45,7 @@ def build(root: Path, output: Path):
             channel = post.get("channelId") or names.get(post.get("channel"))
             if channel in known and (post.get("breakout") or 0) > 0 and str(post.get("date", "")).startswith("2026-"):
                 examples[post["id"]] = {
-                    "creatorId": channel, **{key: post.get(key) for key in ("title", "format", "date", "url", "breakout")}
+                    "creatorId": channel, **{key: post.get(key) for key in ("title", "format", "date", "url", "breakout", "views")}
                 }
         # Infer the widest window backed by a common set of complete closes.
         windows = []
@@ -57,7 +57,7 @@ def build(root: Path, output: Path):
                 )
         months = sorted(set.intersection(*windows)) if windows else []
         markets[code] = {"name": market["name"], "months": [f"{month:02}" for month in months],
-                         "source": "vidIQ", "examples": list(examples.values()), "channels": [
+                         "source": "vidIQ", "examplesAsOf": roster["meta"].get("outliersAsOf"), "examples": list(examples.values()), "channels": [
             {
                 **{key: historical.get(c["id"], {}).get(key, []) for key in ("months2025", "months2026")},
                 "id": c["id"], "name": c["name"], "handle": c.get("handle"), "category": c.get("category"),

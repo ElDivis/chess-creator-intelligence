@@ -29,12 +29,45 @@ export function annualLabels(en) {
   return {t, number, pct, month, months};
 }
 
+function publicIdeas(report, en) {
+  const {t, number: n} = annualLabels(en);
+  const prompts = {
+    faustino: t('Faustino Oro', 'Faustino Oro'),
+    magnus: t('Magnus Carlsen', 'Magnus Carlsen'),
+    sacrifice: t('un sacrificio', 'a sacrifice'),
+    traps: t('trampas y aperturas', 'traps and openings'),
+    errors: t('errores frecuentes', 'common mistakes'),
+    mate: t('redes de mate', 'mating nets'),
+    endgame: t('finales', 'endgames')
+  };
+  return report.ideas.map(idea => {
+    const topic = prompts[idea.cue];
+    const short = idea.format === 'Short';
+    const format = short ? 'Short' : t('Vídeo largo','Long-form video');
+    const examples = idea.posts.map(post => '<li><b>' + escape(post.name) + ' · ' + n(post.breakout) +
+      '×</b> · ' + escape(post.date) + (Number.isFinite(post.views) ? ' · ' + n(post.views) + t(' vistas',' views') : '') +
+      '<br>' + safeLink(post.url, post.title) + '</li>').join('');
+    const test = short
+      ? t('Abre con la posición y pregunta «¿Qué jugarías aquí?». Da tres segundos para elegir, muestra el castigo y enlaza el análisis largo de esa misma posición.',
+          'Open with the position and ask “What would you play?” Give viewers three seconds, reveal the punishment and link to a full analysis of the position.')
+      : t('Elige una partida sobre ' + topic + '. Abre justo antes del giro, enfrenta la jugada natural con la de la partida y explica por qué falla una de ellas. En el siguiente directo, deja que el chat elija primero.',
+          'Pick a game featuring ' + topic + '. Open just before the turning point, compare the natural move with the one played and explain why one fails. Let chat vote first on your next stream.');
+    return article(format + ' · ' + topic, '<ul>' + examples + '</ul>' + paragraph(test));
+  }).join('') + paragraph(t('Selección de destacados de vidIQ' + (report.examplesAsOf ? ' · ' + report.examplesAsOf : '') +
+    '. Cada múltiplo compara vistas con la referencia habitual del canal. El tema aparece en títulos de al menos dos canales. Falta medir cuántos suscriptores aportó cada pieza.',
+    'Selected vidIQ breakouts' + (report.examplesAsOf ? ' · ' + report.examplesAsOf : '') +
+    '. Multiples compare views with the channel’s usual baseline. Each topic appears in titles from at least two channels. Subscriber gains per post are unknown.'));
+}
+
 export function publicView(report, {en = false, creator = false, markets = []} = {}) {
   const {t, number: n, pct, month, months} = annualLabels(en);
   const c = report.creator;
   const comparable = creator ? c : report.cohort.length;
   const scope = months(report.months);
   const sections = [];
+  if (report.ideas.length) {
+    sections.push('<h3>' + t('Qué está funcionando en otros canales del mercado', 'What is working for other channels in this market') + '</h3>' + publicIdeas(report, en));
+  }
   if (comparable) {
     const row = creator ? c : report;
     const peers = report.benchmark;
@@ -63,6 +96,16 @@ export function publicView(report, {en = false, creator = false, markets = []} =
     const declines = deltas.filter(r => r.delta < 0).sort((a, b) => a.delta - b.delta);
     const best = gains[0], worst = declines[0];
     const priority = [];
+    if (creator && c.subscribers.every(Number.isFinite) && c.before > 0 && c.after > 0) {
+      const rates = [c.subscribers[0] * 1000 / c.before, c.subscribers[1] * 1000 / c.after];
+      const rate = value => value.toLocaleString(en ? 'en-US' : 'es-ES', {maximumFractionDigits: 2});
+      priority.push(t('Por cada mil vistas, el saldo neto del canal pasó de ' + rate(rates[0]) + ' a ' + rate(rates[1]) +
+        ' suscriptores. Para localizar el cambio, separa largos, directos y Shorts en YouTube Studio.',
+        'Net channel subscribers per thousand views went from ' + rate(rates[0]) + ' to ' + rate(rates[1]) +
+        '. Check long videos, live streams and Shorts separately in YouTube Studio.'));
+      if (report.ideas.length) priority.push(t('Prueba tres piezas de cada formato propuesto. A los siete días, compara la mediana de suscriptores ganados por pieza con las tres anteriores del mismo formato. Revisa también suscriptores por mil vistas. Si solo suben las vistas, la prueba favorece el alcance.',
+        'Test three posts per suggested format. After seven days, compare median subscribers gained per post against the previous three in the same format at the same age. Check subscribers per thousand views too. If only views rise, the test favours reach.'));
+    }
     if (best) priority.push(t('Investiga qué se publicó y qué seguía atrayendo audiencia en ' + month(best.month) +
       '. Fue el mayor avance interanual (' + n(best.delta) + ' vistas adicionales).', 'Review what was published and which older videos were still drawing viewers in ' +
       month(best.month) + '. It had the largest year-on-year gain (' + n(best.delta) + ' extra views).'));
@@ -70,7 +113,7 @@ export function publicView(report, {en = false, creator = false, markets = []} =
       ' vistas menos. Comprueba calendario, frecuencia y tráfico del catálogo antes de cambiar el formato.',
       'Review ' + month(worst.month) + ' as a counterpoint: ' + n(Math.abs(worst.delta)) +
       ' fewer views. Check the calendar, publishing cadence and traffic to older videos before changing format.'));
-    if (creator && c.uploads.every(Number.isFinite)) {
+    if (creator && !report.ideas.length && c.uploads.every(Number.isFinite)) {
       priority.push(t('El contador de vídeos aumentó en ' + n(c.uploads[1]) + ' en 2026 y en ' + n(c.uploads[0]) +
         ' en 2025. Para comprobar si publicar más ayudó, mide una próxima serie frente a piezas del mismo formato y a los mismos siete días de vida.',
         'The video counter increased by ' + n(c.uploads[1]) + ' in 2026 and ' + n(c.uploads[0]) +
@@ -135,6 +178,12 @@ export function sideqikView(report, {en = false, creator = false, formats = valu
   const period = report.months.length ? paragraph(t('Meses disponibles en ambos años: ' + months(report.months) + '.', 'Months available in both years: ' + months(report.months) + '.')) :
     paragraph(t('Aún no hay meses disponibles en los dos años.', 'No months are available in both years yet.'));
   let result = article(t('Cobertura de Sideqik', 'Sideqik coverage'), lead + period + absent, 'annual-lead');
+  if (creator && report.peerThemes.length) {
+    result += article(t('Qué destaca en otros canales del mercado', 'What stands out among market peers'),
+      list(report.peerThemes.slice(0, 3).map(row => name(row) + ' · ' + row.topic + ' · ' + n(row.lift) + '× ' +
+        t('la referencia habitual, mediana de ' + row.n + ' creadores con ejemplos en dos o más meses.',
+          'typical performance, median across ' + row.n + ' creators with examples in two or more months.'))));
+  }
   const strongest = report.themes.find(r => r.lift >= 1.2);
   const weakest = [...report.themes].reverse().find(r => r.lift <= 0.8);
   const actions = [];
@@ -145,6 +194,11 @@ export function sideqikView(report, {en = false, creator = false, formats = valu
   const volume = report.comparable.find(r => r.growth !== null && r.growth < -10 && r.after > r.before * 1.2);
   if (volume) actions.push(t('En ' + name(volume) + ' subió el volumen y bajó la mediana. Prueba mantener la frecuencia en una serie y reducirla en otra comparable, midiendo vistas por pieza y alcance total.',
     'In ' + name(volume) + ', output rose while the median fell. Keep cadence in one series and reduce it in a comparable series, measuring views per post and total reach.'));
+  if (!actions.length && report.peerThemes.length && report.measured) {
+    const peer = report.peerThemes[0];
+    actions.push(t('Prueba ' + peer.topic + ' en ' + name(peer) + ' con tres publicaciones. Compara su mediana de vistas a siete días con las tres anteriores de la misma cuenta y formato a esa edad.',
+      'Test ' + peer.topic + ' on ' + name(peer) + ' with three posts. Compare median seven-day views against the three preceding posts on the same account and format at that age.'));
+  }
   if (!actions.length) actions.push(t('Antes de cambiar la estrategia, reúne ejemplos del mismo formato medidos a la misma edad. La muestra disponible todavía no sostiene una recomendación de tema.',
     'Before changing strategy, collect examples in the same format measured at the same age. The current sample does not yet support a topic recommendation.'));
   result += article(t('Qué probar primero', 'What to test first'), list(actions));

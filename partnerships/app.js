@@ -1,3 +1,5 @@
+import {sideqikAnnual,sideqikCreators} from '../reports/annual.mjs';
+import {sideqikView} from '../reports/annual-view.mjs';
 import {reviewVideo,closeVideo} from './video.js';
 import {catalog,attachClips,study,featureText,mediaKey} from './learning.js';
 import {createModel} from './model.js';
@@ -5,12 +7,12 @@ import {requestAccess} from './access.js';
 import {openUpdates,attachUpdates} from './updates.js';
 import {english as en,t,setupLanguage,warning,busy,reportsURL} from './language.js';
 const $=id=>document.getElementById(id);
-let M, locked=true, lastActive, timer;
+let M, locked=true, lastActive, timer, lastAnnual;
 let learningIndex,learningReady=false;
 const expire=30*60*1000;
 const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
 function closeSpace(){
-  locked=true; closeVideo();clearInterval(timer); M=null;learningIndex=null;
+  locked=true; closeVideo();clearInterval(timer); M=null;lastAnnual=null;learningIndex=null;
   $('space').remove(); $('dialog').remove(); $('password').value='';
   location.replace(reportsURL());
 }
@@ -71,8 +73,8 @@ let groups,tabs,fields,labels;
 function chrome(){
  groups=en?{ES:'Spanish',EN:'English',PT:'Portuguese',FR:'French',IT:'Italian',DE:'German',TR:'Turkish',PL:'Polish',IN:'India',OT:'Other / unassigned',ALL:'All markets'}:
   {ES:'Español',EN:'Inglés',PT:'Portugués',FR:'Francés',IT:'Italiano',DE:'Alemán',TR:'Turco',PL:'Polaco',IN:'India',OT:'Otros / sin asignar',ALL:'Todos los mercados'};
- tabs=en?{home:'Overview',directory:'Reports',trends:'Trends',agenda:'Outreach',campaign:'Campaigns'}:
-  {home:'Resumen',directory:'Informes',trends:'Tendencias',agenda:'Agenda',campaign:'Campañas'};
+ tabs=en?{home:'Overview',directory:'Reports',annual:'2025–2026',trends:'Trends',agenda:'Outreach',campaign:'Campaigns'}:
+  {home:'Resumen',directory:'Informes',annual:'2025–2026',trends:'Tendencias',agenda:'Agenda',campaign:'Campañas'};
  fields=en?{views:'Video views',hours:'Hours watched',n:'Measured videos',s:'Live streams',creators:'Creators',interactions:'Interactions'}:
   {views:'Vistas de vídeo',hours:'Horas vistas',n:'Vídeos medidos',s:'Directos',creators:'Creadores',interactions:'Interacciones'};
  $('leave').setAttribute('aria-label',t('Cerrar sesión','Sign out'));
@@ -82,7 +84,7 @@ function chrome(){
  document.querySelector('[data-action="method"]').textContent=t('Cómo se calculan los datos','How the metrics are calculated');
  $('closeDialog').textContent=t('Cerrar','Close');
 }
-const state={tab:'home',name:null,back:'home',q:'',order:'views',full:false,trends:'topics',graph:'views',topic:-1,goal:'reach',theme:'any',kind:'all',picks:new Set(),lang:en?'EN':'ES',postType:'all',postLimit:10};
+const state={tab:'home',name:null,annualId:'',annualQuery:'',back:'home',q:'',order:'views',full:false,trends:'topics',graph:'views',topic:-1,goal:'reach',theme:'any',kind:'all',picks:new Set(),lang:en?'EN':'ES',postType:'all',postLimit:10};
 const E=x=>M.esc(x),N=x=>M.metric(x,en),fmt=x=>x==null?'—':x>=1e6?N(x/1e6)+' M':x>=10000?N(x/1000)+t(' mil','K'):N(x);
 const differ=x=>x==null?'—':(x>0?'+':'')+N(x);
 const cap=x=>x[0].toUpperCase()+x.slice(1);
@@ -139,14 +141,16 @@ function refresh(){
 }
 function render(){
  const tab=state.tab;
+ $('month').hidden=tab==='annual';
  $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-action="tab" data-id="${k}" ${k===(state.name?'directory':tab)?'aria-current="page"':''}>${v}</button>`).join('');
  $('scope').innerHTML=icon('lock')+' Sideqik &nbsp; / &nbsp; '+E(groups[M.market()]);
  $('page').textContent=state.name?(en?'Creator report':'Informe individual'):(en?
-  {home:'Monthly overview',directory:'Creator reports',trends:'Trends',agenda:'Outreach priorities',campaign:'Campaign shortlist'}:
-  {home:'Resumen del mes',directory:t('Informes individuales','Creator reports'),trends:t('Tendencias','Trends'),agenda:'Agenda de contactos',campaign:'Selección para campañas'})[tab];
- $('source').textContent='Sideqik · '+monthText(M.monthKey())+(M.snapshot()?t(' · Corte ',' · Snapshot ')+snapshotDate(M.snapshot()):'');
- $('content').innerHTML=state.name?profile():({home,directory:reports,trends:trendPage,agenda:agendaPage,campaign:campaignPage})[tab]();
+  {home:'Monthly overview',annual:'2025–2026 review',directory:'Creator reports',trends:'Trends',agenda:'Outreach priorities',campaign:'Campaign shortlist'}:
+  {home:'Resumen del mes',annual:'Informe 2025–2026',directory:t('Informes individuales','Creator reports'),trends:t('Tendencias','Trends'),agenda:'Agenda de contactos',campaign:'Selección para campañas'})[tab];
+ $('source').textContent=tab==='annual'?'Sideqik · 2025 / 2026':'Sideqik · '+monthText(M.monthKey())+(M.snapshot()?t(' · Corte ',' · Snapshot ')+snapshotDate(M.snapshot()):'');
+ $('content').innerHTML=state.name?profile():({home,directory:reports,annual:annualPage,trends:trendPage,agenda:agendaPage,campaign:campaignPage})[tab]();
  if(!state.name&&['directory','home'].includes(tab))lookup();
+ if(tab==='annual')updateAnnual();
 }
 function nav(tab,name=null){
  if(!name&&tab!==state.tab&&!(state.tab==='home'&&tab==='directory'))state.q='';
@@ -230,7 +234,8 @@ function profile(){
  if(!o)return back+empty(t('Sin actividad para este creador con los filtros actuales.','No activity for this creator with the current filters.'));
  const data=M.timeline(o),v=M.insight(o),has=v.now.ps.length>0;
  const source=o.alias?.instagram?` · <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/${encodeURIComponent(o.alias.instagram)}/">@${E(o.alias.instagram)} ↗</a>`:'';
- const actions=has?`<div class="controls">${downloads('report')}${action('print',t('Imprimir','Print'),'','secondary')}</div>`:'';
+ const annual=action('annual',t('Informe 2025–2026','2025–2026 review'),o.n,'secondary');
+ const actions=`<div class="controls">${annual}${has?downloads('report')+action('print',t('Imprimir','Print'),'','secondary'):''}</div>`;
  let out=`<div class="subnav">${back}${actions}</div><article class="profile"><div class="bio">${avatar(o)}<div><h2>${E(o.label)}</h2>${caption(E(o.n)+' · '+E(groups[o.market])+' · '+monthText(M.monthKey())+' · '+E(M.filterNet()?M.net(M.filterNet()):t('Todas las redes','All platforms'))+source)}</div></div>
  <details><summary>${t('Cuentas y origen del cruce','Accounts and how they were matched')}</summary><p>${E(M.matchLabel(o.why,en))}</p>${[...M.groupedBy(o.ps,p=>p[2])].map(([n,ps])=>`<p><b>${E(M.net(n))}</b> · ${E([...new Set(ps.map(p=>p[1]))].join(', '))}</p>`).join('')}
  ${o.counters?.length?table([t('Referencia de canal','Channel'),t('Fecha','Date'),t('Seguidores','Followers'),t('Cambio 30 d','30-day change')],o.counters.map(([k,user,d,s,c])=>`<tr><td>${E(M.net(k))} · ${E(user)}</td><td>${E(en&&/^\d{4}-\d{2}-\d{2}/.test(d)?snapshotDate(d):d)}</td><td>${N(s)}</td><td>${differ(c)}</td></tr>`))+caption(t('Corte de canal independiente del mes de Sideqik.','The channel snapshot date is independent of the selected Sideqik month.')):''}</details></article>`;
@@ -481,6 +486,39 @@ function applyEvidence(c,v,review){
   $('draft').value=c.edits.get(c.choice+'-'+state.lang);
   proposal(c.id,'review');$('draft').focus();
 }
+function annualPage(){
+ return `<div class="annual-controls">
+ <label><span>${t('Buscar creador','Find a creator')}</span><input id="annual-query" type="search" autocomplete="off" value="${E(state.annualQuery)}"></label>
+ <label><span>${t('Informe','Report')}</span><select id="annual-person"></select></label>
+ ${action('annual-download',t('Descargar informe HTML','Download HTML report'),'','secondary')}
+ </div><div id="annual-result" class="annual-result"></div>`;
+}
+function updateAnnual(){
+ const db=M.annualSource(), roster=sideqikCreators(db,M.market());
+ const key=M.compactName(state.annualQuery);
+ const matches=roster.filter(o=>!key||M.compactName(o.search).includes(key));
+ if(!matches.some(o=>o.name===state.annualId))state.annualId='';
+ if(key&&matches.length===1)state.annualId=matches[0].name;
+ $('annual-person').replaceChildren(new Option(t('Panorama del mercado','Market overview'),''),...matches.map(o=>new Option(o.label,o.name)));
+ $('annual-person').value=state.annualId;
+ const scope={market:M.market(),creatorId:state.annualId,network:M.filterNet()};
+ const cacheKey=JSON.stringify(scope);
+ if(lastAnnual?.key!==cacheKey)lastAnnual={key:cacheKey,report:sideqikAnnual(db,scope)};
+ const {report}=lastAnnual;
+ const display=roster.find(o=>o.name===state.annualId)?.label||groups[M.market()]||M.market();
+ const label=display+(scope.network?' · '+M.net(scope.network):'');
+ $('annual-result').innerHTML=`<h2>${E(label)}</h2>`+
+  (key&&!matches.length?`<p role="status">${t('No se encontró un creador. Se muestra el mercado.','No matching creator. Showing the market.')}</p>`:'')+
+  sideqikView(report,{en,creator:!!state.annualId,formats:format});
+}
+function downloadAnnual(){
+ const content=$('annual-result').cloneNode(true);
+ content.querySelectorAll('details').forEach(section=>{section.open=true});
+ const header=t('Informe Sideqik 2025–2026','Sideqik 2025–2026 review');
+ const style='body{font:16px/1.6 system-ui;color:#172734;max-width:900px;margin:2rem auto;padding:0 1rem}article{padding:1rem;margin:1rem 0;border:1px solid #b1c2ca;border-radius:8px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.4rem;border-bottom:1px solid #b1c2ca}a{color:#087562}.overflow{overflow:auto}@media print{article{break-inside:avoid}}';
+ download('Sideqik-2025-2026-'+M.compactName(state.annualId||M.market())+'-'+(en?'en':'es')+'.html',
+  `<!doctype html><html lang="${en?'en':'es'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${header}</title><style>${style}</style><main><h1>${header}</h1>${content.innerHTML}</main></html>`);
+}
 function download(name,data,type='text/html;charset=utf-8'){
  const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));
  const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);
@@ -496,6 +534,8 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-action]');if(!b||locked||checkExpiry())return;
  const {action:a,id}=b.dataset;
  if(a==='tab'){if(id==='directory')state.full=false;return nav(id)}
+ if(a==='annual'){state.annualQuery='';state.annualId=id;return nav('annual')}
+ if(a==='annual-download')return downloadAnnual();
  if(a==='person')return nav(state.tab,inventory.find(o=>o.i===+id)?.n);
  if(a==='back')return nav(state.back);
  if(a==='reset'||a==='clear'){
@@ -561,8 +601,15 @@ document.addEventListener('click',async e=>{
   <p><b>Directos.</b> Las horas vistas y los espectadores medios se leen por separado. Una raya indica que falta el dato. Las grabaciones y las emisiones pueden coincidir.</p>
   <p><b>Acceso.</b> La sesión se cierra al recargar o tras 30 minutos de inactividad. Los archivos que descargues se abren sin contraseña. El equipo decide con quién compartirlos.</p>`);
 });
-document.addEventListener('input',e=>{if(e.target.id==='query'){state.q=e.target.value;lookup()}});
+document.addEventListener('input',e=>{
+ if(e.target.id==='query'){state.q=e.target.value;lookup()}
+ if(e.target.id==='annual-query'){
+   state.annualQuery=e.target.value;
+   updateAnnual();
+ }
+});
 document.addEventListener('change',e=>{
+ if(e.target.id==='annual-person'){state.annualId=e.target.value;state.annualQuery='';$('annual-query').value='';updateAnnual();return}
  const el=e.target,k=el.id,val=el.value;
  if(['month','market','network','channel'].includes(k)){
     if(k==='channel')$('network').value=val;

@@ -258,7 +258,7 @@ function agenda(active){
      a.v.kind<=2?Math.abs(b.v.chosen.change)-Math.abs(a.v.chosen.change):b.v.chosen.n-a.v.chosen.n));
 }
 const outreach=outreachLab({db,prev,metric,date,net,med,uniqueClips,groupKey,live,formatLabel,monthLabel,ranked,monthKey});
-return {outreach,months,networks,markets,filters,rows,totals,timeline,agenda,detect,trends,insight,monthlyReport,zipReports,reportFile,
+return {outreach,annualSource:()=>db,months,networks,markets,filters,rows,totals,timeline,agenda,detect,trends,insight,monthlyReport,zipReports,reportFile,
  monthKey,filterNet,market:()=>market,ranked,monthName,monthLabel,labels,matchLabel,formatLabel,prev,metric,net,compactName,esc,date,groupedBy,
  kinds,reason,experiment,draftText,candidates,goals,objectives,tests,topics:db.topics,med,agg,uniqueClips,
  snapshot:()=>db.months[m].date,allPosts:o=>db.months[m].rows[o.i].ps.filter(p=>!network||network===p[2])};

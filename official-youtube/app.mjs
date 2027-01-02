@@ -1,3 +1,4 @@
+import {officialView} from '../reports/annual-official.mjs';
 import {METRICS,isNumber,periodRange,periodStats,monthRange,sumKnown,yoy,sortRows,validateData} from './model.mjs';
 const $=id=>document.getElementById(id);
 const words={
@@ -116,7 +117,22 @@ function renderVideos(){
  }
  $('videoNote').textContent=fmt(items.length)+' / '+fmt(outlierData.videos.length)+' · '+t('sample')+' '+t('sampleNote');
 }
-function render(){renderRanking();renderMonthly();renderFormats();renderVideos()}
+function render(){
+ renderRanking();renderMonthly();renderFormats();renderVideos();
+ const en=lang==='en';
+ const previous=$('reviewMarket').value || 'all';
+ const teams=[...new Set(data.channels.map(c=>c.market))];
+ options('reviewMarket',[['all',t('all')],...teams.map(k=>[k,marketLabel(k)])],previous);
+ const selected=previous==='all'?teams:[previous];
+ $('reviewTitle').textContent=en?'2025–2026 · Team decisions':'2025–2026 · Prioridades por equipo';
+ $('reviewPrint').textContent=en?'Print team review / PDF':'Imprimir informe / PDF';
+ $('reviewBody').innerHTML=selected.length?officialView(data,outlierData,selected,en):'';
+}
+$('reviewPrint').onclick=()=>{
+ document.body.classList.add('review-print');
+ window.print();
+};
+window.addEventListener('afterprint',()=>document.body.classList.remove('review-print'));
 function safeCsv(v){let s=String(v??'');if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
 function exportCSV(){
  const range=periodRange($('period').value,data.requestedTo);
@@ -137,6 +153,7 @@ async function init(){
   for(const id of ['channel','metric'])$(id).addEventListener('change',renderMonthly);
   $('formatWindow').addEventListener('change',renderFormats);
   for(const id of ['outlierFormat','outlierSort'])$(id).addEventListener('change',renderVideos);
+  $('reviewMarket').addEventListener('change',render);
   $('csv').addEventListener('click',exportCSV);
  }catch(e){$('loading').textContent='Error loading vidIQ data / Error al cargar datos: '+e.message;console.error(e)}
 }

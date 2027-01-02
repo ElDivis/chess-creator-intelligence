@@ -68,6 +68,7 @@ on:
       - 'data/tiktok_reydama_manual.json'
       - 'data/instagram_reydama_manual_2026.json'
       - 'reports/tests.mjs'
+      - 'reports/annual*'
       - 'tiktok/worker.js'
       - 'tiktok/connect.html'
       - 'tiktok/analytics.html'
@@ -144,6 +145,11 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python actualizar_largos.py
+      - name: Actualizar canales oficiales de Chess.com
+        continue-on-error: true
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python -m reports.annual_collect
       - name: Consultar Instagram Graph API (Meta)
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
@@ -179,7 +185,7 @@ jobs:
         run: |
           git config user.name "chess-creator-intelligence[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for file in data/youtube_history data/youtube_video_history data/youtube_trends.json data/instagram_history data/instagram_trends.json markets/en/data/youtube_history markets/en/data/youtube_video_history markets/en/data/youtube_trends.json scout/data/en_history; do
+          for file in data/official data/youtube_history data/youtube_video_history data/youtube_trends.json data/instagram_history data/instagram_trends.json markets/en/data/youtube_history markets/en/data/youtube_video_history markets/en/data/youtube_trends.json scout/data/en_history; do
             if [[ -e "$file" ]]; then git add "$file"; fi
           done
           if git diff --cached --quiet; then
@@ -373,7 +379,9 @@ jobs:
       - name: Comprobar comparativa histórica de YouTube
         run: node comparison/tests.mjs
       - name: Comprobar informes ejecutivos
-        run: node reports/tests.mjs
+        run: |
+          node reports/tests.mjs
+          node --test reports/annual.test.mjs
       - name: Validar Official YouTube (vidIQ)
         run: |
           node --check official-youtube/app.mjs
@@ -399,6 +407,11 @@ jobs:
             monthly-report.html
             reports/report.js
             reports/report.en.js
+            reports/annual.html
+            reports/annual*.mjs
+            reports/annual.css
+            reports/annual-data.json
+            !reports/annual.test.mjs
             youtube-comparison.html
             creator-compare.html
             campaign-shortlist.html
@@ -505,6 +518,7 @@ jobs:
           mkdir -p site/reports
           cp reports/report.js site/reports/report.js
           cp reports/report.en.js site/reports/report.en.js
+          cp reports/annual{.html,.css,.mjs,-page.mjs,-view.mjs,-official.mjs,-data.json} site/reports/
           if [[ "${{ vars.TIKTOK_OAUTH_ENABLED }}" == "true" ]]; then
             node partnerships/bundle.cjs
             node --check site/_worker.js

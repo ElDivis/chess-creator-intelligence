@@ -42,6 +42,7 @@ on:
       - 'strategy/**'
       - 'scout/**'
       - 'studio/**'
+      - 'official-youtube/**'
       - 'data/instagram_snapshot.json'
       - 'data/instagram_official.json'
       - 'data/instagram_trends.json'
@@ -373,6 +374,10 @@ jobs:
         run: node comparison/tests.mjs
       - name: Comprobar informes ejecutivos
         run: node reports/tests.mjs
+      - name: Validar Official YouTube (vidIQ)
+        run: |
+          node --check official-youtube/app.mjs
+          node official-youtube/test.mjs
       - name: Generar snapshot corporativo GNS (solo métricas públicas)
         run: |
           python corporate_gns/test_export.py
@@ -388,6 +393,7 @@ jobs:
           name: chess-creator-intelligence-actualizado
           path: |
             corporate_gns/snapshot.json
+            official-youtube/
             index.html
             reports.html
             monthly-report.html
@@ -460,6 +466,8 @@ jobs:
           cp growth-intelligence.html site/growth-intelligence.html
           cp strategy-lab.html site/strategy-lab.html
           cp divis-studio.html site/divis-studio.html
+          mkdir -p site/official-youtube
+          cp official-youtube/index.html official-youtube/app.mjs official-youtube/model.mjs official-youtube/data.json official-youtube/outliers.json site/official-youtube/
           cp intelligence-feed.json site/intelligence-feed.json
           cp intelligence-feed.xml site/intelligence-feed.xml
           cp campaign-learning.html site/campaign-learning.html

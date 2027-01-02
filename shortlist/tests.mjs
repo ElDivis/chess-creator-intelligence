@@ -19,7 +19,7 @@ assert.ok(js.includes("selected.length>=5"),"Prevent adding sixth channel");
 assert.ok(js.includes("new Set(allowed)")&&js.includes("map.has(id)"),"Deduplicate and validate URL selections");
 assert.ok(js.includes("esc(c.name)")&&js.includes("esc(c.category"),"Escape source-derived HTML");
 assert.ok(js.includes("n>=5")||js.includes("a.length<5"),"Do not display percentiles from tiny samples");
-assert.ok(js.includes("before>0")&&js.includes("months.length===10"),"YoY comparison must use complete months and positive base");
+assert.ok(js.includes("before>0")&&js.includes("months.length===12"),"YoY comparison must use complete months and positive base");
 assert.ok(js.includes("window.print()"),"PDF must have real print action");
 assert.ok(html.includes("@media print")&&html.includes("A4 landscape"),"Provide printable A4 sheet");
 assert.ok(html.includes("SHORTLIST_DATA")&&builder.includes("shortlist_template.replace(shortlist_marker, encode(compare_data))"),"Reuse comparison's normalized inputs");
@@ -37,7 +37,7 @@ for(const id of ["shortlistView","comparisonView","reportView","quickCards","his
 assert.ok(html.includes('role="tablist"')&&html.includes('role="tabpanel"'),"Views must expose semantic tabs");
 assert.ok(js.includes("setView(v)")&&js.includes("renderDeep()"),"Tabs and deep comparison must update from shortlist selection");
 assert.ok(js.includes('chartMode==="indexed"')&&js.includes("x.values[0]>0"),"Index view must require positive base");
-assert.ok(js.includes("months2026")&&js.includes("length===10"),"Never interpolate incomplete historical series");
+assert.ok(js.includes("months2026")&&js.includes("length===12"),"Never interpolate incomplete historical series");
 assert.ok(js.includes("partial")&&js.includes("n>0&&!partial"),"Avoid media-per-video claims from incomplete inventories");
 assert.ok(js.includes("No hay datos suficientes para inferir conversiones"),"Disclose absence of conversion data");
 assert.ok(js.includes("no se fabrican scores")||js.includes("no se fabrican scores")===false&&html.includes("No se calculan scores subjetivos."),"No synthetic scoring");

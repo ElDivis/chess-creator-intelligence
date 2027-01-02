@@ -4,7 +4,7 @@ import {validateData,periodRange,periodStats,monthRange,yoy,sumKnown,sortRows} f
 const read=n=>JSON.parse(fs.readFileSync(new URL(n,import.meta.url),'utf8'));
 const data=read('./data.json'),outliers=read('./outliers.json');
 const counts=validateData(data,outliers);
-assert.ok(counts.channels>=28&&counts.observations>=19000&&counts.videos>=170);
+assert.ok(counts.channels===26&&counts.observations===18324&&counts.videos===177);
 assert.deepEqual(monthRange(2026,1),{start:'2025-12-31',end:'2026-01-31'});
 assert.deepEqual(monthRange(2024,2),{start:'2024-01-31',end:'2024-02-29'});
 assert.deepEqual(periodRange('7d','2027-01-02'),{start:'2026-12-26',end:'2027-01-02'});
@@ -17,6 +17,7 @@ assert.deepEqual(sumKnown([{views:0},{views:2},{views:null}],'views'),{value:2,k
 assert.deepEqual(sumKnown([{views:null}],'views'),{value:null,known:0,total:1});
 assert.equal(yoy(3,0),null);assert.equal(yoy(100,50),100);
 assert.equal(sortRows([{channel:{name:'A'},stats:{views:null}},{channel:{name:'B'},stats:{views:-1}}],'views')[0].channel.name,'B');
-assert.equal(data.channels.filter(c=>c.role==='legacy').length,2);
+assert.equal(data.channels.filter(c=>c.role==='legacy'||/chess24/i.test(c.name)).length,0);
+assert.equal(data.pending.length,0);
 assert.equal(new Set(outliers.videos.map(v=>v.channelId)).size,10);
 console.log('Official YouTube data validated:',counts,'Chess.com 2026:',s);

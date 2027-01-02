@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "created": "2026-11-12",
-  "source": "vidIQ channel_stats public counter snapshots for 2025, same channel vidIQ 2026 monthly history from datos_dashboard.json",
-  "period": "January 1 through October 31 of each year",
-  "period2025": "2024-12-31 through 2025-10-31 UTC snapshots",
-  "period2026": "2025-12-31 through 2026-10-31 from stored vidIQ dashboard history",
-  "cutoff2026": "2026-11-06",
-  "methodology": "Monthly 2025 = month-end counter minus prior month-end counter (no first-day omission); monthly 2026 = existing vidIQ month-end differences. Same 10 months only. Negative counter adjustments retained as source data; growth rates null when prior period <=0; incomplete years excluded from cohort aggregate, never set to zero. Data are counter changes, not views of videos published in year.",
+  "created": "2027-01-02",
+  "source": "vidIQ channel_stats public counter snapshots; 2025 Jan–Oct prior stored exact monthly closes, Nov–Dec 2025 and all 2026 from refresh 2027-01-02",
+  "period": "January 1 through December 31 of each year",
+  "period2025": "2024-12-31 through 2025-12-31 UTC snapshots",
+  "period2026": "2025-12-31 through 2026-12-31 UTC snapshots",
+  "cutoff2026": "2026-12-31",
+  "methodology": "Month-end counters minus previous month-end; exact observed boundaries only. Negative counter corrections retained, missing never zero. Same 12 calendar months; percentages only for positive 2025 baseline.",
   "rosterCount": 36,
   "completeCount": 30,
   "aggregate": {
-    "views2025": 653694491,
-    "views2026": 431812280,
-    "viewsYoY": -33.942799588317165
+    "views2025": 788225115,
+    "views2026": 588896293,
+    "viewsYoY": -25.288311448944377
   },
   "channels": [
     {
@@ -140,6 +140,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 2408700,
+          "subs": 10000,
+          "uploads": 5,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 2209005,
+          "subs": 0,
+          "uploads": 3,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -148,80 +168,130 @@
           "views": 2071732,
           "subs": 0,
           "uploads": 4,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 4760491,
           "subs": 10000,
           "uploads": 4,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 5341489,
           "subs": 0,
           "uploads": 11,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 3830144,
           "subs": 10000,
           "uploads": 18,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 4093846,
           "subs": 0,
           "uploads": 15,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 1917848,
           "subs": 0,
           "uploads": 12,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 1200775,
           "subs": 0,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 1448091,
           "subs": 10000,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 2529276,
           "subs": 0,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 3493423,
           "subs": 10000,
           "uploads": 8,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 6379608,
+          "subs": 10000,
+          "uploads": 12,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 13589144,
+          "subs": 30000,
+          "uploads": 6,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 34224332,
-      "views2026": 30687115,
-      "viewsYoY": -10.335386531430323,
+      "views2025": 38842037,
+      "views2026": 50655867,
+      "viewsYoY": 30.415062938125526,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC9XbAzqINqIMyQ41xujKnaQ",
@@ -348,6 +418,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 658998,
+          "subs": 0,
+          "uploads": 35,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 549422,
+          "subs": 0,
+          "uploads": 31,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -356,80 +446,130 @@
           "views": 944269,
           "subs": 1000,
           "uploads": 32,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 959244,
           "subs": 1000,
           "uploads": 27,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 1089226,
           "subs": 0,
           "uploads": 35,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 768755,
           "subs": 2000,
           "uploads": 35,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 866082,
           "subs": 1000,
           "uploads": 29,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 907953,
           "subs": 0,
           "uploads": 31,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 918837,
           "subs": 1000,
           "uploads": 31,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 1526137,
           "subs": 2000,
           "uploads": 31,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 1957217,
           "subs": 0,
           "uploads": 30,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 2086428,
           "subs": 1000,
           "uploads": 32,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 2216847,
+          "subs": 1000,
+          "uploads": 30,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 1943097,
+          "subs": 1000,
+          "uploads": 34,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 9943549,
-      "views2026": 12024148,
-      "viewsYoY": 20.92410868594301,
+      "views2025": 11151969,
+      "views2026": 16184092,
+      "viewsYoY": 45.12317959276968,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC__DpjEd5qt7fBIpKEmVR-A",
@@ -556,6 +696,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 794153,
+          "subs": 1000,
+          "uploads": 7,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 1889286,
+          "subs": 2000,
+          "uploads": 14,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -564,80 +724,130 @@
           "views": 1620004,
           "subs": 3000,
           "uploads": 9,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 1301294,
           "subs": 1000,
           "uploads": 11,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 1462260,
           "subs": 2000,
           "uploads": 11,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 935933,
           "subs": 2000,
           "uploads": 10,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 547271,
           "subs": 1000,
           "uploads": 10,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 258547,
           "subs": 1000,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 266072,
           "subs": 0,
           "uploads": 11,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 382280,
           "subs": 1000,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 614164,
           "subs": 1000,
           "uploads": 14,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 676150,
           "subs": 1000,
           "uploads": 7,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 849101,
+          "subs": 1000,
+          "uploads": 14,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 1486968,
+          "subs": 4000,
+          "uploads": 6,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 4830294,
-      "views2026": 8063975,
-      "viewsYoY": 66.94584221995596,
+      "views2025": 7513733,
+      "views2026": 10400044,
+      "viewsYoY": 38.41380842252447,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCzG72cyWI8X4C5vHqr7QESw",
@@ -764,6 +974,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 167802,
+          "subs": 900,
+          "uploads": 20,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 146206,
+          "subs": 500,
+          "uploads": 22,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -772,80 +1002,130 @@
           "views": 54149,
           "subs": 100,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 135775,
           "subs": 400,
           "uploads": 20,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 1260058,
           "subs": 2100,
           "uploads": 54,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 942714,
           "subs": 600,
           "uploads": 63,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 1804869,
           "subs": 800,
           "uploads": 116,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 1654924,
           "subs": 700,
           "uploads": 99,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 549445,
           "subs": 200,
           "uploads": 67,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 455373,
           "subs": 300,
           "uploads": 48,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 613771,
           "subs": 300,
           "uploads": 44,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 650774,
           "subs": 200,
           "uploads": 45,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 1261929,
+          "subs": 800,
+          "uploads": 85,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 1129871,
+          "subs": 1200,
+          "uploads": 25,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 2129324,
-      "views2026": 8121852,
-      "viewsYoY": 281.4286599878647,
+      "views2025": 2443332,
+      "views2026": 10513652,
+      "viewsYoY": 330.29977096849706,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCbVXTUAbbeL7KM5E7xbfWvA",
@@ -972,6 +1252,26 @@
           "coverage": "unavailable",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -980,70 +1280,120 @@
           "views": null,
           "subs": null,
           "uploads": null,
-          "coverage": "unavailable"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 53708,
           "subs": 960,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 68611,
           "subs": 1060,
           "uploads": 10,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 48185,
           "subs": 350,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 141175,
           "subs": 3040,
           "uploads": 12,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 59364,
           "subs": 1130,
           "uploads": 7,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 100486,
           "subs": 980,
           "uploads": 21,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 194190,
           "subs": 2430,
           "uploads": 23,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 158780,
           "subs": 1000,
           "uploads": 11,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 1957031,
           "subs": 1900,
           "uploads": 15,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 676381,
+          "subs": 1400,
+          "uploads": 8,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 5355512,
+          "subs": 2100,
+          "uploads": 21,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "insufficient",
@@ -1053,7 +1403,7 @@
       "hasNegativeRevision": false,
       "source2025Coverage": 0,
       "first2025": null,
-      "last2025": null
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCG1Z82DZ1FITb_Oyg3cAZ1A",
@@ -1180,6 +1530,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 5375445,
+          "subs": 3300,
+          "uploads": 15,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 4067921,
+          "subs": 2200,
+          "uploads": 9,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -1188,80 +1558,130 @@
           "views": 1304298,
           "subs": 800,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 896817,
           "subs": 300,
           "uploads": 8,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 3092015,
           "subs": 1500,
           "uploads": 12,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 3520042,
           "subs": 1500,
           "uploads": 17,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 4430204,
           "subs": 1900,
           "uploads": 24,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 1880062,
           "subs": 900,
           "uploads": 9,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 361198,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 557597,
           "subs": 200,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 918793,
           "subs": 400,
           "uploads": 11,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 724859,
           "subs": 200,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 2775162,
+          "subs": 1000,
+          "uploads": 1,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 3090606,
+          "subs": 1200,
+          "uploads": 12,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 47309180,
-      "views2026": 17685885,
-      "viewsYoY": -62.61637804755864,
+      "views2025": 56752546,
+      "views2026": 23551653,
+      "viewsYoY": -58.50115164877361,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCSXyKzNEIDVXnvWRcrwTBTg",
@@ -1388,6 +1808,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 369822,
+          "subs": 1500,
+          "uploads": 9,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 627163,
+          "subs": 900,
+          "uploads": 17,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -1396,80 +1836,130 @@
           "views": 538637,
           "subs": 1700,
           "uploads": 11,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 418757,
           "subs": 800,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 558009,
           "subs": 1100,
           "uploads": 22,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 960752,
           "subs": 1900,
           "uploads": 23,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 493189,
           "subs": 700,
           "uploads": 13,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 381886,
           "subs": 500,
           "uploads": 14,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 432287,
           "subs": 500,
           "uploads": 12,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 442408,
           "subs": 600,
           "uploads": 14,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 468553,
           "subs": 400,
           "uploads": 14,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 539670,
           "subs": 500,
           "uploads": 13,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 646965,
+          "subs": 700,
+          "uploads": 14,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 854506,
+          "subs": 1100,
+          "uploads": 19,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 6834754,
-      "views2026": 5234148,
-      "viewsYoY": -23.418633647970356,
+      "views2025": 7831739,
+      "views2026": 6735619,
+      "viewsYoY": -13.995869882793588,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC8Qy2QszaX9rZf9IUAPrngA",
@@ -1596,6 +2086,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 97689,
+          "subs": 0,
+          "uploads": 5,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 159061,
+          "subs": 2000,
+          "uploads": 9,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -1604,80 +2114,130 @@
           "views": 230330,
           "subs": 3000,
           "uploads": 19,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": -389548,
           "subs": 0,
           "uploads": -13,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "counter_decrease",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 76647,
           "subs": 0,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 84932,
           "subs": 0,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 127758,
           "subs": 0,
           "uploads": 7,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 179654,
           "subs": 3000,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 41290,
           "subs": -1000,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 231102,
           "subs": 3000,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 239211,
           "subs": 1000,
           "uploads": 15,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 209903,
           "subs": 1000,
           "uploads": 8,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 256973,
+          "subs": 3000,
+          "uploads": 9,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 134797,
+          "subs": 1000,
+          "uploads": 4,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 2200857,
-      "views2026": 1031279,
-      "viewsYoY": -53.141935164347345,
+      "views2025": 2457607,
+      "views2026": 1423049,
+      "viewsYoY": -42.096152883679125,
       "hasNegativeRevision": true,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCja7EBIlv6EVTZ8olt_IR8A",
@@ -1804,6 +2364,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 222312,
+          "subs": 0,
+          "uploads": 25,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 195091,
+          "subs": 0,
+          "uploads": 21,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -1812,80 +2392,130 @@
           "views": 226409,
           "subs": 0,
           "uploads": 21,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 200968,
           "subs": -1000,
           "uploads": 20,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 192241,
           "subs": 0,
           "uploads": 23,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 181504,
           "subs": 0,
           "uploads": 25,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 207819,
           "subs": 0,
           "uploads": 25,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 348156,
           "subs": 0,
           "uploads": 32,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 168489,
           "subs": 0,
           "uploads": 19,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 309250,
           "subs": 0,
           "uploads": 30,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 388632,
           "subs": -1000,
           "uploads": 27,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 543334,
           "subs": 1000,
           "uploads": 25,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 403526,
+          "subs": 0,
+          "uploads": 24,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 185334,
+          "subs": 0,
+          "uploads": 11,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 3256628,
-      "views2026": 2766802,
-      "viewsYoY": -15.040895060780656,
+      "views2025": 3674031,
+      "views2026": 3355662,
+      "viewsYoY": -8.66538687343683,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCo7pXPl1sy_mT_JqYmWVgCw",
@@ -2012,6 +2642,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 0,
+          "subs": -10,
+          "uploads": 0,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 0,
+          "subs": -10,
+          "uploads": 0,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -2020,80 +2670,130 @@
           "views": 0,
           "subs": -10,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 636074,
           "subs": 480,
           "uploads": 13,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 522448,
           "subs": 270,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 222296,
           "subs": 110,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 193728,
           "subs": 120,
           "uploads": 10,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 6384,
           "subs": 20,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 948,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 57993,
           "subs": 0,
           "uploads": 4,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 186550,
           "subs": 110,
           "uploads": 11,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 1068121,
           "subs": 830,
           "uploads": 8,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 1162654,
+          "subs": 720,
+          "uploads": 6,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 1974092,
+          "subs": 610,
+          "uploads": 24,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
       "views2025": -205446,
-      "views2026": 2894542,
+      "views2026": 6031288,
       "viewsYoY": null,
       "hasNegativeRevision": true,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC622J2xL3n3Z5VHB8_RRcVA",
@@ -2220,6 +2920,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 578360,
+          "subs": 1000,
+          "uploads": 12,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 145042,
+          "subs": 1000,
+          "uploads": 4,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -2228,80 +2948,130 @@
           "views": 80823,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 96531,
           "subs": 0,
           "uploads": 7,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 352258,
           "subs": 0,
           "uploads": 22,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 238704,
           "subs": 1000,
           "uploads": 7,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": -23272309,
           "subs": 0,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "counter_decrease",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 23405544,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 51777,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 116981,
           "subs": 0,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 476785,
           "subs": 1000,
           "uploads": 4,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 274068,
           "subs": 1000,
           "uploads": 4,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 153035,
+          "subs": 0,
+          "uploads": 1,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 123428,
+          "subs": 0,
+          "uploads": 0,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 2727591,
-      "views2026": 1821162,
-      "viewsYoY": -33.23185184288994,
+      "views2025": 3450993,
+      "views2026": 2097625,
+      "viewsYoY": -39.21677036145829,
       "hasNegativeRevision": true,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCKGR-mRvc0U3lS27SC9pemQ",
@@ -2428,6 +3198,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 608024,
+          "subs": 0,
+          "uploads": 23,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 735939,
+          "subs": 1000,
+          "uploads": 32,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -2436,80 +3226,130 @@
           "views": 641728,
           "subs": 1000,
           "uploads": 25,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 839850,
           "subs": 0,
           "uploads": 43,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 579637,
           "subs": 1000,
           "uploads": 38,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 886583,
           "subs": 1000,
           "uploads": 39,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 841021,
           "subs": 0,
           "uploads": 41,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 562696,
           "subs": 0,
           "uploads": 36,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 761220,
           "subs": 1000,
           "uploads": 31,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 740104,
           "subs": 1000,
           "uploads": 8,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 1184692,
           "subs": 0,
           "uploads": 31,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 968531,
           "subs": 1000,
           "uploads": 20,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 1536906,
+          "subs": 1000,
+          "uploads": 40,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 2220777,
+          "subs": 2000,
+          "uploads": 39,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 7403632,
-      "views2026": 8006062,
-      "viewsYoY": 8.136952241818607,
+      "views2025": 8747595,
+      "views2026": 11763745,
+      "viewsYoY": 34.47976272335425,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCktQczxtZXKdnwxqi4Lorwg",
@@ -2636,6 +3476,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 240515,
+          "subs": 1000,
+          "uploads": 17,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 119972,
+          "subs": 0,
+          "uploads": 11,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -2644,80 +3504,130 @@
           "views": 157001,
           "subs": 0,
           "uploads": 12,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 83604,
           "subs": 0,
           "uploads": 11,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 113783,
           "subs": 0,
           "uploads": 14,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 288496,
           "subs": 1000,
           "uploads": 14,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 178521,
           "subs": 0,
           "uploads": 15,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 145436,
           "subs": 0,
           "uploads": 12,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 119835,
           "subs": 0,
           "uploads": 13,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 95825,
           "subs": 0,
           "uploads": 8,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 449505,
           "subs": 0,
           "uploads": 12,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 238966,
           "subs": 1000,
           "uploads": 8,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 403803,
+          "subs": 0,
+          "uploads": 13,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 493480,
+          "subs": 0,
+          "uploads": 18,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 1411667,
-      "views2026": 1870972,
-      "viewsYoY": 32.53635595363495,
+      "views2025": 1772154,
+      "views2026": 2768255,
+      "viewsYoY": 56.208489781362125,
       "hasNegativeRevision": false,
-      "source2025Coverage": 300,
+      "source2025Coverage": 361,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UChYUSBLmIMhRpujm4rsvN9g",
@@ -2844,6 +3754,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 790919,
+          "subs": 1500,
+          "uploads": 90,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 497080,
+          "subs": 700,
+          "uploads": 86,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -2852,80 +3782,130 @@
           "views": 555228,
           "subs": 600,
           "uploads": 84,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 409943,
           "subs": 300,
           "uploads": 73,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 504076,
           "subs": 500,
           "uploads": 78,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 649007,
           "subs": 900,
           "uploads": 92,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 650486,
           "subs": 600,
           "uploads": 100,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 438624,
           "subs": 400,
           "uploads": 77,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 428437,
           "subs": 300,
           "uploads": 94,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 617679,
           "subs": 600,
           "uploads": 102,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 1016248,
           "subs": 600,
           "uploads": 98,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 672392,
           "subs": 400,
           "uploads": 104,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 841654,
+          "subs": 600,
+          "uploads": 77,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 1042064,
+          "subs": 700,
+          "uploads": 84,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 5528356,
-      "views2026": 5942120,
-      "viewsYoY": 7.484394999164312,
+      "views2025": 6816355,
+      "views2026": 7825838,
+      "viewsYoY": 14.809718683959394,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCUQS8uORbAjj3QJIhg-7Zsw",
@@ -3052,6 +4032,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 483770,
+          "subs": 1200,
+          "uploads": 41,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 847761,
+          "subs": 1700,
+          "uploads": 42,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -3060,80 +4060,130 @@
           "views": 785610,
           "subs": 2400,
           "uploads": 35,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 275139,
           "subs": 500,
           "uploads": 17,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 688446,
           "subs": 2600,
           "uploads": 24,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 379539,
           "subs": 500,
           "uploads": 24,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 386546,
           "subs": 500,
           "uploads": 27,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 102621,
           "subs": 0,
           "uploads": 14,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 74042,
           "subs": 0,
           "uploads": 14,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 314322,
           "subs": 300,
           "uploads": 41,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 1150560,
           "subs": 800,
           "uploads": 59,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 1190317,
           "subs": 800,
           "uploads": 31,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 780793,
+          "subs": 500,
+          "uploads": 36,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 1851565,
+          "subs": 1300,
+          "uploads": 53,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 3858725,
-      "views2026": 5347142,
-      "viewsYoY": 38.57276691135026,
+      "views2025": 5190256,
+      "views2026": 7979500,
+      "viewsYoY": 53.740008199980885,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCBFTh5HTPu2Kl1S3yu6bg0Q",
@@ -3260,6 +4310,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 210215,
+          "subs": 1000,
+          "uploads": 12,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 102080,
+          "subs": 0,
+          "uploads": 4,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -3268,80 +4338,130 @@
           "views": 110393,
           "subs": 1000,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 260376,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 9770,
           "subs": 1000,
           "uploads": -29,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 137035,
           "subs": 0,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 235748,
           "subs": 1000,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 63319,
           "subs": 0,
           "uploads": -3,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 67063,
           "subs": 0,
           "uploads": -5,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 152532,
           "subs": 1000,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 218992,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 150292,
           "subs": 1000,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 259620,
+          "subs": 0,
+          "uploads": 3,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 412549,
+          "subs": 1000,
+          "uploads": 4,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 3554872,
-      "views2026": 1405520,
-      "viewsYoY": -60.46214884811605,
+      "views2025": 3867167,
+      "views2026": 2077689,
+      "viewsYoY": -46.27361580195528,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UChwQtX5NELDQZIcipLPsELg",
@@ -3468,6 +4588,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 3416999,
+          "subs": 5500,
+          "uploads": 15,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 1735217,
+          "subs": 2900,
+          "uploads": 21,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -3476,80 +4616,130 @@
           "views": 1631038,
           "subs": 2800,
           "uploads": 7,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 1606708,
           "subs": 2000,
           "uploads": 8,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 993577,
           "subs": 900,
           "uploads": 12,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 1372148,
           "subs": 1300,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": -56195,
           "subs": 700,
           "uploads": -66,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "counter_decrease",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 2549922,
           "subs": 5100,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 1083935,
           "subs": 1700,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 842885,
           "subs": 1000,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 1099235,
           "subs": 1000,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 2220877,
           "subs": 1000,
           "uploads": 11,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 3113042,
+          "subs": 2000,
+          "uploads": 4,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 1692159,
+          "subs": 1000,
+          "uploads": 1,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 12501361,
-      "views2026": 13344130,
-      "viewsYoY": 6.7414179944087715,
+      "views2025": 17653577,
+      "views2026": 18149331,
+      "viewsYoY": 2.8082354074757676,
       "hasNegativeRevision": true,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCLi0e5z6AvatTcGNGvKdEog",
@@ -3676,6 +4866,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 364488,
+          "subs": 2300,
+          "uploads": 30,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 385574,
+          "subs": 2100,
+          "uploads": 32,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -3684,80 +4894,130 @@
           "views": 427880,
           "subs": 2700,
           "uploads": 30,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 397920,
           "subs": 1800,
           "uploads": 26,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 703727,
           "subs": 3700,
           "uploads": 33,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 851887,
           "subs": 5400,
           "uploads": 31,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 805314,
           "subs": 4300,
           "uploads": 32,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 969902,
           "subs": 5600,
           "uploads": 30,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 979194,
           "subs": 5400,
           "uploads": 31,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 1077906,
           "subs": 4700,
           "uploads": 30,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 1685920,
           "subs": 3400,
           "uploads": 30,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 1768722,
           "subs": 3800,
           "uploads": 30,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 1520227,
+          "subs": 2800,
+          "uploads": 30,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 1465472,
+          "subs": 2700,
+          "uploads": 32,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 7444808,
-      "views2026": 9668372,
-      "viewsYoY": 29.867311554576027,
+      "views2025": 8194870,
+      "views2026": 12654071,
+      "viewsYoY": 54.41454226851676,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC3BtUL1AeQEpJGOmY-E84xQ",
@@ -3884,6 +5144,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 32819,
+          "subs": 0,
+          "uploads": 0,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 40865,
+          "subs": 100,
+          "uploads": 2,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -3892,80 +5172,130 @@
           "views": 342069,
           "subs": 1300,
           "uploads": 16,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 189464,
           "subs": 500,
           "uploads": 7,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 80358,
           "subs": 200,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 53242,
           "subs": 100,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 70529,
           "subs": 200,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 61373,
           "subs": 100,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 82350,
           "subs": 200,
           "uploads": 10,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 50921,
           "subs": 200,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 109894,
           "subs": 300,
           "uploads": 14,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 224094,
           "subs": 800,
           "uploads": 33,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 134170,
+          "subs": 400,
+          "uploads": 15,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 570512,
+          "subs": 9600,
+          "uploads": 4,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 549452,
-      "views2026": 1264294,
-      "viewsYoY": 130.10090053362256,
+      "views2025": 623136,
+      "views2026": 1968976,
+      "viewsYoY": 215.97853438093773,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCPzGFCKM4ow6na5JbFb3YKg",
@@ -4092,6 +5422,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 100012,
+          "subs": 0,
+          "uploads": 1,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 110176,
+          "subs": 0,
+          "uploads": 1,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -4100,80 +5450,130 @@
           "views": 113712,
           "subs": 0,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 106156,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 137810,
           "subs": 0,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 161452,
           "subs": 1000,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 112474,
           "subs": 0,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 89042,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 84763,
           "subs": 0,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 124462,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 139889,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 117856,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 147099,
+          "subs": 0,
+          "uploads": 2,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 219765,
+          "subs": 1000,
+          "uploads": 3,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 1775136,
-      "views2026": 1187616,
-      "viewsYoY": -33.097182413065816,
+      "views2025": 1985324,
+      "views2026": 1554480,
+      "viewsYoY": -21.70144520491366,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCfh-FDK-8BFfVok5nfxZuSQ",
@@ -4300,6 +5700,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 284843,
+          "subs": 5500,
+          "uploads": 28,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 143717,
+          "subs": 5600,
+          "uploads": 22,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -4308,80 +5728,130 @@
           "views": 192151,
           "subs": 6400,
           "uploads": 21,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 255328,
           "subs": 5700,
           "uploads": 12,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 434817,
           "subs": 5800,
           "uploads": 9,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 553106,
           "subs": 4300,
           "uploads": 16,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 160867,
           "subs": 5000,
           "uploads": 11,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 101151,
           "subs": 4000,
           "uploads": 17,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 254870,
           "subs": 8000,
           "uploads": 18,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 306357,
           "subs": 7000,
           "uploads": 14,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 506407,
           "subs": 6000,
           "uploads": 20,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 493495,
           "subs": 6000,
           "uploads": 16,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 290173,
+          "subs": 6000,
+          "uploads": 12,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 158855,
+          "subs": 6000,
+          "uploads": 21,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 2324102,
-      "views2026": 3258549,
-      "viewsYoY": 40.20679815257677,
+      "views2025": 2752662,
+      "views2026": 3707577,
+      "viewsYoY": 34.690601316107816,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC9gorsVhSRMvFlHGcTndcTQ",
@@ -4508,6 +5978,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 13221391,
+          "subs": 6000,
+          "uploads": 4,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 28088234,
+          "subs": 8000,
+          "uploads": 6,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -4516,80 +6006,130 @@
           "views": 39018318,
           "subs": 15000,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 24350345,
           "subs": 12000,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 14802645,
           "subs": 7000,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 10300601,
           "subs": 3000,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 6449017,
           "subs": 2000,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 5327424,
           "subs": 2000,
           "uploads": 4,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 4697336,
           "subs": 1000,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 10589086,
           "subs": 3000,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 5713811,
           "subs": 3000,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 7796971,
           "subs": 3000,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 8643043,
+          "subs": 4000,
+          "uploads": 3,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 12463875,
+          "subs": 6000,
+          "uploads": 3,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 217788501,
-      "views2026": 129045554,
-      "viewsYoY": -40.7473060297155,
+      "views2025": 259098126,
+      "views2026": 150152472,
+      "viewsYoY": -42.04802855270362,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCWn_6CsjxM-VVAUHzKfKtGw",
@@ -4716,6 +6256,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 125871,
+          "subs": 0,
+          "uploads": 5,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 759812,
+          "subs": 2000,
+          "uploads": 8,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -4724,80 +6284,130 @@
           "views": 164799,
           "subs": 0,
           "uploads": 4,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 83610,
           "subs": 0,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 115978,
           "subs": 0,
           "uploads": 9,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 121727,
           "subs": 0,
           "uploads": 10,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 65868,
           "subs": 0,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 73390,
           "subs": 0,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 92927,
           "subs": 0,
           "uploads": 8,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 216332,
           "subs": 0,
           "uploads": 13,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 306282,
           "subs": 0,
           "uploads": 9,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 467869,
           "subs": 1000,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 241871,
+          "subs": 0,
+          "uploads": 4,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 216598,
+          "subs": 1000,
+          "uploads": 7,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 1588864,
-      "views2026": 1708782,
-      "viewsYoY": 7.547404938371072,
+      "views2025": 2474547,
+      "views2026": 2167251,
+      "viewsYoY": -12.418272920255713,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCRzWVLHLdhVlju8_uRhBvLA",
@@ -4924,6 +6534,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 348169,
+          "subs": 800,
+          "uploads": 11,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 530253,
+          "subs": 1100,
+          "uploads": 16,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -4932,80 +6562,130 @@
           "views": 192361,
           "subs": 800,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 337150,
           "subs": 500,
           "uploads": 15,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 315822,
           "subs": 200,
           "uploads": 16,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 468366,
           "subs": 500,
           "uploads": 23,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 448525,
           "subs": 400,
           "uploads": 23,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 593539,
           "subs": 600,
           "uploads": 22,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 492456,
           "subs": 600,
           "uploads": 73,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 290157,
           "subs": 200,
           "uploads": 9,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 709781,
           "subs": 300,
           "uploads": 17,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 2160659,
           "subs": 900,
           "uploads": 40,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 2585552,
+          "subs": 900,
+          "uploads": 57,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 1239472,
+          "subs": 500,
+          "uploads": 57,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "insufficient",
       "views2025": null,
-      "views2026": 6008816,
+      "views2026": null,
       "viewsYoY": null,
       "hasNegativeRevision": false,
-      "source2025Coverage": 274,
+      "source2025Coverage": 335,
       "first2025": "2025-01-24",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCzN9slRAADcQuc6eXE9GFOw",
@@ -5132,6 +6812,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 4647403,
+          "subs": 1600,
+          "uploads": 79,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 5642097,
+          "subs": 1200,
+          "uploads": 76,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -5140,80 +6840,130 @@
           "views": 1715919,
           "subs": 1200,
           "uploads": 82,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 6828835,
           "subs": 2300,
           "uploads": 87,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 4428347,
           "subs": 1100,
           "uploads": 125,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 1537832,
           "subs": 1100,
           "uploads": 143,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 744748,
           "subs": 800,
           "uploads": 145,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 431332,
           "subs": 600,
           "uploads": 111,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 470210,
           "subs": 600,
           "uploads": 133,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 432660,
           "subs": 500,
           "uploads": 111,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 402147,
           "subs": 500,
           "uploads": 73,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 497286,
           "subs": 400,
           "uploads": 156,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 369177,
+          "subs": 400,
+          "uploads": 80,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 331755,
+          "subs": 500,
+          "uploads": 50,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 17453097,
-      "views2026": 17489316,
-      "viewsYoY": 0.2075219085758917,
+      "views2025": 27742597,
+      "views2026": 18190248,
+      "viewsYoY": -34.432064885634176,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC3Pi-wg_YPjnd3RSEDQ2V8w",
@@ -5340,6 +7090,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 9897868,
+          "subs": 4000,
+          "uploads": 94,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 10655157,
+          "subs": 4000,
+          "uploads": 95,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -5348,80 +7118,130 @@
           "views": 14540731,
           "subs": 4000,
           "uploads": 81,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 13314277,
           "subs": 6000,
           "uploads": 78,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 9559308,
           "subs": 3000,
           "uploads": 77,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 5838957,
           "subs": 2000,
           "uploads": 79,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 6799735,
           "subs": 3000,
           "uploads": 74,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 4696211,
           "subs": 2000,
           "uploads": 70,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 4313484,
           "subs": 1000,
           "uploads": 69,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 6122528,
           "subs": 3000,
           "uploads": 78,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 7169897,
           "subs": 2000,
           "uploads": 68,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 9330470,
           "subs": 3000,
           "uploads": 59,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 16121653,
+          "subs": 11000,
+          "uploads": 76,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 30588240,
+          "subs": 19000,
+          "uploads": 99,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 76521781,
-      "views2026": 81685598,
-      "viewsYoY": 6.748166250861298,
+      "views2025": 97074806,
+      "views2026": 128395491,
+      "viewsYoY": 32.264483742568586,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC14_qf7nJ5WWtQgCI0IStXw",
@@ -5548,6 +7368,26 @@
           "coverage": "unavailable",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -5556,70 +7396,120 @@
           "views": null,
           "subs": null,
           "uploads": null,
-          "coverage": "unavailable"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
-          "views": 977857,
-          "subs": 1851,
-          "uploads": 35,
-          "coverage": "complete"
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 849835,
           "subs": 1260,
           "uploads": 34,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 636886,
           "subs": 790,
           "uploads": 33,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 379040,
           "subs": 430,
           "uploads": 31,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 647174,
           "subs": 1210,
           "uploads": 32,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 143389,
           "subs": 150,
           "uploads": 7,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 18406,
           "subs": 40,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 161155,
           "subs": 220,
           "uploads": 19,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 693522,
           "subs": 810,
           "uploads": 38,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 974987,
+          "subs": 820,
+          "uploads": 30,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 4042620,
+          "subs": 1450,
+          "uploads": 41,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "insufficient",
@@ -5629,7 +7519,7 @@
       "hasNegativeRevision": false,
       "source2025Coverage": 0,
       "first2025": null,
-      "last2025": null
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC7r860OMdnRJGfBBlCB4dHw",
@@ -5756,6 +7646,26 @@
           "coverage": "unavailable",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -5764,70 +7674,120 @@
           "views": null,
           "subs": null,
           "uploads": null,
-          "coverage": "unavailable"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": null,
           "subs": null,
           "uploads": null,
-          "coverage": "unavailable"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
-          "views": 19222,
-          "subs": 475,
-          "uploads": 12,
-          "coverage": "complete"
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
-          "views": 25231,
-          "subs": 109,
-          "uploads": 17,
-          "coverage": "complete"
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
-          "views": 25417,
-          "subs": 418,
-          "uploads": 22,
-          "coverage": "complete"
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 10046,
           "subs": 70,
           "uploads": 13,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 3603,
           "subs": 60,
           "uploads": 10,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 9388,
           "subs": 40,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 6274,
           "subs": 50,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 9034,
           "subs": 70,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 6814,
+          "subs": 40,
+          "uploads": 8,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 53003,
+          "subs": 270,
+          "uploads": 15,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "insufficient",
@@ -5837,7 +7797,7 @@
       "hasNegativeRevision": false,
       "source2025Coverage": 0,
       "first2025": null,
-      "last2025": null
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCgYzFrDzt1WSVfbkPEnJdUQ",
@@ -5964,6 +7924,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 10836,
+          "subs": 700,
+          "uploads": 0,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 6055,
+          "subs": 200,
+          "uploads": 0,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -5972,80 +7952,130 @@
           "views": 43433,
           "subs": 1000,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 8737,
           "subs": 300,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 7630,
           "subs": 200,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 42318,
           "subs": 600,
           "uploads": 6,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 14069,
           "subs": 200,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 6383,
           "subs": 100,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 12908,
           "subs": 100,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 7022,
           "subs": 300,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 52328,
           "subs": 600,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 15589,
           "subs": 300,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 8392,
+          "subs": 200,
+          "uploads": 0,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 7569,
+          "subs": 200,
+          "uploads": 0,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 563709,
-      "views2026": 210417,
-      "viewsYoY": -62.6727620101861,
+      "views2025": 580600,
+      "views2026": 226378,
+      "viewsYoY": -61.00964519462625,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCnsAu037ZrZ7eOcYa2jjG1g",
@@ -6172,6 +8202,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 7328,
+          "subs": 100,
+          "uploads": 31,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 3766,
+          "subs": 0,
+          "uploads": 34,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -6180,80 +8230,130 @@
           "views": 4552,
           "subs": 0,
           "uploads": 14,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 2923,
           "subs": 0,
           "uploads": 8,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 3495,
           "subs": 0,
           "uploads": 26,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 4085,
           "subs": 0,
           "uploads": 24,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 3458,
           "subs": 0,
           "uploads": 21,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 3366,
           "subs": 0,
           "uploads": 23,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 2838,
           "subs": 100,
           "uploads": 19,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 3701,
           "subs": 0,
           "uploads": 21,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 5809,
           "subs": 0,
           "uploads": 7,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 5844,
           "subs": 0,
           "uploads": 19,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 17480,
+          "subs": 0,
+          "uploads": 28,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 6766,
+          "subs": 0,
+          "uploads": 13,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 40207,
-      "views2026": 40071,
-      "viewsYoY": -0.3382495585345868,
+      "views2025": 51301,
+      "views2026": 64317,
+      "viewsYoY": 25.371825110621614,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCgwHw6zXOKEUYymWl133kqA",
@@ -6380,6 +8480,26 @@
           "coverage": "partial",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 486266,
+          "subs": 299,
+          "uploads": 28,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 328416,
+          "subs": 395,
+          "uploads": 24,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -6388,80 +8508,130 @@
           "views": 220907,
           "subs": 320,
           "uploads": 24,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 191853,
           "subs": 160,
           "uploads": 20,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 287632,
           "subs": 180,
           "uploads": 21,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 549006,
           "subs": 480,
           "uploads": 33,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 211176,
           "subs": 290,
           "uploads": 26,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 119056,
           "subs": 110,
           "uploads": 21,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 133566,
           "subs": 120,
           "uploads": 26,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 83198,
           "subs": 90,
           "uploads": 29,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 144274,
           "subs": 90,
           "uploads": 17,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 117192,
           "subs": 90,
           "uploads": 20,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 68395,
+          "subs": 60,
+          "uploads": 17,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 42399,
+          "subs": 30,
+          "uploads": 7,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "insufficient",
       "views2025": null,
-      "views2026": 2057860,
+      "views2026": null,
       "viewsYoY": null,
       "hasNegativeRevision": false,
-      "source2025Coverage": 28,
+      "source2025Coverage": 75,
       "first2025": "2025-06-23",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC2_vIPPZtRtu5I9bfS62GQw",
@@ -6588,6 +8758,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 31914,
+          "subs": 0,
+          "uploads": 9,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 26945,
+          "subs": 0,
+          "uploads": 3,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -6596,80 +8786,130 @@
           "views": 27677,
           "subs": 0,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 38354,
           "subs": 0,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 37955,
           "subs": 0,
           "uploads": 4,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 24695,
           "subs": 0,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 34134,
           "subs": 0,
           "uploads": 4,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 23909,
           "subs": 0,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 22145,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 23372,
           "subs": 0,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 50498,
           "subs": 0,
           "uploads": 5,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 54297,
           "subs": 0,
           "uploads": 4,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 37941,
+          "subs": 0,
+          "uploads": 2,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 115946,
+          "subs": 0,
+          "uploads": 8,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 458935,
-      "views2026": 337036,
-      "viewsYoY": -26.561277740856546,
+      "views2025": 517794,
+      "views2026": 490923,
+      "viewsYoY": -5.1895155216167055,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC4VKnjtSTHOrIp20SPJXGEw",
@@ -6796,6 +9036,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 14939285,
+          "subs": 18000,
+          "uploads": 36,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 14199086,
+          "subs": 16000,
+          "uploads": 42,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -6804,80 +9064,130 @@
           "views": 11433104,
           "subs": 14000,
           "uploads": 33,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 7742281,
           "subs": 9000,
           "uploads": 33,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 9212731,
           "subs": 9000,
           "uploads": 52,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 7348724,
           "subs": 9000,
           "uploads": 35,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 5387304,
           "subs": 7000,
           "uploads": 36,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 3759331,
           "subs": 10000,
           "uploads": 36,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 2540710,
           "subs": 11000,
           "uploads": 32,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 2541811,
           "subs": 8000,
           "uploads": 36,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 3431661,
           "subs": 7000,
           "uploads": 40,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 4244823,
           "subs": 9000,
           "uploads": 54,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 5355446,
+          "subs": 9000,
+          "uploads": 46,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 22324312,
+          "subs": 22000,
+          "uploads": 54,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 177570830,
-      "views2026": 57642480,
-      "viewsYoY": -67.53831696343369,
+      "views2025": 206709201,
+      "views2026": 85322238,
+      "viewsYoY": -58.72354129025925,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UC_vIjxlEccMeFzka3SYWSHQ",
@@ -7004,6 +9314,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 30206,
+          "subs": 200,
+          "uploads": 3,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 28768,
+          "subs": 200,
+          "uploads": 1,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -7012,80 +9342,130 @@
           "views": 28566,
           "subs": 100,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 29146,
           "subs": 200,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 31353,
           "subs": 100,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 29816,
           "subs": 200,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 32451,
           "subs": 100,
           "uploads": 3,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 25382,
           "subs": 100,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 26138,
           "subs": 100,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 31130,
           "subs": 100,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 48922,
           "subs": 200,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 49273,
           "subs": 100,
           "uploads": 1,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 44930,
+          "subs": 100,
+          "uploads": 3,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 43927,
+          "subs": 100,
+          "uploads": 1,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 390247,
-      "views2026": 332177,
-      "viewsYoY": -14.880319387464858,
+      "views2025": 449221,
+      "views2026": 421034,
+      "viewsYoY": -6.2746398765863525,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCXtOavsnO_c5qA68aqVu4Kg",
@@ -7212,6 +9592,26 @@
           "coverage": "unavailable",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": null,
+          "subs": null,
+          "uploads": null,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "missing_baseline",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 16716475,
+          "subs": 48900,
+          "uploads": 7,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -7220,80 +9620,130 @@
           "views": 18790670,
           "subs": 39400,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 8107988,
           "subs": 14000,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 4295791,
           "subs": 7000,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 4101274,
           "subs": 4000,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 2959764,
           "subs": 4000,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 421942,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 187025,
           "subs": -1000,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 171997,
           "subs": 0,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 542067,
           "subs": 0,
           "uploads": 2,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 4507007,
           "subs": 11000,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 9544821,
+          "subs": 16000,
+          "uploads": 0,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 8330871,
+          "subs": 10000,
+          "uploads": 0,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "insufficient",
       "views2025": null,
-      "views2026": 44085525,
+      "views2026": null,
       "viewsYoY": null,
       "hasNegativeRevision": false,
-      "source2025Coverage": 0,
+      "source2025Coverage": 38,
       "first2025": null,
-      "last2025": null
+      "last2025": "2025-12-31"
     },
     {
       "id": "UCanJ4GFmSQTnaD3z_95rQFg",
@@ -7420,6 +9870,26 @@
           "coverage": "complete",
           "start": "2025-09-30",
           "end": "2025-10-31"
+        },
+        {
+          "month": 11,
+          "views": 162291,
+          "subs": 500,
+          "uploads": 1,
+          "start": "2025-10-31",
+          "end": "2025-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 133848,
+          "subs": 300,
+          "uploads": 0,
+          "start": "2025-11-30",
+          "end": "2025-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "months2026": [
@@ -7428,80 +9898,130 @@
           "views": 186318,
           "subs": 500,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2025-12-31",
+          "end": "2026-01-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 2,
           "views": 183177,
           "subs": 400,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-01-31",
+          "end": "2026-02-28",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 3,
           "views": 199954,
           "subs": 500,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-02-28",
+          "end": "2026-03-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 4,
           "views": 152171,
           "subs": 400,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-03-31",
+          "end": "2026-04-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 5,
           "views": 165172,
           "subs": 300,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-04-30",
+          "end": "2026-05-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 6,
           "views": 137691,
           "subs": 300,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-05-31",
+          "end": "2026-06-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 7,
           "views": 127064,
           "subs": 300,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-06-30",
+          "end": "2026-07-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 8,
           "views": 166482,
           "subs": 400,
           "uploads": 0,
-          "coverage": "complete"
+          "start": "2026-07-31",
+          "end": "2026-08-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 9,
           "views": 180302,
           "subs": 400,
           "uploads": 10,
-          "coverage": "complete"
+          "start": "2026-08-31",
+          "end": "2026-09-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         },
         {
           "month": 10,
           "views": 196833,
           "subs": 400,
           "uploads": 4,
-          "coverage": "complete"
+          "start": "2026-09-30",
+          "end": "2026-10-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 11,
+          "views": 174330,
+          "subs": 300,
+          "uploads": 0,
+          "start": "2026-10-31",
+          "end": "2026-11-30",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
+        },
+        {
+          "month": 12,
+          "views": 198434,
+          "subs": 400,
+          "uploads": 0,
+          "start": "2026-11-30",
+          "end": "2026-12-31",
+          "coverage": "complete",
+          "source": "vidIQ channel_stats"
         }
       ],
       "comparability": "complete",
-      "views2025": 1715146,
-      "views2026": 1695164,
-      "viewsYoY": -1.1650320147672533,
+      "views2025": 2011285,
+      "views2026": 2067928,
+      "viewsYoY": 2.8162592571415734,
       "hasNegativeRevision": false,
-      "source2025Coverage": 305,
+      "source2025Coverage": 366,
       "first2025": "2024-12-31",
-      "last2025": "2025-10-31"
+      "last2025": "2025-12-31"
     }
   ]
 }

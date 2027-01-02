@@ -3,7 +3,7 @@
 const D=SHORTLIST_DATA, $=id=>document.getElementById(id), roster=[...D.creators].sort((a,b)=>a.name.localeCompare(b.name,"es")), map=new Map(roster.map(c=>[c.id,c]));
 const valid=n=>typeof n==="number"&&Number.isFinite(n), fmt=n=>valid(n)?new Intl.NumberFormat("es-ES",{maximumFractionDigits:0}).format(n):"—", pct=n=>valid(n)?new Intl.NumberFormat("es-ES",{maximumFractionDigits:1,signDisplay:"exceptZero"}).format(n)+" %":"—";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const total=(c,year)=>{const months=c.yoy?.[year===2025?"months2025":"months2026"];return Array.isArray(months)&&months.length===10&&months.every(m=>valid(m.views))?months.reduce((a,b)=>a+b.views,0):null;};
+const total=(c,year)=>{const months=c.yoy?.[year===2025?"months2025":"months2026"];return Array.isArray(months)&&months.length===12&&months.every(m=>valid(m.views))?months.reduce((a,b)=>a+b.views,0):null;};
 const value=(c,k)=>{if(k==="yoy"){const before=total(c,2025),after=total(c,2026);return valid(before)&&before>0&&valid(after)?(after/before-1)*100:null;}const n=c[k];return valid(n)&&(k==="v30"||k==="subs30"?n>=0:true)?n:null;};
 const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),i=Math.floor(s.length/2);return s.length%2?s[i]:(s[i-1]+s[i])/2;};
 const percentile=(a,v)=>{if(a.length<5||!valid(v))return null;return 100*(a.filter(x=>x<v).length+a.filter(x=>x===v).length/2)/a.length;};
@@ -51,8 +51,8 @@ function render(){
  '<p>'+(growing?"Mayor variación interanual válida: <strong>"+esc(growing.name)+"</strong> ("+pct(value(growing,"yoy"))+").":"No hay base interanual comparable suficiente.")+'</p>'+
  '<p class="muted">No equivale a una recomendación automática: comprobar audiencia, presupuesto, disponibilidad, derechos y adecuación editorial.</p>';
  $("printNotes").textContent=$("notes").value.trim()?"Evaluación humana: "+$("notes").value.trim():"";
- $("cutoff").textContent="Fuente de la comparativa: "+D.source+" · corte crecimiento: "+(D.growthAsOf||"sin fecha")+" · meses interanuales: enero–octubre (2025 y 2026) · datos incompletos marcados —.";
- $("method").textContent="Metodología: las vistas 30d y los nuevos suscriptores proceden del corte vidIQ fechado; no son cifras en tiempo real. YoY = (vistas ene–oct 2026 / vistas ene–oct 2025 − 1) × 100; base 2025 debe ser positiva y las diez mensualidades completas. P = percentil empírico con empates por rango medio, n≥5; mediana por métrica con datos válidos. Mercado: "+market.length+" creadores independientes; se excluye referencia corporativa. Tamaño similar: terciles del mercado por suscriptores. Perfiles: categorización editorial del directorio, no certificación de audiencia. Suscriptores públicos redondeados. No se comparan cifras entre plataformas ni se fabrican scores. Fechas y fuentes han de revisarse antes de contratar.";
+ $("cutoff").textContent="Fuente de la comparativa: "+D.source+" · corte crecimiento: "+(D.growthAsOf||"sin fecha")+" · meses interanuales: enero–diciembre (2025 y 2026) · datos incompletos marcados —.";
+ $("method").textContent="Metodología: las vistas 30d y los nuevos suscriptores proceden del corte vidIQ fechado; no son cifras en tiempo real. YoY = (vistas ene–dic 2026 / vistas ene–dic 2025 − 1) × 100; base 2025 debe ser positiva y las doce mensualidades completas. P = percentil empírico con empates por rango medio, n≥5; mediana por métrica con datos válidos. Mercado: "+market.length+" creadores independientes; se excluye referencia corporativa. Tamaño similar: terciles del mercado por suscriptores. Perfiles: categorización editorial del directorio, no certificación de audiencia. Suscriptores públicos redondeados. No se comparan cifras entre plataformas ni se fabrican scores. Fechas y fuentes han de revisarse antes de contratar.";
  renderChoices();
  renderDeep();
 }
@@ -78,28 +78,28 @@ function card(c){
  const refs=sampleFor(c),nums=refs.map(x=>value(x,"v30")).filter(valid),percent=percentile(nums,value(c,"v30"));
  return '<article class="candidate-card"><div class="card-top"><div class="face">'+avatar(c)+'</div><div><h3>'+esc(c.name)+'</h3><small>'+esc(c.category||"No clasificado")+' · '+esc(c.style||"Sin formato")+'</small></div></div>'+
  '<div class="stat-pair"><div><small>Vistas ganadas · 30d</small><b>'+fmt(value(c,"v30"))+'</b></div><div><small>Suscriptores · 30d</small><b>'+fmt(value(c,"subs30"))+'</b></div>'+
- '<div><small>YoY ene–oct</small><b>'+pct(value(c,"yoy"))+'</b></div><div><small>Percentil vistas 30d</small><b class="percentage">'+(percent===null?"—":"P"+Math.round(percent))+'</b></div></div>'+
+ '<div><small>YoY ene–dic</small><b>'+pct(value(c,"yoy"))+'</b></div><div><small>Percentil vistas 30d</small><b class="percentage">'+(percent===null?"—":"P"+Math.round(percent))+'</b></div></div>'+
  '<div class="card-meta">Referencia: mediana '+fmt(median(nums))+' · n='+nums.length+( $("scope").value==="size"&&tiers.has(c.id)?" · cohorte por tamaño":" · mercado")+'</div>'+
  (c.url?'<div class="card-meta"><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Canal de YouTube ↗</a></div>':"")+'</article>';
 }
 function historySeries(c){
  const a=c.yoy?.months2026;
- return Array.isArray(a)&&a.length===10&&a.every(x=>valid(x.views))?a.map(x=>x.views):null;
+ return Array.isArray(a)&&a.length===12&&a.every(x=>valid(x.views))?a.map(x=>x.views):null;
 }
 function drawHistory(){
  const series=selected.map(id=>map.get(id)).map((c,i)=>({c,color:palette[i],values:historySeries(c)}));
  const ready=series.filter(x=>x.values&&(! (chartMode==="indexed")||x.values[0]>0));
  const missing=series.filter(x=>!ready.includes(x)).map(x=>x.c.name);
  $("chartLegend").innerHTML=series.map(x=>'<span style="color:'+x.color+'">●</span> '+esc(x.c.name)).join(" · ");
- $("historyNote").textContent=(chartMode==="indexed"?"Índice base 100 en enero de 2026 por canal; solo canales con enero positivo.":"Vistas ganadas cada mes; la escala es absoluta.")+(missing.length?" Sin curva comparable para: "+missing.join(", ")+".":"")+" Misma fuente: vidIQ, enero–octubre 2026.";
- if(!ready.length){$("historyChart").innerHTML='<div class="empty">Selecciona canales con diez mensualidades completas para ver el histórico.</div>';return;}
+ $("historyNote").textContent=(chartMode==="indexed"?"Índice base 100 en enero de 2026 por canal; solo canales con enero positivo.":"Vistas ganadas cada mes; la escala es absoluta.")+(missing.length?" Sin curva comparable para: "+missing.join(", ")+".":"")+" Misma fuente: vidIQ, enero–diciembre 2026.";
+ if(!ready.length){$("historyChart").innerHTML='<div class="empty">Selecciona canales con doce mensualidades completas para ver el histórico.</div>';return;}
  const lines=ready.map(x=>({...x,plot:chartMode==="indexed"?x.values.map(v=>v/x.values[0]*100):x.values}));
  const all=lines.flatMap(x=>x.plot),lo=Math.min(0,...all),hi=Math.max(1,...all),range=hi-lo||1;
- const w=920,h=320,l=79,r=24,t=26,b=45,X=i=>l+(w-l-r)*i/9,Y=v=>t+(h-t-b)*(hi-v)/range;
+ const w=920,h=320,l=79,r=24,t=26,b=45,X=i=>l+(w-l-r)*i/11,Y=v=>t+(h-t-b)*(hi-v)/range;
  const text=v=>chartMode==="indexed"?v.toFixed(0):fmt(Math.round(v));
  const guides=[0,.25,.5,.75,1].map(q=>{const y=t+q*(h-t-b);return '<line class="gridline" x1="'+l+'" x2="'+(w-r)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(l-9)+'" y="'+(y+4)+'" text-anchor="end">'+esc(text(hi-q*range))+'</text>';}).join("");
- const labels=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct"].map((v,i)=>'<text x="'+X(i)+'" y="'+(h-17)+'" text-anchor="middle">'+v+'</text>').join("");
- const paths=lines.map(x=>{const path=x.plot.map((v,i)=>(i?"L":"M")+X(i).toFixed(2)+","+Y(v).toFixed(2)).join(" ");return '<path d="'+path+'" fill="none" stroke="'+x.color+'" stroke-width="3"/>'+x.plot.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="'+x.color+'"><title>'+esc(x.c.name+" · "+["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct"][i]+": "+text(v))+'</title></circle>').join("");}).join("");
+ const labels=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"].map((v,i)=>'<text x="'+X(i)+'" y="'+(h-17)+'" text-anchor="middle">'+v+'</text>').join("");
+ const paths=lines.map(x=>{const path=x.plot.map((v,i)=>(i?"L":"M")+X(i).toFixed(2)+","+Y(v).toFixed(2)).join(" ");return '<path d="'+path+'" fill="none" stroke="'+x.color+'" stroke-width="3"/>'+x.plot.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="'+x.color+'"><title>'+esc(x.c.name+" · "+["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"][i]+": "+text(v))+'</title></circle>').join("");}).join("");
  $("historyChart").innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Evolución mensual comparada de los canales seleccionados">'+guides+labels+paths+'</svg>';
 }
 function formatBlock(c){

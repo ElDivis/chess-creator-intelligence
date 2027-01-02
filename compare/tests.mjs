@@ -12,7 +12,7 @@ const bundle={version:1,through:roster.meta.through,creators:roster.creators.map
  yoy:{comparability:index.get(c.id)?.comparability,months2025:index.get(c.id)?.months2025,months2026:index.get(c.id)?.months2026}
 }))};
 assert.equal(bundle.creators.length,yoy.rosterCount);
-assert.ok(bundle.creators.every(c=>c.yoy.months2025.length===10&&c.yoy.months2026.length===10));
+assert.ok(bundle.creators.every(c=>c.yoy.months2025.length===12&&c.yoy.months2026.length===12));
 const template=readFileSync("compare/template.html","utf8");
 const js=readFileSync("compare/compare.js","utf8");
 const builder=readFileSync("construir_panel.py","utf8");
@@ -69,7 +69,7 @@ assert.ok(el("profileB").innerHTML.includes("Pepe Cuenca"));
 let avatarRemoved=false;
 el("profileA").listeners.error({target:{classList:{contains(name){return name==="avatar-image";}},remove(){avatarRemoved=true;}}});
 assert.ok(avatarRemoved,"Broken avatar should be removed to reveal the initials fallback");
-assert.ok(el("kpis").innerHTML.includes("9,94")||el("kpis").innerHTML.includes("9,9"));
+assert.ok(el("kpis").innerHTML.includes("11,15")||el("kpis").innerHTML.includes("11,2"));
 assert.ok(el("plot").innerHTML.includes("<svg"));
 assert.ok(el("benchmarkCards").innerHTML.includes("mediana"),"Benchmark must display market medians");
 assert.ok(el("benchmarkCards").innerHTML.includes("P"),"Benchmark must show empirical percentiles");
@@ -98,7 +98,7 @@ assert.ok(el("benchmarkCards").innerHTML.includes("Sin muestra o base comparable
 el("period").listeners.click({target:{closest(){return {dataset:{period:"30"}}}}});
 assert.ok(el("kpis").innerHTML.includes("Visualizaciones · 30 días"));
 el("period").listeners.click({target:{closest(){return {dataset:{period:"current"}}}}});
-assert.ok(el("kpis").innerHTML.includes("Suscriptores · ene–oct 2026"));
+assert.ok(el("kpis").innerHTML.includes("Suscriptores · ene–dic 2026"));
 el("export").listeners.click();
 assert.equal(prints,1,"PDF action must open browser print dialog");
 assert.ok(el("method").innerHTML.includes("vidIQ"));

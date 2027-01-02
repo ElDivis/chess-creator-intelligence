@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,readdirSync} from "node:fs";
 import vm from "node:vm";
 
 const data=JSON.parse(readFileSync("data/youtube_yoy_2025_2026.json","utf8"));
@@ -8,21 +8,35 @@ const logic=readFileSync("comparison/youtube.js","utf8");
 const panel=readFileSync("dashboard_template.html","utf8");
 const builder=readFileSync("construir_panel.py","utf8");
 const workflow=readFileSync(".github/workflows/actualizacion-diaria.yml","utf8");
+// Verify updated monthly counters against the returned daily observations.
+const raw=readdirSync("data/vidiq_backfill").filter(n=>n.startsWith("2027-01-02-part-")).flatMap(n=>JSON.parse(readFileSync("data/vidiq_backfill/"+n,"utf8")).channels);
+assert.equal(raw.length,36);
+assert.equal(new Set(raw.map(c=>c.id)).size,36);
+for(const c of data.channels){
+ const r=raw.find(x=>x.id===c.id);
+ assert.ok(r);
+ const p=new Map(r.dailyStats.map(d=>[d.date,d]));
+ for(const m of c.months2026){
+  const a=p.get(m.start),b=p.get(m.end);
+  assert.equal(m.views,Number.isFinite(a?.views)&&Number.isFinite(b?.views)?b.views-a.views:null);
+ }
+ assert.ok(Number.isFinite(c.months2026[10].views)&&Number.isFinite(c.months2026[11].views));
+}
 assert.equal(data.rosterCount,36);
 assert.equal(data.channels.length,36);
 assert.equal(new Set(data.channels.map(c=>c.id)).size,36);
-assert.equal(data.completeCount,30,"Same-cohort comparisons must require all ten months");
+assert.equal(data.completeCount,30,"Same-cohort comparisons must require all twelve months");
 const comparable=data.channels.filter(c=>c.comparability==="complete");
 assert.equal(comparable.length,30);
-assert.equal(data.channels.filter(c=>c.comparability!=="complete").length,6);
+assert.equal(data.channels.filter(c=>c.comparability!=="complete").length,36-data.completeCount);
 const x=comparable.reduce((t,c)=>t+c.views2025,0);
 const y=comparable.reduce((t,c)=>t+c.views2026,0);
 assert.equal(data.aggregate.views2025,x);
 assert.equal(data.aggregate.views2026,y);
 assert.equal(data.aggregate.viewsYoY,(y/x-1)*100);
 const reydama=data.channels.find(c=>c.name==="Reydama");
-assert.equal(reydama.views2025,9943549,"2025 must use previous month-end baselines");
-assert.equal(reydama.views2026,12024148,"Use January–October only, excluding partial November");
+assert.equal(reydama.views2025,11151969,"2025 must use previous month-end baselines");
+assert.equal(reydama.views2026,16184092,"Use January–December 2026 exact closes");
 assert.ok(reydama.months2025.every((x,i)=>x.month===i+1&&x.coverage==="complete"));
 assert.ok(reydama.months2026.every((x,i)=>x.month===i+1&&x.coverage==="complete"));
 const missing=data.channels.find(c=>c.name==="Alba de Lomas");
@@ -31,8 +45,8 @@ assert.equal(missing.views2025,null);
 assert.equal(missing.viewsYoY,null);
 const revised=data.channels.find(c=>c.name==="Tactiquero");
 assert.equal(revised.views2025,-205446);
-assert.equal(revised.viewsYoY,null,"Percentages must not be calculated against a negative prior baseline");
-assert.ok(data.channels.every(c=>c.months2025.length===10&&c.months2026.length===10));
+assert.equal(revised.viewsYoY,revised.views2025>0?100*(revised.views2026/revised.views2025-1):null,"Percentage only on a positive prior baseline");
+assert.ok(data.channels.every(c=>c.months2025.length===12&&c.months2026.length===12));
 assert.ok(data.channels.every(c=>c.historicalYears.length===4));
 assert.ok(page.includes("/*__YOUTUBE_YOY__*/"));
 assert.ok(builder.includes("/*__YOUTUBE_YOY__*/"));
@@ -68,12 +82,12 @@ assert.ok(elements.get("rankingRows").innerHTML.includes("Cobertura insuficiente
 const creator=elements.get("creator");
 creator.value=reydama.id;
 creator.listeners.change({target:{value:reydama.id}});
-assert.equal(elements.get("valueA").textContent,"9.943.549");
-assert.equal(elements.get("valueB").textContent,"12.024.148");
-assert.ok(elements.get("annualPlot").innerHTML.includes("2026*"));
+assert.equal(elements.get("valueA").textContent,"11.151.969");
+assert.equal(elements.get("valueB").textContent,"16.184.092");
+assert.ok(elements.get("annualPlot").innerHTML.includes("2026"));
 const metric=elements.get("metric");
 metric.listeners.change({target:{value:"subs"}});
 assert.match(elements.get("monthlyPlot").innerHTML,/<svg/);
 metric.listeners.change({target:{value:"uploads"}});
 assert.match(elements.get("monthlyPlot").innerHTML,/<svg/);
-console.log("YouTube YoY: 36 channels, 30 aligned, correct 2025 baselines, partial exclusions, chart and 3 metrics OK");
+console.log("YouTube YoY: 36 channels, matched 12-month closes, correct 2025 baselines and partial exclusions");

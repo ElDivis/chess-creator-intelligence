@@ -37,10 +37,10 @@ class MarketTests(unittest.TestCase):
         for cid,entry in series.items():
             dates=date_range(entry)
             self.assertLessEqual(dates["first"],"2024-12-31")
-            self.assertGreaterEqual(dates["last"],"2026-11-16")
+            self.assertGreaterEqual(dates["last"],"2027-01-02")
             self.assertGreaterEqual(dates["observations"],680)
-            self.assertEqual(len(month_rows(entry,2025)),10)
-            self.assertEqual(len(month_rows(entry,2026)),10)
+            self.assertEqual(len(month_rows(entry,2025)),12)
+            self.assertEqual(len(month_rows(entry,2026)),12)
             self.assertTrue(all(k in entry["sources"] for k in entry["dates"]))
         gotham=series["UCQHX6ViZmPsWiYSFAyS0a3Q"]
         self.assertGreater(counter_pair(gotham,"2025-01-31","2025-02-28")["views"],0)

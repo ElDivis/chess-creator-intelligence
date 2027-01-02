@@ -109,3 +109,15 @@ test('Sideqik market suggestions exclude the creator and carry only aggregates',
   for (const month of Object.values(db.months)) month.rows = month.rows.slice(0,5);
   assert.deepEqual(result().peerThemes,[]);
 });
+
+import {officialChannels,officialView} from './annual-official.mjs';
+test('official reports isolate corporate accounts and retain local peers as context', () => {
+  const channels = officialChannels(publicData);
+  assert.ok(channels.some(c=>c.name==='Chess.com ES'));
+  assert.ok(channels.some(c=>c.name==='Chess.com'));
+  assert.ok(channels.every(c=>c.reference));
+  const html = officialView(channels);
+  assert.match(html,/Mediana local/);
+  assert.doesNotMatch(html,/NaN|undefined|DivisTV/);
+  assert.match(officialView(channels,true),/Team priorities/);
+});

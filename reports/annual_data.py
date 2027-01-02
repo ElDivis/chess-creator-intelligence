@@ -64,4 +64,21 @@ def build(root: Path, output: Path):
                 "reference": c.get("category") == "Referencia corporativa",
             } for c in creators
         ]}
+    for code, market in markets.items():
+        folder = root if code == "es" else root / "markets" / code
+        history = sorted((folder / "data/youtube_video_history").glob("????-??.json"))
+        if not history:
+            continue
+        snapshots = read(history[-1].relative_to(root)).get("snapshots", [])
+        if not snapshots:
+            continue
+        latest = max(snapshots, key=lambda snap: snap["date"])
+        by_id = {row["id"]: row for row in latest["channels"]}
+        for channel in market["channels"]:
+            if channel.get("reference") and channel["id"] in by_id:
+                channel["snapshot"] = latest["date"]
+                channel["posts"] = [
+                    {field: post.get(field) for field in ("title", "id", "publishedAt", "kind", "views")}
+                    for post in by_id[channel["id"]]["videos"]
+                ]
     output.write_text(json.dumps(markets, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")

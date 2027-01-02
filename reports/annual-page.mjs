@@ -1,3 +1,4 @@
+import {officialChannels, officialView} from './annual-official.mjs';
 import {publicAnnual} from './annual.mjs';
 import {annualLabels, publicView} from './annual-view.mjs';
 
@@ -37,11 +38,20 @@ function options(value = '') {
 }
 function render() {
   const {t, months} = labels();
+  if (market.value === 'official') {
+    const channels = allMarkets.official.channels.filter(c => !creator.value || c.id === creator.value);
+    $('annual-title').textContent = 'Chess.com · YouTube';
+    $('annual-cut').textContent = t('Canales oficiales', 'Official channels');
+    $('annual-result').innerHTML = officialView(channels, language.value === 'en');
+    $('annual-back').href = '/';
+    history.replaceState(null, '', '?' + new URLSearchParams({market:'official',lang:language.value,creator:creator.value}));
+    return;
+  }
   const data = allMarkets[market.value];
   const result = publicAnnual(data, creator.value);
   $('annual-title').textContent = result.selected ? result.selected.name : data.name;
   $('annual-cut').textContent = result.months.length ? months(result.months) + ' · 2025 / 2026 · ' + result.source : result.source;
-  const markets = Object.entries(allMarkets).filter(([id]) => id !== market.value)
+  const markets = Object.entries(allMarkets).filter(([id]) => id !== market.value && id !== 'official')
     .map(([, other]) => ({name: other.name, result: publicAnnual(other)}))
     .filter(({result: other}) => other.cohort.length >= 5 && other.months.join(',') === result.months.join(','))
     .map(({name, result: other}) => ({name, count: other.cohort.length, growth: other.growth, median: other.median}));
@@ -56,8 +66,9 @@ if (!allMarkets || !Object.keys(allMarkets).length) {
   $('annual-status').textContent = labels().t('Los datos del informe no están disponibles.', 'Report data is unavailable.');
   $('annual-controls').hidden = true;
 } else {
+  allMarkets.official = {name:'Chess.com · YouTube', channels:officialChannels(allMarkets)};
   market.replaceChildren(...Object.entries(allMarkets).map(([id, entry]) => option(entry.name, id)));
-  if (allMarkets[query.get('market')]) market.value = query.get('market');
+  if (Object.hasOwn(allMarkets,query.get('market'))) market.value = query.get('market');
   options(query.get('creator'));
   render();
   market.addEventListener('change', () => { search.value = ''; options(); render(); });

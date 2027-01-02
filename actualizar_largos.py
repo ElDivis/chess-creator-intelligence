@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
 CREATORS = json.loads((ROOT / "datos_dashboard.json").read_text(encoding="utf-8"))["creators"]
-CREATORS = [c for c in CREATORS if not c.get("benchmark")]
+
 API_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
 if not API_KEY:
     sys.exit("Falta YOUTUBE_API_KEY")
@@ -112,6 +112,8 @@ for chunk in groups(all_ids):
 
 rows = []
 for c in CREATORS:
+    if c.get("benchmark"):
+        continue
     cid = c["id"]
     long_items = []
     excluded_short = 0

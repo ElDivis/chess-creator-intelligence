@@ -505,7 +505,7 @@ jobs:
           mkdir -p site/reports
           cp reports/report.js site/reports/report.js
           cp reports/report.en.js site/reports/report.en.js
-          cp reports/annual{.html,.css,.mjs,-page.mjs,-view.mjs,-data.json} site/reports/
+          cp reports/annual{.html,.css,.mjs,-page.mjs,-view.mjs,-official.mjs,-data.json} site/reports/
           if [[ "${{ vars.TIKTOK_OAUTH_ENABLED }}" == "true" ]]; then
             node partnerships/bundle.cjs
             node --check site/_worker.js

@@ -67,6 +67,7 @@ on:
       - 'data/tiktok_reydama_manual.json'
       - 'data/instagram_reydama_manual_2026.json'
       - 'reports/tests.mjs'
+      - 'reports/annual*'
       - 'tiktok/worker.js'
       - 'tiktok/connect.html'
       - 'tiktok/analytics.html'
@@ -372,7 +373,9 @@ jobs:
       - name: Comprobar comparativa histórica de YouTube
         run: node comparison/tests.mjs
       - name: Comprobar informes ejecutivos
-        run: node reports/tests.mjs
+        run: |
+          node reports/tests.mjs
+          node --test reports/annual.test.mjs
       - name: Generar snapshot corporativo GNS (solo métricas públicas)
         run: |
           python corporate_gns/test_export.py
@@ -393,6 +396,11 @@ jobs:
             monthly-report.html
             reports/report.js
             reports/report.en.js
+            reports/annual.html
+            reports/annual*.mjs
+            reports/annual.css
+            reports/annual-data.json
+            !reports/annual.test.mjs
             youtube-comparison.html
             creator-compare.html
             campaign-shortlist.html
@@ -497,6 +505,7 @@ jobs:
           mkdir -p site/reports
           cp reports/report.js site/reports/report.js
           cp reports/report.en.js site/reports/report.en.js
+          cp reports/annual{.html,.css,.mjs,-page.mjs,-view.mjs,-data.json} site/reports/
           if [[ "${{ vars.TIKTOK_OAUTH_ENABLED }}" == "true" ]]; then
             node partnerships/bundle.cjs
             node --check site/_worker.js

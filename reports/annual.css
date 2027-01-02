@@ -1,0 +1,30 @@
+.annual-page { color-scheme:dark; background:#08111c; color:#eff8fb; font:16px/1.6 Inter,system-ui,sans-serif; margin:0 }
+.annual-page main { max-width:1000px; margin:auto; padding:32px 20px 60px }
+.annual-page h1 { font-size:clamp(2rem,6vw,3.8rem); margin:28px 0 0; line-height:1.13 }
+.annual-page header p { color:#b0c2d0; margin-bottom:22px }
+.annual-page a,.annual-page .annual-result a { color:#57dfc2; text-underline-offset:3px }
+.annual-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:14px 0 22px }
+.annual-controls[hidden] { display:none }
+.annual-controls label { display:grid; gap:4px; font-size:.86rem }
+.annual-controls select,.annual-controls input,.annual-controls button { border:1px solid #3c576a; border-radius:8px; padding:8px 10px; min-height:40px; box-sizing:border-box; background:#152737; color:#f0fbff; font:inherit; max-width:100% }
+.annual-controls button { font-weight:700; cursor:pointer }
+.annual-controls :focus-visible { outline:2px solid #57dfc2; outline-offset:3px }
+.annual-result { display:grid; gap:13px }
+.annual-result .annual-card { padding:18px 22px; border:1px solid var(--annual-border,#2d4758); background:var(--annual-card,#101f2e); border-radius:12px; margin:0 }
+.annual-result .annual-lead { border-left:4px solid #57dfc2 }
+.annual-result h3 { margin:0 0 8px; font-size:1.13rem }
+.annual-result p,.annual-result ul { margin:8px 0 }
+.annual-result li + li { margin-top:8px }
+.annual-result summary { cursor:pointer; padding:5px 0 }
+.annual-result .overflow { overflow-x:auto }
+.annual-result table { width:100%; border-collapse:collapse; text-align:left }
+.annual-result th,.annual-result td { padding:7px 10px; border-bottom:1px solid var(--annual-border,#2d4758) }
+#space .annual-result { --annual-card:#fff; --annual-border:#dce4ea }
+#space .annual-controls :is(input,select,button) { color:#12283c; background:#fff; border-color:#c5d1d9 }
+@media print {
+  .annual-page,.annual-result .annual-card { color:#142534 !important; background:white !important }
+  .annual-page main { padding:0 }
+  .annual-controls,#annual-back { display:none }
+  .annual-result .annual-card { break-inside:avoid }
+  .annual-result a { color:#125f55 }
+}

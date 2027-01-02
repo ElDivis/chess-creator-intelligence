@@ -12,12 +12,12 @@ def collect(token, day, root=ROOT):
     folder = root / "data/official"
     path = folder / "channels.json"
     records = read(path, {})
-    roster = read(root / "reports/annual-channels.json", [])
+    roster = read(root / "official-youtube/data.json", {})["channels"]
     used = set()
-    for code, role, name, key, *known in roster:
+    for entry in roster:
+        code, role, name, key = (entry[field] for field in ("market", "role", "name", "id"))
         previous = records.get(key, {})
-        pinned = known[0] if known else previous.get("id")
-        query = {"id": pinned or key} if pinned or key.startswith("UC") else {"forHandle": key}
+        query = {"id": key}
         try:
             matches = request("channels", token, part="statistics,contentDetails,snippet", **query).get("items", [])
             if len(matches) != 1:
@@ -36,7 +36,7 @@ def collect(token, day, root=ROOT):
             history[day.isoformat()] = counters
             row = {"id": cid, "history": history, "title": channel["snippet"]["title"]}
             records[key] = row
-            if known:  # Existing English and Spanish collectors already store their videos.
+            if role == "main" and code in ("EN", "ES"):
                 continue
             if previous.get("id") == cid:
                 row.update({field: previous[field] for field in ("snapshot","posts","partial") if field in previous})

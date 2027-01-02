@@ -1,17 +1,17 @@
 {
   "meta": {
     "title": "Chess Creator Intelligence",
-    "asOf": "2026-11-07",
-    "through": "2026-11-06",
+    "asOf": "2027-01-02",
+    "through": "2026-12-31",
     "periodStart": "2025-12-31",
-    "period": "2026-01—2026-10 completos · 2026-11 parcial",
-    "source": "vidIQ — channel_stats (histórico de contadores), channel_search (Shorts/largos) y channel_videos/outliers (muestra de vídeos)",
+    "period": "2026-01—2026-12 · 12 meses naturales; ausencias explícitas",
+    "source": "vidIQ channel_stats — actualización de contadores 2027-01-02; capturas de formato y radar conservan sus propias fechas.",
     "about": "Uso interno de Partnerships. 35 canales de creadores de ajedrez en español, incluidos canales de Latinoamérica. Chess.com ES es referencia corporativa separada.",
     "addedChannel": "El 09/11/2026 se incorporaron Círculo de Ajedrez José Raúl Capablanca, Chess Teacher, Ajedrez a la Carta, JaqueMati y Aprende con Rey. Ajedrez Guerrero, Partidas Inmortales, Manuel Morsa y Sissa Chess ya estaban incluidos.",
     "outliersAsOf": "2026-11-09",
     "outliersSource": "vidIQ Outliers · instantánea del 09/11/2026 · últimos tres meses, muestra no exhaustiva; score = rendimiento respecto a la media habitual de ese canal",
-    "growthAsOf": "2026-11-09",
-    "growthMethod": "vidIQ: 09/11 vs 02/11 (7 días), y 09/11 vs 10/10 (30 días). Comparar vistas y suscriptores públicos; subs pueden estar redondeados.",
+    "growthAsOf": "2027-01-02",
+    "growthMethod": "vidIQ: diferencias de contadores públicos exactos a 31/12/2026, 02/01/2027 y bases de 7/30 días. Suscriptores redondeados. Las capturas API posteriores prevalecen para métricas recientes.",
     "formatFreshAsOf": "2026-11-09",
     "formatFreshNote": "Shorts, largos y directos separados mediante vidIQ channel_videos. Sólo vídeos publicados del 10/10 al 09/11; vistas acumuladas a fecha de consulta, no vistas de 30 días. El inventario tiene un máximo de 50 por formato y canal; canales con más se marcan como parciales."
   },
@@ -20,9 +20,9 @@
       "name": "Rey Enigma",
       "id": "UCyXPeJgcUAnyvqHhXClVu5g",
       "handle": "reyenigma",
-      "views": 442280458,
-      "subs": 2170000,
-      "videos": 1307,
+      "views": 461909725,
+      "subs": 2210000,
+      "videos": 1325,
       "months": [
         2071732,
         4760491,
@@ -34,7 +34,8 @@
         1448091,
         2529276,
         3493423,
-        969871
+        6379608,
+        13589144
       ],
       "subsM": [
         0,
@@ -47,7 +48,8 @@
         10000,
         0,
         10000,
-        0
+        10000,
+        30000
       ],
       "videosM": [
         4,
@@ -60,28 +62,29 @@
         2,
         3,
         8,
-        2
+        12,
+        6
       ],
-      "v7": 1221516,
-      "v30": 3925148,
+      "v7": 3257958,
+      "v30": 13452175,
       "country": "ES",
       "category": "Entretenimiento",
       "style": "Mixto",
       "long30": 2665746,
       "short30": 846745,
       "shareShorts30": 24.1,
-      "ytd": 30687115,
-      "uploadsytd": 83,
-      "subsYtd": 40000,
+      "ytd": 50655867,
+      "uploadsytd": 101,
+      "subsYtd": 80000,
       "oct": 3493423,
       "sept": 2529276,
-      "monthOverMonth": 38.1,
+      "monthOverMonth": 113,
       "url": "https://www.youtube.com/channel/UCyXPeJgcUAnyvqHhXClVu5g",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 10000,
-      "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 20000,
+      "subs7": 10000,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -101,15 +104,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 6379608,
+      "dec": 13589144,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Reydama",
       "id": "UC9XbAzqINqIMyQ41xujKnaQ",
       "handle": "reydama",
-      "views": 205362115,
-      "subs": 677000,
-      "videos": 4312,
+      "views": 209212108,
+      "subs": 679000,
+      "videos": 4373,
       "months": [
         944269,
         959244,
@@ -121,7 +142,8 @@
         1526137,
         1957217,
         2086428,
-        488576
+        2216847,
+        1943097
       ],
       "subsM": [
         1000,
@@ -134,7 +156,8 @@
         2000,
         0,
         1000,
-        0
+        1000,
+        1000
       ],
       "videosM": [
         32,
@@ -147,28 +170,29 @@
         31,
         30,
         32,
-        5
+        30,
+        34
       ],
-      "v7": 609800,
-      "v30": 2332836,
+      "v7": 546097,
+      "v30": 1922892,
       "country": "ES",
       "category": "Actualidad y análisis",
       "style": "Vídeo largo",
       "long30": 2167887,
       "short30": 2345,
       "shareShorts30": 0.1,
-      "ytd": 12024148,
-      "uploadsytd": 313,
-      "subsYtd": 9000,
+      "ytd": 16184092,
+      "uploadsytd": 377,
+      "subsYtd": 11000,
       "oct": 2086428,
       "sept": 1957217,
-      "monthOverMonth": 6.6,
+      "monthOverMonth": -12.3,
       "url": "https://www.youtube.com/channel/UC9XbAzqINqIMyQ41xujKnaQ",
       "issues": [],
-      "dataEnd": "2026-11-06",
+      "dataEnd": "2027-01-02",
       "subs30": 1000,
-      "subs7": 1000,
-      "growthAsOf": "2026-11-09",
+      "subs7": 0,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -188,15 +212,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 2216847,
+      "dec": 1943097,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Pepe Cuenca",
       "id": "UC__DpjEd5qt7fBIpKEmVR-A",
       "handle": "ajedrezconpepecuenca",
-      "views": 31227699,
-      "subs": 136000,
-      "videos": 515,
+      "views": 33338603,
+      "subs": 141000,
+      "videos": 529,
       "months": [
         1620004,
         1301294,
@@ -208,7 +250,8 @@
         382280,
         614164,
         676150,
-        238463
+        849101,
+        1486968
       ],
       "subsM": [
         3000,
@@ -221,7 +264,8 @@
         1000,
         1000,
         1000,
-        0
+        1000,
+        4000
       ],
       "videosM": [
         9,
@@ -234,28 +278,29 @@
         6,
         14,
         7,
+        14,
         6
       ],
-      "v7": 221883,
-      "v30": 855176,
+      "v7": 78534,
+      "v30": 1228913,
       "country": "ES",
       "category": "Entretenimiento",
       "style": "Mixto",
       "long30": 733492,
       "short30": 62289,
       "shareShorts30": 7.8,
-      "ytd": 8063975,
-      "uploadsytd": 92,
-      "subsYtd": 13000,
+      "ytd": 10400044,
+      "uploadsytd": 112,
+      "subsYtd": 18000,
       "oct": 676150,
       "sept": 614164,
-      "monthOverMonth": 10.1,
+      "monthOverMonth": 75.1,
       "url": "https://www.youtube.com/channel/UC__DpjEd5qt7fBIpKEmVR-A",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 1000,
-      "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 4000,
+      "subs7": 1000,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -275,15 +320,33 @@
           "views": 189578,
           "partial": false
         }
-      }
+      },
+      "nov": 849101,
+      "dec": 1486968,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "DivisTV",
       "id": "UCzG72cyWI8X4C5vHqr7QESw",
       "handle": "divistv",
-      "views": 12565384,
-      "subs": 38900,
-      "videos": 998,
+      "views": 14845650,
+      "subs": 40800,
+      "videos": 1089,
       "months": [
         54149,
         135775,
@@ -295,7 +358,8 @@
         455373,
         613771,
         650774,
-        168787
+        1261929,
+        1129871
       ],
       "subsM": [
         100,
@@ -308,7 +372,8 @@
         300,
         300,
         200,
-        100
+        800,
+        1200
       ],
       "videosM": [
         6,
@@ -321,28 +386,29 @@
         48,
         44,
         45,
-        20
+        85,
+        25
       ],
-      "v7": 309130,
-      "v30": 899630,
+      "v7": 179944,
+      "v30": 1021780,
       "country": "ES",
       "category": "Actualidad y análisis",
       "style": "Shorts",
       "long30": 48532,
       "short30": 698435,
       "shareShorts30": 93.5,
-      "ytd": 8121852,
-      "uploadsytd": 562,
-      "subsYtd": 5700,
+      "ytd": 10513652,
+      "uploadsytd": 672,
+      "subsYtd": 7700,
       "oct": 650774,
       "sept": 613771,
-      "monthOverMonth": 6,
+      "monthOverMonth": -10.5,
       "url": "https://www.youtube.com/channel/UCzG72cyWI8X4C5vHqr7QESw",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 200,
+      "dataEnd": "2027-01-02",
+      "subs30": 1100,
       "subs7": 100,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -362,15 +428,33 @@
           "views": 3903,
           "partial": false
         }
-      }
+      },
+      "nov": 1261929,
+      "dec": 1129871,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Alba de Lomas",
       "id": "UCbVXTUAbbeL7KM5E7xbfWvA",
       "handle": "albadelomas",
-      "views": 2944991,
-      "subs": 14300,
-      "videos": 113,
+      "views": 8979848,
+      "subs": 17700,
+      "videos": 142,
       "months": [
         null,
         53708,
@@ -382,7 +466,8 @@
         194190,
         158780,
         1957031,
-        114170
+        676381,
+        5355512
       ],
       "subsM": [
         null,
@@ -395,7 +480,8 @@
         2430,
         1000,
         1900,
-        200
+        1400,
+        2100
       ],
       "videosM": [
         null,
@@ -408,10 +494,11 @@
         23,
         11,
         15,
-        2
+        8,
+        21
       ],
-      "v7": 121981,
-      "v30": 2090963,
+      "v7": 672091,
+      "v30": 5439522,
       "country": "ES",
       "category": "Entretenimiento",
       "style": "Shorts",
@@ -423,15 +510,15 @@
       "subsYtd": null,
       "oct": 1957031,
       "sept": 158780,
-      "monthOverMonth": 1132.5,
+      "monthOverMonth": 691.8,
       "url": "https://www.youtube.com/channel/UCbVXTUAbbeL7KM5E7xbfWvA",
       "issues": [
-        "Sin captura de base a 31/12/2025: enero no comparable; YTD incompleto"
+        "No hay cierres exactos para todos los meses de 2026; faltas sin extrapolar."
       ],
-      "dataEnd": "2026-11-06",
-      "subs30": 2000,
-      "subs7": 200,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 2100,
+      "subs7": 700,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -451,15 +538,33 @@
           "views": 8816,
           "partial": false
         }
-      }
+      },
+      "nov": 676381,
+      "dec": 5355512,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "missing_baseline",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Sergio Chero",
       "id": "UCG1Z82DZ1FITb_Oyg3cAZ1A",
       "handle": "ajedrezsergiochero",
-      "views": 95274679,
-      "subs": 69500,
-      "videos": 952,
+      "views": 100953302,
+      "subs": 71600,
+      "videos": 965,
       "months": [
         1304298,
         896817,
@@ -471,7 +576,8 @@
         557597,
         918793,
         724859,
-        454780
+        2775162,
+        3090606
       ],
       "subsM": [
         800,
@@ -484,7 +590,8 @@
         200,
         400,
         200,
-        200
+        1000,
+        1200
       ],
       "videosM": [
         6,
@@ -497,28 +604,29 @@
         2,
         11,
         5,
-        1
+        1,
+        12
       ],
-      "v7": 610630,
-      "v30": 1196273,
+      "v7": 1435017,
+      "v30": 3170282,
       "country": "ES",
       "category": "Formación",
       "style": "Shorts",
       "long30": 7197,
       "short30": 905804,
       "shareShorts30": 99.2,
-      "ytd": 17685885,
-      "uploadsytd": 94,
-      "subsYtd": 7700,
+      "ytd": 23551653,
+      "uploadsytd": 107,
+      "subsYtd": 9900,
       "oct": 724859,
       "sept": 918793,
-      "monthOverMonth": -21.1,
+      "monthOverMonth": 11.4,
       "url": "https://www.youtube.com/channel/UCG1Z82DZ1FITb_Oyg3cAZ1A",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 400,
-      "subs7": 200,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 1200,
+      "subs7": 500,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -538,15 +646,33 @@
           "views": 1614,
           "partial": false
         }
-      }
+      },
+      "nov": 2775162,
+      "dec": 3090606,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Ajedrez con Miguelito",
       "id": "UCSXyKzNEIDVXnvWRcrwTBTg",
       "handle": "ajedrezconmiguelito",
-      "views": 21310794,
-      "subs": 75600,
-      "videos": 750,
+      "views": 22763864,
+      "subs": 77300,
+      "videos": 782,
       "months": [
         538637,
         418757,
@@ -558,7 +684,8 @@
         442408,
         468553,
         539670,
-        101417
+        646965,
+        854506
       ],
       "subsM": [
         1700,
@@ -571,7 +698,8 @@
         600,
         400,
         500,
-        100
+        700,
+        1100
       ],
       "videosM": [
         11,
@@ -584,28 +712,29 @@
         14,
         14,
         13,
-        2
+        14,
+        19
       ],
-      "v7": 113409,
-      "v30": 553230,
+      "v7": 149882,
+      "v30": 780345,
       "country": "ES",
       "category": "Formación",
       "style": "Mixto",
       "long30": 157347,
       "short30": 364978,
       "shareShorts30": 69.9,
-      "ytd": 5234148,
-      "uploadsytd": 142,
-      "subsYtd": 8700,
+      "ytd": 6735619,
+      "uploadsytd": 175,
+      "subsYtd": 10500,
       "oct": 539670,
       "sept": 468553,
-      "monthOverMonth": 15.2,
+      "monthOverMonth": 32.1,
       "url": "https://www.youtube.com/channel/UCSXyKzNEIDVXnvWRcrwTBTg",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 400,
-      "subs7": 100,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 900,
+      "subs7": 200,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -625,15 +754,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 646965,
+      "dec": 854506,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Spider Ibarra",
       "id": "UC8Qy2QszaX9rZf9IUAPrngA",
       "handle": "gmspideribarra",
-      "views": 12013857,
-      "subs": 178000,
-      "videos": 918,
+      "views": 12345820,
+      "subs": 182000,
+      "videos": 929,
       "months": [
         230330,
         -389548,
@@ -645,7 +792,8 @@
         231102,
         239211,
         209903,
-        69251
+        256973,
+        134797
       ],
       "subsM": [
         3000,
@@ -658,6 +806,7 @@
         3000,
         1000,
         1000,
+        3000,
         1000
       ],
       "videosM": [
@@ -671,30 +820,31 @@
         5,
         15,
         8,
-        3
+        9,
+        4
       ],
-      "v7": 74030,
-      "v30": 192496,
+      "v7": 36166,
+      "v30": 139798,
       "country": "ES",
       "category": "Entretenimiento",
       "style": "Sin clasificar",
       "long30": null,
       "short30": null,
       "shareShorts30": null,
-      "ytd": 1031279,
-      "uploadsytd": 60,
-      "subsYtd": 10000,
+      "ytd": 1423049,
+      "uploadsytd": 73,
+      "subsYtd": 14000,
       "oct": 209903,
       "sept": 239211,
-      "monthOverMonth": -12.3,
+      "monthOverMonth": -47.5,
       "url": "https://www.youtube.com/channel/UC8Qy2QszaX9rZf9IUAPrngA",
       "issues": [
         "Febrero: caída del contador de vistas y número de vídeos; probable ajuste de catálogo"
       ],
-      "dataEnd": "2026-11-06",
-      "subs30": 1000,
+      "dataEnd": "2027-01-02",
+      "subs30": 2000,
       "subs7": 1000,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -714,15 +864,33 @@
           "views": 46035,
           "partial": false
         }
-      }
+      },
+      "nov": 256973,
+      "dec": 134797,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "counter_decrease",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Luisón",
       "id": "UCja7EBIlv6EVTZ8olt_IR8A",
       "handle": "maestroluison",
-      "views": 105620124,
+      "views": 106150790,
       "subs": 427000,
-      "videos": 2496,
+      "videos": 2528,
       "months": [
         226409,
         200968,
@@ -734,7 +902,8 @@
         309250,
         388632,
         543334,
-        74310
+        403526,
+        185334
       ],
       "subsM": [
         0,
@@ -747,6 +916,7 @@
         0,
         -1000,
         1000,
+        0,
         0
       ],
       "videosM": [
@@ -760,28 +930,29 @@
         30,
         27,
         25,
-        3
+        24,
+        11
       ],
-      "v7": 93442,
-      "v30": 534259,
+      "v7": 69016,
+      "v30": 173912,
       "country": "ES",
       "category": "Formación",
       "style": "Mixto",
       "long30": 294476,
       "short30": 225821,
       "shareShorts30": 43.4,
-      "ytd": 2766802,
-      "uploadsytd": 247,
+      "ytd": 3355662,
+      "uploadsytd": 282,
       "subsYtd": -1000,
       "oct": 543334,
       "sept": 388632,
-      "monthOverMonth": 39.8,
+      "monthOverMonth": -54.1,
       "url": "https://www.youtube.com/channel/UCja7EBIlv6EVTZ8olt_IR8A",
       "issues": [],
-      "dataEnd": "2026-11-06",
+      "dataEnd": "2027-01-02",
       "subs30": 0,
       "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -801,15 +972,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 403526,
+      "dec": 185334,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Tactiquero",
       "id": "UCo7pXPl1sy_mT_JqYmWVgCw",
       "handle": "tactiquero",
-      "views": 3140092,
-      "subs": 6890,
-      "videos": 58,
+      "views": 6106660,
+      "subs": 8120,
+      "videos": 89,
       "months": [
         0,
         636074,
@@ -821,7 +1010,8 @@
         57993,
         186550,
         1068121,
-        245550
+        1162654,
+        1974092
       ],
       "subsM": [
         -10,
@@ -834,7 +1024,8 @@
         0,
         110,
         830,
-        120
+        720,
+        610
       ],
       "videosM": [
         0,
@@ -847,28 +1038,29 @@
         4,
         11,
         8,
-        0
+        6,
+        24
       ],
-      "v7": 242941,
-      "v30": 1064211,
+      "v7": 477336,
+      "v30": 1903020,
       "country": "ES",
       "category": "Formación",
       "style": "Shorts",
       "long30": 41,
       "short30": 1074297,
       "shareShorts30": 100,
-      "ytd": 2894542,
-      "uploadsytd": 58,
-      "subsYtd": 1930,
+      "ytd": 6031288,
+      "uploadsytd": 88,
+      "subsYtd": 3260,
       "oct": 1068121,
       "sept": 186550,
-      "monthOverMonth": 472.6,
+      "monthOverMonth": 69.8,
       "url": "https://www.youtube.com/channel/UCo7pXPl1sy_mT_JqYmWVgCw",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 730,
-      "subs7": 150,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 580,
+      "subs7": 130,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -888,15 +1080,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 1162654,
+      "dec": 1974092,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "GM José Gascón",
       "id": "UC622J2xL3n3Z5VHB8_RRcVA",
       "handle": "gmgascon",
-      "views": 24355374,
+      "views": 24612064,
       "subs": 148000,
-      "videos": 657,
+      "videos": 658,
       "months": [
         80823,
         96531,
@@ -908,7 +1118,8 @@
         116981,
         476785,
         274068,
-        30219
+        153035,
+        123428
       ],
       "subsM": [
         0,
@@ -921,6 +1132,7 @@
         0,
         1000,
         1000,
+        0,
         0
       ],
       "videosM": [
@@ -934,30 +1146,31 @@
         3,
         4,
         4,
+        1,
         0
       ],
-      "v7": 30472,
-      "v30": 234762,
+      "v7": 30161,
+      "v30": 123328,
       "country": "ES",
       "category": "Formación",
       "style": "Mixto",
       "long30": 23743,
       "short30": 50433,
       "shareShorts30": 68,
-      "ytd": 1821162,
-      "uploadsytd": 48,
+      "ytd": 2097625,
+      "uploadsytd": 49,
       "subsYtd": 3000,
       "oct": 274068,
       "sept": 476785,
-      "monthOverMonth": -42.5,
+      "monthOverMonth": -19.3,
       "url": "https://www.youtube.com/channel/UC622J2xL3n3Z5VHB8_RRcVA",
       "issues": [
         "Mayo (-23,3 M) y junio (+23,4 M): saltos anómalos; no interpretar como audiencia"
       ],
-      "dataEnd": "2026-11-06",
-      "subs30": 1000,
+      "dataEnd": "2027-01-02",
+      "subs30": 0,
       "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -977,15 +1190,33 @@
           "views": 62805,
           "partial": false
         }
-      }
+      },
+      "nov": 153035,
+      "dec": 123428,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "counter_decrease",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Partidas Inmortales",
       "id": "UCKGR-mRvc0U3lS27SC9pemQ",
       "handle": "partidasinmortalesdeajedrez",
-      "views": 145949247,
-      "subs": 452000,
-      "videos": 4338,
+      "views": 149666024,
+      "subs": 455000,
+      "videos": 4413,
       "months": [
         641728,
         839850,
@@ -997,7 +1228,8 @@
         740104,
         1184692,
         968531,
-        185618
+        1536906,
+        2220777
       ],
       "subsM": [
         1000,
@@ -1010,7 +1242,8 @@
         1000,
         0,
         1000,
-        0
+        1000,
+        2000
       ],
       "videosM": [
         25,
@@ -1023,28 +1256,29 @@
         8,
         31,
         20,
-        7
+        40,
+        39
       ],
-      "v7": 323851,
-      "v30": 931411,
+      "v7": 522548,
+      "v30": 2147204,
       "country": "—",
       "category": "Actualidad y análisis",
       "style": "Vídeo largo",
       "long30": 800636,
       "short30": 11474,
       "shareShorts30": 1.4,
-      "ytd": 8006062,
-      "uploadsytd": 312,
-      "subsYtd": 6000,
+      "ytd": 11763745,
+      "uploadsytd": 391,
+      "subsYtd": 9000,
       "oct": 968531,
       "sept": 1184692,
-      "monthOverMonth": -18.2,
+      "monthOverMonth": 44.5,
       "url": "https://www.youtube.com/channel/UCKGR-mRvc0U3lS27SC9pemQ",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 1000,
-      "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 2000,
+      "subs7": 1000,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -1064,15 +1298,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 1536906,
+      "dec": 2220777,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "The Zugzwang Blog",
       "id": "UCktQczxtZXKdnwxqi4Lorwg",
       "handle": "thezugzwangblog",
-      "views": 29911691,
+      "views": 30756592,
       "subs": 135000,
-      "videos": 1425,
+      "videos": 1454,
       "months": [
         157001,
         83604,
@@ -1084,7 +1336,8 @@
         95825,
         449505,
         238966,
-        63130
+        403803,
+        493480
       ],
       "subsM": [
         0,
@@ -1097,6 +1350,7 @@
         0,
         0,
         1000,
+        0,
         0
       ],
       "videosM": [
@@ -1110,28 +1364,29 @@
         8,
         12,
         8,
-        2
+        13,
+        18
       ],
-      "v7": 83748,
-      "v30": 232195,
+      "v7": 95883,
+      "v30": 449714,
       "country": "ES",
       "category": "Formación",
       "style": "Vídeo largo",
       "long30": 206366,
       "short30": 4827,
       "shareShorts30": 2.3,
-      "ytd": 1870972,
-      "uploadsytd": 119,
+      "ytd": 2768255,
+      "uploadsytd": 150,
       "subsYtd": 2000,
       "oct": 238966,
       "sept": 449505,
-      "monthOverMonth": -46.8,
+      "monthOverMonth": 22.2,
       "url": "https://www.youtube.com/channel/UCktQczxtZXKdnwxqi4Lorwg",
       "issues": [],
-      "dataEnd": "2026-11-06",
+      "dataEnd": "2027-01-02",
       "subs30": 0,
       "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -1151,15 +1406,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 403803,
+      "dec": 493480,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Sissa Chess",
       "id": "UChYUSBLmIMhRpujm4rsvN9g",
       "handle": "sissachess",
-      "views": 34708287,
-      "subs": 61700,
-      "videos": 5401,
+      "views": 36506510,
+      "subs": 63000,
+      "videos": 5549,
       "months": [
         555228,
         409943,
@@ -1171,7 +1444,8 @@
         617679,
         1016248,
         672392,
-        103793
+        841654,
+        1042064
       ],
       "subsM": [
         600,
@@ -1184,7 +1458,8 @@
         600,
         600,
         400,
-        0
+        600,
+        700
       ],
       "videosM": [
         84,
@@ -1197,28 +1472,29 @@
         102,
         98,
         104,
-        17
+        77,
+        84
       ],
-      "v7": 116391,
-      "v30": 612573,
+      "v7": 188802,
+      "v30": 943679,
       "country": "PE",
       "category": "Actualidad y análisis",
       "style": "Vídeo largo",
       "long30": 513072,
       "short30": 71735,
       "shareShorts30": 12.3,
-      "ytd": 5942120,
-      "uploadsytd": 902,
-      "subsYtd": 5200,
+      "ytd": 7825838,
+      "uploadsytd": 1063,
+      "subsYtd": 6500,
       "oct": 672392,
       "sept": 1016248,
-      "monthOverMonth": -33.8,
+      "monthOverMonth": 23.8,
       "url": "https://www.youtube.com/channel/UChYUSBLmIMhRpujm4rsvN9g",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 200,
-      "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 600,
+      "subs7": 100,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -1238,15 +1514,33 @@
           "views": 90126,
           "partial": false
         }
-      }
+      },
+      "nov": 841654,
+      "dec": 1042064,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Ajedrez de Primera",
       "id": "UCUQS8uORbAjj3QJIhg-7Zsw",
       "handle": "ajedrezdeprimera",
-      "views": 15216721,
-      "subs": 49600,
-      "videos": 992,
+      "views": 17808345,
+      "subs": 51600,
+      "videos": 1078,
       "months": [
         785610,
         275139,
@@ -1258,7 +1552,8 @@
         314322,
         1150560,
         1190317,
-        134010
+        780793,
+        1851565
       ],
       "subsM": [
         2400,
@@ -1271,7 +1566,8 @@
         300,
         800,
         800,
-        0
+        500,
+        1300
       ],
       "videosM": [
         35,
@@ -1284,28 +1580,29 @@
         41,
         59,
         31,
-        6
+        36,
+        53
       ],
-      "v7": 149294,
-      "v30": 776066,
+      "v7": 187095,
+      "v30": 1897506,
       "country": "AR",
       "category": "Actualidad y análisis",
       "style": "Mixto",
       "long30": 207414,
       "short30": 643758,
       "shareShorts30": 75.6,
-      "ytd": 5347142,
-      "uploadsytd": 286,
-      "subsYtd": 8400,
+      "ytd": 7979500,
+      "uploadsytd": 375,
+      "subsYtd": 10200,
       "oct": 1190317,
       "sept": 1150560,
-      "monthOverMonth": 3.5,
+      "monthOverMonth": 137.1,
       "url": "https://www.youtube.com/channel/UCUQS8uORbAjj3QJIhg-7Zsw",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 400,
-      "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 1500,
+      "subs7": 200,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -1325,15 +1622,33 @@
           "views": 220035,
           "partial": false
         }
-      }
+      },
+      "nov": 780793,
+      "dec": 1851565,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Resourchess ES",
       "id": "UCBFTh5HTPu2Kl1S3yu6bg0Q",
       "handle": "resourchess",
-      "views": 20558882,
-      "subs": 114000,
-      "videos": 443,
+      "views": 21222265,
+      "subs": 115000,
+      "videos": 451,
       "months": [
         110393,
         260376,
@@ -1345,7 +1660,8 @@
         152532,
         218992,
         150292,
-        30257
+        259620,
+        412549
       ],
       "subsM": [
         1000,
@@ -1358,7 +1674,8 @@
         1000,
         0,
         1000,
-        0
+        0,
+        1000
       ],
       "videosM": [
         0,
@@ -1371,30 +1688,31 @@
         3,
         0,
         0,
-        -1
+        3,
+        4
       ],
-      "v7": 42188,
-      "v30": 135464,
+      "v7": 85866,
+      "v30": 401559,
       "country": "ES",
       "category": "Formación",
       "style": "Mixto",
       "long30": 81879,
       "short30": 42269,
       "shareShorts30": 34,
-      "ytd": 1405520,
-      "uploadsytd": -31,
-      "subsYtd": 5000,
+      "ytd": 2077689,
+      "uploadsytd": -24,
+      "subsYtd": 6000,
       "oct": 150292,
       "sept": 218992,
-      "monthOverMonth": -31.4,
+      "monthOverMonth": 58.9,
       "url": "https://www.youtube.com/channel/UCBFTh5HTPu2Kl1S3yu6bg0Q",
       "issues": [
         "Variaciones negativas del número de vídeos: ajustes/eliminaciones de catálogo"
       ],
-      "dataEnd": "2026-11-06",
+      "dataEnd": "2027-01-02",
       "subs30": 1000,
       "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -1414,15 +1732,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 259620,
+      "dec": 412549,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Ajedrez con Germán",
       "id": "UChwQtX5NELDQZIcipLPsELg",
       "handle": "ajedrezcongerman",
-      "views": 34237098,
-      "subs": 105000,
-      "videos": 445,
+      "views": 38785260,
+      "subs": 107000,
+      "videos": 447,
       "months": [
         1631038,
         1606708,
@@ -1434,7 +1770,8 @@
         842885,
         1099235,
         2220877,
-        332934
+        3113042,
+        1692159
       ],
       "subsM": [
         2800,
@@ -1447,6 +1784,7 @@
         1000,
         1000,
         1000,
+        2000,
         1000
       ],
       "videosM": [
@@ -1460,30 +1798,32 @@
         0,
         2,
         11,
-        3
+        4,
+        1
       ],
-      "v7": 457880,
-      "v30": 2406329,
+      "v7": 267267,
+      "v30": 1505288,
       "country": "AR",
       "category": "Actualidad y análisis",
       "style": "Sin clasificar",
       "long30": null,
       "short30": null,
       "shareShorts30": null,
-      "ytd": 13344130,
-      "uploadsytd": -14,
-      "subsYtd": 17500,
+      "ytd": 18149331,
+      "uploadsytd": -9,
+      "subsYtd": 20500,
       "oct": 2220877,
       "sept": 1099235,
-      "monthOverMonth": 102,
+      "monthOverMonth": -45.6,
       "url": "https://www.youtube.com/channel/UChwQtX5NELDQZIcipLPsELg",
       "issues": [
-        "Mayo: 66 vídeos menos y descenso de vistas; ajuste del catálogo"
+        "Mayo: 66 vídeos menos y descenso de vistas; ajuste del catálogo",
+        "Variación negativa del contador público; posible revisión de catálogo."
       ],
-      "dataEnd": "2026-11-06",
-      "subs30": 2000,
-      "subs7": 1000,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 1000,
+      "subs7": 0,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -1503,15 +1843,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 3113042,
+      "dec": 1692159,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "counter_decrease",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Chess Teacher Digital",
       "id": "UCLi0e5z6AvatTcGNGvKdEog",
       "handle": "chessteacherdigital",
-      "views": 18519766,
-      "subs": 88700,
-      "videos": 790,
+      "views": 21342623,
+      "subs": 93800,
+      "videos": 847,
       "months": [
         427880,
         397920,
@@ -1523,7 +1881,8 @@
         1077906,
         1685920,
         1768722,
-        240449
+        1520227,
+        1465472
       ],
       "subsM": [
         2700,
@@ -1536,7 +1895,8 @@
         4700,
         3400,
         3800,
-        500
+        2800,
+        2700
       ],
       "videosM": [
         30,
@@ -1549,28 +1909,29 @@
         30,
         30,
         30,
-        6
+        30,
+        32
       ],
-      "v7": 286757,
-      "v30": 1640440,
+      "v7": 357839,
+      "v30": 1394397,
       "country": "ES",
       "category": "Formación",
       "style": "Vídeo largo",
       "long30": 1588170,
       "short30": 2237,
       "shareShorts30": 0.1,
-      "ytd": 9668372,
-      "uploadsytd": 303,
-      "subsYtd": 40800,
+      "ytd": 12654071,
+      "uploadsytd": 365,
+      "subsYtd": 46300,
       "oct": 1768722,
       "sept": 1685920,
-      "monthOverMonth": 4.9,
+      "monthOverMonth": -3.6,
       "url": "https://www.youtube.com/channel/UCLi0e5z6AvatTcGNGvKdEog",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 3300,
-      "subs7": 500,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 2500,
+      "subs7": 800,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -1590,15 +1951,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 1520227,
+      "dec": 1465472,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Ajedrez Estelar",
       "id": "UC3BtUL1AeQEpJGOmY-E84xQ",
       "handle": "ajedrezestelar",
-      "views": 3918868,
-      "subs": 19000,
-      "videos": 520,
+      "views": 4656746,
+      "subs": 29800,
+      "videos": 531,
       "months": [
         342069,
         189464,
@@ -1610,7 +1989,8 @@
         50921,
         109894,
         224094,
-        47129
+        134170,
+        570512
       ],
       "subsM": [
         1300,
@@ -1623,7 +2003,8 @@
         200,
         300,
         800,
-        200
+        400,
+        9600
       ],
       "videosM": [
         16,
@@ -1636,28 +2017,29 @@
         3,
         14,
         33,
-        8
+        15,
+        4
       ],
-      "v7": 41663,
-      "v30": 200260,
+      "v7": 408346,
+      "v30": 642551,
       "country": "BR",
       "category": "Actualidad y análisis",
       "style": "Mixto",
       "long30": 192545,
       "short30": 10808,
       "shareShorts30": 5.3,
-      "ytd": 1264294,
-      "uploadsytd": 90,
-      "subsYtd": 3900,
+      "ytd": 1968976,
+      "uploadsytd": 109,
+      "subsYtd": 13900,
       "oct": 224094,
       "sept": 109894,
-      "monthOverMonth": 103.9,
+      "monthOverMonth": 325.2,
       "url": "https://www.youtube.com/channel/UC3BtUL1AeQEpJGOmY-E84xQ",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 700,
-      "subs7": 100,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 10500,
+      "subs7": 6100,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -1677,15 +2059,33 @@
           "views": 129564,
           "partial": false
         }
-      }
+      },
+      "nov": 134170,
+      "dec": 570512,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Ajedrez Guerrero",
       "id": "UCPzGFCKM4ow6na5JbFb3YKg",
       "handle": "ajedrezguerrero",
-      "views": 19981718,
-      "subs": 125000,
-      "videos": 188,
+      "views": 20340195,
+      "subs": 126000,
+      "videos": 193,
       "months": [
         113712,
         106156,
@@ -1697,7 +2097,8 @@
         124462,
         139889,
         117856,
-        19621
+        147099,
+        219765
       ],
       "subsM": [
         0,
@@ -1710,7 +2111,8 @@
         0,
         0,
         0,
-        0
+        0,
+        1000
       ],
       "videosM": [
         2,
@@ -1723,28 +2125,29 @@
         0,
         0,
         0,
-        0
+        2,
+        3
       ],
-      "v7": 23530,
-      "v30": 106977,
+      "v7": 57580,
+      "v30": 185095,
       "country": "ES",
       "category": "Formación",
       "style": "Vídeo largo",
       "long30": 95927,
       "short30": 5527,
       "shareShorts30": 5.4,
-      "ytd": 1187616,
-      "uploadsytd": 11,
-      "subsYtd": 1000,
+      "ytd": 1554480,
+      "uploadsytd": 16,
+      "subsYtd": 2000,
       "oct": 117856,
       "sept": 139889,
-      "monthOverMonth": -15.8,
+      "monthOverMonth": 49.4,
       "url": "https://www.youtube.com/channel/UCPzGFCKM4ow6na5JbFb3YKg",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 0,
+      "dataEnd": "2027-01-02",
+      "subs30": 1000,
       "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -1764,15 +2167,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 147099,
+      "dec": 219765,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Dama Roja 150",
       "id": "UCfh-FDK-8BFfVok5nfxZuSQ",
       "handle": "damaroja150",
-      "views": 6892702,
-      "subs": 140000,
-      "videos": 902,
+      "views": 7269404,
+      "subs": 151000,
+      "videos": 935,
       "months": [
         192151,
         255328,
@@ -1784,7 +2205,8 @@
         306357,
         506407,
         493495,
-        78784
+        290173,
+        158855
       ],
       "subsM": [
         6400,
@@ -1797,7 +2219,8 @@
         7000,
         6000,
         6000,
-        1000
+        6000,
+        6000
       ],
       "videosM": [
         21,
@@ -1810,28 +2233,29 @@
         14,
         20,
         16,
-        0
+        12,
+        21
       ],
-      "v7": 98635,
-      "v30": 438915,
+      "v7": 31446,
+      "v30": 151576,
       "country": "ES",
       "category": "Formación",
       "style": "Shorts",
       "long30": 28051,
       "short30": 401319,
       "shareShorts30": 93.5,
-      "ytd": 3258549,
-      "uploadsytd": 154,
-      "subsYtd": 58200,
+      "ytd": 3707577,
+      "uploadsytd": 187,
+      "subsYtd": 70200,
       "oct": 493495,
       "sept": 506407,
-      "monthOverMonth": -2.5,
+      "monthOverMonth": -45.3,
       "url": "https://www.youtube.com/channel/UCfh-FDK-8BFfVok5nfxZuSQ",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 6000,
-      "subs7": 2000,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 5000,
+      "subs7": 1000,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -1851,15 +2275,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 290173,
+      "dec": 158855,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "NeedHelpChess",
       "id": "UC9gorsVhSRMvFlHGcTndcTQ",
       "handle": "needhelpchess",
-      "views": 409253427,
-      "subs": 232000,
-      "videos": 162,
+      "views": 430103179,
+      "subs": 242000,
+      "videos": 168,
       "months": [
         39018318,
         24350345,
@@ -1871,7 +2313,8 @@
         10589086,
         5713811,
         7796971,
-        1387106
+        8643043,
+        12463875
       ],
       "subsM": [
         15000,
@@ -1884,7 +2327,8 @@
         3000,
         3000,
         3000,
-        0
+        4000,
+        6000
       ],
       "videosM": [
         5,
@@ -1897,28 +2341,29 @@
         5,
         1,
         1,
-        1
+        3,
+        3
       ],
-      "v7": 1431873,
-      "v30": 7248038,
+      "v7": 4498781,
+      "v30": 12968545,
       "country": "ES",
       "category": "Entretenimiento",
       "style": "Shorts",
       "long30": 1133,
       "short30": 7056710,
       "shareShorts30": 100,
-      "ytd": 129045554,
-      "uploadsytd": 36,
-      "subsYtd": 51000,
+      "ytd": 150152472,
+      "uploadsytd": 42,
+      "subsYtd": 61000,
       "oct": 7796971,
       "sept": 5713811,
-      "monthOverMonth": 36.5,
+      "monthOverMonth": 44.2,
       "url": "https://www.youtube.com/channel/UC9gorsVhSRMvFlHGcTndcTQ",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 4000,
+      "dataEnd": "2027-01-02",
+      "subs30": 5000,
       "subs7": 1000,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -1938,15 +2383,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 8643043,
+      "dec": 12463875,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Manuel Morsa",
       "id": "UCWn_6CsjxM-VVAUHzKfKtGw",
       "handle": "manuelmorsa",
-      "views": 48334869,
-      "subs": 332000,
-      "videos": 1089,
+      "views": 48743012,
+      "subs": 333000,
+      "videos": 1099,
       "months": [
         164799,
         83610,
@@ -1958,7 +2421,8 @@
         216332,
         306282,
         467869,
-        71755
+        241871,
+        216598
       ],
       "subsM": [
         0,
@@ -1971,7 +2435,8 @@
         0,
         0,
         1000,
-        0
+        0,
+        1000
       ],
       "videosM": [
         4,
@@ -1984,28 +2449,29 @@
         13,
         9,
         6,
-        1
+        4,
+        7
       ],
-      "v7": 71875,
-      "v30": 328779,
+      "v7": 68047,
+      "v30": 226605,
       "country": "MX",
       "category": "Formación",
       "style": "Mixto",
       "long30": 259142,
       "short30": 77476,
       "shareShorts30": 23,
-      "ytd": 1708782,
-      "uploadsytd": 68,
-      "subsYtd": 1000,
+      "ytd": 2167251,
+      "uploadsytd": 79,
+      "subsYtd": 2000,
       "oct": 467869,
       "sept": 306282,
-      "monthOverMonth": 52.8,
+      "monthOverMonth": -10.4,
       "url": "https://www.youtube.com/channel/UCWn_6CsjxM-VVAUHzKfKtGw",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 0,
+      "dataEnd": "2027-01-02",
+      "subs30": 1000,
       "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -2025,15 +2491,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 241871,
+      "dec": 216598,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Ajedrez Total 2",
       "id": "UCRzWVLHLdhVlju8_uRhBvLA",
       "handle": "ajedreztotal2",
-      "views": 11684637,
-      "subs": 17900,
-      "videos": 495,
+      "views": 15085180,
+      "subs": 19200,
+      "videos": 605,
       "months": [
         192361,
         337150,
@@ -2045,7 +2529,8 @@
         290157,
         709781,
         2160659,
-        532625
+        2585552,
+        1239472
       ],
       "subsM": [
         800,
@@ -2058,7 +2543,8 @@
         200,
         300,
         900,
-        200
+        900,
+        500
       ],
       "videosM": [
         1,
@@ -2071,28 +2557,29 @@
         9,
         17,
         40,
-        6
+        57,
+        57
       ],
-      "v7": 712284,
-      "v30": 2755265,
+      "v7": 321344,
+      "v30": 1226295,
       "country": "AR",
       "category": "Actualidad y análisis",
       "style": "Vídeo largo",
       "long30": 2469620,
       "short30": 2918,
       "shareShorts30": 0.1,
-      "ytd": 6008816,
-      "uploadsytd": 239,
-      "subsYtd": 5000,
+      "ytd": 9833840,
+      "uploadsytd": 353,
+      "subsYtd": 6400,
       "oct": 2160659,
       "sept": 709781,
-      "monthOverMonth": 204.4,
+      "monthOverMonth": -52.1,
       "url": "https://www.youtube.com/channel/UCRzWVLHLdhVlju8_uRhBvLA",
       "issues": [],
-      "dataEnd": "2026-11-06",
-      "subs30": 1100,
-      "subs7": 300,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 600,
+      "subs7": 200,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -2112,15 +2599,33 @@
           "views": 4095,
           "partial": false
         }
-      }
+      },
+      "nov": 2585552,
+      "dec": 1239472,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "PupiloChess",
       "id": "UCzN9slRAADcQuc6eXE9GFOw",
       "handle": "pupilochess",
-      "views": 48239709,
-      "subs": 42300,
-      "videos": 3417,
+      "views": 48865109,
+      "subs": 43100,
+      "videos": 3528,
       "months": [
         1715919,
         6828835,
@@ -2132,7 +2637,8 @@
         432660,
         402147,
         497286,
-        83668
+        369177,
+        331755
       ],
       "subsM": [
         1200,
@@ -2145,7 +2651,8 @@
         500,
         500,
         400,
-        100
+        400,
+        500
       ],
       "videosM": [
         82,
@@ -2158,28 +2665,29 @@
         111,
         73,
         156,
-        20
+        80,
+        50
       ],
-      "v7": 80975,
-      "v30": 438825,
+      "v7": 48283,
+      "v30": 291406,
       "country": "CO",
       "category": "Formación",
       "style": "Mixto",
       "long30": 150328,
       "short30": 285301,
       "shareShorts30": 65.5,
-      "ytd": 17489316,
-      "uploadsytd": 1166,
-      "subsYtd": 9100,
+      "ytd": 18190248,
+      "uploadsytd": 1296,
+      "subsYtd": 10000,
       "oct": 497286,
       "sept": 402147,
-      "monthOverMonth": 23.7,
+      "monthOverMonth": -10.1,
       "url": "https://www.youtube.com/channel/UCzN9slRAADcQuc6eXE9GFOw",
       "issues": [],
-      "dataEnd": "2026-11-06",
+      "dataEnd": "2027-01-02",
       "subs30": 400,
-      "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "subs7": 100,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -2199,15 +2707,33 @@
           "views": 15525,
           "partial": false
         }
-      }
+      },
+      "nov": 369177,
+      "dec": 331755,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Chess.com ES",
       "id": "UC3Pi-wg_YPjnd3RSEDQ2V8w",
       "handle": "chesscomes",
-      "views": 319481594,
-      "subs": 594000,
-      "videos": 4449,
+      "views": 365708980,
+      "subs": 623000,
+      "videos": 4618,
       "months": [
         14540731,
         13314277,
@@ -2219,7 +2745,8 @@
         6122528,
         7169897,
         9330470,
-        2727944
+        16121653,
+        30588240
       ],
       "subsM": [
         4000,
@@ -2232,7 +2759,8 @@
         3000,
         2000,
         3000,
-        2000
+        11000,
+        19000
       ],
       "videosM": [
         81,
@@ -2245,10 +2773,11 @@
         78,
         68,
         59,
-        9
+        76,
+        99
       ],
-      "v7": 3259633,
-      "v30": 10442608,
+      "v7": 13401508,
+      "v30": 29726967,
       "benchmark": true,
       "country": "ES",
       "category": "Referencia corporativa",
@@ -2256,26 +2785,49 @@
       "long30": 750106,
       "short30": 9466291,
       "shareShorts30": 92.7,
-      "ytd": 81685598,
-      "uploadsytd": 733,
-      "subsYtd": 29000,
+      "ytd": 128395491,
+      "uploadsytd": 908,
+      "subsYtd": 59000,
       "oct": 9330470,
       "sept": 7169897,
-      "monthOverMonth": 30.1,
+      "monthOverMonth": 89.7,
       "url": "https://www.youtube.com/channel/UC3Pi-wg_YPjnd3RSEDQ2V8w",
-      "issues": [],
-      "dataEnd": "2026-11-06"
+      "issues": [
+        "El desglose reciente por formato sigue sin una muestra verificada."
+      ],
+      "dataEnd": "2027-01-02",
+      "nov": 16121653,
+      "dec": 30588240,
+      "subs7": 6000,
+      "subs30": 18000,
+      "growthAsOf": "2027-01-02",
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Carton Master",
       "id": "UC14_qf7nJ5WWtQgCI0IStXw",
       "handle": "cartonmaster64",
-      "views": 4695792,
-      "subs": 6950,
-      "videos": 247,
+      "views": 9734718,
+      "subs": 9130,
+      "videos": 310,
       "months": [
         null,
-        977857,
+        null,
         849835,
         636886,
         379040,
@@ -2284,11 +2836,12 @@
         18406,
         161155,
         693522,
-        176163
+        974987,
+        4042620
       ],
       "subsM": [
         null,
-        1851,
+        null,
         1260,
         790,
         430,
@@ -2297,11 +2850,12 @@
         40,
         220,
         810,
-        160
+        820,
+        1450
       ],
       "videosM": [
         null,
-        35,
+        null,
         34,
         33,
         31,
@@ -2310,10 +2864,11 @@
         0,
         19,
         38,
-        11
+        30,
+        41
       ],
-      "v7": 134331,
-      "v30": 636110,
+      "v7": 1624831,
+      "v30": 4126489,
       "country": "ES",
       "category": "Humor y entretenimiento",
       "style": "Shorts",
@@ -2325,16 +2880,15 @@
       "subsYtd": null,
       "oct": 693522,
       "sept": 161155,
-      "monthOverMonth": 330.3,
+      "monthOverMonth": 314.6,
       "url": "https://www.youtube.com/channel/UC14_qf7nJ5WWtQgCI0IStXw",
       "issues": [
-        "Primera captura de vidIQ: 23/01/2026; enero y año completo no comparables.",
-        "Datos actuales y noviembre hasta 09/11/2026; los demás canales de vidIQ hasta 06/11/2026."
+        "No hay cierres exactos para todos los meses de 2026; faltas sin extrapolar."
       ],
-      "dataEnd": "2026-11-09",
-      "subs30": 520,
-      "subs7": 140,
-      "growthAsOf": "2026-11-09",
+      "dataEnd": "2027-01-02",
+      "subs30": 1430,
+      "subs7": 430,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -2354,56 +2908,77 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 974987,
+      "dec": 4042620,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "missing_baseline",
+        "missing_baseline",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Casi Mate",
       "id": "UC7r860OMdnRJGfBBlCB4dHw",
       "handle": "casimate",
-      "views": 108825,
-      "subs": 1350,
-      "videos": 90,
+      "views": 168521,
+      "subs": 1660,
+      "videos": 113,
       "months": [
         null,
         null,
-        19222,
-        25231,
-        25417,
+        null,
+        null,
+        null,
         10046,
         3603,
         9388,
         6274,
         9034,
-        603
+        6814,
+        53003
       ],
       "subsM": [
         null,
         null,
-        475,
-        109,
-        418,
+        null,
+        null,
+        null,
         70,
         60,
         40,
         50,
         70,
-        0
+        40,
+        270
       ],
       "videosM": [
         null,
         null,
-        12,
-        17,
-        22,
+        null,
+        null,
+        null,
         13,
         10,
         6,
         3,
         6,
-        0
+        8,
+        15
       ],
-      "v7": 327,
-      "v30": 9228,
+      "v7": 1845,
+      "v30": 52103,
       "country": "—",
       "category": "Actualidad y análisis",
       "style": "Mixto",
@@ -2415,17 +2990,15 @@
       "subsYtd": null,
       "oct": 9034,
       "sept": 6274,
-      "monthOverMonth": 44,
+      "monthOverMonth": 677.9,
       "url": "https://www.youtube.com/channel/UC7r860OMdnRJGfBBlCB4dHw",
       "issues": [
-        "Sin captura a 31/12/2025: YTD y primeros meses no comparables.",
-        "Primera captura 27/02/2026; la cifra de marzo usa esa base y puede incluir unos días de febrero.",
-        "Estadísticas consultadas a 09/11/2026; distribución Shorts/largos no verificada para esta incorporación."
+        "No hay cierres exactos para todos los meses de 2026; faltas sin extrapolar."
       ],
-      "dataEnd": "2026-11-09",
-      "subs30": 70,
+      "dataEnd": "2027-01-02",
+      "subs30": 260,
       "subs7": 10,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -2445,14 +3018,32 @@
           "views": 7434,
           "partial": false
         }
-      }
+      },
+      "nov": 6814,
+      "dec": 53003,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "missing_baseline",
+        "missing_baseline",
+        "missing_baseline",
+        "missing_baseline",
+        "missing_baseline",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Faustino Oro",
       "id": "UCgYzFrDzt1WSVfbkPEnJdUQ",
       "handle": "",
-      "views": 1312793,
-      "subs": 33700,
+      "views": 1326718,
+      "subs": 34200,
       "videos": 131,
       "months": [
         43433,
@@ -2465,7 +3056,8 @@
         7022,
         52328,
         15589,
-        2512
+        8392,
+        7569
       ],
       "subsM": [
         1000,
@@ -2478,7 +3070,8 @@
         300,
         600,
         300,
-        0
+        200,
+        200
       ],
       "videosM": [
         2,
@@ -2491,30 +3084,29 @@
         0,
         3,
         0,
+        0,
         0
       ],
-      "v7": 1901,
-      "v30": 11077,
+      "v7": 2070,
+      "v30": 7433,
       "country": "ES",
       "category": "Entretenimiento",
       "style": "Mixto",
       "long30": null,
       "short30": null,
       "shareShorts30": null,
-      "ytd": 212929,
+      "ytd": 226378,
       "uploadsytd": 14,
-      "subsYtd": 3700,
+      "subsYtd": 4100,
       "oct": 15589,
       "sept": 52328,
-      "monthOverMonth": -70.2,
+      "monthOverMonth": -9.8,
       "url": "https://www.youtube.com/channel/UCgYzFrDzt1WSVfbkPEnJdUQ",
-      "issues": [
-        "Estadísticas consultadas a 09/11/2026; distribución Shorts/largos no verificada para esta incorporación."
-      ],
-      "dataEnd": "2026-11-09",
-      "subs30": 200,
-      "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "issues": [],
+      "dataEnd": "2027-01-02",
+      "subs30": 300,
+      "subs7": 100,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -2534,15 +3126,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 8392,
+      "dec": 7569,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Nau64 Chess Club",
       "id": "UCnsAu037ZrZ7eOcYa2jjG1g",
       "handle": "",
-      "views": 1538894,
+      "views": 1550269,
       "subs": 18600,
-      "videos": 2824,
+      "videos": 2847,
       "months": [
         4552,
         2923,
@@ -2554,7 +3164,8 @@
         3701,
         5809,
         5844,
-        12999
+        17480,
+        6766
       ],
       "subsM": [
         0,
@@ -2564,6 +3175,7 @@
         0,
         0,
         100,
+        0,
         0,
         0,
         0,
@@ -2580,30 +3192,29 @@
         21,
         7,
         19,
-        18
+        28,
+        13
       ],
-      "v7": 8410,
-      "v30": 17734,
+      "v7": 932,
+      "v30": 6125,
       "country": "—",
       "category": "Formación",
       "style": "Mixto",
       "long30": null,
       "short30": null,
       "shareShorts30": null,
-      "ytd": 53070,
-      "uploadsytd": 200,
+      "ytd": 64317,
+      "uploadsytd": 223,
       "subsYtd": 100,
       "oct": 5844,
       "sept": 5809,
-      "monthOverMonth": 0.6,
+      "monthOverMonth": -61.3,
       "url": "https://www.youtube.com/channel/UCnsAu037ZrZ7eOcYa2jjG1g",
-      "issues": [
-        "Estadísticas consultadas a 09/11/2026; distribución Shorts/largos no verificada para esta incorporación."
-      ],
-      "dataEnd": "2026-11-09",
+      "issues": [],
+      "dataEnd": "2027-01-02",
       "subs30": 0,
       "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -2623,15 +3234,33 @@
           "views": 15000,
           "partial": false
         }
-      }
+      },
+      "nov": 17480,
+      "dec": 6766,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "BigValentinaChess",
       "id": "UCgwHw6zXOKEUYymWl133kqA",
       "handle": "bigvalentinachess",
-      "views": 3432648,
-      "subs": 3220,
-      "videos": 370,
+      "views": 3506652,
+      "subs": 3280,
+      "videos": 389,
       "months": [
         220907,
         191853,
@@ -2643,7 +3272,8 @@
         83198,
         144274,
         117192,
-        37407
+        68395,
+        42399
       ],
       "subsM": [
         320,
@@ -2656,6 +3286,7 @@
         90,
         90,
         90,
+        60,
         30
       ],
       "videosM": [
@@ -2669,30 +3300,29 @@
         29,
         17,
         20,
-        5
+        17,
+        7
       ],
-      "v7": 32380,
-      "v30": 150062,
+      "v7": 2148,
+      "v30": 41654,
       "country": "—",
       "category": "Entretenimiento",
       "style": "Shorts",
       "long30": null,
       "short30": null,
       "shareShorts30": null,
-      "ytd": 2095267,
-      "uploadsytd": 242,
-      "subsYtd": 1960,
+      "ytd": 2168654,
+      "uploadsytd": 261,
+      "subsYtd": 2020,
       "oct": 117192,
       "sept": 144274,
-      "monthOverMonth": -18.8,
+      "monthOverMonth": -38,
       "url": "https://www.youtube.com/channel/UCgwHw6zXOKEUYymWl133kqA",
-      "issues": [
-        "Estadísticas consultadas a 09/11/2026; distribución Shorts/largos no verificada para esta incorporación."
-      ],
-      "dataEnd": "2026-11-09",
-      "subs30": 110,
-      "subs7": 30,
-      "growthAsOf": "2026-11-09",
+      "issues": [],
+      "dataEnd": "2027-01-02",
+      "subs30": 30,
+      "subs7": 10,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -2712,15 +3342,33 @@
           "views": 13005,
           "partial": false
         }
-      }
+      },
+      "nov": 68395,
+      "dec": 42399,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Círculo de Ajedrez José Raúl Capablanca",
       "id": "UC2_vIPPZtRtu5I9bfS62GQw",
       "handle": "",
-      "views": 19641499,
-      "subs": 165000,
-      "videos": 1243,
+      "views": 19793346,
+      "subs": 166000,
+      "videos": 1253,
       "months": [
         27677,
         38354,
@@ -2732,9 +3380,11 @@
         23372,
         50498,
         54297,
-        11034
+        37941,
+        115946
       ],
       "subsM": [
+        0,
         0,
         0,
         0,
@@ -2758,30 +3408,29 @@
         3,
         5,
         4,
-        1
+        2,
+        8
       ],
-      "v7": 9096,
-      "v30": 44377,
+      "v7": 22125,
+      "v30": 122061,
       "country": "ES",
       "category": "Formación",
       "style": "Mixto",
       "long30": null,
       "short30": null,
       "shareShorts30": null,
-      "ytd": 348070,
-      "uploadsytd": 30,
+      "ytd": 490923,
+      "uploadsytd": 39,
       "subsYtd": 0,
       "oct": 54297,
       "sept": 50498,
-      "monthOverMonth": 7.5,
+      "monthOverMonth": 205.6,
       "url": "https://www.youtube.com/channel/UC2_vIPPZtRtu5I9bfS62GQw",
-      "issues": [
-        "Datos históricos de vidIQ consultados el 09/11/2026; Shorts/largos recientes no desglosados en esta incorporación."
-      ],
-      "dataEnd": "2026-11-09",
-      "subs30": 0,
-      "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "issues": [],
+      "dataEnd": "2027-01-02",
+      "subs30": 1000,
+      "subs7": 1000,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -2801,15 +3450,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 37941,
+      "dec": 115946,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Chess Teacher",
       "id": "UC4VKnjtSTHOrIp20SPJXGEw",
       "handle": "",
-      "views": 322704115,
-      "subs": 504000,
-      "videos": 1921,
+      "views": 350753627,
+      "subs": 534000,
+      "videos": 2012,
       "months": [
         11433104,
         7742281,
@@ -2821,7 +3488,8 @@
         2541811,
         3431661,
         4244823,
-        1286260
+        5355446,
+        22324312
       ],
       "subsM": [
         14000,
@@ -2834,7 +3502,8 @@
         8000,
         7000,
         9000,
-        2000
+        9000,
+        22000
       ],
       "videosM": [
         33,
@@ -2847,30 +3516,29 @@
         36,
         40,
         54,
-        11
+        46,
+        54
       ],
-      "v7": 978360,
-      "v30": 4267457,
+      "v7": 5524639,
+      "v30": 22786517,
       "country": "ES",
       "category": "Formación",
       "style": "Shorts",
       "long30": null,
       "short30": null,
       "shareShorts30": null,
-      "ytd": 58928740,
-      "uploadsytd": 398,
-      "subsYtd": 95000,
+      "ytd": 85322238,
+      "uploadsytd": 487,
+      "subsYtd": 124000,
       "oct": 4244823,
       "sept": 3431661,
-      "monthOverMonth": 23.7,
+      "monthOverMonth": 316.9,
       "url": "https://www.youtube.com/channel/UC4VKnjtSTHOrIp20SPJXGEw",
-      "issues": [
-        "Datos históricos de vidIQ consultados el 09/11/2026; Shorts/largos recientes no desglosados en esta incorporación."
-      ],
-      "dataEnd": "2026-11-09",
-      "subs30": 8000,
-      "subs7": 2000,
-      "growthAsOf": "2026-11-09",
+      "issues": [],
+      "dataEnd": "2027-01-02",
+      "subs30": 21000,
+      "subs7": 5000,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -2890,15 +3558,33 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 5355446,
+      "dec": 22324312,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Ajedrez a la Carta",
       "id": "UC_vIjxlEccMeFzka3SYWSHQ",
       "handle": "",
-      "views": 7692993,
-      "subs": 61400,
-      "videos": 728,
+      "views": 7771489,
+      "subs": 61600,
+      "videos": 732,
       "months": [
         28566,
         29146,
@@ -2910,7 +3596,8 @@
         31130,
         48922,
         49273,
-        14133
+        44930,
+        43927
       ],
       "subsM": [
         100,
@@ -2923,7 +3610,8 @@
         100,
         200,
         100,
-        0
+        100,
+        100
       ],
       "videosM": [
         2,
@@ -2936,30 +3624,29 @@
         1,
         1,
         1,
-        0
+        3,
+        1
       ],
-      "v7": 10457,
-      "v30": 46594,
+      "v7": 11120,
+      "v30": 43112,
       "country": "ES",
       "category": "Formación",
       "style": "Mixto",
       "long30": null,
       "short30": null,
       "shareShorts30": null,
-      "ytd": 346310,
-      "uploadsytd": 9,
-      "subsYtd": 1300,
+      "ytd": 421034,
+      "uploadsytd": 13,
+      "subsYtd": 1500,
       "oct": 49273,
       "sept": 48922,
-      "monthOverMonth": 0.7,
+      "monthOverMonth": -2.2,
       "url": "https://www.youtube.com/channel/UC_vIjxlEccMeFzka3SYWSHQ",
-      "issues": [
-        "Datos históricos de vidIQ consultados el 09/11/2026; Shorts/largos recientes no desglosados en esta incorporación."
-      ],
-      "dataEnd": "2026-11-09",
+      "issues": [],
+      "dataEnd": "2027-01-02",
       "subs30": 100,
       "subs7": 0,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -2979,14 +3666,32 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 44930,
+      "dec": 43927,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "JaqueMati",
       "id": "UCXtOavsnO_c5qA68aqVu4Kg",
       "handle": "jaquematiyt",
-      "views": 66526014,
-      "subs": 156000,
+      "views": 82433266,
+      "subs": 178000,
       "videos": 16,
       "months": [
         18790670,
@@ -2999,7 +3704,8 @@
         171997,
         542067,
         4507007,
-        2099224
+        9544821,
+        8330871
       ],
       "subsM": [
         39400,
@@ -3012,7 +3718,8 @@
         0,
         0,
         11000,
-        4000
+        16000,
+        10000
       ],
       "videosM": [
         0,
@@ -3025,30 +3732,29 @@
         0,
         2,
         0,
+        0,
         0
       ],
-      "v7": 1471249,
-      "v30": 6366076,
+      "v7": 821499,
+      "v30": 7024907,
       "country": "—",
       "category": "Humor y entretenimiento",
       "style": "Shorts",
       "long30": null,
       "short30": null,
       "shareShorts30": null,
-      "ytd": 46184749,
+      "ytd": 61961217,
       "uploadsytd": 2,
-      "subsYtd": 82400,
+      "subsYtd": 104400,
       "oct": 4507007,
       "sept": 542067,
-      "monthOverMonth": 731.4,
+      "monthOverMonth": -12.7,
       "url": "https://www.youtube.com/channel/UCXtOavsnO_c5qA68aqVu4Kg",
-      "issues": [
-        "Datos históricos de vidIQ consultados el 09/11/2026; Shorts/largos recientes no desglosados en esta incorporación."
-      ],
-      "dataEnd": "2026-11-09",
-      "subs30": 14000,
-      "subs7": 3000,
-      "growthAsOf": "2026-11-09",
+      "issues": [],
+      "dataEnd": "2027-01-02",
+      "subs30": 8000,
+      "subs7": 0,
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -3068,14 +3774,32 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 9544821,
+      "dec": 8330871,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     },
     {
       "name": "Aprende con Rey",
       "id": "UCanJ4GFmSQTnaD3z_95rQFg",
       "handle": "aprendeconrey",
-      "views": 14378988,
-      "subs": 57700,
+      "views": 14713994,
+      "subs": 58300,
       "videos": 30,
       "months": [
         186318,
@@ -3088,7 +3812,8 @@
         166482,
         180302,
         196833,
-        48882
+        174330,
+        198434
       ],
       "subsM": [
         500,
@@ -3101,7 +3826,8 @@
         400,
         400,
         400,
-        100
+        300,
+        400
       ],
       "videosM": [
         0,
@@ -3114,30 +3840,29 @@
         0,
         10,
         4,
+        0,
         0
       ],
-      "v7": 39939,
-      "v30": 181996,
+      "v7": 44032,
+      "v30": 189911,
       "country": "ES",
       "category": "Formación",
       "style": "Mixto",
       "long30": null,
       "short30": null,
       "shareShorts30": null,
-      "ytd": 1744046,
+      "ytd": 2067928,
       "uploadsytd": 14,
-      "subsYtd": 4000,
+      "subsYtd": 4600,
       "oct": 196833,
       "sept": 180302,
-      "monthOverMonth": 9.2,
+      "monthOverMonth": 13.8,
       "url": "https://www.youtube.com/channel/UCanJ4GFmSQTnaD3z_95rQFg",
-      "issues": [
-        "Datos históricos de vidIQ consultados el 09/11/2026; Shorts/largos recientes no desglosados en esta incorporación."
-      ],
-      "dataEnd": "2026-11-09",
+      "issues": [],
+      "dataEnd": "2027-01-02",
       "subs30": 400,
       "subs7": 100,
-      "growthAsOf": "2026-11-09",
+      "growthAsOf": "2027-01-02",
       "formatFresh": {
         "capturedAt": "2026-11-09",
         "windowStart": "2026-10-10",
@@ -3157,7 +3882,25 @@
           "views": 0,
           "partial": false
         }
-      }
+      },
+      "nov": 174330,
+      "dec": 198434,
+      "base7": "2026-12-26",
+      "base30": "2026-12-03",
+      "monthCoverage": [
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete",
+        "complete"
+      ]
     }
   ],
   "videos": [

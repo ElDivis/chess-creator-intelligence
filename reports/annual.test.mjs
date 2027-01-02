@@ -110,26 +110,18 @@ test('Sideqik market suggestions exclude the creator and carry only aggregates',
   assert.deepEqual(result().peerThemes,[]);
 });
 
-import {officialChannels,officialView} from './annual-official.mjs';
-test('official reports isolate corporate accounts and retain local peers as context', () => {
-  const channels = officialChannels(publicData);
-  assert.ok(channels.some(c=>c.name==='Chess.com ES'));
-  assert.ok(channels.some(c=>c.name==='Chess.com'));
-  assert.ok(channels.every(c=>c.reference));
-  const html = officialView(channels);
-  assert.match(html,/Mediana local/);
-  assert.doesNotMatch(html,/NaN|undefined|DivisTV/);
-  assert.match(officialView(channels,true),/Team priorities/);
-});
-
-test('official directory includes the 25 supplied channels across 14 markets', () => {
-  const channels = officialChannels(publicData);
-  assert.equal(new Set(channels.map(c => c.id)).size,25);
-  assert.equal(new Set(channels.map(c => c.code)).size,14);
-  assert.equal(channels.filter(c => c.role === 'main').length,13);
-  assert.equal(channels.filter(c => c.role === 'events').length,6);
-  assert.equal(channels.filter(c => c.role === 'chess24').length,3);
-  const french = officialView(channels.filter(c => c.code === 'FR'));
-  assert.match(french,/chess24 en français/);
-  assert.doesNotMatch(french,/Chess.com ES|NaN|undefined/);
+import {officialView, review} from './annual-official.mjs';
+test('annual reports use the current official dataset, exact year ends and a single team when filtered',()=>{
+  const read = name=>JSON.parse(readFileSync(new URL('../official-youtube/'+name,import.meta.url)));
+  const data=read('data.json'), outliers=read('outliers.json');
+  const es=data.channels.find(c=>c.market==='ES' && c.role==='main');
+  const result=review(es);
+  assert.equal(result.after.views,128395491);
+  assert.equal(result.after.subscribers,59000);
+  assert.equal(result.close[1].subscribers,30000);
+  assert.equal(review({...es,daily:es.daily.slice(0,100)}).growth,null);
+  const html=officialView(data,outliers,['ES']);
+  assert.match(html,/Chesscom Eventos en Español/);
+  assert.doesNotMatch(html,/Chesscom India Events|undefined|NaN/);
+  assert.match(officialView(data,outliers,[...new Set(data.channels.map(c=>c.market))],true),/Is the network growing/);
 });

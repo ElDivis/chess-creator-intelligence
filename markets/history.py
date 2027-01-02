@@ -126,7 +126,7 @@ def month_end(year,month):
     return date(year,month,calendar.monthrange(year,month)[1]).isoformat()
 
 
-def month_rows(series,year,last_month=10):
+def month_rows(series,year,last_month=12):
     result=[]
     for m in range(1,last_month+1):
         start=month_end(year-1,12) if m==1 else month_end(year,m-1)
@@ -165,7 +165,7 @@ def yoy_entry(cid,name,series):
             "views2025":total_a,"views2026":total_b,"viewsYoY":percent,
             "historicalYears":history,
             "revisionCount":sum(x.get("revisions") or 0 for x in m2025+m2026),
-            "source":SOURCE,"cutoff2026":"2026-10-31"}
+            "source":SOURCE,"cutoff2026":"2026-12-31"}
 
 
 def date_range(series):

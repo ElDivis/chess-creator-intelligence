@@ -78,6 +78,8 @@ def data_for_market():
         hist=historical.get(cid,{"dates":{},"sources":{}})
         dates=sorted(hist.get("dates",{}))
         end=dates[-1] if dates else None
+        if current and end and latest["date"] < end:
+            current=None
         def gain(days):
             if not end:
                 return None
@@ -107,6 +109,8 @@ def data_for_market():
         sum_formats=sum(x.get("views") or 0 for x in (f_long or {},f_short or {}))
         oct_views=m2026[9]["views"]
         sept_views=m2026[8]["views"]
+        nov_views=m2026[10]["views"]
+        dec_views=m2026[11]["views"]
         obj={
             "id":cid,"name":src["name"],"handle":src["handle"],
             "url":src["url"],"category":src["category"],"style":src["style"],
@@ -130,9 +134,9 @@ def data_for_market():
                 sum_formats and f_short else None,
             "ytd":total("views"),"uploadsytd":total("uploads"),
             "subsYtd":total("subs"),
-            "oct":oct_views,"sept":sept_views,
-            "monthOverMonth":round(100*(oct_views/sept_views-1),1) if
-                type(oct_views) is int and type(sept_views) is int and sept_views>0 else None,
+            "oct":oct_views,"sept":sept_views,"nov":nov_views,"dec":dec_views,
+            "monthOverMonth":round(100*(dec_views/nov_views-1),1) if
+                type(dec_views) is int and type(nov_views) is int and nov_views>0 else None,
             "issues":(["Historical public view counter revisions observed: "+str(yearly["revisionCount"])]
                       if yearly["revisionCount"] else []),
             "dataEnd":end,
@@ -151,11 +155,11 @@ def data_for_market():
         creators.append(obj)
     return {
         "meta":{
-            "market":"en","language":"en","through":"2026-10-31",
+            "market":"en","language":"en","through":"2026-12-31",
             "growthAsOf":max((c["growthAsOf"] for c in creators if c["growthAsOf"]),default=None),
             "source":"vidIQ channel_stats / YouTube Data API v3",
             "pilot":True,"historicalCoverage":min((c["historicalSeries"]["observedDates"] for c in creators),default=0),
-            "historyNote":"Measured public channel counter history from 2024-12-30 through 2026-11-16 (vidIQ), then official API daily captures. 2025 vs Jan–Oct 2026 comparable data are available; no 2022–2024 annual backfill. Ratings based on historical reactions still require matched video samples.",
+            "historyNote":"Measured public channel counter history from 2024-12-30 through 2027-01-02 (vidIQ), merged with official API daily captures. 2025 vs Jan–Dec 2026 comparable data are available; no 2022–2024 annual backfill. Ratings based on historical reactions still require matched video samples.",
         },
         "creators":creators,"videos":[],"outliers":[],
         "topicResearch":{"topics":[],"trendingExamples":[]},
@@ -199,7 +203,7 @@ def comparison_data(creators,source):
     return {"version":2,"market":"en","through":source.get("through"),
             "growthAsOf":source.get("growthAsOf"),
             "source":"vidIQ channel_stats + YouTube Data API v3",
-            "comparisonPeriod":"Jan–Oct 2025 vs Jan–Oct 2026",
+            "comparisonPeriod":"Jan–Dec 2025 vs Jan–Dec 2026",
             "creators":entries}
 
 
@@ -216,8 +220,8 @@ def build():
     write(MARKET/"datos_dashboard.json",encode(data)+"\n")
     compare=comparison_data(data["creators"],data["meta"])
     yoy_doc={"schema":2,"market":"en","source":"vidIQ channel_stats",
-             "period":"2025 vs 2026, Jan–Oct equal dates",
-             "cutoff2026":"2026-10-31",
+             "period":"2025 vs 2026, Jan–Dec equal dates",
+             "cutoff2026":"2026-12-31",
              "channels":[c["yoy"] for c in compare["creators"]]}
     write(SOURCE/"youtube_yoy_2025_2026.json",encode(yoy_doc)+"\n")
     with engine_market():

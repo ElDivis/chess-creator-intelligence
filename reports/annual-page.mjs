@@ -1,4 +1,3 @@
-import {officialChannels, officialView, roleNames, regions} from './annual-official.mjs';
 import {publicAnnual} from './annual.mjs';
 import {annualLabels, publicView} from './annual-view.mjs';
 
@@ -26,25 +25,11 @@ function chrome() {
   $('label-scope').textContent = t('Informe', 'Report');
   $('annual-print').textContent = t('Imprimir / PDF', 'Print / PDF');
 }
-function scopedChannels() {
-  const rows = allMarkets[market.value].channels;
-  if (market.value !== 'official') return rows;
-  return rows.filter(c => (!$('region').value || c.code === $('region').value) && (!$('role').value || c.role === $('role').value));
-}
-
 function options(value = '') {
   const {t} = labels();
   const key = normalize(search.value);
-  const official = market.value === 'official';
-  for (const [id,values,title] of [['region',regions(language.value==='en'),t('Equipo','Team')],['role',roleNames(language.value==='en'),t('Función','Role')]]) {
-    $(id+'-wrap').hidden = !official;
-    $(id+'-title').textContent = title;
-    const previous = $(id).options.length ? $(id).value : query.get(id);
-    $(id).replaceChildren(option(t('Todos','All'),''), ...Object.entries(values).map(([k,v])=>option(v,k)));
-    if (Object.hasOwn(values,previous)) $(id).value = previous;
-  }
-  const channelOptions = scopedChannels().filter(c => !key || normalize(c.name + (c.handle || '')).includes(key));
-  creator.replaceChildren(option(official ? t('Todos los canales','All channels') : t('Panorama del mercado', 'Market overview'), ''), ...channelOptions
+  const channelOptions = allMarkets[market.value].channels.filter(c => !key || normalize(c.name + (c.handle || '')).includes(key));
+  creator.replaceChildren(option(t('Panorama del mercado', 'Market overview'), ''), ...channelOptions
     .sort((a, b) => a.name.localeCompare(b.name)).map(c => option(c.name, c.id)));
   creator.value = channelOptions.some(c => c.id === value) ? value : '';
   if (key && channelOptions.length === 1) creator.value = channelOptions[0].id;
@@ -52,15 +37,6 @@ function options(value = '') {
 }
 function render() {
   const {t, months} = labels();
-  if (market.value === 'official') {
-    const channels = scopedChannels().filter(c => creator.value ? c.id === creator.value : normalize(c.name + c.handle).includes(normalize(search.value)));
-    $('annual-title').textContent = 'Chess.com · YouTube';
-    $('annual-cut').textContent = t('Canales oficiales', 'Official channels');
-    $('annual-result').innerHTML = officialView(channels, language.value === 'en');
-    $('annual-back').href = '/';
-    history.replaceState(null, '', '?' + new URLSearchParams({market:'official',lang:language.value,creator:creator.value,region:$('region').value,role:$('role').value,q:search.value}));
-    return;
-  }
   const data = allMarkets[market.value];
   const result = publicAnnual(data, creator.value);
   $('annual-title').textContent = result.selected ? result.selected.name : data.name;
@@ -80,11 +56,8 @@ if (!allMarkets || !Object.keys(allMarkets).length) {
   $('annual-status').textContent = labels().t('Los datos del informe no están disponibles.', 'Report data is unavailable.');
   $('annual-controls').hidden = true;
 } else {
-  allMarkets.official = {name:'Chess.com · YouTube', channels:officialChannels(allMarkets)};
   market.replaceChildren(...Object.entries(allMarkets).map(([id, entry]) => option(entry.name, id)));
   if (Object.hasOwn(allMarkets,query.get('market'))) market.value = query.get('market');
-  if (market.value === 'official') search.value = query.get('q') || '';
-  for (const id of ['region','role']) $(id).addEventListener('change',()=>{search.value='';options();render();});
   options(query.get('creator'));
   render();
   market.addEventListener('change', () => { search.value = ''; options(); render(); });

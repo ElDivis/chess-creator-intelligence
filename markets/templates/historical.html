@@ -11,7 +11,7 @@ select,button{font:inherit;color:var(--text);background:#203849;padding:10px 12p
 .stat{border:1px solid #386272;background:#1b3949;border-radius:10px;padding:14px}.stat strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}
 .stat span{font-size:11px;color:var(--muted)}.small{font-size:12px;color:var(--muted)}.warning{border-left:3px solid #e8b675;background:#3b3027;padding:10px 12px;border-radius:3px}
 .legend{display:flex;gap:15px;margin:10px 0;color:var(--muted)}.dot{display:inline-block;border-radius:3px;width:11px;height:11px;margin-right:6px}.a{background:var(--a)}.b{background:var(--b)}
-.bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:9px;min-height:245px;margin-top:18px}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:9px;min-height:245px;margin-top:18px}
 .month{min-width:0;text-align:center}.chart{display:flex;height:185px;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid #416577}
 .bar{min-width:9px;width:36%;border-radius:5px 5px 0 0;position:relative}.monthLabel{display:block;margin-top:8px;font-size:11px;color:var(--muted)}.muted{color:var(--muted)}
 table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #31536a;padding:9px;text-align:right;font-variant-numeric:tabular-nums}
@@ -19,12 +19,12 @@ th:first-child,td:first-child{text-align:left}.tablewrap{overflow-x:auto}
 @media(max-width:650px){main{padding:18px 11px 50px}.grid{grid-template-columns:1fr 1fr}.bars{gap:3px}.chart{height:130px}.bar{min-width:5px}.monthLabel{font-size:10px}.panel{padding:14px}}
 </style></head><body><main><a href="/">← Chess Creator Intelligence</a>
 <div class="eyebrow">ENGLISH MARKET · VERIFIED TIME SERIES</div><h1>Historical YouTube performance</h1>
-<p class="lede">Reconstructed from vidIQ public channel counters, dated daily between 30 December 2024 and 16 November 2026, with official YouTube API updates from then onward. Compare equal January–October windows in 2025 and 2026. Figures are <strong>net changes in channel counters, not estimated monthly views or unique viewers</strong>.</p>
+<p class="lede">Reconstructed from vidIQ public channel counters, dated daily between 30 December 2024 and 16 November 2026, with official YouTube API updates from then onward. Compare equal January–December windows in 2025 and 2026. Figures are <strong>net changes in channel counters, not estimated monthly views or unique viewers</strong>.</p>
 <div class="panel"><div class="controls">
 <label>Creator<select id="creator"></select></label><label>Metric<select id="metric"><option value="views">Views gained</option><option value="subs">Net subscribers</option><option value="uploads">Net video count change</option></select></label>
 <button id="csv">Export CSV</button></div><p class="small" id="status"></p></div>
 <div class="grid" id="stats"></div>
-<div class="panel"><h2 id="chartTitle">Monthly comparison · January–October</h2><div class="legend"><span><i class="dot a"></i>2025</span><span><i class="dot b"></i>2026</span></div><div class="bars" id="bars"></div>
+<div class="panel"><h2 id="chartTitle">Monthly comparison · January–December</h2><div class="legend"><span><i class="dot a"></i>2025</span><span><i class="dot b"></i>2026</span></div><div class="bars" id="bars"></div>
 <p class="small">Bars are scaled within the selected creator. When a period has no validated data or a counter decreased overall, no gain is displayed.</p></div>
 <div class="panel"><h2>Source-audited monthly values</h2><div class="tablewrap"><table><thead><tr><th>Month</th><th>2025</th><th>2026</th><th>Change</th><th>Coverage / caveats</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="panel"><h2>Reading this comparison</h2><p class="small">The 2025 calendar year has a complete observed baseline where indicated. 2026 is compared strictly through <strong>31 October</strong>, never against the full 2025 year. YouTube's public subscriber counters may be rounded. Video-count deltas can reflect deleted/private uploads and must not be interpreted as exact publishing frequency. Negative revisions inside a period are flagged; if its final counter is lower than its baseline, the gain is unavailable rather than fabricated. Engagement and the verified Creator Rating still require comparable dated per-video engagement captures; this historical backfill does not invent them.</p></div>
@@ -35,13 +35,13 @@ const $=x=>document.getElementById(x),d=MARKET_DATA,
 const valid=n=>typeof n==="number"&&Number.isFinite(n);
 const fmt=n=>valid(n)?new Intl.NumberFormat("en-US",{maximumFractionDigits:0,signDisplay:"auto"}).format(n):"—";
 const signed=n=>valid(n)?new Intl.NumberFormat("en-US",{maximumFractionDigits:1,signDisplay:"exceptZero"}).format(n)+"%":"—";
-const month=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct"];
+const month=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("creator").innerHTML=creators.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.name)+'</option>').join("");
 const q=new URLSearchParams(location.search);
 if(creators.some(c=>c.id===q.get("creator")))$("creator").value=q.get("creator");
 function monthArray(c,yr){return c.yoy?.["months"+yr]||[];}
-function full(rows,metric){return rows.length===10&&rows.every(r=>valid(r[metric]));}
+function full(rows,metric){return rows.length===12&&rows.every(r=>valid(r[metric]));}
 function total(rows,metric){return full(rows,metric)?rows.reduce((s,r)=>s+r[metric],0):null;}
 function render(){
  const c=creators.find(c=>c.id===$("creator").value)||creators[0],metric=$("metric").value;
@@ -49,7 +49,7 @@ function render(){
  const a=monthArray(c,2025),b=monthArray(c,2026),vA=total(a,metric),vB=total(b,metric),
  delta=valid(vA)&&vA>0&&valid(vB)?100*(vB/vA-1):null;
  $("stats").innerHTML=[
- ["Jan–Oct 2025",fmt(vA)],["Jan–Oct 2026",fmt(vB)],["Year-over-year",signed(delta)],
+ ["Jan–Dec 2025",fmt(vA)],["Jan–Dec 2026",fmt(vB)],["Year-over-year",signed(delta)],
  ["Observed daily dates",fmt(d.creators.find(x=>x.id===c.id)?.historicalSeries?.observedDates)]
  ].map(([label,value])=>'<div class="stat"><strong>'+safe(value)+'</strong><span>'+safe(label)+'</span></div>').join("");
  $("chartTitle").textContent=c.name+" · "+({views:"Views gained",subs:"Net subscriber change",uploads:"Net video count change"}[metric]);
@@ -72,9 +72,9 @@ function render(){
  const all=[...a,...b],bad=all.filter(x=>x.coverage!=="complete").length;
  const revised=all.reduce((n,x)=>n+(x.revisions||0),0);
  $("status").textContent="Source: "+c.yoy.source+" · "+
-  (bad?bad+" months with data caveats":"20 month windows with complete start and end counters")+
+  (bad?bad+" months with data caveats":"24 month windows with complete start and end counters")+
   (revised?" · "+revised+" internal counter revisions identified":"")+
-  " · Jan–Oct 2025 and Jan–Oct 2026.";
+  " · Jan–Dec 2025 and Jan–Dec 2026.";
  const u=new URL(location.href);u.searchParams.set("creator",c.id);history.replaceState(null,"",u);
 }
 $("creator").onchange=render;$("metric").onchange=render;render();

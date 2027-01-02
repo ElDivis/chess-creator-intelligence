@@ -2,7 +2,7 @@
 "use strict";
 const D=COMPARE_DATA;
 const $=id=>document.getElementById(id);
-const names=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct"];
+const names=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 const NF=new Intl.NumberFormat("es-ES",{maximumFractionDigits:0});
 const valid=x=>typeof x==="number"&&Number.isFinite(x);
 const f=x=>valid(x)?NF.format(x):"—";
@@ -37,7 +37,7 @@ const safePct=(a,b)=>valid(a)&&valid(b)&&b>0?(a/b-1)*100:null;
 function history(c){return c?.yoy||{}}
 function total(c,field,year){
  const h=history(c),series=year===2025?h.months2025:h.months2026;
- if(!Array.isArray(series)||series.length!==10||!series.every(x=>valid(x[field])))return null;
+ if(!Array.isArray(series)||series.length!==12||!series.every(x=>valid(x[field])))return null;
  return series.reduce((s,x)=>s+x[field],0);
 }
 function ratio(a,b){if(!valid(a)||!valid(b))return [0,0];const m=Math.max(Math.abs(a),Math.abs(b),1);return [100*Math.max(a,0)/m,100*Math.max(b,0)/m];}
@@ -57,7 +57,7 @@ const tierById=new Map(subscriberOrder.map((c,i)=>[c.id,Math.min(2,Math.floor(3*
 const tierNames=["Pequeños","Medianos","Grandes"];
 const benchmarkMetrics=[
  {key:"views30",label:"Vistas ganadas · 30 días",format:compact},
- {key:"growth",label:"Variación interanual · ene–oct",format:pct},
+ {key:"growth",label:"Variación interanual · ene–dic",format:pct},
  {key:"subs30",label:"Suscriptores ganados · 30 días",format:f}
 ];
 function benchmarkMetricValue(c,key){
@@ -102,7 +102,7 @@ function renderBenchmark(){
 function profile(c,which){
  const h=history(c);
  const current=state.period==="30"?c.v30:total(c,"views",2026);
- const headline=state.period==="30"?"Vistas ganadas · últimos 30 días":"Vistas ganadas · enero–octubre 2026";
+ const headline=state.period==="30"?"Vistas ganadas · últimos 30 días":"Vistas ganadas · enero–diciembre 2026";
  const trend=safePct(total(c,"views",2026),total(c,"views",2025));
  const info=valid(trend)?'YoY de vistas: '+pct(trend):'Sin base YoY completa';
  const txt=c.category||"YouTube";
@@ -117,17 +117,17 @@ function cardData(){
   [a.v30,b.v30,"Visualizaciones · 30 días","Corte vidIQ · misma ventana","compact"],
   [a.subs30,b.subs30,"Suscriptores · 30 días","Contador público redondeado"],
   [a.subs,b.subs,"Suscriptores actuales","Tamaño de la comunidad","compact"],
-  [safePct(y26a,y25a),safePct(y26b,y25b),"Crecimiento interanual","Enero–octubre 2026 vs 2025","pct"]
+  [safePct(y26a,y25a),safePct(y26b,y25b),"Crecimiento interanual","Enero–diciembre 2026 vs 2025","pct"]
  ];
  if(state.period==="current")return [
-  [y26a,y26b,"Visualizaciones · ene–oct 2026","Diez meses completos","compact"],
-  [total(a,"subs",2026),total(b,"subs",2026),"Suscriptores · ene–oct 2026","Cambio del contador público"],
+  [y26a,y26b,"Visualizaciones · ene–dic 2026","Doce meses completos","compact"],
+  [total(a,"subs",2026),total(b,"subs",2026),"Suscriptores · ene–dic 2026","Cambio del contador público"],
   [total(a,"uploads",2026),total(b,"uploads",2026),"Publicaciones netas · 2026","Cambios del inventario"],
   [a.subs,b.subs,"Suscriptores actuales","Contador público","compact"]
  ];
  return [
-  [y25a,y25b,"Vistas · ene–oct 2025","Mismo período del calendario","compact"],
-  [y26a,y26b,"Vistas · ene–oct 2026","Mismo período del calendario","compact"],
+  [y25a,y25b,"Vistas · ene–dic 2025","Mismo período del calendario","compact"],
+  [y26a,y26b,"Vistas · ene–dic 2026","Mismo período del calendario","compact"],
   [safePct(y26a,y25a),safePct(y26b,y25b),"Variación interanual de vistas","No se calcula con base 2025 ≤ 0","pct"],
   [a.subs,b.subs,"Tamaño actual · suscriptores","Contadores públicos","compact"]
  ];
@@ -138,14 +138,14 @@ function plotChart(){
  // A and B always use the same calendar months and the same unit.
  const arrA=seriesA.map(x=>x.views),arrB=seriesB.map(x=>x.views);
  $("plotTitle").textContent="Evolución mensual · "+a.name+" vs "+b.name;
- $("plotSub").textContent="Vistas ganadas en cada mes de enero a octubre de 2026";
- $("plotNote").textContent=state.period==="30"?"Los valores de la curva son mensuales, no la suma de los últimos 30 días.":"Los diez meses son idénticos para ambos creadores. Los valores negativos pueden reflejar revisiones del contador.";
- if(arrA.length!==10||arrB.length!==10||![...arrA,...arrB].every(valid)){
+ $("plotSub").textContent="Vistas ganadas en cada mes de enero a diciembre de 2026";
+ $("plotNote").textContent=state.period==="30"?"Los valores de la curva son mensuales, no la suma de los últimos 30 días.":"Los doce meses son idénticos para ambos creadores. Los valores negativos pueden reflejar revisiones del contador.";
+ if(arrA.length!==12||arrB.length!==12||![...arrA,...arrB].every(valid)){
   $("plot").innerHTML='<div class="empty">La serie mensual de alguno de los dos canales está incompleta. No se interpolan valores.</div>';return;
  }
  const w=720,h=315,pl=73,pr=21,pt=25,pb=49;
  const low=Math.min(0,...arrA,...arrB),high=Math.max(1,...arrA,...arrB),span=high-low||1;
- const X=i=>pl+(w-pl-pr)*i/9,Y=v=>pt+(h-pt-pb)*(high-v)/span;
+ const X=i=>pl+(w-pl-pr)*i/11,Y=v=>pt+(h-pt-pb)*(high-v)/span;
  const lines=[0,.25,.5,.75,1].map(t=>{const y=pt+t*(h-pt-pb),v=high-t*span;return '<line class="gridline" x1="'+pl+'" x2="'+(w-pr)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(pl-8)+'" y="'+(y+4)+'" text-anchor="end" class="axis">'+esc(compact(v))+'</text>'}).join("");
  const path=values=>values.map((v,i)=>(i?"L":"M")+X(i).toFixed(2)+","+Y(v).toFixed(2)).join(" ");
  const dots=(data,cls,creator)=>data.map((v,i)=>'<circle class="'+cls+'" cx="'+X(i)+'" cy="'+Y(v)+'" r="4.8"><title>'+esc(creator.name+" · "+names[i]+": "+f(v)+" vistas")+'</title></circle>').join("");
@@ -163,7 +163,7 @@ function insights(){
  function push(title,body,cls=""){messages.push('<div class="insight '+cls+'"><div class="title">'+esc(title)+'</div><p>'+esc(body)+'</p></div>');}
  if(valid(viewsA)&&valid(viewsB)){
  const leader=viewsA===viewsB?"Ambos":viewsA>viewsB?a.name:b.name;
- push("Mayor alcance en 2026",leader==="Ambos"?"Ambos registran las mismas vistas entre enero y octubre.":leader+" registra más vistas durante enero–octubre ("+compact(Math.max(viewsA,viewsB))+" frente a "+compact(Math.min(viewsA,viewsB))+").");
+ push("Mayor alcance en 2026",leader==="Ambos"?"Ambos registran las mismas vistas entre enero y diciembre.":leader+" registra más vistas durante enero–diciembre ("+compact(Math.max(viewsA,viewsB))+" frente a "+compact(Math.min(viewsA,viewsB))+").");
  }else push("Alcance comparable no disponible","Faltan meses para al menos un canal; se omite cualquier ganador.");
  if(valid(growthA)&&valid(growthB)){
  const leader=growthA===growthB?"Ninguno":growthA>growthB?a.name:b.name;
@@ -204,7 +204,7 @@ function positioning(){
  '<line x1="78" x2="562" y1="'+y(0)+'" y2="'+y(0)+'" stroke="#355361" stroke-dasharray="5 4"/>'+
  '<text x="318" y="276" text-anchor="middle" fill="#a9bcca" font-size="11">Tamaño · suscriptores (escala log)</text>'+
  '<text x="4" y="17" fill="#a9bcca" font-size="11">YoY vistas</text><text x="70" y="'+(y(0)+4)+'" text-anchor="end" fill="#a9bcca" font-size="10">0 %</text>'+
- labels+'</svg><p class="note">Posición relativa entre estos dos canales, no percentiles del mercado. Eje X logarítmico; eje Y: variación enero–octubre 2026 frente a 2025.</p>';
+ labels+'</svg><p class="note">Posición relativa entre estos dos canales, no percentiles del mercado. Eje X logarítmico; eje Y: variación enero–diciembre 2026 frente a 2025.</p>';
 }
 function table(){
  const a=state.a,b=state.b;
@@ -212,13 +212,13 @@ function table(){
  const av=total(a,"views",2026),bv=total(b,"views",2026),oa=total(a,"views",2025),ob=total(b,"views",2025);
  const arr=[
  ["Suscriptores actuales",a.subs,b.subs],
- ["Vistas enero–octubre 2025",oa,ob],
- ["Vistas enero–octubre 2026",av,bv],
+ ["Vistas enero–diciembre 2025",oa,ob],
+ ["Vistas enero–diciembre 2026",av,bv],
  ["Crecimiento vistas YoY",safePct(av,oa),safePct(bv,ob),"p"],
  ["Vistas ganadas en 30 días",a.v30,b.v30],
  ["Suscriptores ganados en 30 días",a.subs30,b.subs30],
- ["Publicaciones netas ene–oct 2026",total(a,"uploads",2026),total(b,"uploads",2026)],
- ["Suscriptores netos ene–oct 2026",total(a,"subs",2026),total(b,"subs",2026)]
+ ["Publicaciones netas ene–dic 2026",total(a,"uploads",2026),total(b,"uploads",2026)],
+ ["Suscriptores netos ene–dic 2026",total(a,"subs",2026),total(b,"subs",2026)]
  ];
  $("detailRows").innerHTML=arr.map(x=>row(...x)).join("");
  $("thA").textContent=a.name;$("thB").textContent=b.name;

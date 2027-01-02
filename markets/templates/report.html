@@ -37,7 +37,7 @@ function creatorReport(c){
  '<p class="recommend">'+esc(r?.recommendation?.en||"Continue monitoring this creator and review manually.")+'</p>'+
  '<h3>Weekly consistency</h3><p>'+esc(week?.status==="observed"?
   "Three independent weeks: "+week.pattern+"; CV "+(week.coefficientOfVariation*100).toFixed(1)+"%.":"Insufficient independent weeks for consistency analysis.")+
- '</p><h3>Historical comparison: Jan–Oct 2025 vs 2026</h3><p>Dated vidIQ counter changes. 2025: <strong>'+fmt(y.views2025)+
+ '</p><h3>Historical comparison: Jan–Dec 2025 vs 2026</h3><p>Dated vidIQ counter changes. 2025: <strong>'+fmt(y.views2025)+
  '</strong> views gained; 2026: <strong>'+fmt(y.views2026)+
  '</strong> views gained. Year-over-year: <strong>'+(valid(y.viewsYoY)?y.viewsYoY+'%':'Unavailable')+
  '</strong>. Counter revisions within some intervals: '+(y.revisionCount||0)+'.</p>'+tableHistory+
@@ -55,7 +55,7 @@ function marketReport(){
  (leader.length?'<table><thead><tr><th>Channel</th><th>Views gained · 30d</th><th>Subscribers</th></tr></thead><tbody>'+
  leader.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.v30)+'</td><td>'+fmt(x.subs)+'</td></tr>').join("")+'</tbody></table>':
  '<p>No comparable 30-day counter baselines available for this channel.</p>')+
- '<h3>Historical Jan–Oct 2025 vs 2026</h3><table><thead><tr><th>Creator</th><th>2025 gained views</th><th>2026 gained views</th><th>Change</th></tr></thead><tbody>'+
+ '<h3>Historical Jan–Dec 2025 vs 2026</h3><table><thead><tr><th>Creator</th><th>2025 gained views</th><th>2026 gained views</th><th>Change</th></tr></thead><tbody>'+
  items.map(x=>{const y=hist.get(x.id)||{};return '<tr><td>'+esc(x.name)+'</td><td>'+fmt(y.views2025)+'</td><td>'+fmt(y.views2026)+'</td><td>'+(valid(y.viewsYoY)?esc(y.viewsYoY+'%'):'—')+'</td></tr>';}).join('')+
  '</tbody></table><p><a href="/youtube-comparison.html">Open interactive historical comparison ↗</a></p>'+
  '<h3>Candidate research list</h3><p>'+items.map(x=>esc(x.name)).join(" · ")+'</p>'+
